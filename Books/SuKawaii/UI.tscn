@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_br2af"]
+
+[node name="UILayer" type="CanvasLayer" unique_id=1155496395]
+layer = 128
+script = ExtResource("1_br2af")
+
+[node name="Root" type="Control" parent="." unique_id=587922348]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="Root" unique_id=565218326]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+tooltip_text = "Segment 1 / 34"
+max_value = 34.0

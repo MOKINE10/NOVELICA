@@ -1,0 +1,616 @@
+[gd_resource type="Resource" format=3 uid="uid://dlqqrjhd46kc0"]
+
+[ext_resource type="Script" uid="uid://4deuccov6gt7" path="res://Runtime/Godot/Character/CharacterProfile.gd" id="1_a4erh"]
+[ext_resource type="Script" uid="uid://dbl424ynmarvq" path="res://Runtime/Godot/Character/CharacterMaterial.gd" id="2_a6mht"]
+[ext_resource type="Script" uid="uid://c214kqq5fxwia" path="res://Runtime/Godot/Character/CharacterDatabase.gd" id="3_twv2y"]
+
+[sub_resource type="Resource" id="Resource_a7u3j"]
+script = ExtResource("2_a6mht")
+label_name = "chika_ac1"
+material = "res://Resources/Assets/Fg/chika/ac/chika_ac1.png"
+
+[sub_resource type="Resource" id="Resource_n3wc4"]
+script = ExtResource("2_a6mht")
+label_name = "chika_ac2"
+material = "res://Resources/Assets/Fg/chika/ac/chika_ac2.png"
+
+[sub_resource type="Resource" id="Resource_4154f"]
+script = ExtResource("2_a6mht")
+label_name = "chika_ac3"
+material = "res://Resources/Assets/Fg/chika/ac/chika_ac3.png"
+
+[sub_resource type="Resource" id="Resource_rrxvk"]
+script = ExtResource("2_a6mht")
+label_name = "chika"
+material = "res://Resources/Assets/Fg/chika/base/chika.png"
+
+[sub_resource type="Resource" id="Resource_i5e0h"]
+script = ExtResource("2_a6mht")
+label_name = "chika_defo"
+material = "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
+
+[sub_resource type="Resource" id="Resource_aev32"]
+script = ExtResource("2_a6mht")
+label_name = "chika_fushime"
+material = "res://Resources/Assets/Fg/chika/ex/chika_fushime.png"
+
+[sub_resource type="Resource" id="Resource_u16te"]
+script = ExtResource("2_a6mht")
+label_name = "chika_ira1"
+material = "res://Resources/Assets/Fg/chika/ex/chika_ira1.png"
+
+[sub_resource type="Resource" id="Resource_hyos7"]
+script = ExtResource("2_a6mht")
+label_name = "chika_ira2"
+material = "res://Resources/Assets/Fg/chika/ex/chika_ira2.png"
+
+[sub_resource type="Resource" id="Resource_6nf3j"]
+script = ExtResource("2_a6mht")
+label_name = "chika_yokome"
+material = "res://Resources/Assets/Fg/chika/ex/chika_yokome.png"
+
+[sub_resource type="Resource" id="Resource_ky1xp"]
+script = ExtResource("1_a4erh")
+character_id = "chika"
+character_name = "chika"
+asset_folder = "res://Resources/Assets/Fg/chika"
+obj_scale = 0.75
+obj_pos_y = 233.0
+base_name = "chika"
+expression_name = "chika_defo"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_rrxvk")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_i5e0h"), SubResource("Resource_aev32"), SubResource("Resource_u16te"), SubResource("Resource_hyos7"), SubResource("Resource_6nf3j")])
+ac = Array[ExtResource("2_a6mht")]([SubResource("Resource_a7u3j"), SubResource("Resource_n3wc4"), SubResource("Resource_4154f")])
+
+[sub_resource type="Resource" id="Resource_to070"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac1"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac1.png"
+
+[sub_resource type="Resource" id="Resource_d0c0m"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac2"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac2.png"
+
+[sub_resource type="Resource" id="Resource_nj548"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac3"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac3.png"
+
+[sub_resource type="Resource" id="Resource_02msw"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac4"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac4.png"
+
+[sub_resource type="Resource" id="Resource_fpvhy"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac5"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac5.png"
+
+[sub_resource type="Resource" id="Resource_m33gq"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac6"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac6.png"
+
+[sub_resource type="Resource" id="Resource_tygnb"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_ac7"
+material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac7.png"
+
+[sub_resource type="Resource" id="Resource_4c14i"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko"
+material = "res://Resources/Assets/Fg/chiriko/base/chiriko.png"
+
+[sub_resource type="Resource" id="Resource_677qk"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_defo"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo.png"
+
+[sub_resource type="Resource" id="Resource_gmel0"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_defo_c"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo_c.png"
+
+[sub_resource type="Resource" id="Resource_d12f6"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_e1"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e1.png"
+
+[sub_resource type="Resource" id="Resource_ej33k"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_e2"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e2.png"
+
+[sub_resource type="Resource" id="Resource_yw4ld"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_e3"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e3.png"
+
+[sub_resource type="Resource" id="Resource_gfkti"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_hawawa"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_hawawa.png"
+
+[sub_resource type="Resource" id="Resource_hbopl"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_kyoton"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_kyoton.png"
+
+[sub_resource type="Resource" id="Resource_e6aea"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_Nsmile_c"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_c.png"
+
+[sub_resource type="Resource" id="Resource_0lioi"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_Nsmile_o"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_o.png"
+
+[sub_resource type="Resource" id="Resource_daai3"]
+script = ExtResource("2_a6mht")
+label_name = "chiriko_sad"
+material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_sad.png"
+
+[sub_resource type="Resource" id="Resource_uolaw"]
+script = ExtResource("1_a4erh")
+character_id = "chiriko"
+character_name = "chiriko"
+asset_folder = "res://Resources/Assets/Fg/chiriko"
+obj_scale = 0.75
+base_name = "chiriko"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_4c14i")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_677qk"), SubResource("Resource_gmel0"), SubResource("Resource_d12f6"), SubResource("Resource_ej33k"), SubResource("Resource_yw4ld"), SubResource("Resource_gfkti"), SubResource("Resource_hbopl"), SubResource("Resource_e6aea"), SubResource("Resource_0lioi"), SubResource("Resource_daai3")])
+ac = Array[ExtResource("2_a6mht")]([SubResource("Resource_to070"), SubResource("Resource_d0c0m"), SubResource("Resource_nj548"), SubResource("Resource_02msw"), SubResource("Resource_fpvhy"), SubResource("Resource_m33gq"), SubResource("Resource_tygnb")])
+
+[sub_resource type="Resource" id="Resource_rbxyc"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac1"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac1.png"
+
+[sub_resource type="Resource" id="Resource_dxyu0"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac2"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac2.png"
+
+[sub_resource type="Resource" id="Resource_hw2q2"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac3"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac3.png"
+
+[sub_resource type="Resource" id="Resource_itibm"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac4"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac4.png"
+
+[sub_resource type="Resource" id="Resource_sbf8x"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac5"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac5.png"
+
+[sub_resource type="Resource" id="Resource_7pbvy"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac6"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac6.png"
+
+[sub_resource type="Resource" id="Resource_hoqhk"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_ac7"
+material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac7.png"
+
+[sub_resource type="Resource" id="Resource_6tb30"]
+script = ExtResource("2_a6mht")
+label_name = "eiko"
+material = "res://Resources/Assets/Fg/eiko/base/eiko.png"
+
+[sub_resource type="Resource" id="Resource_nfdov"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_defo"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_defo.png"
+
+[sub_resource type="Resource" id="Resource_hugp3"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_kyaha1"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha1.png"
+
+[sub_resource type="Resource" id="Resource_le0td"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_kyaha2"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha2.png"
+
+[sub_resource type="Resource" id="Resource_jmwtq"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_magao"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_magao.png"
+
+[sub_resource type="Resource" id="Resource_ogrcy"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_Nsmile"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile.png"
+
+[sub_resource type="Resource" id="Resource_t7x1a"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_Nsmile_o"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile_o.png"
+
+[sub_resource type="Resource" id="Resource_et38m"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_sad"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_sad.png"
+
+[sub_resource type="Resource" id="Resource_qx7dr"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_smile"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_smile.png"
+
+[sub_resource type="Resource" id="Resource_7q7bs"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_yabai1"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai1.png"
+
+[sub_resource type="Resource" id="Resource_8ivya"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_yabai2"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai2.png"
+
+[sub_resource type="Resource" id="Resource_7npyd"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_yabai3"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai3.png"
+
+[sub_resource type="Resource" id="Resource_iq74j"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_yabai4"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai4.png"
+
+[sub_resource type="Resource" id="Resource_iukiu"]
+script = ExtResource("2_a6mht")
+label_name = "eiko_yeah"
+material = "res://Resources/Assets/Fg/eiko/ex/eiko_yeah.png"
+
+[sub_resource type="Resource" id="Resource_u16ae"]
+script = ExtResource("1_a4erh")
+character_id = "eiko"
+character_name = "eiko"
+asset_folder = "res://Resources/Assets/Fg/eiko"
+obj_scale = 0.75
+base_name = "eiko"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_6tb30")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_nfdov"), SubResource("Resource_hugp3"), SubResource("Resource_le0td"), SubResource("Resource_jmwtq"), SubResource("Resource_ogrcy"), SubResource("Resource_t7x1a"), SubResource("Resource_et38m"), SubResource("Resource_qx7dr"), SubResource("Resource_7q7bs"), SubResource("Resource_8ivya"), SubResource("Resource_7npyd"), SubResource("Resource_iq74j"), SubResource("Resource_iukiu")])
+ac = Array[ExtResource("2_a6mht")]([SubResource("Resource_rbxyc"), SubResource("Resource_dxyu0"), SubResource("Resource_hw2q2"), SubResource("Resource_itibm"), SubResource("Resource_sbf8x"), SubResource("Resource_7pbvy"), SubResource("Resource_hoqhk")])
+
+[sub_resource type="Resource" id="Resource_0pk3y"]
+script = ExtResource("2_a6mht")
+label_name = "kokko"
+material = "res://Resources/Assets/Fg/kokko/base/kokko.png"
+
+[sub_resource type="Resource" id="Resource_xj865"]
+script = ExtResource("2_a6mht")
+label_name = "kokko_defo"
+material = "res://Resources/Assets/Fg/kokko/ex/kokko_defo.png"
+
+[sub_resource type="Resource" id="Resource_1stq1"]
+script = ExtResource("2_a6mht")
+label_name = "kokko_fushime1"
+material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime1.png"
+
+[sub_resource type="Resource" id="Resource_c2q51"]
+script = ExtResource("2_a6mht")
+label_name = "kokko_fushime2"
+material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime2.png"
+
+[sub_resource type="Resource" id="Resource_fo5uq"]
+script = ExtResource("2_a6mht")
+label_name = "kokko_niya"
+material = "res://Resources/Assets/Fg/kokko/ex/kokko_niya.png"
+
+[sub_resource type="Resource" id="Resource_u4e7d"]
+script = ExtResource("1_a4erh")
+character_id = "kokko"
+character_name = "kokko"
+asset_folder = "res://Resources/Assets/Fg/kokko"
+obj_scale = 0.75
+base_name = "kokko"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_0pk3y")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_xj865"), SubResource("Resource_1stq1"), SubResource("Resource_c2q51"), SubResource("Resource_fo5uq")])
+
+[sub_resource type="Resource" id="Resource_2dnpx"]
+script = ExtResource("2_a6mht")
+label_name = "shikine"
+material = "res://Resources/Assets/Fg/shikine/base/shikine.png"
+
+[sub_resource type="Resource" id="Resource_pt4c7"]
+script = ExtResource("2_a6mht")
+label_name = "shikine_defo"
+material = "res://Resources/Assets/Fg/shikine/ex/shikine_defo.png"
+
+[sub_resource type="Resource" id="Resource_4wodn"]
+script = ExtResource("1_a4erh")
+character_id = "shikine"
+character_name = "shikine"
+asset_folder = "res://Resources/Assets/Fg/shikine"
+obj_scale = 0.75
+base_name = "shikine"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_2dnpx")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_pt4c7")])
+
+[sub_resource type="Resource" id="Resource_24qgj"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac1"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac1.png"
+
+[sub_resource type="Resource" id="Resource_acw4l"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac2"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac2.png"
+
+[sub_resource type="Resource" id="Resource_xqoyv"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac3"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac3.png"
+
+[sub_resource type="Resource" id="Resource_rjfmb"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac4"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac4.png"
+
+[sub_resource type="Resource" id="Resource_kvewj"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac5"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac5.png"
+
+[sub_resource type="Resource" id="Resource_sgmfp"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac6"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac6.png"
+
+[sub_resource type="Resource" id="Resource_6g0mk"]
+script = ExtResource("2_a6mht")
+label_name = "shio_ac7"
+material = "res://Resources/Assets/Fg/shio/ac/shio_ac7.png"
+
+[sub_resource type="Resource" id="Resource_s1yhd"]
+script = ExtResource("2_a6mht")
+label_name = "shio"
+material = "res://Resources/Assets/Fg/shio/base/shio.png"
+
+[sub_resource type="Resource" id="Resource_am6ki"]
+script = ExtResource("2_a6mht")
+label_name = "shio_defo"
+material = "res://Resources/Assets/Fg/shio/ex/shio_defo.png"
+
+[sub_resource type="Resource" id="Resource_crriy"]
+script = ExtResource("2_a6mht")
+label_name = "shio_konwaku"
+material = "res://Resources/Assets/Fg/shio/ex/shio_konwaku.png"
+
+[sub_resource type="Resource" id="Resource_sn60b"]
+script = ExtResource("2_a6mht")
+label_name = "shio_kyoton"
+material = "res://Resources/Assets/Fg/shio/ex/shio_kyoton.png"
+
+[sub_resource type="Resource" id="Resource_yraw8"]
+script = ExtResource("2_a6mht")
+label_name = "shio_Nsmile"
+material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile.png"
+
+[sub_resource type="Resource" id="Resource_du5x2"]
+script = ExtResource("2_a6mht")
+label_name = "shio_Nsmile_o"
+material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile_o.png"
+
+[sub_resource type="Resource" id="Resource_jsypb"]
+script = ExtResource("2_a6mht")
+label_name = "shio_smile"
+material = "res://Resources/Assets/Fg/shio/ex/shio_smile.png"
+
+[sub_resource type="Resource" id="Resource_sjrw8"]
+script = ExtResource("2_a6mht")
+label_name = "shio_yabai1"
+material = "res://Resources/Assets/Fg/shio/ex/shio_yabai1.png"
+
+[sub_resource type="Resource" id="Resource_57f2x"]
+script = ExtResource("2_a6mht")
+label_name = "shio_yabai2"
+material = "res://Resources/Assets/Fg/shio/ex/shio_yabai2.png"
+
+[sub_resource type="Resource" id="Resource_6wir6"]
+script = ExtResource("1_a4erh")
+character_id = "shio"
+character_name = "shio"
+asset_folder = "res://Resources/Assets/Fg/shio"
+obj_scale = 0.75
+base_name = "shio"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_s1yhd")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_am6ki"), SubResource("Resource_crriy"), SubResource("Resource_sn60b"), SubResource("Resource_yraw8"), SubResource("Resource_du5x2"), SubResource("Resource_jsypb"), SubResource("Resource_sjrw8"), SubResource("Resource_57f2x")])
+ac = Array[ExtResource("2_a6mht")]([SubResource("Resource_24qgj"), SubResource("Resource_acw4l"), SubResource("Resource_xqoyv"), SubResource("Resource_rjfmb"), SubResource("Resource_kvewj"), SubResource("Resource_sgmfp"), SubResource("Resource_6g0mk")])
+
+[sub_resource type="Resource" id="Resource_orsx5"]
+script = ExtResource("2_a6mht")
+label_name = "shiraishi"
+material = "res://Resources/Assets/Fg/shiraishi/base/shiraishi.png"
+
+[sub_resource type="Resource" id="Resource_opyfb"]
+script = ExtResource("2_a6mht")
+label_name = "shiraishi_defo"
+material = "res://Resources/Assets/Fg/shiraishi/ex/shiraishi_defo.png"
+
+[sub_resource type="Resource" id="Resource_jk6vp"]
+script = ExtResource("1_a4erh")
+character_id = "shiraishi"
+character_name = "shiraishi"
+asset_folder = "res://Resources/Assets/Fg/shiraishi"
+obj_scale = 0.75
+base_name = "shiraishi"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_orsx5")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_opyfb")])
+
+[sub_resource type="Resource" id="Resource_8lvn2"]
+script = ExtResource("2_a6mht")
+label_name = "su_ac1"
+material = "res://Resources/Assets/Fg/su/ac/su_ac1.png"
+
+[sub_resource type="Resource" id="Resource_j3wrq"]
+script = ExtResource("2_a6mht")
+label_name = "su_ac2"
+material = "res://Resources/Assets/Fg/su/ac/su_ac2.png"
+
+[sub_resource type="Resource" id="Resource_wwkkv"]
+script = ExtResource("2_a6mht")
+label_name = "su_ac3"
+material = "res://Resources/Assets/Fg/su/ac/su_ac3.png"
+
+[sub_resource type="Resource" id="Resource_b43lb"]
+script = ExtResource("2_a6mht")
+label_name = "su"
+material = "res://Resources/Assets/Fg/su/base/su.png"
+
+[sub_resource type="Resource" id="Resource_uo5du"]
+script = ExtResource("2_a6mht")
+label_name = "su_akire"
+material = "res://Resources/Assets/Fg/su/ex/su_akire.png"
+
+[sub_resource type="Resource" id="Resource_govt0"]
+script = ExtResource("2_a6mht")
+label_name = "su_awate"
+material = "res://Resources/Assets/Fg/su/ex/su_awate.png"
+
+[sub_resource type="Resource" id="Resource_qs36t"]
+script = ExtResource("2_a6mht")
+label_name = "su_defo"
+material = "res://Resources/Assets/Fg/su/ex/su_defo.png"
+
+[sub_resource type="Resource" id="Resource_le5m4"]
+script = ExtResource("2_a6mht")
+label_name = "su_ehhen"
+material = "res://Resources/Assets/Fg/su/ex/su_ehhen.png"
+
+[sub_resource type="Resource" id="Resource_5r1oc"]
+script = ExtResource("2_a6mht")
+label_name = "su_fushime2"
+material = "res://Resources/Assets/Fg/su/ex/su_fushime2.png"
+
+[sub_resource type="Resource" id="Resource_gw3j7"]
+script = ExtResource("2_a6mht")
+label_name = "su_fushime"
+material = "res://Resources/Assets/Fg/su/ex/su_fushime.png"
+
+[sub_resource type="Resource" id="Resource_h1i8v"]
+script = ExtResource("2_a6mht")
+label_name = "su_ha"
+material = "res://Resources/Assets/Fg/su/ex/su_ha.png"
+
+[sub_resource type="Resource" id="Resource_kjuvg"]
+script = ExtResource("2_a6mht")
+label_name = "su_iyashi"
+material = "res://Resources/Assets/Fg/su/ex/su_iyashi.png"
+
+[sub_resource type="Resource" id="Resource_5sx46"]
+script = ExtResource("2_a6mht")
+label_name = "su_jito"
+material = "res://Resources/Assets/Fg/su/ex/su_jito.png"
+
+[sub_resource type="Resource" id="Resource_33p3r"]
+script = ExtResource("2_a6mht")
+label_name = "su_keno"
+material = "res://Resources/Assets/Fg/su/ex/su_keno.png"
+
+[sub_resource type="Resource" id="Resource_odx8i"]
+script = ExtResource("2_a6mht")
+label_name = "su_konwaku"
+material = "res://Resources/Assets/Fg/su/ex/su_konwaku.png"
+
+[sub_resource type="Resource" id="Resource_puwu6"]
+script = ExtResource("2_a6mht")
+label_name = "su_kyogaku"
+material = "res://Resources/Assets/Fg/su/ex/su_kyogaku.png"
+
+[sub_resource type="Resource" id="Resource_dnl6i"]
+script = ExtResource("2_a6mht")
+label_name = "su_kyoton"
+material = "res://Resources/Assets/Fg/su/ex/su_kyoton.png"
+
+[sub_resource type="Resource" id="Resource_ijndf"]
+script = ExtResource("2_a6mht")
+label_name = "su_moo1"
+material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+
+[sub_resource type="Resource" id="Resource_on74q"]
+script = ExtResource("2_a6mht")
+label_name = "su_moo2"
+material = "res://Resources/Assets/Fg/su/ex/su_moo2.png"
+
+[sub_resource type="Resource" id="Resource_xx2eh"]
+script = ExtResource("2_a6mht")
+label_name = "su_Nsmile"
+material = "res://Resources/Assets/Fg/su/ex/su_Nsmile.png"
+
+[sub_resource type="Resource" id="Resource_wq6kq"]
+script = ExtResource("2_a6mht")
+label_name = "su_Nsmile_o"
+material = "res://Resources/Assets/Fg/su/ex/su_Nsmile_o.png"
+
+[sub_resource type="Resource" id="Resource_e8flf"]
+script = ExtResource("2_a6mht")
+label_name = "su_smile"
+material = "res://Resources/Assets/Fg/su/ex/su_smile.png"
+
+[sub_resource type="Resource" id="Resource_f5net"]
+script = ExtResource("2_a6mht")
+label_name = "su_smile_o"
+material = "res://Resources/Assets/Fg/su/ex/su_smile_o.png"
+
+[sub_resource type="Resource" id="Resource_s2ibb"]
+script = ExtResource("2_a6mht")
+label_name = "su_tired"
+material = "res://Resources/Assets/Fg/su/ex/su_tired.png"
+
+[sub_resource type="Resource" id="Resource_140kk"]
+script = ExtResource("2_a6mht")
+label_name = "su_uun"
+material = "res://Resources/Assets/Fg/su/ex/su_uun.png"
+
+[sub_resource type="Resource" id="Resource_385gn"]
+script = ExtResource("2_a6mht")
+label_name = "su_yabai"
+material = "res://Resources/Assets/Fg/su/ex/su_yabai.png"
+
+[sub_resource type="Resource" id="Resource_d38br"]
+script = ExtResource("2_a6mht")
+label_name = "su_zetsubo"
+material = "res://Resources/Assets/Fg/su/ex/su_zetsubo.png"
+
+[sub_resource type="Resource" id="Resource_gon1g"]
+script = ExtResource("1_a4erh")
+character_id = "su"
+character_name = "su"
+asset_folder = "res://Resources/Assets/Fg/su"
+obj_scale = 0.75
+base_name = "su"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_b43lb")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_uo5du"), SubResource("Resource_govt0"), SubResource("Resource_qs36t"), SubResource("Resource_le5m4"), SubResource("Resource_5r1oc"), SubResource("Resource_gw3j7"), SubResource("Resource_h1i8v"), SubResource("Resource_kjuvg"), SubResource("Resource_5sx46"), SubResource("Resource_33p3r"), SubResource("Resource_odx8i"), SubResource("Resource_puwu6"), SubResource("Resource_dnl6i"), SubResource("Resource_ijndf"), SubResource("Resource_on74q"), SubResource("Resource_xx2eh"), SubResource("Resource_wq6kq"), SubResource("Resource_e8flf"), SubResource("Resource_f5net"), SubResource("Resource_s2ibb"), SubResource("Resource_140kk"), SubResource("Resource_385gn"), SubResource("Resource_d38br")])
+ac = Array[ExtResource("2_a6mht")]([SubResource("Resource_8lvn2"), SubResource("Resource_j3wrq"), SubResource("Resource_wwkkv")])
+
+[sub_resource type="Resource" id="Resource_q0q8b"]
+script = ExtResource("2_a6mht")
+label_name = "syunji"
+material = "res://Resources/Assets/Fg/syunji/base/syunji.png"
+
+[sub_resource type="Resource" id="Resource_a5lui"]
+script = ExtResource("2_a6mht")
+label_name = "syunji_defo"
+material = "res://Resources/Assets/Fg/syunji/ex/syunji_defo.png"
+
+[sub_resource type="Resource" id="Resource_acu1m"]
+script = ExtResource("1_a4erh")
+character_id = "syunji"
+character_name = "syunji"
+asset_folder = "res://Resources/Assets/Fg/syunji"
+obj_scale = 0.75
+base_name = "syunji"
+base = Array[ExtResource("2_a6mht")]([SubResource("Resource_q0q8b")])
+ex = Array[ExtResource("2_a6mht")]([SubResource("Resource_a5lui")])
+
+[resource]
+script = ExtResource("3_twv2y")
+characters = Array[ExtResource("1_a4erh")]([SubResource("Resource_ky1xp"), SubResource("Resource_uolaw"), SubResource("Resource_u16ae"), SubResource("Resource_u4e7d"), SubResource("Resource_4wodn"), SubResource("Resource_6wir6"), SubResource("Resource_jk6vp"), SubResource("Resource_gon1g"), SubResource("Resource_acu1m")])

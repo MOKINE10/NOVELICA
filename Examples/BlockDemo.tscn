@@ -1,0 +1,160 @@
+[gd_scene format=3 uid="uid://ertxvol5pb6i"]
+
+[ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="1"]
+[ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Resources/Assets/Bg/genkan.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dhd7bkhm5ujbd" path="res://icon.svg" id="4"]
+[ext_resource type="PackedScene" path="res://Examples/GeneralSample.tscn" id="5"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6"]
+[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="7_3ux0t"]
+[ext_resource type="Texture2D" uid="uid://bsucccgxyva2t" path="res://Resources/window1.png" id="8_uekjy"]
+
+[sub_resource type="Resource" id="Title"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "タイトル"
+kind = "sub_text"
+layer = 20
+text = "NOVELICA  /  Block Preview"
+font = ExtResource("6")
+font_size = 44
+obj_pos_x = -220.0
+obj_pos_y = -390.0
+fade_enabled = true
+fade_duration = 0.6
+quake_enabled = true
+q_duration_x = 1.4
+q_gain_x = 687.0
+
+[sub_resource type="Resource" id="Character"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "スウ"
+kind = "character"
+offset = 0.5
+character_id = "su"
+base_name = "su"
+expression_name = "su_moo1"
+obj_pos_x = 99.0
+obj_pos_y = 229.0
+obj_scale = 0.75
+obj_rotation = 8.0
+fade_enabled = true
+slide_enabled = true
+slide_type = 2
+slide_from_x = 300.0
+slide_from_y = 229.0
+slide_from_scale = 0.75
+slide_from_rotation = 8.0
+slide_duration = 1.2
+q_duration_y = 6.0
+q_gain_y = 153.0
+
+[sub_resource type="Resource" id="Image"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "画像"
+layer = 2
+offset = 0.5
+image = ExtResource("4")
+obj_pos_x = -350.0
+obj_pos_y = -130.0
+fade_enabled = true
+fade_duration = 0.8
+quake_enabled = true
+q_duration_x = 1.0
+q_duration_y = 0.6
+q_gain_x = 14.0
+q_gain_y = 8.0
+
+[sub_resource type="Resource" id="General"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "任意シーン"
+kind = "general"
+layer = 1
+offset = 0.2
+scene = ExtResource("5")
+capture_size = Vector2(320, 90)
+obj_pos_x = -260.0
+obj_pos_y = 100.0
+fade_enabled = true
+fade_duration = 0.5
+
+[sub_resource type="Resource" id="MainText"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "本文"
+kind = "main_text"
+layer = 100
+text = "こんにちは。NOVELICAのBlockプレビューです。すごい
+各objが、指定した時刻とlayerで再生されます。"
+speaker = "スウ"
+horizontal_alignment = 1
+font = ExtResource("6")
+font_size = 38
+speaker_align_to_text = true
+fade_duration = 2.5
+slide_from_x = 149.0
+slide_from_y = 287.0
+slide_duration = 2.7
+quake_enabled = true
+q_decay_enabled = false
+q_duration_x = 0.0
+q_duration_y = 2.0
+q_gain_x = 20.0
+q_gain_y = 5.0
+window_position = Vector2(140, 780)
+window_size = Vector2(1640, 260)
+
+[sub_resource type="Resource" id="Resource_3ux0t"]
+resource_local_to_scene = true
+script = ExtResource("2")
+display_name = "チカ"
+kind = "character"
+character_id = "chika"
+base_name = "chika"
+expression_name = "chika_defo"
+obj_pos_x = -149.0
+obj_pos_y = 233.0
+obj_scale = 0.75
+flip_h = true
+
+[node name="BlockDemo" type="Control" unique_id=842721185]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+objects = Array[ExtResource("2")]([SubResource("Title"), SubResource("Character"), SubResource("Image"), SubResource("General"), SubResource("MainText"), SubResource("Resource_3ux0t")])
+inspector_order = PackedInt32Array(0, 1, 2, 3, 4, 5)
+bg_image = ExtResource("3")
+bg_mask = ExtResource("8_uekjy")
+bg_softness = 0.5
+autoplay = true
+
+[node name="PreviewControls" type="HBoxContainer" parent="." unique_id=772227686]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 360.0
+offset_bottom = 64.0
+
+[node name="Play" type="Button" parent="PreviewControls" unique_id=1985745966]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 22
+text = "Play Block"
+
+[node name="Reset" type="Button" parent="PreviewControls" unique_id=757104872]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 22
+text = "Reset Preview"
+
+[connection signal="pressed" from="PreviewControls/Play" to="." method="play"]
+[connection signal="pressed" from="PreviewControls/Reset" to="." method="reset_preview"]

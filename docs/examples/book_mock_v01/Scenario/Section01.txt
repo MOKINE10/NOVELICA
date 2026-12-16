@@ -1,0 +1,24 @@
+[Segment a7c49e12b06d8f35]
+****************************************
+[Block f83a0d9c4271b6e2]
+[エーコ]
+[W Main] [WI]0.3
+こんにちは。
+今日はいい天気ですね。
+[/W] [FI]0.4
+[Bg]genkan [BD]0.8
+[O Eiko] [Type]Ch [CID]eiko [Size]default [Pos]left [Ex]笑顔 [L]1 [FI]0.5
+[O Su] [Type]Ch [CID]su [Size]L [Pos]right [Ex]通常 [L]2 [T]0.2 [SL]0.6 [SX]500
+****************************************
+[Block 2de719c5a8b4306f]
+[スウ]
+[W Main]
+おはよう！
+[/W]
+[W Aside] [Speaker]"" [T]0.5
+（ちょっと緊張するな……）
+[/W] [FI]0.2
+[Bg]genkan
+[O Eiko] [Type]Ch [CID]eiko [Size]default [Pos]left [Ex]通常 [L]1
+[O Su] [Type]Ch [CID]su [Size]L [Pos]right [Ex]笑顔 [L]2 [QX]0.6 [QY]0.4 [QGX]10 [QGY]5 [QFX]2 [QFY]3 [QD]false
+****************************************

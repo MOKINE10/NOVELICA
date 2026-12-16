@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="1"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="2"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="3"]
+[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="4"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/genkan.png" id="5"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom1.png" id="6"]
+
+[sub_resource type="Resource" id="Text1"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "おごるって、また学食のプリン？"
+speaker = "スウ"
+font = ExtResource("4")
+font_size = 38
+fade_enabled = true
+fade_duration = 3.0
+window_fade_enabled = true
+window_fade_duration = 0.6
+
+[sub_resource type="Resource" id="Resource_mv6np"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "今日は特別！ 大きいほう！"
+speaker = "エーコ"
+font = ExtResource("4")
+font_size = 38
+fade_enabled = true
+fade_duration = 3.0
+window_fade_enabled = true
+window_fade_duration = 0.6
+
+[sub_resource type="Resource" id="Resource_nqwoi"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "……じゃあ、売り切れる前に行こう。"
+speaker = "スウ"
+font = ExtResource("4")
+font_size = 38
+fade_enabled = true
+fade_duration = 3.0
+window_fade_enabled = true
+window_fade_duration = 0.6
+
+[sub_resource type="Resource" id="Text2"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+offset = 0.5
+text = "決まり！ 忘れ物、たまにはしてみるものだね。"
+speaker = "エーコ"
+font = ExtResource("4")
+font_size = 38
+slide_enabled = true
+slide_from_x = -100.0
+slide_duration = 3.0
+
+[sub_resource type="Resource" id="Text3"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "それは違うと思う。\nほら、今度はノート持った？"
+speaker = "スウ"
+font = ExtResource("4")
+font_size = 38
+quake_enabled = true
+q_decay_enabled = false
+q_duration_x = 3.0
+q_duration_y = 0.0
+q_gain_x = 8.0
+q_gain_y = 0.0
+q_frequency_x = 2.0
+
+[sub_resource type="Resource" id="eiko1"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Eiko"
+kind = "character"
+layer = 1
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_smile"
+obj_pos_x = -120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+fade_enabled = true
+fade_duration = 0.8
+
+[sub_resource type="Resource" id="su1"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Su"
+kind = "character"
+layer = 2
+character_id = "su"
+base_name = "su"
+expression_name = "su_defo"
+obj_pos_x = 120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+fade_enabled = true
+fade_duration = 0.8
+
+[sub_resource type="Resource" id="eiko2"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Eiko"
+kind = "character"
+layer = 1
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yabai1"
+obj_pos_x = -120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="su2"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Su"
+kind = "character"
+layer = 2
+character_id = "su"
+base_name = "su"
+expression_name = "su_akire"
+obj_pos_x = 120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="eiko3"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Eiko"
+kind = "character"
+layer = 1
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_kyaha1"
+obj_pos_x = -120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="su3"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Su"
+kind = "character"
+layer = 2
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = 120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="eiko4"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Eiko"
+kind = "character"
+layer = 1
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_defo"
+obj_pos_x = -120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="su4"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Su"
+kind = "character"
+layer = 2
+character_id = "su"
+base_name = "su"
+expression_name = "su_smile"
+obj_pos_x = 120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="eiko5"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Eiko"
+kind = "character"
+layer = 1
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_smile"
+obj_pos_x = -120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[sub_resource type="Resource" id="su5"]
+resource_local_to_scene = true
+script = ExtResource("3")
+display_name = "Su"
+kind = "character"
+layer = 2
+character_id = "su"
+base_name = "su"
+expression_name = "su_Nsmile"
+obj_pos_x = 120.0
+obj_pos_y = 200.0
+obj_scale = 0.5
+
+[node name="SegmentEpilogue" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+segment_id = "72170fcb6d90cdc7"
+autoplay = true
+
+[node name="Block1" type="Control" parent="."]
+process_mode = 4
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+block_id = "000e2c6b00ab8c55"
+objects = Array[ExtResource("3")]([SubResource("Text1"), SubResource("eiko1"), SubResource("su1")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("6")
+bg_duration = 0.6
+
+[node name="Block2" type="Control" parent="."]
+process_mode = 4
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+block_id = "d55e60975a206205"
+objects = Array[ExtResource("3")]([SubResource("Resource_mv6np"), SubResource("eiko2"), SubResource("su2")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("6")
+bg_duration = 0.6
+
+[node name="Block3" type="Control" parent="."]
+process_mode = 4
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+block_id = "bd1664624c61fbfb"
+objects = Array[ExtResource("3")]([SubResource("Resource_nqwoi"), SubResource("eiko3"), SubResource("su3")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("6")
+bg_duration = 0.6
+
+[node name="Block4" type="Control" parent="."]
+process_mode = 4
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+block_id = "500d2f95b34cda18"
+objects = Array[ExtResource("3")]([SubResource("Text2"), SubResource("eiko4"), SubResource("su4")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("6")
+
+[node name="Block5" type="Control" parent="."]
+process_mode = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+block_id = "d0ccaa8a3c93a03f"
+objects = Array[ExtResource("3")]([SubResource("Text3"), SubResource("eiko5"), SubResource("su5")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("6")
+bg_duration = 0.0

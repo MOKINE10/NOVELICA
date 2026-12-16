@@ -1,0 +1,154 @@
+@tool
+extends EditorProperty
+
+const RESOURCES := "res://Resources"
+const BG := RESOURCES + "/Assets/Bg"
+const FG := RESOURCES + "/Assets/Fg"
+const IMAGES := RESOURCES + "/Assets/Image"
+
+var root_path := RESOURCES
+var resource_type := "Texture2D"
+var directory_mode := false
+var dialog: FileDialog
+var _choose: Button
+var _clear: Button
+var _error: Label
+
+static func create_for(property: String) -> EditorProperty:
+	var picker = load("res://addons/novelica_block/AssetPicker.gd").new()
+	match property:
+		"bg_image":
+			picker.root_path = BG
+		"image":
+			picker.root_path = IMAGES
+		"bg_mask", "speaker_image", "window_image":
+			pass
+		"font":
+			picker.resource_type = "Font"
+		"scene":
+			picker.resource_type = "PackedScene"
+		"asset_root_path":
+			picker.root_path = FG
+			picker.directory_mode = true
+		_:
+			picker.free()
+			return null
+	return picker
+
+static func is_within(path: String, folder: String) -> bool:
+	var clean := path.simplify_path().trim_suffix("/")
+	var root := folder.simplify_path().trim_suffix("/")
+	return clean == root or clean.begins_with(root + "/")
+
+func _ready() -> void:
+	var box := VBoxContainer.new()
+	add_child(box)
+	set_bottom_editor(box)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	_choose = Button.new()
+	_choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choose.clip_text = true
+	_choose.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_choose.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_choose.pressed.connect(_browse)
+	_choose.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
+	row.add_child(_choose)
+	add_focusable(_choose)
+	_clear = Button.new()
+	_clear.text = "×"
+	_clear.tooltip_text = "Clear"
+	_clear.visible = not directory_mode
+	_clear.pressed.connect(func(): _commit(null))
+	row.add_child(_clear)
+	_error = Label.new()
+	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error.visible = false
+	box.add_child(_error)
+	dialog = FileDialog.new()
+	dialog.access = FileDialog.ACCESS_RESOURCES
+	dialog.use_native_dialog = false
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR if directory_mode else FileDialog.FILE_MODE_OPEN_FILE
+	dialog.root_subfolder = root_path
+	dialog.current_dir = root_path
+	dialog.favorites_enabled = false
+	dialog.recent_list_enabled = false
+	dialog.deleting_enabled = false
+	dialog.folder_creation_enabled = false
+	if not directory_mode:
+		var patterns := PackedStringArray()
+		for extension in ResourceLoader.get_recognized_extensions_for_type(resource_type):
+			patterns.append("*." + extension)
+		dialog.add_filter(",".join(patterns), resource_type)
+	dialog.file_selected.connect(_select_path)
+	dialog.dir_selected.connect(_select_path)
+	add_child(dialog)
+	_update_property()
+
+func _update_property() -> void:
+	if _choose == null or get_edited_object() == null:
+		return
+	var value = get_edited_object().get(get_edited_property())
+	var path: String = value if directory_mode else (value.resource_path if value is Resource else "")
+	_choose.text = path.trim_suffix("/").get_file() if not path.is_empty() else ("Embedded Resource" if value is Resource else "Choose…")
+	_choose.tooltip_text = (path + "\n" if not path.is_empty() else "") + "Browse: " + root_path
+	_clear.disabled = value == null
+
+func _browse() -> void:
+	_error.hide()
+	var value = get_edited_object().get(get_edited_property())
+	var path: String = value if directory_mode else (value.resource_path if value is Resource else "")
+	dialog.current_dir = root_path
+	if is_within(path, root_path) and not path.contains("::"):
+		dialog.current_dir = path if directory_mode else path.get_base_dir()
+	dialog.popup_centered_ratio(0.7)
+
+func _select_path(path: String) -> bool:
+	path = path.simplify_path()
+	if not is_within(path, root_path):
+		return _reject("Choose a file inside " + root_path)
+	if directory_mode:
+		if not DirAccess.dir_exists_absolute(path):
+			return _reject("Folder not found")
+		_commit(path.trim_suffix("/") + "/")
+		return true
+	if not ResourceLoader.exists(path):
+		return _reject("Resource not found")
+	var resource = load(path)
+	if resource == null or not resource.is_class(resource_type):
+		return _reject("Choose a " + resource_type + " resource")
+	_commit(resource)
+	return true
+
+func _commit(value: Variant) -> void:
+	_error.hide()
+	emit_changed(get_edited_property(), value)
+	_update_property()
+
+func _reject(message: String) -> bool:
+	_error.text = message
+	_error.show()
+	return false
+
+func _drop_path(data: Variant) -> String:
+	if not data is Dictionary:
+		return ""
+	if data.get("type") == "files" and data.get("files", []).size() == 1:
+		return data.files[0]
+	if data.get("type") == "resource" and data.get("resource") is Resource:
+		return data.resource.resource_path
+	return ""
+
+func _can_drop_data(_position: Vector2, data: Variant) -> bool:
+	var path := _drop_path(data)
+	if not is_within(path, root_path):
+		return false
+	if directory_mode:
+		return DirAccess.dir_exists_absolute(path)
+	if not ResourceLoader.exists(path):
+		return false
+	var resource = load(path)
+	return resource != null and resource.is_class(resource_type)
+
+func _drop_data(_position: Vector2, data: Variant) -> void:
+	_select_path(_drop_path(data))

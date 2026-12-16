@@ -1,0 +1,151 @@
+@tool
+extends EditorPlugin
+
+const BlockScript = preload("res://Runtime/Godot/Block/Block.gd")
+const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
+const Timeline = preload("res://addons/novelica_block/Timeline.gd")
+const Inspector = preload("res://addons/novelica_block/BlockInspector.gd")
+const CharacterSettings = preload("res://addons/novelica_block/CharacterSettings.gd")
+const Book = preload("res://Runtime/Godot/Book/Book.gd")
+const Section = preload("res://Runtime/Godot/Book/Section.gd")
+const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
+const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
+const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
+const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
+var playback_guard: Node
+var book_panel: VBoxContainer
+var _editing_book := false
+var panel: VBoxContainer
+var section_panel: VBoxContainer
+var _editing_section := false
+var segment_panel: VBoxContainer
+var _editing_segment := false
+var character_settings: VBoxContainer
+var inspector: EditorInspectorPlugin
+
+func _enter_tree() -> void:
+	TextPaths.register()
+	playback_guard = PlaybackGuard.new()
+	playback_guard.history = get_undo_redo()
+	add_child(playback_guard)
+	scene_saved.connect(playback_guard.remember_saved)
+	inspector = Inspector.new()
+	inspector.history = get_undo_redo()
+	inspector.entry_selected.connect(_select_from_inspector)
+	add_inspector_plugin(inspector)
+	panel = Timeline.new()
+	panel.name = "NovelicaBlockTimeline"
+	panel.history = get_undo_redo()
+	panel.inspect_entry.connect(_inspect_entry)
+	add_control_to_bottom_panel(panel, "Block Timeline")
+	segment_panel = SegmentPlayback.new()
+	segment_panel.inspect_block.connect(func(block: Control): EditorInterface.inspect_object(block))
+	add_control_to_bottom_panel(segment_panel, "Segment Playback")
+	section_panel = SegmentPlayback.new()
+	section_panel.section_mode = true
+	section_panel.inspect_block.connect(func(segment: Control): EditorInterface.inspect_object(segment))
+	add_control_to_bottom_panel(section_panel, "Section Playback")
+	book_panel = SegmentPlayback.new()
+	book_panel.book_mode = true
+	book_panel.inspect_block.connect(func(section: Control): EditorInterface.inspect_object(section))
+	add_control_to_bottom_panel(book_panel,"Book Playback")
+	character_settings = CharacterSettings.new()
+	character_settings.history = get_undo_redo()
+	add_control_to_bottom_panel(character_settings, "Character Settings")
+	scene_changed.connect(_scene_changed)
+	playback_guard.call_deferred("remember_loaded", EditorInterface.get_edited_scene_root())
+
+func _handles(object: Object) -> bool:
+	return object is BlockScript or object is Entry or object is Segment or object is Section or object is Book
+
+func _edit(object: Object) -> void:
+	_editing_book = object is Book
+	_editing_section = object is Section
+	_editing_segment = object is Segment
+	if object is Book:
+		book_panel.bind_segment(object)
+	elif object is Section:
+		if object.get_parent() is Book:
+			object.get_parent().preview_section(object.get_parent().get_sections().find(object))
+		section_panel.bind_segment(object)
+	elif object is Segment:
+		if object.get_parent() is Section:
+			object.get_parent().preview_segment(object.get_parent().get_segments().find(object))
+		segment_panel.bind_segment(object)
+	elif object is BlockScript:
+		if object.get_parent() is Segment:
+			var segment = object.get_parent()
+			segment_panel.bind_segment(segment)
+			if segment.get_current_block() != object or segment.playing or not object.is_processing():
+				segment.preview_block(segment.get_blocks().find(object))
+		if panel.block != object:
+			panel.bind_block(object)
+	elif object is Entry and is_instance_valid(panel.block):
+		var index: int = panel.block.objects.find(object)
+		if index >= 0:
+			panel.selected = index
+			panel._refresh()
+
+func _make_visible(visible: bool) -> void:
+	if visible:
+		make_bottom_panel_item_visible(book_panel if _editing_book else (section_panel if _editing_section else (segment_panel if _editing_segment else panel)))
+
+func _inspect_entry(entry: Resource) -> void:
+	if is_instance_valid(panel.block):
+		var block = panel.block
+		EditorInterface.inspect_object(block)
+		inspector.call_deferred("focus_entry", block, entry)
+	else:
+		EditorInterface.inspect_object(entry)
+
+func _select_from_inspector(entry: Resource) -> void:
+	var block = EditorInterface.get_inspector().get_edited_object()
+	if block is BlockScript:
+		if panel.block != block:
+			panel.bind_block(block)
+		panel.selected = block.objects.find(entry)
+		panel._refresh()
+
+func _scene_changed(_root: Node) -> void:
+	if is_instance_valid(playback_guard): playback_guard.remember_loaded(_root)
+	if is_instance_valid(panel):
+		panel.bind_block(null)
+	if is_instance_valid(segment_panel):
+		segment_panel.bind_segment(null)
+
+	if is_instance_valid(section_panel):
+		section_panel.bind_segment(null)
+
+	if is_instance_valid(book_panel): book_panel.bind_segment(null)
+
+func _exit_tree() -> void:
+	if is_instance_valid(playback_guard): playback_guard.free()
+	if inspector != null:
+		remove_inspector_plugin(inspector)
+		inspector = null
+	if is_instance_valid(panel):
+		remove_control_from_bottom_panel(panel)
+		panel.queue_free()
+	if is_instance_valid(character_settings):
+		remove_control_from_bottom_panel(character_settings)
+		character_settings.queue_free()
+	if is_instance_valid(segment_panel):
+		remove_control_from_bottom_panel(segment_panel)
+		segment_panel.queue_free()
+
+	if is_instance_valid(section_panel):
+		remove_control_from_bottom_panel(section_panel)
+		section_panel.queue_free()
+
+	if is_instance_valid(book_panel):
+		remove_control_from_bottom_panel(book_panel)
+		book_panel.queue_free()
+
+func _save_external_data() -> void:
+	if is_instance_valid(character_settings):
+		character_settings.save_database(true)
+
+func _build() -> bool:
+	var root := EditorInterface.get_edited_scene_root()
+	if root == null or not (root is Book or root is Section or root is Segment or root is BlockScript): return true
+	return playback_guard.request_play(root, EditorInterface.play_current_scene)

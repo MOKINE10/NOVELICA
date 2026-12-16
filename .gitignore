@@ -1,0 +1,22 @@
+# Godot 4 caches, local credentials and generated builds
+/.godot/
+/android/
+/.mono/
+/.baseline/
+/export_credentials.cfg
+/build/
+
+# OS and editor metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Local archive of retired files and fixed comparison package.
+/.local-archive/
+/docs/HelloSu/HelloSu-20261216.zip
+
+# Local editor path
+/.vscode/

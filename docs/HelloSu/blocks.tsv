@@ -1,0 +1,109 @@
+section	segment	segment_id	block	block_id	start_ms	duration_ms	wait_ms	speaker	text	characters
+HelloSu	1	af0930a7fb64708b	1	87d9b9f043e8e32c	0	0	0			
+HelloSu	1	af0930a7fb64708b	2	5ef5d5d418b973bc	0	4000	2000		――ある朝の出来事	
+HelloSu	1	af0930a7fb64708b	3	94727d1b97fe102f	4000	1000	0		――ある朝の出来事	
+HelloSu	2	4c1eae8bd378f105	1	b66f0a6c626fd214	5000	5000	0			su/su_defo
+HelloSu	2	4c1eae8bd378f105	2	8510acd5e76024fa	10000	2000	1000			su/su_defo
+HelloSu	2	4c1eae8bd378f105	3	3ebd111ae677c6a0	12000	1200	1000		こちらがスウだ	su/su_defo
+HelloSu	3	a0c13daf8815a871	1	eff5fa7b7804fd0f	13200	2200	2000		毎朝なにかをノートに書いている	su/su_defo
+HelloSu	4	7809a9a520e0ffc9	1	42ab6486ca036a40	15400	1500	0	スウ	あ、おはよ	su/su_smile
+HelloSu	4	7809a9a520e0ffc9	2	1a152947bc23b527	16900	1500	0	シキネ	おはよう	su/su_smile_o
+HelloSu	5	1dec328439dba8bd	1	b97ac538ca63ed0c	18400	1500	0	スウ	……	su/su_fushime
+HelloSu	5	1dec328439dba8bd	2	d15e4fca6fe8beae	19900	1000	0	スウ	……	su/su_fushime
+HelloSu	6	840431c8e85d588e	1	1e94fc2857d2fddb	20900	1500	1500		挨拶はしてくれたけど、またノートに向き直ってしまった	
+HelloSu	6	840431c8e85d588e	2	d1a26ddf15fe13aa	22400	1500	1500		何をしているんだろう……？	
+HelloSu	7	c25b91582f8850cc	1	e9738761de6d5136	23900	1500	0	シキネ	ねえ、何を書いてるの？	
+HelloSu	7	c25b91582f8850cc	2	a8c6d277dc71a63d	25400	1500	0	スウ	数学だよ	
+HelloSu	8	17ba553a475dc50d	1	7a95eee9d1b79492	26900	1500	1500		うーん、淡白でよくわからない	
+HelloSu	8	17ba553a475dc50d	2	0f269d398f057ade	28400	1500	1500		誰かに聞いてみようかな？	
+HelloSu	9	9ee8029c7b0fcb09	1	c24ef7bf453dab8d	29900	1800	300	シキネ	彩里さん、おはよう	shio/shio_defo
+HelloSu	9	9ee8029c7b0fcb09	2	3890d15b927f97cf	31700	1400	0	シオ	おはよー	shio/shio_smile
+HelloSu	9	9ee8029c7b0fcb09	3	683df59598737314	33100	3200	1700	シキネ	スウっていつも何の勉強してるのかな？ あんなに頭良いのに	shio/shio_defo
+HelloSu	10	1b1a42e169d4d181	1	d196084782f67894	36300	1300	0	シオ	まあ、うーん……	shio/shio_kyoton
+HelloSu	10	1b1a42e169d4d181	2	33aa1c24da091f12	37600	2200	700	シオ	勉強というか、趣味なんじゃないかな？	shio/shio_kyoton
+HelloSu	10	1b1a42e169d4d181	3	a22156349ab7f757	39800	1500	0	シキネ	どういうこと？	shio/shio_kyoton
+HelloSu	10	1b1a42e169d4d181	4	44780c530eb958e2	41300	2100	600	シオ	シキネくんも漫画とか読むでしょ？	shio/shio_Nsmile_o
+HelloSu	10	1b1a42e169d4d181	5	4acfa512c9942e11	43400	1300	0	シキネ	うん！ 大好き！	shio/shio_Nsmile_o
+HelloSu	11	f74c3abfa1b31644	1	e8426dedfc2214fc	44700	3700	2200	シオ	なんか読んでる巻があるときとか、\n時間ができたら読みたくなるでしょ？	shio/shio_smile
+HelloSu	11	f74c3abfa1b31644	2	c1670d3f6ff6a461	48400	3500	2000	シキネ	あるね、キリが良くなるまであとちょっとって、読み進めたくなるね	shio/shio_defo
+HelloSu	12	ac8e8313e07e0b57	1	b0ef7baf6ccbd6af	51900	1200	0	シオ	その感じ	shio/shio_smile
+HelloSu	12	ac8e8313e07e0b57	2	2df95e172b158a6a	53100	4400	2900	シオ	スウちゃんはきっと何か難しい数学の問題を見かけたら\nそれを夢中で解いてるんだと思うよ	shio/shio_defo
+HelloSu	12	ac8e8313e07e0b57	3	0406d8415151c4cc	57500	800	0	シキネ	へえ〜	shio/shio_defo
+HelloSu	12	ac8e8313e07e0b57	4	c48ea3b3f1c9265c	58300	1400	0	シキネ	なにそれ、こわい	shio/shio_defo
+HelloSu	13	fc5504d6954ffa4d	1	b7a8bae891f9d0da	59700	2100	600	シオ	ああいう子が将来大成するんだよ	shio/shio_Nsmile_o
+HelloSu	13	fc5504d6954ffa4d	2	b1dedef500bfec14	61800	2500	1000	シキネ	きっとそうなんだろうなという気がするよ	shio/shio_Nsmile_o
+HelloSu	13	fc5504d6954ffa4d	3	3bba601d52539744	64300	1900	400	シオ	だから邪魔しないであげてね	shio/shio_Nsmile
+HelloSu	13	fc5504d6954ffa4d	4	854ce848b74f1f62	66200	400	0	シオ	だから邪魔しないであげてね	shio/shio_Nsmile
+HelloSu	14	f9c2ad05e92f7058	1	2a92f82c6fb2bcf2	66600	850	400		ふむ	
+HelloSu	14	f9c2ad05e92f7058	2	4e73545fc7c27b47	67450	2200	2200		何やらすごいことをやっていることはわかったぞ	
+HelloSu	14	f9c2ad05e92f7058	3	5e5f0ce2f69e1f31	69650	2600	2600		でもそう聞くとなんか邪魔したくなってくるな？	
+HelloSu	15	9ab2e3eaa19a24c2	1	31d52eb30cee2735	72250	900	700		いや……	
+HelloSu	15	9ab2e3eaa19a24c2	2	3ccdc71540290953	73150	2800	2800		よく考えたら漫画に夢中になってるのと同じってことだろ？	
+HelloSu	15	9ab2e3eaa19a24c2	3	65fe6af758e63343	75950	4200	4200		対象が数学だからって尊重しなきゃいけない\nっていうのはおかしいのではないかな？	
+HelloSu	16	fb55a853d6c915cb	1	a4c06cc00592347c	80150	2200	2200		ぼかあ、許せないんだ、そういうの	
+HelloSu	16	fb55a853d6c915cb	2	7a82a910d1c90321	82350	1800	1800		よし、邪魔してやろ	
+HelloSu	17	3e9cf935ae069656	1	72f86ed682d6b63c	84150	1900	400	スウ	……	su/su_defo
+HelloSu	17	3e9cf935ae069656	2	c85c1bbed291a28b	86050	1900	1900		真剣な眼差しだ、かっこいい	su/su_defo
+HelloSu	17	3e9cf935ae069656	3	b84ee1afd228a5ed	87950	2650	2400		頬を指でトントンと叩いて考え事をしている	su/su_fushime
+HelloSu	18	396fd72393305d69	1	02fcf808fa959c30	90600	2600	2600		高度な数式を頭の中で組み立てているのだろう	su/su_fushime
+HelloSu	18	396fd72393305d69	2	04e964778ac73639	93200	2450	2200		邪魔するのにぴったりな状況である	su/su_fushime
+HelloSu	18	396fd72393305d69	3	f7433adcdafde25a	95650	1500	0	シキネ	やあ、スウ	su/su_fushime
+HelloSu	18	396fd72393305d69	4	a863167ca9b5a69f	97150	1600	100	スウ	どうしたー？	su/su_fushime2
+HelloSu	19	6ab2d7847dbf6534	1	4a143906bc332fb3	98750	1600	1400		はは、見てみなよ	su/su_fushime2
+HelloSu	19	6ab2d7847dbf6534	2	d2a7a9b041fd0aa3	100350	3250	3000		スウは俺に向き合うことなく、片手間で俺の相手をしているんだ	su/su_fushime
+HelloSu	19	6ab2d7847dbf6534	3	0cbb9f6362375fac	103600	2400	2400		その程度の人間だって思われているんだ	su/su_fushime
+HelloSu	20	d1fc6ee08f03c28d	1	b36b4e5050ef7e4a	106000	2000	500	シキネ	過去問解いたら結果が悪くてさ	su/su_fushime
+HelloSu	20	d1fc6ee08f03c28d	2	92b7e49cc2feb2bf	108000	1400	0	スウ	そっかー、何点？	su/su_fushime
+HelloSu	20	d1fc6ee08f03c28d	3	18a3668edf1c746b	109400	2600	1100	シキネ	いや、問題やっただけだから何点とかないけど	su/su_fushime
+HelloSu	20	d1fc6ee08f03c28d	4	0c63d9be945b6594	112000	1500	0	スウ	そっかー、ドンマイ	su/su_fushime2
+HelloSu	21	b10bb968d440a480	1	ed502c9d196cf739	113500	1800	300	シキネ	午後から雨が降るんだって	su/su_fushime2
+HelloSu	21	b10bb968d440a480	2	7eaa85f8231a0277	115300	1200	0	スウ	そうなんだー	su/su_fushime2
+HelloSu	21	b10bb968d440a480	3	50e98e3848325f1f	116500	2000	500	シキネ	今年のクリスマスって日曜なんだって	su/su_fushime
+HelloSu	21	b10bb968d440a480	4	e7635affca0eb565	118500	1200	0	スウ	知ってるー	su/su_fushime
+HelloSu	22	14cb1a1fbd1de38e	1	f69b68bd507a8237	119700	2200	700	シキネ	ネギトロの語源はねぎ取るかららしいよ	su/su_fushime
+HelloSu	22	14cb1a1fbd1de38e	2	96dd6d8693bd9897	121900	1600	100	スウ	それデマらしいよー	su/su_fushime
+HelloSu	22	14cb1a1fbd1de38e	3	9fd0404d099144db	123500	1100	0	シキネ	……	su/su_fushime
+HelloSu	22	14cb1a1fbd1de38e	4	39a6b022eff0fdff	124600	1400	0	スウ	……	su/su_fushime
+HelloSu	23	b1831ce4177b3106	1	c4ee7c5281082df5	126000	1600	100	シキネ	かわいいなあ	su/su_fushime
+HelloSu	23	b1831ce4177b3106	2	05a10c50b01b86f7	127600	1200	0	スウ	……	su/su_fushime
+HelloSu	23	b1831ce4177b3106	3	114e678e86a160a4	128800	1800	300	シキネ	かわいい、本当に	su/su_fushime
+HelloSu	23	b1831ce4177b3106	4	87c9fe944f2b8bd6	130600	1600	100	スウ	……	su/su_fushime
+HelloSu	24	47ad05f458efd6c8	1	2e9796ff4a6e0bf6	132200	2200	700	スウ	……え、何……？	su/su_jito
+HelloSu	24	47ad05f458efd6c8	2	45a60644104a3acc	134400	1800	300	シキネ	かわいいよ スウ	su/su_jito
+HelloSu	24	47ad05f458efd6c8	3	c821a7bdc140c020	136200	2400	900	スウ	あの……何を言ってるの、マジで	su/su_tired
+HelloSu	25	a1a0ec1aca3a645f	1	a0fc62ee07fb4c78	138600	1900	400	シキネ	かわいいよ（小声）	su/su_uun
+HelloSu	25	a1a0ec1aca3a645f	2	80883742554a824b	140500	2300	800	スウ	やめろ――！！ 何なんだ！！	su/su_moo1
+HelloSu	25	a1a0ec1aca3a645f	3	3ca0f84e58912072	142800	1900	900		このとき内心、俺はこう思っていた	su/su_konwaku
+HelloSu	25	a1a0ec1aca3a645f	4	76a4bf22a09f4103	144700	1600	1300		計画通り	
+HelloSu	26	daa65e7f6c93eedf	1	b301aa38efcbc2db	146300	2100	1100		もう全く集中できなくなっているじゃないか	su/su_awate
+HelloSu	26	daa65e7f6c93eedf	2	6513e6380f0ceff8	148400	2150	1900		からかい甲斐のあるやつめ	su/su_uun
+HelloSu	26	daa65e7f6c93eedf	3	61822fb797d13784	150550	2000	500	シキネ	かわいいんだよなあ、いつも	su/su_uun
+HelloSu	26	daa65e7f6c93eedf	4	41cfc18eef69b96f	152550	1400	0	スウ	うぐ……	su/su_uun
+HelloSu	27	6f6fe8bdaf8e563e	1	c6fa6e1e42b8878b	153950	2050	1700		よし、そろそろオチをつけるか	
+HelloSu	27	6f6fe8bdaf8e563e	2	879699efe7499c3c	156000	3400	3400		川っていいよね、川、いいよね、ということでしたーっていうね……	
+HelloSu	28	2f842daca519a70f	1	292fdec7f4905a91	159400	1600	100	シキネ	本当にかわいい	su/su_jito
+HelloSu	28	2f842daca519a70f	2	f32ca47a5ebc50ca	161000	1600	100	スウ	％＆＠＄＊※〜ッ！！	su/su_uun
+HelloSu	28	2f842daca519a70f	3	c88c4256e9f65b68	162600	1600	100	シキネ	川が……	su/su_jito
+HelloSu	28	2f842daca519a70f	4	8cfffe86a18f2686	164200	1800	300	エーコ	……	su/su_tired,eiko/eiko_yabai2
+HelloSu	29	d94bd10037516003	1	09a4026b8f42a919	166000	1100	0	シキネ	あっ……	su/su_tired,eiko/eiko_yabai2
+HelloSu	29	d94bd10037516003	2	5cb8a3564c569bc9	167100	1600	100	エーコ	……	su/su_tired,eiko/eiko_yabai1
+HelloSu	29	d94bd10037516003	3	6d273d5e2240047e	168700	1500	0	シキネ	あっ…………	su/su_tired,eiko/eiko_yabai1
+HelloSu	29	d94bd10037516003	4	22085385d0f43630	170200	2200	700	エーコ	……そんなに進んでたんだ、君ら	su/su_tired,eiko/eiko_yabai1
+HelloSu	29	d94bd10037516003	5	41c11dd8bdaffd10	172400	400	0	エーコ	……そんなに進んでたんだ、君ら	su/su_tired,eiko/eiko_yabai1
+HelloSu	30	3d144dcc7fbe2420	1	2343834dfdf8f5a9	172800	1050	600		……………	
+HelloSu	30	3d144dcc7fbe2420	2	f184da14dcee9376	173850	800	800		……………\n…………	
+HelloSu	30	3d144dcc7fbe2420	3	ea19d6c8707727ac	174650	1100	1100		……………\n…………\n……	
+HelloSu	30	3d144dcc7fbe2420	4	e8fc956d8dfd31e6	175750	2500	2100		そのあと、丁寧にオチを説明した。	
+HelloSu	31	6b207e6af3282c00	1	b42b5905e6e84290	178250	7000	0	スウ	おまえ――――――！！！！	su/su_moo2
+HelloSu	31	6b207e6af3282c00	2	a7b9a3e716652897	185250	3300	2300		それはそうなんだけど、大変な抗議を受けました	
+HelloSu	32	b438b911f16aa1a1	1	ddf4529966c7f0d1	188550	1700	200	エーコ	まあ、でもわかるよ	eiko/eiko_Nsmile_o
+HelloSu	32	b438b911f16aa1a1	2	60c381231421645f	190250	2000	500	エーコ	スウってかわいいもんね	eiko/eiko_Nsmile
+HelloSu	32	b438b911f16aa1a1	3	9e0a727368f13f65	192250	1600	100	コッコ	わかるわあ	eiko/eiko_Nsmile,kokko/kokko_niya
+HelloSu	32	b438b911f16aa1a1	4	f289266b024b6d1a	193850	2400	900	シオ	本当に、ああ、本当にそうなんだよね	eiko/eiko_Nsmile,kokko/kokko_niya,shio/shio_yabai1
+HelloSu	32	b438b911f16aa1a1	5	1b12fd0a232751c9	196250	1000	0	シオ	本当に、ああ、本当にそうなんだよね	eiko/eiko_Nsmile,kokko/kokko_niya,shio/shio_yabai1
+HelloSu	33	b420aedb044e4ee7	1	308819b577653691	197250	1500	0	シキネ	みんな……	
+HelloSu	33	b420aedb044e4ee7	2	36727e7e8a58a791	198750	2300	800	シキネ	やっぱりそうだよね！ チカちゃん	
+HelloSu	33	b420aedb044e4ee7	3	0cf65cb4a3a97290	201050	2000	500	チカ	……	chika/chika_yokome
+HelloSu	33	b420aedb044e4ee7	4	4bb2d2b15c743ac6	203050	1500	0	チカ	……キショ	chika/chika_ira2
+HelloSu	33	b420aedb044e4ee7	5	996bdc59a111ff87	204550	400	0	チカ	……キショ	chika/chika_ira2
+HelloSu	34	90cd741aa3153f38	1	b001f2a767bcf677	204950	3050	2100		終劇	

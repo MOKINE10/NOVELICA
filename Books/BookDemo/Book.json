@@ -1,0 +1,369 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"auto_advance": true,
+		"autoplay": true,
+		"book_id": "342a1ead7dd516d4",
+		"clip_contents": true,
+		"first_section_id": "8942e69c9cc7e81e",
+		"grow_horizontal": 1,
+		"grow_vertical": 1,
+		"layout_mode": 3,
+		"memo": "",
+		"mouse_filter": 0,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "プリン争奪戦"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "LastPudding",
+			"properties": {
+				"anchor_bottom": 0.0,
+				"anchor_left": 0.0,
+				"anchor_right": 0.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 0,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "bab7b53eaaff3c9b",
+				"title": "最後の一個"
+			},
+			"scenario": "Scenario/LastPudding.txt",
+			"segments": {
+				"4989b0924d876bc1": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "4989b0924d876bc1"
+				},
+				"b21245bc9e126f1a": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b21245bc9e126f1a"
+				}
+			}
+		},
+		{
+			"name": "Bell",
+			"properties": {
+				"anchor_bottom": 0.0,
+				"anchor_left": 0.0,
+				"anchor_right": 0.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 0,
+				"next_section_id": "5d97a7889aa69364",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "8942e69c9cc7e81e",
+				"title": "チャイムが鳴った"
+			},
+			"scenario": "Scenario/Bell.txt",
+			"segments": {
+				"589b34f7d476a05c": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "589b34f7d476a05c"
+				},
+				"a72a3505f374079b": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "a72a3505f374079b"
+				}
+			}
+		},
+		{
+			"name": "Sprint",
+			"properties": {
+				"anchor_bottom": 0.0,
+				"anchor_left": 0.0,
+				"anchor_right": 0.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 0,
+				"next_section_id": "bab7b53eaaff3c9b",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "5d97a7889aa69364",
+				"title": "廊下を駆ける"
+			},
+			"scenario": "Scenario/Sprint.txt",
+			"segments": {
+				"235916ae3fa1a626": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "235916ae3fa1a626"
+				},
+				"be9be35e25827469": {
+					"anchor_bottom": 0.0,
+					"anchor_left": 0.0,
+					"anchor_right": 0.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 0,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "be9be35e25827469"
+				}
+			}
+		}
+	]
+}

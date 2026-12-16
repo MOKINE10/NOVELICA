@@ -1,0 +1,1112 @@
+{
+	"$type": "DataResource",
+	"properties": {
+		"asset_root_path": "res://Resources/Assets/Fg/",
+		"characters": [
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac1",
+								"material": "res://Resources/Assets/Fg/chika/ac/chika_ac1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac2",
+								"material": "res://Resources/Assets/Fg/chika/ac/chika_ac2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac3",
+								"material": "res://Resources/Assets/Fg/chika/ac/chika_ac3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/chika",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika",
+								"material": "res://Resources/Assets/Fg/chika/base/chika.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "chika",
+					"character_id": "chika",
+					"character_name": "chika",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_defo",
+								"material": "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_fushime",
+								"material": "res://Resources/Assets/Fg/chika/ex/chika_fushime.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ira1",
+								"material": "res://Resources/Assets/Fg/chika/ex/chika_ira1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ira2",
+								"material": "res://Resources/Assets/Fg/chika/ex/chika_ira2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_yokome",
+								"material": "res://Resources/Assets/Fg/chika/ex/chika_yokome.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "chika_defo",
+					"obj_pos_y": 233.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac1",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac2",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac3",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac4",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac4.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac5",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac5.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac6",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac6.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac7",
+								"material": "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac7.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/chiriko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko",
+								"material": "res://Resources/Assets/Fg/chiriko/base/chiriko.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "chiriko",
+					"character_id": "chiriko",
+					"character_name": "chiriko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_defo",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_defo_c",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo_c.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e1",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_e1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e2",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_e2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e3",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_e3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_hawawa",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_hawawa.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_kyoton",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_kyoton.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_Nsmile_c",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_c.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_Nsmile_o",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_o.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_sad",
+								"material": "res://Resources/Assets/Fg/chiriko/ex/chiriko_sad.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac1",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac2",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac3",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac4",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac4.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac5",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac5.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac6",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac6.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac7",
+								"material": "res://Resources/Assets/Fg/eiko/ac/eiko_ac7.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/eiko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko",
+								"material": "res://Resources/Assets/Fg/eiko/base/eiko.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "eiko",
+					"character_id": "eiko",
+					"character_name": "eiko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_defo",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_kyaha1",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_kyaha2",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_magao",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_magao.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_Nsmile",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_Nsmile_o",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile_o.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_sad",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_sad.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_smile",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_smile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai1",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_yabai1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai2",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_yabai2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai3",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_yabai3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai4",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_yabai4.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yeah",
+								"material": "res://Resources/Assets/Fg/eiko/ex/eiko_yeah.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/kokko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko",
+								"material": "res://Resources/Assets/Fg/kokko/base/kokko.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "kokko",
+					"character_id": "kokko",
+					"character_name": "kokko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_defo",
+								"material": "res://Resources/Assets/Fg/kokko/ex/kokko_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_fushime1",
+								"material": "res://Resources/Assets/Fg/kokko/ex/kokko_fushime1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_fushime2",
+								"material": "res://Resources/Assets/Fg/kokko/ex/kokko_fushime2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_niya",
+								"material": "res://Resources/Assets/Fg/kokko/ex/kokko_niya.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/shikine",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shikine",
+								"material": "res://Resources/Assets/Fg/shikine/base/shikine.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "shikine",
+					"character_id": "shikine",
+					"character_name": "shikine",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shikine_defo",
+								"material": "res://Resources/Assets/Fg/shikine/ex/shikine_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac1",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac2",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac3",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac4",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac4.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac5",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac5.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac6",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac6.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac7",
+								"material": "res://Resources/Assets/Fg/shio/ac/shio_ac7.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/shio",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio",
+								"material": "res://Resources/Assets/Fg/shio/base/shio.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "shio",
+					"character_id": "shio",
+					"character_name": "shio",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_defo",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_konwaku",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_konwaku.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_kyoton",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_kyoton.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_Nsmile",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_Nsmile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_Nsmile_o",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_Nsmile_o.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_smile",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_smile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_yabai1",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_yabai1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_yabai2",
+								"material": "res://Resources/Assets/Fg/shio/ex/shio_yabai2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/shiraishi",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shiraishi",
+								"material": "res://Resources/Assets/Fg/shiraishi/base/shiraishi.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "shiraishi",
+					"character_id": "shiraishi",
+					"character_name": "shiraishi",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shiraishi_defo",
+								"material": "res://Resources/Assets/Fg/shiraishi/ex/shiraishi_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac1",
+								"material": "res://Resources/Assets/Fg/su/ac/su_ac1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac2",
+								"material": "res://Resources/Assets/Fg/su/ac/su_ac2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac3",
+								"material": "res://Resources/Assets/Fg/su/ac/su_ac3.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/su",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su",
+								"material": "res://Resources/Assets/Fg/su/base/su.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "su",
+					"character_id": "su",
+					"character_name": "su",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_akire",
+								"material": "res://Resources/Assets/Fg/su/ex/su_akire.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_awate",
+								"material": "res://Resources/Assets/Fg/su/ex/su_awate.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_defo",
+								"material": "res://Resources/Assets/Fg/su/ex/su_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ehhen",
+								"material": "res://Resources/Assets/Fg/su/ex/su_ehhen.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_fushime2",
+								"material": "res://Resources/Assets/Fg/su/ex/su_fushime2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_fushime",
+								"material": "res://Resources/Assets/Fg/su/ex/su_fushime.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ha",
+								"material": "res://Resources/Assets/Fg/su/ex/su_ha.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_iyashi",
+								"material": "res://Resources/Assets/Fg/su/ex/su_iyashi.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_jito",
+								"material": "res://Resources/Assets/Fg/su/ex/su_jito.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_keno",
+								"material": "res://Resources/Assets/Fg/su/ex/su_keno.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_konwaku",
+								"material": "res://Resources/Assets/Fg/su/ex/su_konwaku.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_kyogaku",
+								"material": "res://Resources/Assets/Fg/su/ex/su_kyogaku.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_kyoton",
+								"material": "res://Resources/Assets/Fg/su/ex/su_kyoton.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_moo1",
+								"material": "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_moo2",
+								"material": "res://Resources/Assets/Fg/su/ex/su_moo2.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_Nsmile",
+								"material": "res://Resources/Assets/Fg/su/ex/su_Nsmile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_Nsmile_o",
+								"material": "res://Resources/Assets/Fg/su/ex/su_Nsmile_o.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_smile",
+								"material": "res://Resources/Assets/Fg/su/ex/su_smile.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_smile_o",
+								"material": "res://Resources/Assets/Fg/su/ex/su_smile_o.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_tired",
+								"material": "res://Resources/Assets/Fg/su/ex/su_tired.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_uun",
+								"material": "res://Resources/Assets/Fg/su/ex/su_uun.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_yabai",
+								"material": "res://Resources/Assets/Fg/su/ex/su_yabai.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_zetsubo",
+								"material": "res://Resources/Assets/Fg/su/ex/su_zetsubo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "res://Resources/Assets/Fg/syunji",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "syunji",
+								"material": "res://Resources/Assets/Fg/syunji/base/syunji.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"base_name": "syunji",
+					"character_id": "syunji",
+					"character_name": "syunji",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "syunji_defo",
+								"material": "res://Resources/Assets/Fg/syunji/ex/syunji_defo.png"
+							},
+							"script": "res://Character/CharacterMaterial.gd"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "res://Character/CharacterProfile.gd"
+			}
+		]
+	},
+	"script": "res://Character/CharacterDatabase.gd"
+}

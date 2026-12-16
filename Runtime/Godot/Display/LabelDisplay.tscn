@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Display/LabelDisplay.gd" id="1_script"]
+
+[node name="LabelDisplay" type="Label"]
+mouse_filter = 2
+text = "Label"
+script = ExtResource("1_script")

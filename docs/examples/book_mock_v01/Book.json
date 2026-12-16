@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.4-mock",
+  "book_id": "mock_book",
+  "title": "NOVELICA 認識確認用モック",
+  "reference_resolution": [
+    1920,
+    1080
+  ],
+  "sections": [
+    {
+      "section_id": "sec001",
+      "title": "出会い",
+      "scenario": "Scenario/Section01.txt"
+    }
+  ],
+  "direction_files": [
+    "Direction/Blocks.json"
+  ],
+  "databases": {
+    "characters": "Database/Characters.json",
+    "windows": "Database/Windows.json"
+  },
+  "assets": {
+    "genkan": "res://Resources/Assets/Bg/genkan.png",
+    "classroom1": "res://Resources/Assets/Bg/classroom1.png"
+  }
+}

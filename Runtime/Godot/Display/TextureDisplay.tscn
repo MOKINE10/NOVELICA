@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Display/TextureDisplay.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/BasicImages/clear.png" id="2_texture"]
+
+[node name="TextureDisplay" type="TextureRect"]
+mouse_filter = 2
+texture = ExtResource("2_texture")
+script = ExtResource("1_script")

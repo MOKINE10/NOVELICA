@@ -1,0 +1,55 @@
+{
+	"Main": {
+		"flip_h": false,
+		"flip_v": false,
+		"font": {
+			"$type": "Asset",
+			"path": "res://Resources/mplus-1c-regular.ttf"
+		},
+		"font_color": {
+			"$type": "Color",
+			"value": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			]
+		},
+		"font_size": 38,
+		"horizontal_alignment": 0,
+		"layer": 20,
+		"obj_pos_x": 0.0,
+		"obj_pos_y": 0.0,
+		"obj_rotation": 0.0,
+		"obj_scale": 1.0,
+		"speaker_align_to_text": false,
+		"speaker_image": null,
+		"speaker_offset_x": 0.0,
+		"speaker_text_visible": true,
+		"window_color": {
+			"$type": "Color",
+			"value": [
+				0.0399999991059303,
+				0.0599999986588955,
+				0.100000001490116,
+				0.899999976158142
+			]
+		},
+		"window_image": null,
+		"window_position": {
+			"$type": "Vector2",
+			"value": [
+				240.0,
+				780.0
+			]
+		},
+		"window_rect_visible": true,
+		"window_size": {
+			"$type": "Vector2",
+			"value": [
+				1440.0,
+				260.0
+			]
+		}
+	}
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": "0.4-mock",
+  "blocks": {
+    "f83a0d9c4271b6e2": {
+      "inspector_order": [
+        "Su",
+        "Eiko",
+        "Main"
+      ],
+      "detail_overrides": {
+        "objects": {
+          "Main": {
+            "horizontal_alignment": "Center",
+            "speaker_offset_x": 8
+          },
+          "Su": {
+            "editor_visible": false
+          }
+        }
+      },
+      "txt_mirror": {
+        "bg": {
+          "bg_image": "genkan",
+          "bg_duration": 0.8
+        },
+        "objects": {
+          "Main": {
+            "kind": "main_text",
+            "window_fade_enabled": true,
+            "window_fade_in": true,
+            "window_fade_duration": 0.3,
+            "fade_enabled": true,
+            "fade_in": true,
+            "fade_duration": 0.4
+          },
+          "Eiko": {
+            "kind": "character",
+            "character_id": "eiko",
+            "size_preset": "default",
+            "position_preset": "left",
+            "expression_name": "笑顔",
+            "layer": 1,
+            "fade_enabled": true,
+            "fade_in": true,
+            "fade_duration": 0.5
+          },
+          "Su": {
+            "kind": "character",
+            "character_id": "su",
+            "size_preset": "L",
+            "position_preset": "right",
+            "expression_name": "通常",
+            "layer": 2,
+            "offset": 0.2,
+            "slide_enabled": true,
+            "slide_duration": 0.6,
+            "slide_from_x": 500
+          }
+        }
+      }
+    },
+    "2de719c5a8b4306f": {
+      "inspector_order": [
+        "Main",
+        "Aside",
+        "Eiko",
+        "Su"
+      ],
+      "detail_overrides": {
+        "objects": {
+          "Aside": {
+            "speaker_text_visible": false
+          }
+        }
+      },
+      "txt_mirror": {
+        "bg": {
+          "bg_image": "genkan"
+        },
+        "objects": {
+          "Main": {
+            "kind": "main_text"
+          },
+          "Aside": {
+            "kind": "main_text",
+            "offset": 0.5,
+            "fade_enabled": true,
+            "fade_in": true,
+            "fade_duration": 0.2
+          },
+          "Eiko": {
+            "kind": "character",
+            "character_id": "eiko",
+            "size_preset": "default",
+            "position_preset": "left",
+            "expression_name": "通常",
+            "layer": 1
+          },
+          "Su": {
+            "kind": "character",
+            "character_id": "su",
+            "size_preset": "L",
+            "position_preset": "right",
+            "expression_name": "笑顔",
+            "layer": 2,
+            "quake_enabled": true,
+            "q_duration_x": 0.6,
+            "q_duration_y": 0.4,
+            "q_gain_x": 10,
+            "q_gain_y": 5,
+            "q_frequency_x": 2,
+            "q_frequency_y": 3,
+            "q_decay_enabled": false
+          }
+        }
+      }
+    }
+  }
+}

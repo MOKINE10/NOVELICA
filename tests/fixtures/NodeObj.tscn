@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bosohikj5l4i3" path="res://Runtime/Godot/Obj/NodeObjFg.tscn" id="5_6a6wx"]
+[ext_resource type="PackedScene" path="res://Runtime/Godot/Obj/NodeObj.tscn" id="5_iy58a"]
+[ext_resource type="Shader" path="res://Runtime/Godot/Obj/NodeObjOutput.gdshader" id="5_sky72"]
+[ext_resource type="Texture2D" uid="uid://x0ivmlg1b8x0" path="res://Resources/Assets/Fg/su/base/su.png" id="6_sky72"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ytqx"]
+shader = ExtResource("5_sky72")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_pxugv"]
+viewport_path = NodePath("Bg/NodeObj/VP")
+
+[node name="Page" type="Control" unique_id=1538566588]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="Control" parent="." unique_id=1143741619]
+clip_children = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="NodeObj" parent="Bg" unique_id=1965291365 instance=ExtResource("5_iy58a")]
+layout_mode = 1
+obj_pos_x = 99.0
+obj_pos_y = 229.0
+obj_scale = 0.75
+obj_rotation = 8.0
+obj_type = "character"
+fade_type = 3
+slide_type = 3
+slide_from_x = 66.0
+slide_from_y = -304.0
+slide_from_scale = 3.62
+slide_from_rotation = -180.0
+q_duration_x = 0.9
+q_duration_y = 3.5
+q_gain_x = 764.0
+q_gain_y = 44.5
+q_frequency_x = 12.0
+q_frequency_y = 13.9
+q_jitter = true
+
+[node name="Output" parent="Bg/NodeObj" index="0"]
+material = SubResource("ShaderMaterial_0ytqx")
+offset_left = -593.792
+offset_top = -557.192
+offset_right = 3502.204
+offset_bottom = 3538.8076
+rotation = 0.13962634
+scale = Vector2(0.75, 0.75)
+pivot_offset = Vector2(2048, 2048)
+texture = SubResource("ViewportTexture_pxugv")
+
+[node name="VP" parent="Bg/NodeObj" index="1"]
+size = Vector2i(4096, 4096)
+
+[node name="DrawRoot" parent="Bg/NodeObj/VP" index="0"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 4096.0
+offset_bottom = 4096.0
+
+[node name="Fg" parent="Bg/NodeObj/VP/DrawRoot" index="0" unique_id=154142608 instance=ExtResource("5_6a6wx")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 4096.0
+offset_bottom = 4096.0
+grow_horizontal = 1
+grow_vertical = 1
+pivot_offset = Vector2(2048, 2048)
+texture = ExtResource("6_sky72")
+character_id = "su"
+base_name = "su"
+expression_name = "su_moo1"
+
+[editable path="Bg/NodeObj"]
