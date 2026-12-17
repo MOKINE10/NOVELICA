@@ -759,8 +759,8 @@
 							"script": "res://Character/CharacterMaterial.gd"
 						}
 					],
-					"expression_name": "[clear]",
-					"obj_pos_y": 0.0,
+					"expression_name": "shio_defo",
+					"obj_pos_y": 245.0,
 					"obj_rotation": 0.0,
 					"obj_scale": 0.75
 				},

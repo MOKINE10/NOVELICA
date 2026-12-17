@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="1_caxwk"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_b7610"]
 
-[node name="UILayer" type="CanvasLayer" unique_id=1788159887]
+[node name="UILayer" type="CanvasLayer" unique_id=1164058964]
 layer = 128
-script = ExtResource("1_caxwk")
+script = ExtResource("1_b7610")
 
-[node name="Root" type="Control" parent="." unique_id=1482195786]
+[node name="Root" type="Control" parent="." unique_id=489789052]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,10 +15,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="Root" unique_id=1585165885]
+[node name="SeekBar" type="HSlider" parent="Root" unique_id=158061055]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-max_value = 1.0
+tooltip_text = "Segment 1 / 2"
+max_value = 2.0

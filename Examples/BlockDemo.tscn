@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Resources/Assets/Bg/genkan.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://dhd7bkhm5ujbd" path="res://icon.svg" id="4"]
-[ext_resource type="PackedScene" path="res://Examples/GeneralSample.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Resources/Assets/GeneralSample.tscn" id="5"]
 [ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6"]
 [ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="7_3ux0t"]
 [ext_resource type="Texture2D" uid="uid://bsucccgxyva2t" path="res://Resources/window1.png" id="8_uekjy"]

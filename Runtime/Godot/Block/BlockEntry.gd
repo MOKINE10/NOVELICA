@@ -2,7 +2,8 @@
 class_name NovelicaBlockEntry
 extends Resource
 
-const QuakeMotion = preload("res://Runtime/Godot/Effects/QuakeMotion.gd")
+const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 
 @export var display_name: String = "Object":
 	set(value):
@@ -337,15 +338,7 @@ func offset_ticks() -> int:
 	return roundi(offset * 10.0)
 
 func animation_duration() -> float:
-	# Shared by the timeline and Segment playback. A standalone Block remains displayed.
-	var duration := fade_duration if fade_enabled else 0.0
-	if slide_enabled:
-		duration = maxf(duration, slide_duration)
-	if quake_enabled:
-		duration = maxf(duration, maxf(QuakeMotion.end_time(q_duration_x, q_frequency_x, q_decay_enabled), QuakeMotion.end_time(q_duration_y, q_frequency_y, q_decay_enabled)))
-	if kind == "main_text" and window_fade_enabled:
-		duration = maxf(duration, window_fade_duration)
-	return duration
+	return Effects.duration(CoreData.entry_data(self))
 
 func apply_to(obj: Control) -> void:
 	for property in EFFECT_PROPERTIES:

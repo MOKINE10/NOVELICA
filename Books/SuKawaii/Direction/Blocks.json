@@ -1,11 +1,11 @@
 {
 	"02fcf808fa959c30": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17,7 +17,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -201,11 +201,11 @@
 	},
 	"0406d8415151c4cc": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -217,7 +217,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -402,11 +402,11 @@
 	},
 	"04e964778ac73639": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -418,7 +418,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -602,11 +602,11 @@
 	},
 	"05a10c50b01b86f7": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -618,7 +618,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -803,12 +803,12 @@
 	},
 	"09a4026b8f42a919": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -820,7 +820,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -1100,11 +1100,11 @@
 	},
 	"0c63d9be945b6594": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -1116,7 +1116,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -1301,11 +1301,11 @@
 	},
 	"0cbb9f6362375fac": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -1317,7 +1317,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -1501,11 +1501,11 @@
 	},
 	"0cf65cb4a3a97290": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"chika"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -1517,7 +1517,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -1702,10 +1702,10 @@
 	},
 	"0f269d398f057ade": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -1717,7 +1717,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -1806,11 +1806,11 @@
 	},
 	"114e678e86a160a4": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -1822,7 +1822,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -2007,11 +2007,11 @@
 	},
 	"18a3668edf1c746b": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -2023,7 +2023,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -2209,10 +2209,10 @@
 	"1a152947bc23b527": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -2224,7 +2224,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -2409,13 +2409,13 @@
 	},
 	"1b12fd0a232751c9": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"eiko",
 			"kokko",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -2427,7 +2427,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -2802,10 +2802,10 @@
 	},
 	"1e94fc2857d2fddb": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -2817,7 +2817,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -2907,12 +2907,12 @@
 	},
 	"22085385d0f43630": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -2924,7 +2924,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -3204,10 +3204,10 @@
 	},
 	"2343834dfdf8f5a9": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -3219,7 +3219,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -3308,11 +3308,11 @@
 	},
 	"292fdec7f4905a91": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -3324,7 +3324,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -3509,10 +3509,10 @@
 	},
 	"2a92f82c6fb2bcf2": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -3524,7 +3524,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -3613,11 +3613,11 @@
 	},
 	"2df95e172b158a6a": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -3629,7 +3629,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -3814,11 +3814,11 @@
 	},
 	"2e9796ff4a6e0bf6": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -3830,7 +3830,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -4015,10 +4015,10 @@
 	},
 	"308819b577653691": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4030,7 +4030,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -4120,10 +4120,10 @@
 	},
 	"31d52eb30cee2735": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4135,7 +4135,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -4224,11 +4224,11 @@
 	},
 	"33aa1c24da091f12": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4240,7 +4240,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -4425,10 +4425,10 @@
 	},
 	"36727e7e8a58a791": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4440,7 +4440,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -4530,11 +4530,11 @@
 	},
 	"3890d15b927f97cf": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4546,7 +4546,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -4731,11 +4731,11 @@
 	},
 	"39a6b022eff0fdff": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4747,7 +4747,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -4932,11 +4932,11 @@
 	},
 	"3bba601d52539744": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -4948,7 +4948,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -5133,11 +5133,11 @@
 	},
 	"3ca0f84e58912072": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -5149,7 +5149,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -5333,10 +5333,10 @@
 	},
 	"3ccdc71540290953": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -5348,7 +5348,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -5438,10 +5438,10 @@
 	"3ebd111ae677c6a0": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -5453,7 +5453,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -5653,12 +5653,12 @@
 	},
 	"41c11dd8bdaffd10": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -5670,7 +5670,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -5950,11 +5950,11 @@
 	},
 	"41cfc18eef69b96f": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -5966,7 +5966,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -6152,10 +6152,10 @@
 	"42ab6486ca036a40": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -6167,7 +6167,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -6352,11 +6352,11 @@
 	},
 	"44780c530eb958e2": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -6368,7 +6368,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -6553,11 +6553,11 @@
 	},
 	"45a60644104a3acc": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -6569,7 +6569,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -6754,11 +6754,11 @@
 	},
 	"4a143906bc332fb3": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -6770,7 +6770,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -6954,11 +6954,11 @@
 	},
 	"4acfa512c9942e11": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -6970,7 +6970,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -7155,11 +7155,11 @@
 	},
 	"4bb2d2b15c743ac6": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"chika"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -7171,7 +7171,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -7356,10 +7356,10 @@
 	},
 	"4e73545fc7c27b47": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -7371,7 +7371,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -7460,11 +7460,11 @@
 	},
 	"50e98e3848325f1f": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -7476,7 +7476,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -7661,12 +7661,12 @@
 	},
 	"5cb8a3564c569bc9": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -7678,7 +7678,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -7958,10 +7958,10 @@
 	},
 	"5e5f0ce2f69e1f31": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -7973,7 +7973,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -8183,11 +8183,11 @@
 	},
 	"60c381231421645f": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -8199,7 +8199,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -8384,11 +8384,11 @@
 	},
 	"61822fb797d13784": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -8400,7 +8400,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -8585,11 +8585,11 @@
 	},
 	"6513e6380f0ceff8": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -8601,7 +8601,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -8785,10 +8785,10 @@
 	},
 	"65fe6af758e63343": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -8800,7 +8800,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -8889,11 +8889,11 @@
 	},
 	"683df59598737314": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -8905,7 +8905,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -9090,12 +9090,12 @@
 	},
 	"6d273d5e2240047e": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9107,7 +9107,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -9387,11 +9387,11 @@
 	},
 	"72f86ed682d6b63c": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9403,7 +9403,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -9588,10 +9588,10 @@
 	},
 	"76a4bf22a09f4103": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9603,7 +9603,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.3,
@@ -9692,10 +9692,10 @@
 	},
 	"7a82a910d1c90321": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9707,7 +9707,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -9796,10 +9796,10 @@
 	},
 	"7a95eee9d1b79492": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9811,7 +9811,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -9900,11 +9900,11 @@
 	},
 	"7eaa85f8231a0277": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -9916,7 +9916,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -10101,11 +10101,11 @@
 	},
 	"80883742554a824b": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -10117,7 +10117,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -10461,11 +10461,11 @@
 	},
 	"854ce848b74f1f62": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -10477,7 +10477,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -10662,10 +10662,10 @@
 	},
 	"879699efe7499c3c": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -10677,7 +10677,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -10766,11 +10766,11 @@
 	},
 	"87c9fe944f2b8bd6": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -10782,7 +10782,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -11030,12 +11030,12 @@
 	},
 	"8cfffe86a18f2686": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -11047,7 +11047,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -11327,11 +11327,11 @@
 	},
 	"92b7e49cc2feb2bf": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -11343,7 +11343,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -11649,11 +11649,11 @@
 	},
 	"96dd6d8693bd9897": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -11665,7 +11665,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -11850,11 +11850,11 @@
 	},
 	"996bdc59a111ff87": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"chika"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -11866,7 +11866,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -12051,12 +12051,12 @@
 	},
 	"9e0a727368f13f65": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"eiko",
 			"kokko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -12068,7 +12068,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -12348,11 +12348,11 @@
 	},
 	"9fd0404d099144db": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -12364,7 +12364,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -12549,11 +12549,11 @@
 	},
 	"a0fc62ee07fb4c78": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -12565,7 +12565,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.35,
@@ -12750,11 +12750,11 @@
 	},
 	"a22156349ab7f757": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -12766,7 +12766,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -12951,10 +12951,10 @@
 	},
 	"a4c06cc00592347c": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -12966,7 +12966,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13055,10 +13055,10 @@
 	},
 	"a7b9a3e716652897": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13070,7 +13070,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13159,11 +13159,11 @@
 	},
 	"a863167ca9b5a69f": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13175,7 +13175,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13360,10 +13360,10 @@
 	},
 	"a8c6d277dc71a63d": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13375,7 +13375,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13572,11 +13572,11 @@
 	},
 	"b0ef7baf6ccbd6af": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13588,7 +13588,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13773,11 +13773,11 @@
 	},
 	"b1dedef500bfec14": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13789,7 +13789,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -13974,11 +13974,11 @@
 	},
 	"b301aa38efcbc2db": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -13990,7 +13990,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -14174,11 +14174,11 @@
 	},
 	"b36b4e5050ef7e4a": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -14190,7 +14190,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -14375,11 +14375,11 @@
 	},
 	"b42b5905e6e84290": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -14391,7 +14391,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -14735,11 +14735,11 @@
 	},
 	"b7a8bae891f9d0da": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -14751,7 +14751,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -14936,11 +14936,11 @@
 	},
 	"b84ee1afd228a5ed": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -14952,7 +14952,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -15137,10 +15137,10 @@
 	"b97ac538ca63ed0c": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -15152,7 +15152,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -15337,11 +15337,11 @@
 	},
 	"c1670d3f6ff6a461": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -15353,7 +15353,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -15538,11 +15538,11 @@
 	},
 	"c24ef7bf453dab8d": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -15554,7 +15554,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -15739,11 +15739,11 @@
 	},
 	"c48ea3b3f1c9265c": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -15755,7 +15755,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -15940,11 +15940,11 @@
 	},
 	"c4ee7c5281082df5": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -15956,7 +15956,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.25,
@@ -16141,10 +16141,10 @@
 	},
 	"c6fa6e1e42b8878b": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -16156,7 +16156,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -16245,11 +16245,11 @@
 	},
 	"c821a7bdc140c020": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -16261,7 +16261,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -16446,11 +16446,11 @@
 	},
 	"c85c1bbed291a28b": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -16462,7 +16462,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -16646,11 +16646,11 @@
 	},
 	"c88c4256e9f65b68": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -16662,7 +16662,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -16848,10 +16848,10 @@
 	"d15e4fca6fe8beae": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -16863,7 +16863,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -17048,11 +17048,11 @@
 	},
 	"d196084782f67894": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17064,7 +17064,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -17249,10 +17249,10 @@
 	},
 	"d1a26ddf15fe13aa": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17264,7 +17264,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -17354,11 +17354,11 @@
 	},
 	"d2a7a9b041fd0aa3": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17370,7 +17370,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -17554,11 +17554,11 @@
 	},
 	"ddf4529966c7f0d1": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"eiko"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17570,7 +17570,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -17755,11 +17755,11 @@
 	},
 	"e7635affca0eb565": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17771,7 +17771,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -17956,11 +17956,11 @@
 	},
 	"e8426dedfc2214fc": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -17972,7 +17972,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -18002,7 +18002,7 @@
 				"slide_type": 0,
 				"speaker": "シオ",
 				"speaker_align_to_text": true,
-				"text": "なんか読んでる巻があるときとか、\n時間ができたら読みたくなるでしょ？",
+				"text": "何か読んでる巻があるときとか、\n時間ができたら読みたくなるでしょ？",
 				"window_color": {
 					"$type": "Color",
 					"value": [
@@ -18157,10 +18157,10 @@
 	},
 	"e8fc956d8dfd31e6": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18172,7 +18172,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.4,
@@ -18261,10 +18261,10 @@
 	},
 	"e9738761de6d5136": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18276,7 +18276,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -18366,10 +18366,10 @@
 	},
 	"ea19d6c8707727ac": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18381,7 +18381,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -18470,11 +18470,11 @@
 	},
 	"ed502c9d196cf739": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18486,7 +18486,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -18672,10 +18672,10 @@
 	"eff5fa7b7804fd0f": {
 		"inspector_order": [
 			"su",
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18687,7 +18687,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 0.2,
@@ -18871,10 +18871,10 @@
 	},
 	"f184da14dcee9376": {
 		"inspector_order": [
-			"Main Text 2"
+			"Main Text 1"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18886,7 +18886,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -18975,13 +18975,13 @@
 	},
 	"f289266b024b6d1a": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"eiko",
 			"kokko",
 			"shio"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -18993,7 +18993,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -19368,11 +19368,11 @@
 	},
 	"f32ca47a5ebc50ca": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -19384,7 +19384,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -19569,11 +19569,11 @@
 	},
 	"f69b68bd507a8237": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -19585,7 +19585,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,
@@ -19770,11 +19770,11 @@
 	},
 	"f7433adcdafde25a": {
 		"inspector_order": [
-			"Main Text 2",
+			"Main Text 1",
 			"su"
 		],
 		"objects": {
-			"Main Text 2": {
+			"Main Text 1": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
 				"base_name": "[clear]",
@@ -19786,7 +19786,7 @@
 					]
 				},
 				"character_id": "",
-				"display_name": "Main Text 2",
+				"display_name": "Main Text 1",
 				"editor_visible": true,
 				"expression_name": "[clear]",
 				"fade_duration": 1.0,

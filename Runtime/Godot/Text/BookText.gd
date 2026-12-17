@@ -4,14 +4,17 @@ const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Values = preload("res://Runtime/Godot/Text/Values.gd")
+const Composer = preload("res://Core/Text/ScenarioComposer.gd")
 const Scenario = preload("res://Runtime/Godot/Text/Scenario.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
 const Database = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
-const VERSION := 1
-const TRANSIENT := ["play_trigger","reset_trigger","next_trigger","text_data_directory","text_subdirectory","text_sync_hashes","text_window_defaults","sync_text_on_save","character_database"]
+const Manifest = preload("res://Core/Text/BookManifest.gd")
+const VERSION = Manifest.VERSION
+const TRANSIENT = Manifest.TRANSIENT
 const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","anchor_top","anchor_right","anchor_bottom","offset_left","offset_top","offset_right","offset_bottom","grow_horizontal","grow_vertical","rotation","scale","pivot_offset","mouse_filter"]
 var error := ""
 var codec := Values.new()
+var assets := preload("res://Runtime/Godot/Text/GodotAssets.gd").new()
 
 func fail(message: String) -> void:
 	if error.is_empty(): error=message
@@ -53,48 +56,38 @@ func export_files(book: Node) -> Dictionary:
 	if not validation.is_empty(): fail(validation); return {}
 	var files := {}
 	var windows: Dictionary=book.text_window_defaults.duplicate(true)
-	var directions := {}
 	var sections := []
-	var scenario_paths := {}
-	var ids := {book.book_id:true}
-	var scenario := Scenario.new()
-	scenario.database=book.get_character_database()
-	for section in book.get_sections():
-		if ids.has(section.section_id): fail("Duplicate ID: " + section.section_id); return {}
-		ids[section.section_id]=true
-		var segments := {}
+	var nodes: Array = book.get_sections()
+	for section in nodes:
+		var segments := []
 		for segment in section.get_segments():
-			if ids.has(segment.segment_id): fail("Duplicate ID: " + segment.segment_id); return {}
-			ids[segment.segment_id]=true
-			segments[segment.segment_id]=props(segment)
+			var blocks := []
 			for block in segment.get_blocks():
-				if ids.has(block.block_id): fail("Duplicate ID: " + block.block_id); return {}
-				ids[block.block_id]=true
 				var objects := {}
 				for entry in block.objects:
-					var data := codec.properties(entry)
-					if entry.kind=="main_text":
-						if not windows.has(entry.display_name):
-							var defaults := {}
-							for key in Scenario.WINDOW_STATIC: defaults[key]=data[key]
-							windows[entry.display_name]=defaults
-						for key in Scenario.WINDOW_STATIC:
-							if data[key]==windows[entry.display_name].get(key): data.erase(key)
-					objects[entry.display_name]=data
+					objects[entry.display_name] = Composer.export_detail(codec.properties(entry), windows)
 				var order := []
 				for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
-				directions[block.block_id]={"properties":props(block,["objects","inspector_order","block_id","wait"]),"objects":objects,"inspector_order":order}
-		var file := scenario_path(str(section.name))
-		# Treat case-only differences as collisions on all platforms, including macOS.
-		if scenario_paths.has(file.to_lower()):
-			fail("Section names produce the same TXT filename: %s. Rename one of the Sections."%file); return {}
-		scenario_paths[file.to_lower()]=true
-		sections.append({"name":str(section.name),"properties":props(section),"segments":segments,"scenario":file})
-		scenario.windows=windows
-		files[file]=scenario.write(section)
+				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait"]),
+					"objects": objects, "inspector_order": order}
+				blocks.append({"id": block.block_id, "detail": detail})
+			segments.append({"id": segment.segment_id, "properties": props(segment, ["segment_id"]), "blocks": blocks})
+		sections.append({"name": str(section.name), "properties": props(section), "segments": segments})
+	var core := Manifest.new()
+	var result := core.build(props(book), sections)
+	if not core.error.is_empty():
+		fail(core.error)
+		return {}
+	var scenario := Scenario.new()
+	scenario.assets = assets
+	scenario.database = book.get_character_database()
+	if scenario.database != null: scenario.catalog = scenario.database.core_catalog()
+	scenario.windows = windows
+	for i in nodes.size():
+		files[result.manifest.sections[i].scenario] = scenario.write(nodes[i])
 	if not scenario.error.is_empty(): fail(scenario.error)
-	files["Book.json"]=JSON.stringify({"schema_version":VERSION,"book":props(book),"sections":sections},"\t")+"\n"
-	files["Direction/Blocks.json"]=JSON.stringify(directions,"\t")+"\n"
+	files["Book.json"] = JSON.stringify(result.manifest, "\t") + "\n"
+	files["Direction/Blocks.json"] = JSON.stringify(result.details, "\t") + "\n"
 	files["Database/Windows.json"]=JSON.stringify(windows,"\t")+"\n"
 	files["Database/Characters.json"]=JSON.stringify(codec.encode(scenario.database),"\t")+"\n"
 	files["UI.tscn"]=capture_ui(book)
@@ -102,40 +95,33 @@ func export_files(book: Node) -> Dictionary:
 	return files if error.is_empty() else {}
 
 static func scenario_path(section_name: String) -> String:
-	var filename := section_name.validate_filename().strip_edges()
-	# Windows cannot open filenames ending in a dot or a space, or device names.
-	while filename.ends_with(".") or filename.ends_with(" "): filename=filename.left(-1)
-	if filename.is_empty(): filename="Section"
-	var stem := filename.get_slice(".",0).to_upper()
-	if stem in ["CON","PRN","AUX","NUL","COM1","COM2","COM3","COM4","COM5","COM6","COM7","COM8","COM9","LPT1","LPT2","LPT3","LPT4","LPT5","LPT6","LPT7","LPT8","LPT9"]:
-		filename="_"+filename
-	return "Scenario/%s.txt"%filename
+	return Manifest.scenario_path(section_name)
 
 static func safe_relative(path: String) -> bool:
-	return not path.is_empty() and not path.is_absolute_path() and not path.contains(":") and not path.contains("\\") and ".." not in path.split("/")
+	return Manifest.safe_relative(path)
 
 func json(text: String, file: String) -> Variant:
-	var parser := JSON.new()
-	if parser.parse(text)!=OK:
-		fail("%s:%d: %s"%[file,parser.get_error_line(),parser.get_error_message()]); return null
-	return parser.data
+	var core := Manifest.new()
+	var data: Variant = core.json(text, file)
+	if not core.error.is_empty(): fail(core.error)
+	return data
 
 func read_files(folder: String) -> Dictionary:
-	error=""
+	error = ""
 	var manifest_path := folder.path_join("Book.json")
 	if not FileAccess.file_exists(manifest_path): fail("Missing file: " + manifest_path); return {}
-	var manifest: Variant=json(FileAccess.get_file_as_string(manifest_path),manifest_path)
-	if not manifest is Dictionary or not manifest.get("sections") is Array: fail("Invalid Book.json."); return {}
-	var paths := ["Book.json","Direction/Blocks.json","Database/Windows.json","Database/Characters.json","UI.tscn"]
-	for section in manifest.sections:
-		if not section is Dictionary or not section.get("scenario") is String or not safe_relative(section.scenario): fail("Invalid scenario path."); return {}
-		if section.scenario in paths: fail("Duplicate scenario path: " + section.scenario); return {}
-		paths.append(section.scenario)
-	var files := {}
+	var text := FileAccess.get_file_as_string(manifest_path)
+	var core := Manifest.new()
+	var paths := core.paths(text, manifest_path)
+	if not core.error.is_empty():
+		fail(core.error)
+		return {}
+	var files := {"Book.json": text}
 	for path in paths:
+		if path == "Book.json": continue
 		var full := folder.path_join(path)
 		if not FileAccess.file_exists(full): fail("Missing file: " + full); return {}
-		files[path]=FileAccess.get_file_as_string(full)
+		files[path] = FileAccess.get_file_as_string(full)
 	return files
 
 static func hashes(files: Dictionary) -> Dictionary:
@@ -155,68 +141,51 @@ func load_book(folder: String) -> Node:
 
 func import_files(files: Dictionary, folder := "") -> Node:
 	error=""; codec.error=""
-	var manifest: Variant=json(files.get("Book.json",""),folder.path_join("Book.json"))
-	var details: Variant=json(files.get("Direction/Blocks.json",""),folder.path_join("Direction/Blocks.json"))
-	var windows: Variant=json(files.get("Database/Windows.json",""),folder.path_join("Database/Windows.json"))
-	var characters: Variant=json(files.get("Database/Characters.json",""),folder.path_join("Database/Characters.json"))
-	if not error.is_empty(): return null
-	if not manifest is Dictionary or manifest.get("schema_version")!=VERSION or not manifest.get("sections") is Array or not manifest.get("book") is Dictionary or not details is Dictionary or not windows is Dictionary:
-		fail("Unsupported or malformed Book text schema."); return null
-	for id in details:
-		var item: Variant=details[id]
-		if not item is Dictionary or not item.get("properties",{}) is Dictionary or not item.get("objects",{}) is Dictionary or not item.get("inspector_order",[]) is Array:
-			fail("Direction/Blocks.json: malformed Block " + id); return null
-		for label in item.get("objects",{}):
-			if not item.objects[label] is Dictionary: fail("Malformed object details: " + label); return null
-		for key in item.get("properties",{}):
-			if key in ["objects","block_id","inspector_order"] or key in TRANSIENT: fail("Reserved Block detail property: " + key); return null
-	for label in windows:
-		if not windows[label] is Dictionary: fail("Invalid window defaults: " + label); return null
-		for key in windows[label]:
-			if key not in Scenario.WINDOW_STATIC: fail("Window defaults must be static: " + key); return null
+	var core := Manifest.new()
+	var data := core.parse(files, folder)
+	if not core.error.is_empty():
+		fail(core.error)
+		return null
+	var scenario := Scenario.new()
+	scenario.assets = assets
+	scenario.used_ids = data.used_ids
 	var book := Book.new()
-	codec.apply(book,manifest.book)
-	var database: Variant=codec.decode(characters)
+	codec.apply(book, data.book)
+	if not data.book.has("book_id"): book.book_id = scenario.assign_id("")
+	var database: Variant = codec.decode(data.characters)
 	if database!=null and (not database is Resource or database.get_script()!=Database): fail("Invalid character database.")
 	if not codec.error.is_empty(): fail(codec.error)
 	if not error.is_empty(): book.free(); return null
-	if database!=null:
-		var character_ids := {}
-		for profile in database.characters:
-			if profile==null or profile.character_id.is_empty() or character_ids.has(profile.character_id): fail("Invalid or duplicate Character ID."); break
-			character_ids[profile.character_id]=true
-			for part in ["base","ex","ac"]:
-				for row in profile.get(part):
-					if row==null or row.label_name.is_empty(): fail("Empty material label: " + profile.character_id); break
-					if not row.material.is_empty() and not ResourceLoader.exists(row.material): fail("Missing character asset: " + row.material); break
-	if not error.is_empty(): book.free(); return null
-	book.character_database=database
-	book.text_window_defaults=windows
-	var scenario := Scenario.new()
-	scenario.database=database; scenario.windows=windows; scenario.details=details
-	scenario.used_ids[book.book_id]=true
-	var names := {}
-	for data in manifest.sections:
-		if not data is Dictionary or not data.get("properties") is Dictionary or not data.get("segments",{}) is Dictionary or not data.get("name") is String or not data.get("scenario") is String or not files.has(data.scenario):
-			fail("Malformed Section metadata."); break
-		if data.name.is_empty() or str(data.name).validate_node_name()!=data.name or names.has(data.name) or data.name=="UILayer":
-			fail("Invalid or duplicate Section name: " + data.name); break
-		names[data.name]=true
+	scenario.catalog = data.catalog
+	if data.catalog.has("external"):
+		if database == null:
+			fail("Invalid character database.")
+			book.free()
+			return null
+		scenario.catalog = database.core_catalog(true)
+	if scenario.catalog.has("error"):
+		fail(scenario.catalog.error)
+		book.free()
+		return null
+	for path in database.material_paths() if database != null else []:
+		if not ResourceLoader.exists(path):
+			fail("Missing character asset: " + path)
+			book.free()
+			return null
+	book.character_database = database
+	book.text_window_defaults = data.windows
+	scenario.database = database
+	scenario.windows = data.windows
+	for record in data.sections:
 		var section := Section.new()
-		codec.apply(section,data.properties)
+		codec.apply(section, record.properties)
 		if not codec.error.is_empty(): section.free(); fail(codec.error); break
-		if section.section_id.is_empty() or scenario.used_ids.has(section.section_id): section.free(); fail("Duplicate/empty Section ID."); break
-		scenario.used_ids[section.section_id]=true
-		section.name=data.name
+		if not record.properties.has("section_id"): section.section_id = scenario.assign_id("")
+		section.name = record.name
 		book.add_child(section)
-		var segments := scenario.parse(files[data.scenario],folder.path_join(data.scenario))
+		var segments := scenario.restore_section(record)
 		if not scenario.error.is_empty(): fail(scenario.error); break
-		for segment in segments:
-			var settings: Dictionary=data.get("segments",{}).get(segment.segment_id,{})
-			settings=settings.duplicate(); settings.erase("segment_id")
-			codec.apply(segment,settings)
-			section.add_child(segment)
-		if not codec.error.is_empty(): fail(codec.error); break
+		for segment in segments: section.add_child(segment)
 	if error.is_empty():
 		var ui_path := (OS.get_environment("TMPDIR") if not OS.get_environment("TMPDIR").is_empty() else (OS.get_environment("TEMP") if OS.has_environment("TEMP") else "/tmp")).path_join("novelica_ui_%s.tscn"%Crypto.new().generate_random_bytes(8).hex_encode())
 		var handle := FileAccess.open(ui_path,FileAccess.WRITE)
@@ -328,7 +297,9 @@ func save_book(book: Node, folder: String) -> bool:
 			fail("Untracked file already exists: " + folder.path_join(file)); return false
 	var obsolete := []
 	for file in known:
-		if file.begins_with("Scenario/") and file.ends_with(".txt") and not files.has(file): obsolete.append(file)
+		# Only retire tracked root TXT and legacy Scenario/ files after verifying their hashes.
+		if file.ends_with(".txt") and not files.has(file) and (not file.contains("/") or file.begins_with("Scenario/")):
+			obsolete.append(file)
 	if not write_transaction(folder,files,obsolete): return false
 	book.text_data_directory=folder
 	book.text_subdirectory=folder.trim_suffix("/").get_file()

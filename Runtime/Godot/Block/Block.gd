@@ -4,6 +4,8 @@ extends Control
 
 const UiControl = preload("res://Runtime/Godot/UI/UiControl.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
+const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const CorePlayback = preload("res://Core/Block/BlockPlayback.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Transition = preload("res://Runtime/Godot/Block/CharacterTransition.gd")
 const Timing = preload("res://Runtime/Godot/Block/BlockTiming.gd")
@@ -13,7 +15,9 @@ const TextureScene = preload("res://Runtime/Godot/Display/TextureDisplay.tscn")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const CharacterScene = preload("res://Runtime/Godot/Obj/NodeObjFg.tscn")
 const MainText = preload("res://Runtime/Godot/Display/MainTextDisplay.gd")
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const MainTextObj = preload("res://Runtime/Godot/Block/MainTextObj.gd")
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 
 signal configuration_changed
@@ -97,16 +101,15 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 ## Hold the final state after all effects have finished.
 @export_range(0.0, 10.0, 0.1, "or_greater", "suffix:s") var wait := 0.0:
 	set(value):
-		wait = roundf(value * 10.0) / 10.0 if value > 0.0 and is_finite(value * 10.0) else 0.0
+		wait = CorePlayback.normalized_wait(value)
 		_queue_rebuild()
 @export var autoplay := false
 @export var play_trigger := false
 @export var reset_trigger := false
 
 var _ui_layer: Node
-var _ui_commands: Array = []
-var _ui_starts: Array[float] = []
-var _ui_started: Array[bool] = []
+var _ui_tokens := {}
+var _core_playback: CorePlayback
 var elapsed := 0.0
 var playing := false
 # Segment owns the clock while running; standalone Block playback stays unchanged.
@@ -118,9 +121,8 @@ var _bg: ColorRect
 var _object_root: Control
 var _instances: Array[Control] = []
 var _snapshots: Array[Entry] = []
-var _started: Array[bool] = []
 var _character_database: Resource
-var _transitions: Array[Transition] = []
+var _transitions := {}
 
 func _set(property: StringName, value: Variant) -> bool:
 	# Read old saved scenes without exporting or re-saving the retired properties.
@@ -194,12 +196,7 @@ func _restore_display() -> void:
 	if is_inside_tree() and _is_display_target() and not is_instance_valid(_object_root):
 		_build_display()
 
-func rebuild_preview() -> void:
-	_reset_display()
-	configuration_changed.emit()
-	playback_changed.emit()
-
-func _reset_display() -> void:
+func rebuild_preview(notify_configuration := true) -> void:
 	_queued = false
 	_refresh_connections()
 	playing = false
@@ -209,6 +206,9 @@ func _reset_display() -> void:
 	if _is_display_target():
 		_build_display()
 	textures.clear()
+	if notify_configuration:
+		configuration_changed.emit()
+		playback_changed.emit()
 
 # Keep only the source images alive during a synchronous change of display.
 # Godot can reuse them on load() even after the old SubViewports are freed.
@@ -230,13 +230,10 @@ func _release_display() -> void:
 	_transitions.clear()
 	_instances.clear()
 	_snapshots.clear()
-	_started.clear()
-	_ui_commands.clear()
-	_ui_starts.clear()
-	_ui_started.clear()
+	_core_playback = null
+	_ui_tokens.clear()
 	_ui_layer = null
-	# These unowned nodes belong exclusively to this display. Don't accumulate
-	# a whole Book of render targets when advance() crosses many Blocks at once.
+	# Generated previews have no owner: only the Block resources are serialized.
 	if is_instance_valid(_object_root):
 		_object_root.free()
 		_object_root = null
@@ -258,7 +255,6 @@ func _build_display() -> void:
 	move_child(_object_root, 1)
 	_object_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for entry in objects:
-		_started.append(false)
 		if entry == null:
 			_instances.append(null)
 			_snapshots.append(null)
@@ -299,7 +295,7 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 		"main_text":
 			var content = MainText.new()
 			content.configure(entry)
-			obj.replace_content(content, size.max(Vector2.ONE), true)
+			obj.replace_content(content, LayoutData.block_capture(size), true)
 		"character":
 			var content = CharacterScene.instantiate()
 			content.character_id = entry.character_id
@@ -309,11 +305,12 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 			content.asset_root_path = entry.asset_root_path.trim_suffix("/") + "/"
 			if _character_database != null:
 				var profile: Resource = _character_database.find_character(entry.character_id)
-				var paths := {"base": "", "ex": "", "ac": ""}
-				if profile != null:
-					paths.base = profile.resolve_material("base", entry.base_name)
-					paths.ex = profile.resolve_material("ex", entry.expression_name)
-					paths.ac = profile.resolve_material("ac", entry.accessory_name)
+				var rows: Dictionary = profile.core_data() if profile != null else {}
+				var indices := Catalog.layers(rows, {"base_name": entry.base_name,
+					"expression_name": entry.expression_name, "accessory_name": entry.accessory_name})
+				var paths := {}
+				for part in Catalog.PARTS:
+					paths[part] = profile.material_at(part, indices[part]) if profile != null else ""
 				content.set_material_paths(paths)
 			obj.replace_content(content, Vector2.ONE)
 
@@ -337,7 +334,7 @@ func _resize_objects() -> void:
 		var entry := _snapshots[i]
 		obj.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		if entry.kind == "main_text":
-			obj.notify_texture_size(obj.size.max(Vector2.ONE))
+			obj.notify_texture_size(LayoutData.block_capture(obj.size))
 
 func playback_entries() -> Array:
 	return _snapshots.duplicate()
@@ -348,9 +345,9 @@ func _preview_previous_entries() -> Array:
 		return segment.preceding_entries(self)
 	return []
 
-func _begin_transitions(changes: Dictionary) -> void:
+func _begin_transitions(changes: Dictionary, entries: Array) -> void:
 	for i in changes:
-		var previous: Entry = changes[i]
+		var previous: Entry = entries[changes[i]]
 		var current := _instances[i]
 		# Recompose the previous pose from its captured settings, without replaying its effects.
 		var old = ObjScene.instantiate()
@@ -362,7 +359,8 @@ func _begin_transitions(changes: Dictionary) -> void:
 		old.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_configure_content(old, previous)
 		previous.apply_to(old)
-		_transitions.append(Transition.new(old, current, _snapshots[i].offset))
+		_transitions[i] = old
+		current.get_node("Output").modulate.a = 0.0
 
 func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> void:
 	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return
@@ -371,14 +369,19 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 		get_parent().claim_block(self)
 	preview_ended.emit()
 	# Rebuild also cancels all effects from a previous call to this Block.
-	_reset_display()
+	# Starting playback does not edit authoring data. Notifying a configuration
+	# change here makes the parent hierarchy stop and disable this Block's clock.
+	rebuild_preview(false)
 	if not is_instance_valid(_bg): return
 	_bg.configure(previous_bg, bg_image, bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
-	_prepare_ui()
+	_ui_layer = _find_ui_layer()
 	if previous_entries == null: previous_entries = _preview_previous_entries()
 	var changes := Transition.changes(_snapshots, previous_entries, _character_database)
-	_timing = Timing.new(_snapshots, _bg.get_duration(), _ui_commands, wait, changes)
-	_begin_transitions(changes)
+	var commands: Array = ui_controls if _ui_layer != null else []
+	_core_playback = CorePlayback.new()
+	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, wait, changes))
+	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, wait, changes, _core_playback)
+	_begin_transitions(changes, previous_entries)
 	for obj in _instances:
 		if obj != null:
 			obj.visible = false
@@ -414,31 +417,27 @@ func reset_preview() -> void:
 func advance(delta: float) -> void:
 	if not playing or delta < 0.0 or not is_finite(delta):
 		return
-	elapsed += delta
-	_bg.advance(delta)
-	_advance_ui()
-	# Start every due entry before advancing any of them; same ticks are simultaneous.
-	var newly_started: Array[int] = []
-	for i in _instances.size():
-		if _snapshots[i] == null or _started[i]:
-			continue
-		if _snapshots[i].offset <= elapsed + 0.000001:
-			_started[i] = true
-			newly_started.append(i)
-			var entry := _snapshots[i]
-			var obj = _instances[i]
-			obj.visible = true
-			obj.process_mode = Node.PROCESS_MODE_INHERIT
-			obj.begin_effects(entry.fade_enabled, entry.slide_enabled, entry.quake_enabled)
-	for i in _instances.size():
-		if _started[i] and _instances[i] != null:
-			var step := minf(delta, maxf(0.0, elapsed - _snapshots[i].offset))
-			if step > 0.0 or newly_started.has(i): _instances[i].advance_effects(step)
-	for i in range(_transitions.size() - 1, -1, -1):
-		if _transitions[i].advance(elapsed):
-			_transitions.remove_at(i)
-	for i in newly_started:
-		object_started.emit(i, _snapshots[i].offset)
+	var frame: Dictionary = _core_playback.advance(delta)
+	elapsed = frame.elapsed
+	_bg.set_progress(frame.bg_progress)
+	_advance_ui(frame.ui)
+	for event in frame.started:
+		var obj = _instances[event.index]
+		obj.visible = true
+		obj.process_mode = Node.PROCESS_MODE_INHERIT
+		if obj is MainTextObj: obj.set_editor_visibility(true)
+	for output in frame.objects:
+		_instances[output.index].apply_effect_state(output.state)
+	for index in frame.transitions:
+		var old: Control = _transitions[index]
+		var blend: Dictionary = frame.transitions[index]
+		old.get_node("Output").modulate.a = blend.outgoing
+		if blend.finished:
+			old.hide()
+			old.queue_free()
+			_transitions.erase(index)
+	for event in frame.started:
+		object_started.emit(event.index, event.offset)
 	# Deliberately no Block finished event, auto-hide or next-Block logic.
 
 func get_object(index: int) -> Control:
@@ -473,23 +472,8 @@ func _find_ui_layer() -> Node:
 		ancestor=ancestor.get_parent()
 	return null
 
-func _prepare_ui() -> void:
-	_ui_layer=_find_ui_layer()
-	if _ui_layer == null: return
-	for command in UiControl.ordered(ui_controls, _snapshots):
-		if command == null: continue
-		var snapshot: Resource = command.duplicate()
-		var at: float = snapshot.start_time(_snapshots)
-		if at < 0.0: continue
-		_ui_commands.append(snapshot)
-		_ui_starts.append(at)
-		_ui_started.append(false)
-
-func _advance_ui() -> void:
+func _advance_ui(commands: Array) -> void:
 	if not is_instance_valid(_ui_layer): return
-	for i in _ui_commands.size():
-		if elapsed+0.000000001 < _ui_starts[i]: continue
-		if not _ui_started[i]:
-			_ui_started[i]=true
-			_ui_layer.begin_command(_ui_commands[i])
-		_ui_layer.step_command(_ui_commands[i],maxf(0.0,elapsed-_ui_starts[i]))
+	for command in commands:
+		if command.begin: _ui_tokens[command.index] = _ui_layer.begin_data(command)
+		_ui_layer.step_data(command, _ui_tokens.get(command.index, 0), command.elapsed)

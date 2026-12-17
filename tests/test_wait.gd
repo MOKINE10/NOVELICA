@@ -62,7 +62,7 @@ func run() -> void:
 	copy.free()
 	var io := Text.new()
 	var files := io.export_files(book)
-	var path := "Scenario/Scene.txt"
+	var path := "Scene.txt"
 	check(files.has(path) and files[path].count("[Wait]") == 2, "Each positive Wait has one TXT line")
 	var restored = io.import_files(files)
 	check(restored != null and restored.get_sections()[0].get_segments()[0].get_blocks()[0].wait == 1.0, "TXT round trip: " + io.error)

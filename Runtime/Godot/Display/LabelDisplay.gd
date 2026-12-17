@@ -1,6 +1,8 @@
 @tool
 extends Label
 
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
+
 var _size_update_queued := false
 
 
@@ -23,7 +25,7 @@ func _update_display_size() -> void:
 
 	var content_size := get_combined_minimum_size()
 	size = content_size
-	pivot_offset = content_size / 2.0
+	pivot_offset = LayoutData.center(content_size)
 	var ancestor := get_parent()
 	while ancestor:
 		if ancestor.has_method("notify_texture_size"):

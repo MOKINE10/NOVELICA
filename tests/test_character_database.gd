@@ -3,6 +3,8 @@ extends SceneTree
 const Database = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 const Profile = preload("res://Runtime/Godot/Character/CharacterProfile.gd")
 const MaterialRow = preload("res://Runtime/Godot/Character/CharacterMaterial.gd")
+const CharacterData = preload("res://Core/Text/CharacterData.gd")
+const Values = preload("res://Runtime/Godot/Text/Values.gd")
 const BlockScene = preload("res://Examples/BlockDemo.tscn")
 var failures := 0
 
@@ -45,6 +47,14 @@ func run() -> void:
 	check(defaults.obj_pos_x == 0 and defaults.obj_pos_y == 45 and defaults.obj_scale == 1.25 and defaults.obj_rotation == 15, "Default transform must retain centered X")
 	var db := Database.new()
 	db.characters = [profile]
+	check(db.material_paths() == [conditional.material, fallback.material], "Check all unique files including inactive rows")
+	later.condition = ""
+	fallback.condition = ""
+	fallback.material = ""
+	check(profile.resolve_material("ex", "Smile").is_empty(), "Explicit empty material suppresses later matches")
+	fallback.material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+	fallback.condition = "also_undefined"
+	later.condition = "undefined_too"
 	var signals := [0]
 	db.changed.connect(func(): signals[0] += 1)
 	conditional.condition = "saved_flag"
@@ -57,6 +67,9 @@ func run() -> void:
 	DirAccess.remove_absolute(path)
 	var project := Database.project_database()
 	check(project != null and project.characters.size() == 9, "Existing nine character folders must be registered")
+	var encoded: Variant = JSON.parse_string(JSON.stringify(Values.new().encode(project)))
+	var catalog := CharacterData.parse(encoded)
+	check(catalog == project.core_catalog(true), "Characters.json and editor resources produce identical catalogs")
 	var su: Resource = project.find_character("su")
 	check(su != null and su.base_name == "su", "Imported default base must use its filename label")
 	var original_name: String = su.base[0].label_name

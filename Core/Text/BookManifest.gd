@@ -1,0 +1,198 @@
+@tool
+extends RefCounted
+
+const Parser = preload("res://Core/Text/ScenarioParser.gd")
+const CharacterData = preload("res://Core/Text/CharacterData.gd")
+const BookModel = preload("res://Core/Book/BookModel.gd")
+const VERSION := 1
+const TRANSIENT := ["play_trigger", "reset_trigger", "next_trigger", "text_data_directory",
+	"text_subdirectory", "text_sync_hashes", "text_window_defaults", "sync_text_on_save", "character_database"]
+const FILES := ["Book.json", "Direction/Blocks.json", "Database/Windows.json", "Database/Characters.json", "UI.tscn"]
+
+var error := ""
+var line_number := 0
+
+func fail(message: String) -> void:
+	if error.is_empty(): error = message
+
+func json(text: String, file: String) -> Variant:
+	var parser := JSON.new()
+	if parser.parse(text) != OK:
+		fail("%s:%d: %s" % [file, parser.get_error_line(), parser.get_error_message()])
+		return null
+	return parser.data
+
+static func scenario_path(section_name: String) -> String:
+	var filename := section_name.validate_filename().strip_edges()
+	while filename.ends_with(".") or filename.ends_with(" "): filename = filename.left(-1)
+	if filename.is_empty(): filename = "Section"
+	var stem := filename.get_slice(".", 0).to_upper()
+	if stem in ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+			"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"]:
+		filename = "_" + filename
+	return "%s.txt" % filename
+
+static func safe_relative(path: String) -> bool:
+	return not path.is_empty() and not path.is_absolute_path() and not path.contains(":") and not path.contains("\\") and ".." not in path.split("/")
+
+# Discover managed files without opening any of them or decoding their contents.
+func paths(text: String, file: String) -> Array:
+	error = ""
+	var manifest: Variant = json(text, file)
+	if not manifest is Dictionary or not manifest.get("sections") is Array:
+		fail("Invalid Book.json.")
+		return []
+	return _paths(manifest.sections)
+
+func _paths(sections: Array) -> Array:
+	var result := FILES.duplicate()
+	for section in sections:
+		if not section is Dictionary or not section.get("scenario") is String or not safe_relative(section.scenario):
+			fail("Invalid scenario path.")
+			return []
+		if section.scenario in result:
+			fail("Duplicate scenario path: " + section.scenario)
+			return []
+		result.append(section.scenario)
+	return result
+
+func _validate_details(details: Dictionary, windows: Dictionary) -> String:
+	for id in details:
+		var item: Variant = details[id]
+		if not item is Dictionary or not item.get("properties", {}) is Dictionary or not item.get("objects", {}) is Dictionary or not item.get("inspector_order", []) is Array:
+			return "Direction/Blocks.json: malformed Block " + id
+		for label in item.get("objects", {}):
+			if not item.objects[label] is Dictionary: return "Malformed object details: " + label
+		for key in item.get("properties", {}):
+			if key in ["objects", "block_id", "inspector_order"] or key in TRANSIENT: return "Reserved Block detail property: " + key
+	for label in windows:
+		if not windows[label] is Dictionary: return "Invalid window defaults: " + label
+		for key in windows[label]:
+			if key not in Parser.WINDOW_STATIC: return "Window defaults must be static: " + key
+	return ""
+
+# TXT owns hierarchy and order. Segment settings are local to this Section,
+# while a Block keeps its detail even if moved between Sections.
+func parse_section(text: String, source: String, ids: Dictionary, settings: Dictionary, details: Dictionary, windows: Dictionary = {}) -> Dictionary:
+	error = ""
+	var parser := Parser.new()
+	parser.used_ids = ids
+	var segments := parser.parse(text, source, windows)
+	line_number = parser.line_number
+	if not parser.error.is_empty():
+		fail(parser.error)
+		return {}
+	for segment in segments:
+		var values: Variant = settings.get(segment.id, {}) if not segment.id.is_empty() else {}
+		if not values is Dictionary:
+			fail("Malformed Segment metadata: " + segment.id)
+			return {}
+		segment["properties"] = values.duplicate()
+		segment.properties.erase("segment_id")
+		for block in segment.blocks:
+			block["detail"] = details.get(block.id, {}) if not block.id.is_empty() else {}
+	return {"segments": segments, "source": source, "end_line": parser.line_number}
+
+# Build the complete ordered hierarchy before the adapter decodes Resources.
+# All explicit IDs share one registry. Omitted IDs are allocated by the host.
+func parse(files: Dictionary, folder := "") -> Dictionary:
+	error = ""
+	var manifest: Variant = json(files.get("Book.json", ""), folder.path_join("Book.json"))
+	var details: Variant = json(files.get("Direction/Blocks.json", ""), folder.path_join("Direction/Blocks.json"))
+	var windows: Variant = json(files.get("Database/Windows.json", ""), folder.path_join("Database/Windows.json"))
+	var characters: Variant = json(files.get("Database/Characters.json", ""), folder.path_join("Database/Characters.json"))
+	if not error.is_empty(): return {}
+	if (not manifest is Dictionary or manifest.get("schema_version") not in [VERSION, float(VERSION)]
+			or not manifest.get("sections") is Array or not manifest.get("book") is Dictionary
+			or not details is Dictionary or not windows is Dictionary):
+		fail("Unsupported or malformed Book text schema.")
+		return {}
+	var validation := _validate_details(details, windows)
+	if not validation.is_empty():
+		fail(validation)
+		return {}
+	if _paths(manifest.sections).is_empty(): return {}
+	var catalog := CharacterData.parse(characters)
+	if catalog.has("error"):
+		fail(catalog.error)
+		return {}
+	var book: Dictionary = manifest.book
+	for key in ["book_id", "first_section_id"]:
+		if not book.get(key, "") is String:
+			fail("Invalid property type: " + key)
+			return {}
+	var ids := {}
+	if book.has("book_id"): ids[book.book_id] = true
+	var names := {}
+	var section_ids := {}
+	var sections := []
+	for data in manifest.sections:
+		if not data.get("properties") is Dictionary or not data.get("segments", {}) is Dictionary or not data.get("name") is String or not files.get(data.scenario) is String:
+			fail("Malformed Section metadata.")
+			return {}
+		if data.name.is_empty() or str(data.name).validate_node_name() != data.name or names.has(data.name) or data.name == "UILayer":
+			fail("Invalid or duplicate Section name: " + data.name)
+			return {}
+		names[data.name] = true
+		var properties: Dictionary = data.properties
+		for key in ["section_id", "next_section_id"]:
+			if not properties.get(key, "") is String:
+				fail("Invalid property type: " + key)
+				return {}
+		if properties.has("section_id"):
+			var id: String = properties.section_id
+			if id.is_empty() or ids.has(id):
+				fail("Duplicate/empty Section ID.")
+				return {}
+			ids[id] = true
+			section_ids[id] = true
+		var section := parse_section(files[data.scenario], folder.path_join(data.scenario), ids, data.get("segments", {}), details, windows)
+		if not error.is_empty(): return {}
+		section["name"] = data.name
+		section["scenario"] = data.scenario
+		section["properties"] = properties
+		section["next_section_id"] = properties.get("next_section_id", "")
+		sections.append(section)
+	validation = BookModel.validate_routes(book.get("first_section_id", ""), sections, section_ids)
+	if not validation.is_empty():
+		fail(validation)
+		return {}
+	return {"book": book, "sections": sections, "used_ids": ids, "windows": windows,
+		"characters": characters, "catalog": catalog}
+
+# Inverse mapping for export. The caller captures properties in tree order.
+func build(book: Dictionary, sections: Array) -> Dictionary:
+	error = ""
+	if not book.has("book_id"):
+		fail("Missing Book ID.")
+		return {}
+	var ids := {book.book_id: true}
+	var paths_seen := {}
+	var records := []
+	var details := {}
+	for section in sections:
+		if not _register(ids, section.properties.get("section_id", "")): return {}
+		var settings := {}
+		for segment in section.segments:
+			if not _register(ids, segment.id): return {}
+			settings[segment.id] = segment.properties.merged({"segment_id": segment.id}, true)
+			for block in segment.blocks:
+				if not _register(ids, block.id): return {}
+				details[block.id] = block.detail
+		var path := scenario_path(section.name)
+		if paths_seen.has(path.to_lower()):
+			fail("Section names produce the same TXT filename: %s. Rename one of the Sections." % path)
+			return {}
+		paths_seen[path.to_lower()] = true
+		records.append({"name": section.name, "properties": section.properties, "segments": settings, "scenario": path})
+	return {"manifest": {"schema_version": VERSION, "book": book, "sections": records}, "details": details}
+
+func _register(ids: Dictionary, id: String) -> bool:
+	if id.is_empty():
+		fail("Assign missing IDs before export.")
+		return false
+	if ids.has(id):
+		fail("Duplicate ID: " + id)
+		return false
+	ids[id] = true
+	return true

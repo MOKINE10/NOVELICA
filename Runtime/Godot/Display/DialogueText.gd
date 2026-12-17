@@ -65,9 +65,8 @@ func get_line_count() -> int:
 		count += paragraph.get_line_count()
 	return count
 
-func get_line_start() -> Vector2:
-	var width := _paragraphs[0].get_line_width(0) if not _paragraphs.is_empty() else 0.0
-	return Vector2(_line_x(width), 0)
+func first_line_width() -> float:
+	return _paragraphs[0].get_line_width(0) if not _paragraphs.is_empty() else 0.0
 
 func _line_x(width: float) -> float:
 	return maxf(0.0, size.x - width) * float(horizontal_alignment) / 2.0

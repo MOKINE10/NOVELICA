@@ -1,16 +1,18 @@
 @tool
 class_name NovelicaUILayer
 extends CanvasLayer
-const Command = preload("res://Runtime/Godot/UI/UiControl.gd")
+const TextLayout = preload("res://Core/Layout/TextLayout.gd")
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
+const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const UiState = preload("res://Core/UI/UiState.gd")
 @export var follow_text_window := true
 @export var text_window_label: String = ""
 @export_range(8,100,1) var seek_bar_height := 24.0
 var book: Control
 var _dragging := false
 var _requested := -1
-var _defaults := {}
-var _active_commands := {}
-var _save_state := {}
+var _state := UiState.new()
+var _direct_tokens := {}
 var _save_depth := 0
 @onready var ui_root: Control = $Root
 @onready var seek_bar: HSlider = $Root/SeekBar
@@ -45,76 +47,108 @@ func _seek() -> void:
 	book.seek_segment(index)
 
 func resolve(command: Resource) -> Control:
-	match command.target:
-		Command.Target.ALL_UI: return ui_root
-		Command.Target.SEEK_BAR: return seek_bar
-		Command.Target.CUSTOM:
-			if command.target_path.is_absolute(): return null
-			var node := ui_root.get_node_or_null(command.target_path)
-			if node is Control and (node == ui_root or ui_root.is_ancestor_of(node)): return node
+	return _target(CoreData.command_data(command))
+
+func _target(data: Dictionary) -> Control:
+	if data.target_id.is_empty(): return null
+	var node := ui_root.get_node_or_null(NodePath(data.get("lookup", data.target_id)))
+	if node is Control and (node == ui_root or ui_root.is_ancestor_of(node)): return node
 	return null
 
-func begin_command(command: Resource) -> void:
-	var target := resolve(command)
+func _read(target: Control) -> Dictionary:
+	var color := target.modulate
+	return {"visible": target.visible, "modulate": [color.r, color.g, color.b, color.a]}
+
+func _apply(target: Control, value: Dictionary) -> void:
+	var color: Array = value.modulate
+	target.visible = value.visible
+	target.modulate = Color(color[0], color[1], color[2], color[3])
+
+func begin_data(data: Dictionary) -> int:
+	var target := _target(data)
+	if target == null: return 0
+	# Canonicalize aliases (including native scene-unique paths) by actual target.
+	var id := str(ui_root.get_path_to(target))
+	_state.observe(id, _read(target))
+	if id != data.target_id: data = data.merged({"target_id": id}, true)
+	var token := _state.begin(data)
+	_apply(target, _state.value(id))
+	return token
+
+func step_data(data: Dictionary, token: int, elapsed: float) -> void:
+	if token == 0: return
+	var target := _target(data)
 	if target == null: return
-	_active_commands[target] = command
-	if not _defaults.has(target): _defaults[target] = [target.visible,target.modulate]
-	match command.action:
-		Command.Action.SHOW: target.show(); target.modulate.a=1.0
-		Command.Action.HIDE: target.hide()
-		Command.Action.FADE_IN: target.show(); target.modulate.a=0.0
-		Command.Action.FADE_OUT: target.show(); target.modulate.a=1.0
+	var id := str(ui_root.get_path_to(target))
+	if not _state.step(id, token, elapsed): return
+	var value := _state.value(id)
+	target.modulate.a = value.modulate[3]
+	if not value.visible: target.hide()
+
+# Compatibility for direct authoring calls. Playback uses only values and tokens.
+func begin_command(command: Resource) -> void:
+	var data := CoreData.command_data(command)
+	var token := begin_data(data)
+	if token != 0:
+		_direct_tokens[data.target_id] = {"owner": command.get_instance_id(), "token": token}
 
 func step_command(command: Resource, elapsed: float) -> void:
-	var target := resolve(command)
-	if target == null: return
-	if _active_commands.get(target) != command: return
-	if command.action not in [Command.Action.FADE_IN,Command.Action.FADE_OUT]: return
-	var progress := clampf(elapsed/command.fade_duration,0.0,1.0) if command.fade_duration>0 else 1.0
-	target.modulate.a = progress if command.action==Command.Action.FADE_IN else 1.0-progress
-	if command.action==Command.Action.FADE_OUT and progress>=1.0: target.hide()
+	var data := CoreData.command_data(command)
+	var direct: Dictionary = _direct_tokens.get(data.target_id, {})
+	if direct.get("owner") == command.get_instance_id(): step_data(data, direct.token, elapsed)
+
+func _sync_controls() -> void:
+	var snapshot := {}
+	_capture_controls(ui_root, snapshot)
+	_state.sync(snapshot)
+
+func _capture_controls(node: Node, snapshot: Dictionary) -> void:
+	if node is Control: snapshot[str(ui_root.get_path_to(node))] = _read(node)
+	for child in node.get_children(): _capture_controls(child, snapshot)
+
+func _apply_state(snapshot: Dictionary) -> void:
+	for id in snapshot:
+		var target := ui_root.get_node_or_null(NodePath(id))
+		if target is Control: _apply(target, snapshot[id])
+
+func capture_state() -> Dictionary:
+	_sync_controls()
+	return _state.capture()
+
+func restore_state(snapshot: Dictionary) -> void:
+	_direct_tokens.clear()
+	_sync_controls()
+	_state.restore(snapshot)
+	_apply_state(_state.capture())
 
 func reset_state() -> void:
-	_apply_state(_defaults)
-	_defaults.clear()
-	_active_commands.clear()
+	_direct_tokens.clear()
+	_sync_controls()
+	_state.reset()
+	_apply_state(_state.capture())
 
-func _apply_state(state: Dictionary) -> void:
-	for target in state:
-		if not is_instance_valid(target): continue
-		target.visible = state[target][0]
-		target.modulate = state[target][1]
+func mark_section() -> void:
+	_sync_controls()
+	_state.mark_section()
+
+func rewind_section() -> void:
+	_direct_tokens.clear()
+	_sync_controls()
+	_state.rewind_section()
+	_apply_state(_state.capture())
 
 func _notification(what: int) -> void:
 	if not Engine.is_editor_hint(): return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_node_ready():
-		# TXT export can save the UI again during an editor scene save.
+		# A native scene save can also pack UI.tscn for Book TXT sync.
+		# Only the outer pair may capture and restore the live preview.
 		_save_depth += 1
 		if _save_depth > 1: return
-		_save_state = capture_state()
-		_apply_state(_defaults)
+		_sync_controls()
+		_apply_state(_state.authored())
 	elif what == NOTIFICATION_EDITOR_POST_SAVE and _save_depth > 0:
 		_save_depth -= 1
-		if _save_depth > 0: return
-		_apply_state(_save_state)
-		_save_state.clear()
-
-func capture_state() -> Dictionary:
-	var state := {}
-	_capture_controls(ui_root, state)
-	return state
-
-func _capture_controls(node: Node, state: Dictionary) -> void:
-	if node is Control: state[node] = [node.visible, node.modulate]
-	for child in node.get_children(): _capture_controls(child, state)
-
-func restore_state(state: Dictionary) -> void:
-	_active_commands.clear()
-	for target in state:
-		if not is_instance_valid(target): continue
-		if not _defaults.has(target): _defaults[target] = [target.visible, target.modulate]
-		target.visible = state[target][0]
-		target.modulate = state[target][1]
+		if _save_depth == 0: _apply_state(_state.capture())
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(book): return
@@ -137,6 +171,7 @@ func _process(_delta: float) -> void:
 		if entry == null or entry.kind != "main_text": continue
 		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
 		var rect: Rect2 = book.get_global_transform_with_canvas()*Rect2(entry.window_position,entry.window_size)
-		seek_bar.position=Vector2(rect.position.x,rect.position.y-seek_bar_height)
-		seek_bar.size=Vector2(rect.size.x,seek_bar_height)
+		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
+		seek_bar.position = LayoutData.vector(bounds.position)
+		seek_bar.size = LayoutData.vector(bounds.size)
 		break

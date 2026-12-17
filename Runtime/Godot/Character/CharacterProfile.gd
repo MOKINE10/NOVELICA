@@ -2,7 +2,8 @@
 extends Resource
 
 const MaterialRow = preload("res://Runtime/Godot/Character/CharacterMaterial.gd")
-const PARTS := ["base", "ex", "ac"]
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
+const PARTS = Catalog.PARTS
 
 ## Stable key used by Block entries. Display names can be changed independently.
 @export var character_id := "":
@@ -75,31 +76,36 @@ func _refresh_rows() -> void:
 func _on_row_changed() -> void:
 	emit_changed()
 
-func labels(part: String) -> PackedStringArray:
-	var result := PackedStringArray(["[clear]"])
-	if part not in PARTS:
-		return result
+func core_rows(part: String) -> Array:
+	var rows := []
+	if part not in PARTS: return rows
 	for row in get(part):
-		if row != null and not row.label_name.is_empty() and not result.has(row.label_name):
-			result.append(row.label_name)
-	return result
+		rows.append({"label_name": row.label_name, "condition": row.condition} if row != null else null)
+	return rows
+
+func core_data() -> Dictionary:
+	var profile := _settings()
+	profile["character_name"] = character_name
+	for part in PARTS: profile[part] = core_rows(part)
+	return profile
+
+func _settings() -> Dictionary:
+	return {"character_id": character_id, "base_name": base_name, "expression_name": expression_name,
+		"accessory_name": accessory_name, "obj_pos_y": obj_pos_y, "obj_scale": obj_scale, "obj_rotation": obj_rotation}
+
+func labels(part: String) -> PackedStringArray:
+	return PackedStringArray(Catalog.labels(core_rows(part)))
 
 func resolve_material(part: String, label_name: String) -> String:
-	if part not in PARTS or label_name == "[clear]" or label_name.is_empty():
-		return ""
-	for row in get(part):
-		if row == null or row.label_name != label_name:
-			continue
-		# Condition syntax and game state are intentionally not defined yet.
-		# Never execute the stored string. Only unconditional rows are eligible.
-		if row.condition.strip_edges().is_empty():
-			return row.material
-	return ""
+	return material_at(part, Catalog.material_index(core_rows(part), label_name))
+
+func material_at(part: String, index: int) -> String:
+	if index < 0 or part not in PARTS: return ""
+	var rows: Array = get(part)
+	return rows[index].material if index < rows.size() and rows[index] != null else ""
 
 func default_properties() -> Dictionary:
-	return {"character_id": character_id, "base_name": base_name,
-		"expression_name": expression_name, "accessory_name": accessory_name,
-		"obj_pos_x": 0.0, "obj_pos_y": obj_pos_y, "obj_scale": obj_scale, "obj_rotation": obj_rotation}
+	return Catalog.defaults(_settings())
 
 ## Returns new arrays; never overwrites labels, conditions, order or existing defaults.
 func scanned_rows(part: String) -> Array[MaterialRow]:

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Motion = preload("res://Runtime/Godot/Effects/QuakeMotion.gd")
+const Motion = preload("res://Core/Effects/QuakeMotion.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Obj = preload("res://Runtime/Godot/Obj/NodeObj.tscn")
@@ -44,6 +44,8 @@ func run() -> void:
 	obj.slide_from_x = -20.0
 	obj.slide_duration = 1.0
 	obj.begin_effects(false, true, true)
+	obj._process(0.25)
+	check(obj.obj_pos_x == 20.0 and obj._quake_offset == Vector2.ZERO, "A managed object must wait for its manual clock")
 	obj.advance_effects(0.625)
 	check(obj._quake_offset.x == 0.0 and is_equal_approx(obj._quake_offset.y, 10.0), "Each axis must stop at its independently rounded time")
 	check(obj.get_node("Output").position.is_equal_approx(obj._quake_initial_position + obj._quake_offset), "Undamped quake must compose with Slide")

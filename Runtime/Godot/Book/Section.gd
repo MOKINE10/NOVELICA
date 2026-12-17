@@ -2,6 +2,9 @@
 class_name NovelicaSection
 extends Control
 
+const CorePlayback = preload("res://Core/Section/SectionPlayback.gd")
+const CoreModel = preload("res://Core/Section/SectionModel.gd")
+const CoreData = preload("res://Runtime/Godot/Book/SectionCoreData.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 signal configuration_changed
@@ -30,7 +33,7 @@ var last_error := ""
 var _segments: Array[Segment] = []
 var _driving := false
 var _queued := false
-var _generation := 0
+var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 
 func _ready() -> void:
@@ -80,7 +83,8 @@ func _sync() -> void:
 	if not book_managed or (get_parent().is_node_ready() and get_parent().get_current_section() == self):
 		preview_segment(0)
 	else:
-		current_index = -1
+		_core_playback.select_preview(-1, _segments.size())
+		_sync_playback_state()
 		for segment in _segments: segment.hide()
 	configuration_changed.emit()
 
@@ -93,24 +97,34 @@ func claim_segment(segment: Control) -> void:
 	if _driving: return
 	_claim_parent()
 	stop()
-	current_index = _segments.find(segment)
+	_core_playback.select_preview(_segments.find(segment), _segments.size(), false)
+	_sync_playback_state()
 	for child in _segments:
 		child.visible = child == segment
 	segment.process_mode = Node.PROCESS_MODE_INHERIT
 	segment.set_process(true)
 
 func validate() -> String:
-	var ids := {}
-	var block_ids := {}
-	for segment in get_segments():
-		if ids.has(segment.segment_id): return "Duplicate Segment ID: " + segment.segment_id
-		ids[segment.segment_id] = true
-		var error := segment.validate()
-		if not error.is_empty(): return error
-		for block in segment.get_blocks():
-			if block_ids.has(block.block_id): return "Duplicate Block ID: " + block.block_id
-			block_ids[block.block_id] = true
-	return ""
+	return CoreModel.validate(CoreData.capture(section_id, auto_advance, get_segments()))
+
+func _sync_playback_state() -> void:
+	playing = _core_playback.playing
+	completed = _core_playback.completed
+	current_index = _core_playback.current_index
+	elapsed = _core_playback.elapsed
+
+func _start_core(index: int, report_errors: bool) -> bool:
+	var success := _core_playback.start(CoreData.capture(section_id, auto_advance, _segments), index)
+	last_error = _core_playback.last_error
+	_sync_playback_state()
+	if not success:
+		if report_errors:
+			playback_failed.emit(last_error)
+			playback_changed.emit()
+		return false
+	for segment in _segments: segment.hide()
+	_drain_core()
+	return true
 
 func playback_entries() -> Array:
 	var current := get_current_segment()
@@ -124,86 +138,89 @@ func play(previous_bg: Texture2D = null, previous_entries: Array = []) -> bool:
 	if not is_inside_tree(): return false
 	if _queued or _segments != get_segments(): _sync()
 	stop()
-	last_error = validate()
-	if not last_error.is_empty():
-		playback_failed.emit(last_error)
-		playback_changed.emit()
-		return false
-	elapsed = 0.0
-	current_index = -1
-	_bg = _initial_bg
-	playing = true
-	for segment in _segments:
-		segment.hide()
-	_start_next()
-	advance(0.0)
-	return true
+	return _start_core(0, true)
 
-func _start_next(use_previous_bg := true) -> void:
-	var previous := get_current_segment()
-	if previous != null:
-		if use_previous_bg:
-			_bg = previous.get_bg_image()
-			_previous_entries = previous.playback_entries()
-		previous.process_mode = Node.PROCESS_MODE_DISABLED
-	if current_index + 1 >= _segments.size():
-		playing = false
-		completed = true
-		section_finished.emit(section_id)
-		playback_changed.emit()
-		return
-	var last_block := previous.get_current_block() if previous != null else null
-	var textures: Array = last_block.character_textures() if last_block != null else []
-	if previous != null: previous.hide()
-	current_index += 1
-	var segment := get_current_segment()
-	segment.show()
-	segment.process_mode = Node.PROCESS_MODE_INHERIT
-	segment.set_process(false)
-	_driving = true
-	var success := segment.play(_bg, _previous_entries)
-	textures.clear()
-	_driving = false
-	if not success:
-		last_error = segment.last_error
-		stop()
-		playback_failed.emit(last_error)
-		return
-	segment_started.emit(current_index, segment.segment_id)
-	playback_changed.emit()
+func _drain_core() -> void:
+	var generation := _core_playback.generation
+	while generation == _core_playback.generation:
+		var command := _core_playback.next_command()
+		_sync_playback_state()
+		if command.is_empty(): return
+		match command.kind:
+			"start_segment", "finished":
+				var previous: Segment = _segments[command.previous_index] if command.previous_index >= 0 else null
+				if command.kind == "start_segment" and not command.inherit_previous:
+					var source: Dictionary = command.background_source
+					_bg = _initial_bg
+					if source.segment_index >= 0:
+						var prior = _segments[source.segment_index].get_blocks()[source.block_index]
+						_bg = prior.bg_image
+						_previous_entries = prior.objects
+				elif previous != null:
+					_bg = previous.get_bg_image()
+					_previous_entries = previous.playback_entries()
+				if previous != null: previous.process_mode = Node.PROCESS_MODE_DISABLED
+				if command.kind == "finished":
+					section_finished.emit(command.section_id)
+					playback_changed.emit()
+					return
+				var last_block := previous.get_current_block() if previous != null else null
+				var textures: Array = last_block.character_textures() if last_block != null else []
+				if previous != null: previous.hide()
+				var segment := get_current_segment()
+				if segment == null:
+					stop()
+					return
+				segment.show()
+				segment.process_mode = Node.PROCESS_MODE_INHERIT
+				segment.set_process(false)
+				_driving = true
+				var success := segment.play(_bg, _previous_entries)
+				textures.clear()
+				_driving = false
+				if generation != _core_playback.generation: return
+				if not success:
+					_core_playback.fail(segment.last_error)
+					last_error = _core_playback.last_error
+					_sync_playback_state()
+					_stop_children()
+					playback_changed.emit()
+					playback_failed.emit(last_error)
+					return
+				_core_playback.acknowledge_start(command.token)
+				segment_started.emit(command.index, command.segment_id)
+				if generation != _core_playback.generation: return
+				playback_changed.emit()
+			"advance_segment":
+				var segment := get_current_segment()
+				if segment == null:
+					stop()
+					return
+				var before := segment.elapsed
+				segment.advance(command.delta)
+				if generation != _core_playback.generation: return
+				_core_playback.auto_advance = auto_advance
+				_core_playback.acknowledge_advance(command.token, maxf(0.0, segment.elapsed - before), segment.playing, segment.completed)
+				_sync_playback_state()
+			"stopped":
+				_stop_children()
+				playback_changed.emit()
+				return
 
 func advance(delta: float) -> void:
-	if not playing or not is_finite(delta) or delta < 0.0: return
-	var remaining := delta
-	var generation := _generation
-	while playing and generation == _generation:
-		var segment := get_current_segment()
-		if segment == null:
-			stop()
-			return
-		var before := segment.elapsed
-		segment.advance(remaining)
-		if generation != _generation: return
-		var consumed := maxf(0.0, segment.elapsed - before)
-		elapsed += consumed
-		remaining = maxf(0.0, remaining - consumed)
-		if segment.playing: return
-		if not segment.completed:
-			stop()
-			return
-		if not auto_advance: return
-		_start_next()
+	if _core_playback.begin_frame(delta): _drain_core()
 
 func next_segment() -> void:
 	var segment := get_current_segment()
-	if playing and segment != null and segment.completed:
-		_start_next()
-		advance(0.0)
+	if _core_playback.request_next(segment != null and segment.completed): _drain_core()
 
 func stop() -> void:
-	_generation += 1
-	playing = false
-	completed = false
+	_core_playback.stop()
+	_sync_playback_state()
+	_stop_children()
+	playback_changed.emit()
+
+func _stop_children() -> void:
 	_driving = true
 	for segment in _segments:
 		if is_instance_valid(segment):
@@ -211,13 +228,12 @@ func stop() -> void:
 			segment.set_process(false)
 			segment.process_mode = Node.PROCESS_MODE_DISABLED
 	_driving = false
-	playback_changed.emit()
 
 func preview_segment(index: int) -> void:
 	_claim_parent()
 	stop()
-	elapsed = 0.0
-	current_index = index if index >= 0 and index < _segments.size() else -1
+	_core_playback.select_preview(index, _segments.size())
+	_sync_playback_state()
 	_driving = true
 	for i in _segments.size():
 		_segments[i].visible = i == current_index
@@ -246,8 +262,8 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	request_ready()
-	_generation += 1
-	playing = false
+	_core_playback.stop()
+	_sync_playback_state()
 	for segment in _segments:
 		if is_instance_valid(segment) and segment.configuration_changed.is_connected(_edited):
 			segment.configuration_changed.disconnect(_edited)
@@ -265,18 +281,5 @@ func seek_segment(index: int) -> bool:
 	if _queued or _segments != get_segments(): _sync()
 	if index < 0 or index >= _segments.size(): return false
 	stop()
-	last_error=validate()
-	if not last_error.is_empty(): return false
-	_bg=_initial_bg
 	_previous_entries = []
-	for i in index:
-		for block in _segments[i].get_blocks():
-			_bg = block.bg_image
-			_previous_entries = block.objects
-	elapsed=0.0
-	current_index=index-1
-	playing=true
-	for segment in _segments: segment.hide()
-	_start_next(false)
-	advance(0.0)
-	return true
+	return _start_core(index, false)

@@ -1,0 +1,171 @@
+{
+	"block": {
+		"error": "fixture/Scenario/a.txt:7: Duplicate ID: z"
+	},
+	"book": {
+		"error": "fixture/Scenario/a.txt:7: Duplicate ID: book"
+	},
+	"cross": {
+		"error": "fixture/Scenario/a.txt:7: Duplicate ID: g3"
+	},
+	"details": {
+		"error": "Reserved Block detail property: block_id"
+	},
+	"empty": {
+		"error": "Duplicate/empty Section ID."
+	},
+	"first": {
+		"error": "Select a valid First Section."
+	},
+	"future": {
+		"error": "Duplicate/empty Section ID."
+	},
+	"metadata": {
+		"error": "Malformed Section metadata."
+	},
+	"missing": {
+		"error": "Malformed Section metadata."
+	},
+	"move": {
+		"Book.json": "1e543e0a55baf253d42d68482abe79c89423c53487e9dab73e45eb8cd84aa3bb",
+		"Direction/Blocks.json": "5d65492682611930aba1e223445ef120510c2148e0509988228cc2d5dd2e06c9",
+		"Scenario/前半.txt": "dfbdeafe97af2837d83668ca342d303281c6c755d3fdc9b36122ea16e8a6a19e",
+		"Scenario/後半.txt": "7f7cd69bb30f1495ba5c635ef3d52174845f81894f926a80418814ebcae83a2c",
+		"first": "a",
+		"sections": [
+			{
+				"id": "b",
+				"name": "後半",
+				"next": "",
+				"segments": [
+					{
+						"autoplay": false,
+						"blocks": [
+							[
+								"x",
+								false,
+								0.3,
+								false
+							]
+						],
+						"id": "g1"
+					}
+				]
+			},
+			{
+				"id": "a",
+				"name": "前半",
+				"next": "b",
+				"segments": [
+					{
+						"autoplay": false,
+						"blocks": [
+							[
+								"y",
+								true,
+								0.05,
+								null
+							]
+						],
+						"id": "g2"
+					}
+				]
+			}
+		]
+	},
+	"name": {
+		"error": "Invalid or duplicate Section name: 後半"
+	},
+	"next": {
+		"error": "Missing Next Section for 前半"
+	},
+	"objects": {
+		"error": "Malformed object details: Caption"
+	},
+	"original": {
+		"Book.json": "10c33a05e5f01a72cee3b332c86014fb588e60da311e2a749fa2159d465e8ce7",
+		"Direction/Blocks.json": "a6d867b25e047ae35a90ecde8eb190a167a1b654edfedabb7521bd493d597cfc",
+		"Scenario/前半.txt": "88e6dfc924bdb6282d7629d9a1dcd6149001feb66afc0c45056d11f9c077798a",
+		"Scenario/後半.txt": "3df5486719fcc6c73bde9ca0ce7e64dd221ed0cc31929e6b4d81771a0e995755",
+		"first": "a",
+		"sections": [
+			{
+				"id": "b",
+				"name": "後半",
+				"next": "",
+				"segments": [
+					{
+						"autoplay": false,
+						"blocks": [
+							[
+								"z",
+								false,
+								0.05,
+								null
+							]
+						],
+						"id": "g3"
+					}
+				]
+			},
+			{
+				"id": "a",
+				"name": "前半",
+				"next": "b",
+				"segments": [
+					{
+						"autoplay": false,
+						"blocks": [
+							[
+								"y",
+								true,
+								0.05,
+								null
+							]
+						],
+						"id": "g2"
+					},
+					{
+						"autoplay": true,
+						"blocks": [
+							[
+								"x",
+								false,
+								0.3,
+								false
+							],
+							[
+								"new",
+								false,
+								0.05,
+								null
+							]
+						],
+						"id": "g1"
+					}
+				]
+			}
+		]
+	},
+	"property": {
+		"error": "Invalid property type: autoplay"
+	},
+	"reserved": {
+		"error": "Invalid or duplicate Section name: UILayer"
+	},
+	"section": {
+		"error": "Duplicate/empty Section ID."
+	},
+	"segment": {
+		"error": "fixture/Scenario/a.txt:7: Duplicate ID: g3"
+	},
+	"syntax": {
+		"error": "fixture/Book.json:0: Expected '}'"
+	},
+	"version": {
+		"error": "Unsupported or malformed Book text schema."
+	},
+	"window": {
+		"error": "Window defaults must be static: text"
+	}
+}

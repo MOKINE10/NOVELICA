@@ -1,16 +1,14 @@
 [gd_scene format=3 uid="uid://i60lp7rgwrv8"]
 
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_ptxwb"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_47ied"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_wqnvi"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_4ubm5"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74kfi"]
-[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="6_5pjns"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/genkan.png" id="7_onjgc"]
-
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
-
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UiControl.gd" id="ui_command"]
+[ext_resource type="Script" uid="uid://dfrqslju2sf7d" path="res://Runtime/Godot/Book/Book.gd" id="1_ptxwb"]
+[ext_resource type="Script" uid="uid://bcwo8iaq5hvun" path="res://Runtime/Godot/Book/Section.gd" id="2_47ied"]
+[ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_wqnvi"]
+[ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_4ubm5"]
+[ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74kfi"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6_5pjns"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Resources/Assets/Bg/genkan.png" id="7_onjgc"]
+[ext_resource type="Script" uid="uid://ct2wv5nvdorn1" path="res://Runtime/Godot/UI/UiControl.gd" id="ui_command"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
 
 [sub_resource type="Resource" id="Resource_owb00"]
 resource_local_to_scene = true
@@ -51,12 +49,12 @@ script = ExtResource("5_74kfi")
 display_name = "Su"
 kind = "character"
 layer = 2
-character_id = "su"
-base_name = "su"
-expression_name = "su_smile"
-obj_pos_x = 120.0
-obj_pos_y = 200.0
-obj_scale = 0.5
+character_id = "shio"
+base_name = "shio"
+expression_name = "shio_defo"
+obj_pos_x = 92.0
+obj_pos_y = 245.0
+obj_scale = 0.75
 fade_duration = 0.8
 slide_enabled = true
 slide_from_x = 155.0
@@ -272,6 +270,16 @@ slide_from_x = 155.0
 slide_from_y = 200.0
 slide_from_scale = 0.5
 slide_duration = 0.9
+
+[sub_resource type="Resource" id="UI_HideSeekBar"]
+script = ExtResource("ui_command")
+action = 1
+
+[sub_resource type="Resource" id="UI_ShowSeekBar"]
+script = ExtResource("ui_command")
+action = 2
+fade_duration = 0.2
+sync_text_window_appearance = true
 
 [sub_resource type="Resource" id="Resource_nkobx"]
 resource_local_to_scene = true
@@ -637,45 +645,100 @@ slide_from_y = 200.0
 slide_from_scale = 0.5
 slide_duration = 0.9
 
-[sub_resource type="Resource" id="UI_HideSeekBar"]
-script = ExtResource("ui_command")
-action = 1
-
-[sub_resource type="Resource" id="UI_ShowSeekBar"]
-script = ExtResource("ui_command")
-action = 2
-fade_duration = 0.2
-sync_text_window_appearance = true
-
 [node name="BookDemo" type="Control" unique_id=327480502]
 clip_contents = true
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_ptxwb")
 book_id = "342a1ead7dd516d4"
 first_section_id = "8942e69c9cc7e81e"
 title = "プリン争奪戦"
 autoplay = true
-
 text_data_directory = "res://Books/BookDemo"
-text_sync_hashes = {"Book.json": "3eb358f7c2837de44c75c6f3e2d5ac39e09e880d8da78ccf0d1a010553b8ea16", "Database/Characters.json": "242d4d3a660c1f0ba8b5193d56a973790596e611f741db957caedf321ce0845c", "Database/Windows.json": "f8fc4f360aae7a956991da7ea170d59a5e2efab539e66b9fd69c96913871b246", "Direction/Blocks.json": "10193f58f68290c7f8f6d8a9a6764627b5d95c375f1500b4d855f4d2ac422b00", "Scenario/Bell.txt": "4f506001dc78b4e3fa116543e1fafea997bac148c29094b0ae1fb62bf39acf6c", "Scenario/LastPudding.txt": "cc9bd3872d31c362141a66b2cdf7296077af6afa5d6cd29bbceb6d4966d0c757", "Scenario/Sprint.txt": "491de9111b7c7edc09a2b8eee4e79744089a04f1c42728fb23bd0b8458a3d2c8", "UI.tscn": "9fe40c0b9884d40fcdc60715df1f5794699d5091a28e9380372e6a28c1723d7b"}
-text_window_defaults = {"Main": {"flip_h": false, "flip_v": false, "font": {"$type": "Asset", "path": "res://Resources/mplus-1c-regular.ttf"}, "font_color": {"$type": "Color", "value": [1.0, 1.0, 1.0, 1.0]}, "font_size": 38.0, "horizontal_alignment": 0.0, "layer": 20.0, "obj_pos_x": 0.0, "obj_pos_y": 0.0, "obj_rotation": 0.0, "obj_scale": 1.0, "speaker_align_to_text": false, "speaker_image": null, "speaker_offset_x": 0.0, "speaker_text_visible": true, "window_color": {"$type": "Color", "value": [0.0399999991059303, 0.0599999986588955, 0.100000001490116, 0.899999976158142]}, "window_image": null, "window_position": {"$type": "Vector2", "value": [240.0, 780.0]}, "window_rect_visible": true, "window_size": {"$type": "Vector2", "value": [1440.0, 260.0]}}}
+text_subdirectory = "BookDemo"
+text_sync_hashes = {
+"Bell.txt": "3d6afb9501b23690d7f021f029241b4c277a70679b5b8abfd9b8d247ef41fb56",
+"Book.json": "ade2f53614e575c38a6fd239134fc12b531eaf8247f0a7096dba3411a07bd71b",
+"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
+"Database/Windows.json": "99ed5193cb0bcdb710b6d7c3444292d11a935e4085b3587b1d92b22fca9853d1",
+"Direction/Blocks.json": "94f0c047e3515018f4626944a78705b6628879db414b6a2153df0e2cfc1768e8",
+"LastPudding.txt": "f9429554affc6500f64df7a655e3c1e548e5ddc92d1a4b192d77c1824bbd5bcf",
+"Sprint.txt": "bbb3fd9ca8078620b23492ce61e76c872d885fbb22708afb056b05f32513e31e",
+"UI.tscn": "5cdabc7e9090149e747bb965511910fcd965c97d5b5cfd209dc500a333925e92"
+}
+text_window_defaults = {
+"Main": {
+"flip_h": false,
+"flip_v": false,
+"font": {
+"$type": "Asset",
+"path": "res://Resources/mplus-1c-regular.ttf"
+},
+"font_color": {
+"$type": "Color",
+"value": [1.0, 1.0, 1.0, 1.0]
+},
+"font_size": 38.0,
+"horizontal_alignment": 0.0,
+"layer": 20.0,
+"obj_pos_x": 0.0,
+"obj_pos_y": 0.0,
+"obj_rotation": 0.0,
+"obj_scale": 1.0,
+"speaker_align_to_text": false,
+"speaker_image": null,
+"speaker_offset_x": 0.0,
+"speaker_text_visible": true,
+"window_color": {
+"$type": "Color",
+"value": [0.0399999991059303, 0.0599999986588955, 0.100000001490116, 0.899999976158142]
+},
+"window_image": null,
+"window_position": {
+"$type": "Vector2",
+"value": [240.0, 780.0]
+},
+"window_rect_visible": true,
+"window_size": {
+"$type": "Vector2",
+"value": [1440.0, 260.0]
+}
+}
+}
 
 [node name="LastPudding" type="Control" parent="." unique_id=1175809266]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("2_47ied")
 section_id = "bab7b53eaaff3c9b"
 title = "最後の一個"
 
 [node name="Segment1" type="Control" parent="LastPudding" unique_id=768508713]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "4989b0924d876bc1"
 
 [node name="Block1" type="Control" parent="LastPudding/Segment1" unique_id=609270250]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d14020e2574e4464"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_owb00"), SubResource("Resource_2ab33"), SubResource("Resource_yqeyj")])
@@ -684,7 +747,12 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="LastPudding/Segment1" unique_id=1505826005]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "7f0fdecefd47529a"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_t3ije"), SubResource("Resource_wjnxy"), SubResource("Resource_weni7")])
@@ -693,12 +761,22 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="LastPudding" unique_id=1714960118]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "b21245bc9e126f1a"
 
 [node name="Block1" type="Control" parent="LastPudding/Segment2" unique_id=1741456361]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "7a2d7155b008b343"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_hac2i"), SubResource("Resource_eeq3p"), SubResource("Resource_nhntk")])
@@ -707,7 +785,12 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="LastPudding/Segment2" unique_id=36598204]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "2b747baa371abca6"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ryxp5"), SubResource("Resource_w5ity"), SubResource("Resource_mq8bx")])
@@ -717,6 +800,9 @@ bg_duration = 0.25
 
 [node name="Bell" type="Control" parent="." unique_id=1339815184]
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("2_47ied")
 section_id = "8942e69c9cc7e81e"
 next_section_id = "5d97a7889aa69364"
@@ -724,21 +810,32 @@ title = "チャイムが鳴った"
 
 [node name="Segment1" type="Control" parent="Bell" unique_id=490677117]
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "a72a3505f374079b"
 
 [node name="Block1" type="Control" parent="Bell/Segment1" unique_id=1957684694]
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d7d5be254c491416"
-ui_controls = Array[ExtResource("ui_command")]([SubResource("UI_HideSeekBar"), SubResource("UI_ShowSeekBar")])
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_77nym"), SubResource("Resource_8au5x"), SubResource("Resource_8bf1o")])
 inspector_order = PackedInt32Array(0)
 bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
+ui_controls = Array[ExtResource("ui_command")]([SubResource("UI_HideSeekBar"), SubResource("UI_ShowSeekBar")])
 
 [node name="Block2" type="Control" parent="Bell/Segment1" unique_id=919152818]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "20ac77f0b8dc8572"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_nkobx"), SubResource("Resource_sttev"), SubResource("Resource_6iadh")])
@@ -747,12 +844,22 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="Bell" unique_id=1295438522]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "589b34f7d476a05c"
 
 [node name="Block1" type="Control" parent="Bell/Segment2" unique_id=1054717602]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e0c9be8d546fc719"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_kmul4"), SubResource("Resource_vvhdr"), SubResource("Resource_rejbb")])
@@ -761,7 +868,12 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Bell/Segment2" unique_id=68149107]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "62e6ae690fdb500c"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_wfgxx"), SubResource("Resource_ovate"), SubResource("Resource_3xevw")])
@@ -770,19 +882,34 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Sprint" type="Control" parent="." unique_id=868828540]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("2_47ied")
 section_id = "5d97a7889aa69364"
 next_section_id = "bab7b53eaaff3c9b"
 title = "廊下を駆ける"
 
 [node name="Segment1" type="Control" parent="Sprint" unique_id=664015848]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "be9be35e25827469"
 
 [node name="Block1" type="Control" parent="Sprint/Segment1" unique_id=1853286339]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "221dae1bf49d09e3"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_hx1nt"), SubResource("Resource_ol3gu"), SubResource("Resource_r8ok3")])
@@ -791,7 +918,12 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Sprint/Segment1" unique_id=1869108373]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "62b158a4c3a1bcaf"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_wkkt3"), SubResource("Resource_0067p"), SubResource("Resource_av8te")])
@@ -800,12 +932,22 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="Sprint" unique_id=2005826682]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "235916ae3fa1a626"
 
 [node name="Block1" type="Control" parent="Sprint/Segment2" unique_id=522003883]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e95dcefc65b58b00"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_6cim1"), SubResource("Resource_p4c77"), SubResource("Resource_bhak8")])
@@ -814,7 +956,12 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Sprint/Segment2" unique_id=235398783]
+process_mode = 4
+visible = false
 anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "4026757172334ca4"
 objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_wwtbe"), SubResource("Resource_jkt1k"), SubResource("Resource_b7pub")])
@@ -822,10 +969,11 @@ inspector_order = PackedInt32Array(0)
 bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
-[node name="UILayer" type="CanvasLayer" parent="."]
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1164058964]
 layer = 128
 script = ExtResource("ui_layer")
-[node name="Root" type="Control" parent="UILayer"]
+
+[node name="Root" type="Control" parent="UILayer" unique_id=489789052]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -833,11 +981,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-[node name="SeekBar" type="HSlider" parent="UILayer/Root"]
+
+[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=158061055]
+layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-max_value = 1.0
-step = 1.0
-mouse_filter = 0
+tooltip_text = "Segment 1 / 2"
+max_value = 2.0

@@ -2,7 +2,7 @@
 extends "res://tests/editor_block_review.gd"
 func _run() -> void:
 	await settle(40)
-	EditorInterface.open_scene_from_path("res://Examples/SectionDemo.tscn")
+	EditorInterface.open_scene_from_path("res://tests/fixtures/Section.tscn")
 	await settle(25)
 	var section = EditorInterface.get_edited_scene_root()
 	EditorInterface.edit_node(section)

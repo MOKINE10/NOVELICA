@@ -2,6 +2,10 @@
 class_name NovelicaSegment
 extends Control
 
+const CorePlayback = preload("res://Core/Segment/SegmentPlayback.gd")
+const SectionModel = preload("res://Core/Section/SectionModel.gd")
+const CoreModel = preload("res://Core/Segment/SegmentModel.gd")
+const CoreData = preload("res://Runtime/Godot/Book/SegmentCoreData.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 
@@ -29,8 +33,7 @@ var _updating := false
 var _sync_queued := false
 var _renaming := false
 var _names_queued := false
-# Changes to the playback generation cancel reentrant advancement from signal handlers.
-var _generation := 0
+var _core_playback := CorePlayback.new()
 
 func _ready() -> void:
 	section_managed = get_parent().has_method("get_current_segment")
@@ -113,7 +116,8 @@ func _sync_blocks() -> void:
 	if not section_managed or (get_parent().is_node_ready() and get_parent().get_current_segment() == self):
 		preview_block(0)
 	else:
-		current_index = -1
+		_core_playback.preview(-1, _blocks.size())
+		_sync_playback_state()
 		for block in _blocks: block.hide()
 	configuration_changed.emit()
 
@@ -124,25 +128,13 @@ func _block_edited() -> void:
 	configuration_changed.emit()
 
 func validate() -> String:
-	if segment_id.strip_edges().is_empty():
-		return "Segment ID is empty."
-	var ids := {}
-	for block in get_blocks():
-		if block.block_id.strip_edges().is_empty() or ids.has(block.block_id):
-			return "Block ID is empty or duplicated: %s" % block.block_id
-		ids[block.block_id] = true
-		var labels := {}
-		var layers := {}
-		for entry in block.objects:
-			if entry == null:
-				return "Block %s contains an empty object entry." % block.block_id
-			if entry.display_name.strip_edges().is_empty() or labels.has(entry.display_name):
-				return "Block %s: object labels must be nonempty and unique." % block.block_id
-			labels[entry.display_name] = true
-			if entry.layer < 0 or layers.has(entry.layer):
-				return "Block %s: Layers must be nonnegative and unique." % block.block_id
-			layers[entry.layer] = true
-	return ""
+	return CoreModel.validate(CoreData.capture(segment_id, get_blocks()))
+
+func _sync_playback_state() -> void:
+	playing = _core_playback.playing
+	completed = _core_playback.completed
+	current_index = _core_playback.current_index
+	elapsed = _core_playback.elapsed
 
 func preceding_entries(block: Block = null) -> Array:
 	# A single Block or Segment preview starts from the preceding authored pose.
@@ -152,10 +144,10 @@ func preceding_entries(block: Block = null) -> Array:
 	var section := get_parent()
 	if section == null or not section.has_method("get_segments"): return []
 	var segments: Array = section.get_segments()
-	for i in range(segments.find(self) - 1, -1, -1):
-		blocks = segments[i].get_blocks()
-		if not blocks.is_empty(): return blocks.back().objects
-	return []
+	var counts := segments.map(func(segment): return segment.get_blocks().size())
+	var source := SectionModel.preceding_block(counts, segments.find(self))
+	if source.segment_index < 0: return []
+	return segments[source.segment_index].get_blocks()[source.block_index].objects
 
 func playback_entries() -> Array:
 	var current := get_current_block()
@@ -171,85 +163,77 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> bo
 	if _sync_queued or _blocks != get_blocks():
 		_sync_blocks()
 	stop()
-	last_error = validate()
-	if not last_error.is_empty():
+	var success := _core_playback.start(CoreData.capture(segment_id, _blocks))
+	last_error = _core_playback.last_error
+	_sync_playback_state()
+	if not success:
 		playback_failed.emit(last_error)
 		playback_changed.emit()
 		return false
-	_generation += 1
-	var generation := _generation
-	elapsed = 0.0
-	current_index = -1
-	playing = true
 	for block in _blocks:
 		block.hide()
 		block.set_process(false)
 		block.process_mode = Node.PROCESS_MODE_DISABLED
-	_start_next_block()
-	if generation == _generation:
-		advance(0.0)
+	_drain_core()
 	playback_changed.emit()
 	return true
 
-func _start_next_block() -> void:
-	var previous := get_current_block()
-	var previous_bg: Texture2D = previous.get_bg_image() if previous != null else _initial_bg
-	if previous != null:
-		previous.playing = false
-		previous.process_mode = Node.PROCESS_MODE_DISABLED
-	if current_index + 1 >= _blocks.size():
-		playing = false
-		# Keep the final image; completion is a notification for the future Book runner.
-		completed = true
-		segment_finished.emit(segment_id)
-		playback_changed.emit()
-		return
-	var entries := previous.playback_entries() if previous != null else _initial_entries
-	var textures: Array = previous.character_textures() if previous != null else []
-	if previous != null:
-		previous.hide()
-	current_index += 1
-	var block := get_current_block()
-	if block == null:
-		stop()
-		return
-	block.process_mode = Node.PROCESS_MODE_INHERIT
-	block.set_process(false)
-	block.show()
-	_updating = true
-	block.play(previous_bg, entries)
-	textures.clear()
-	_updating = false
-	block_started.emit(current_index, block.block_id)
-	playback_changed.emit()
+func _drain_core() -> void:
+	var generation := _core_playback.generation
+	while generation == _core_playback.generation:
+		var command := _core_playback.next_command()
+		_sync_playback_state()
+		if command.is_empty(): return
+		match command.kind:
+			"start_block", "finished":
+				var previous: Block = _blocks[command.previous_index] if command.previous_index >= 0 else null
+				var previous_bg: Texture2D = previous.get_bg_image() if previous != null else _initial_bg
+				if previous != null:
+					previous.playing = false
+					previous.process_mode = Node.PROCESS_MODE_DISABLED
+				if command.kind == "finished":
+					# Keep the last display visible, including zero-duration Blocks.
+					segment_finished.emit(command.segment_id)
+					playback_changed.emit()
+					return
+				var entries := previous.playback_entries() if previous != null else _initial_entries
+				var textures: Array = previous.character_textures() if previous != null else []
+				if previous != null: previous.hide()
+				var block := get_current_block()
+				if block == null:
+					stop()
+					return
+				block.process_mode = Node.PROCESS_MODE_INHERIT
+				block.set_process(false)
+				block.show()
+				_updating = true
+				block.play(previous_bg, entries)
+				textures.clear()
+				_updating = false
+				if generation != _core_playback.generation: return
+				if not _core_playback.acknowledge(command.token, block.get_playback_duration()):
+					stop()
+					return
+				block_started.emit(command.index, command.block_id)
+				if generation != _core_playback.generation: return
+				playback_changed.emit()
+			"advance_block":
+				var block := get_current_block()
+				if block == null or not block.playing:
+					stop()
+					return
+				block.advance(command.delta)
+				if generation != _core_playback.generation: return
+				_core_playback.acknowledge(command.token)
+				_sync_playback_state()
 
 func advance(delta: float) -> void:
-	if not playing or not is_finite(delta) or delta < 0.0:
-		return
-	var remaining := delta
-	var generation := _generation
-	# Each iteration consumes one Block at most. Zero-duration Blocks cannot loop forever.
-	while playing and generation == _generation:
-		var block := get_current_block()
-		if block == null or not block.playing:
-			stop()
-			return
-		var until_end := maxf(0.0, block.get_playback_duration() - block.elapsed)
-		var reaches_end := remaining + 0.000000001 >= until_end
-		var step := until_end if reaches_end else remaining
-		block.advance(step)
-		if generation != _generation:
-			return
-		elapsed += step
-		remaining = maxf(0.0, remaining - step)
-		if not reaches_end:
-			return
-		_start_next_block()
+	if _core_playback.begin_frame(delta):
+		_drain_core()
 
 func stop() -> void:
-	completed = false
-	_generation += 1
-	playing = false
+	_core_playback.stop()
+	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block):
 			block.playing = false
@@ -268,8 +252,8 @@ func claim_block(block: Block) -> void:
 func _select_block(index: int) -> void:
 	_claim_parent()
 	stop()
-	elapsed = 0.0
-	current_index = index if index >= 0 and index < _blocks.size() else -1
+	_core_playback.preview(index, _blocks.size())
+	_sync_playback_state()
 	for i in _blocks.size():
 		var block := _blocks[i]
 		block.visible = i == current_index
@@ -301,8 +285,8 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	request_ready()
-	_generation += 1
-	playing = false
+	_core_playback.stop()
+	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block) and block.renamed.is_connected(_queue_names):
 			block.renamed.disconnect(_queue_names)

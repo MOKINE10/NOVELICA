@@ -2,13 +2,15 @@
 extends Control
 
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
+const Layout = preload("res://Core/Layout/TextLayout.gd")
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 
 var text_root: Control
 var window: Control
 var body: DialogueText
 var speaker: DialogueText
 var speaker_image: TextureRect
-var _entry: Resource
+var _destination := {}
 var _block_size := Vector2.ZERO
 var _speaker_layout_queued := false
 
@@ -16,7 +18,11 @@ func _ready() -> void:
 	_queue_speaker_layout()
 
 func configure(entry: Resource) -> void:
-	_entry = entry
+	_destination = LayoutData.transform_data(entry)
+	_destination["speaker_align_to_text"] = entry.speaker_align_to_text
+	_destination["horizontal_alignment"] = entry.horizontal_alignment
+	_destination["speaker_offset_x"] = entry.speaker_offset_x
+	var regions := Layout.regions(LayoutData.pair(entry.window_size), entry.font_size)
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -46,26 +52,26 @@ func configure(entry: Resource) -> void:
 	text_root.name = "Text"
 	text_root.position = entry.window_position
 	text_root.size = entry.window_size
-	text_root.pivot_offset = entry.window_size / 2.0
+	text_root.pivot_offset = LayoutData.vector(regions.pivot)
 	text_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(text_root)
 	speaker_image = TextureRect.new()
 	speaker_image.name = "SpeakerImage"
 	speaker_image.texture = entry.speaker_image
-	speaker_image.position = Vector2(28, 14)
+	speaker_image.position = LayoutData.vector(regions.speaker_position)
 	speaker_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	window.add_child(speaker_image)
 	speaker = DialogueText.new()
 	speaker.name = "Speaker"
-	speaker.configure(entry.speaker, entry, maxi(16, roundi(entry.font_size * 0.8)))
+	speaker.configure(entry.speaker, entry, regions.speaker_font_size)
 	speaker.visible = entry.speaker_text_visible
-	speaker.position = Vector2(28, 14)
-	speaker.size = Vector2(maxf(1.0, size.x - 56), 48)
+	speaker.position = LayoutData.vector(regions.speaker_position)
+	speaker.size = LayoutData.vector(regions.speaker_size)
 	window.add_child(speaker)
 	body = DialogueText.new()
 	body.name = "Body"
-	body.position = Vector2(28, 68)
-	body.size = Vector2(maxf(1.0, size.x - 56), maxf(1.0, size.y - 88))
+	body.position = LayoutData.vector(regions.body_position)
+	body.size = LayoutData.vector(regions.body_size)
 	body.configure(entry.text, entry, entry.font_size, true)
 	text_root.add_child(body)
 	body.layout_changed.connect(_queue_speaker_layout)
@@ -92,16 +98,10 @@ func _update_speaker_layout() -> void:
 	_speaker_layout_queued = false
 	if not is_instance_valid(body) or not is_inside_tree():
 		return
-	var x := 28.0
-	if _entry.speaker_align_to_text:
-		# Use Godot's shaped first-line width (including wrapping), not string length.
-		var start := body.position + body.get_line_start()
-		# Use the saved destination layout. Animated NodeObj properties never feed back here.
-		var signed_scale := Vector2(-_entry.obj_scale if _entry.flip_h else _entry.obj_scale, -_entry.obj_scale if _entry.flip_v else _entry.obj_scale)
-		var transform := Transform2D(deg_to_rad(_entry.obj_rotation), signed_scale, 0.0, Vector2.ZERO)
-		var origin: Vector2 = window.position + (window.size * _entry.obj_scale + _block_size) * Vector2(_entry.obj_pos_x, _entry.obj_pos_y) / 1000.0
-		transform.origin = origin + text_root.pivot_offset - transform.basis_xform(text_root.pivot_offset)
-		x = (transform * start).x - window.position.x
-	x += _entry.speaker_offset_x
-	speaker.position.x = x
-	speaker_image.position.x = x
+	var line := {}
+	if _destination.speaker_align_to_text:
+		line = {"x": body.position.x, "y": body.position.y, "width": body.size.x,
+			"left": 0.0, "style_width": 0.0, "first_width": body.first_line_width()}
+	var x := Layout.speaker_x(_destination, LayoutData.pair(_block_size), LayoutData.pair(window.size), line)
+	window.get_node("Speaker").position.x = x
+	window.get_node("SpeakerImage").position.x = x

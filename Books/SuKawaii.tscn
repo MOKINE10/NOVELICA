@@ -1,68 +1,68 @@
-[gd_scene format=3 uid="uid://rylmcr11ev3r"]
+[gd_scene format=3 uid="uid://cxgcgmm7dj5sy"]
 
 [ext_resource type="Script" uid="uid://dfrqslju2sf7d" path="res://Runtime/Godot/Book/Book.gd" id="1_ptxwb"]
+[ext_resource type="Script" uid="uid://4deuccov6gt7" path="res://Runtime/Godot/Character/CharacterProfile.gd" id="2_2ab33"]
 [ext_resource type="Script" uid="uid://bcwo8iaq5hvun" path="res://Runtime/Godot/Book/Section.gd" id="2_47ied"]
-[ext_resource type="Script" uid="uid://4deuccov6gt7" path="res://Runtime/Godot/Character/CharacterProfile.gd" id="2_fcrp5"]
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_wqnvi"]
-[ext_resource type="Script" uid="uid://dbl424ynmarvq" path="res://Runtime/Godot/Character/CharacterMaterial.gd" id="3_xxlsl"]
+[ext_resource type="Script" uid="uid://dbl424ynmarvq" path="res://Runtime/Godot/Character/CharacterMaterial.gd" id="3_yqeyj"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_4ubm5"]
-[ext_resource type="Script" uid="uid://c214kqq5fxwia" path="res://Runtime/Godot/Character/CharacterDatabase.gd" id="4_hq2gn"]
+[ext_resource type="Script" uid="uid://c214kqq5fxwia" path="res://Runtime/Godot/Character/CharacterDatabase.gd" id="4_t3ije"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74kfi"]
-[ext_resource type="Texture2D" uid="uid://dymlxharv4xl6" path="res://Resources/Assets/Bg/aka_black.png" id="5_ikql7"]
-[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="6_v4l2u"]
-[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Resources/Assets/Bg/classroom1.png" id="13_hq2gn"]
-[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="14_310vi"]
-[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Resources/Assets/Bg/hirumeshi.png" id="15_310vi"]
+[ext_resource type="Texture2D" uid="uid://d2oow114wrjja" path="res://Resources/Assets/Bg/aka_black.png" id="9_wjnxy"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="12_weni7"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Resources/Assets/Bg/classroom1.png" id="13_hac2i"]
+[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="14_eeq3p"]
+[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Resources/Assets/Bg/hirumeshi.png" id="15_nhntk"]
 [ext_resource type="Script" uid="uid://ct2wv5nvdorn1" path="res://Runtime/Godot/UI/UiControl.gd" id="ui_command"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
 
-[sub_resource type="Resource" id="Resource_310vi"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_ryxp5"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_ac1"
 material = "res://Resources/Assets/Fg/chika/ac/chika_ac1.png"
 
-[sub_resource type="Resource" id="Resource_uvp3a"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_w5ity"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_ac2"
 material = "res://Resources/Assets/Fg/chika/ac/chika_ac2.png"
 
-[sub_resource type="Resource" id="Resource_pmyyl"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_mq8bx"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_ac3"
 material = "res://Resources/Assets/Fg/chika/ac/chika_ac3.png"
 
-[sub_resource type="Resource" id="Resource_hvu2b"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_77nym"]
+script = ExtResource("3_yqeyj")
 label_name = "chika"
 material = "res://Resources/Assets/Fg/chika/base/chika.png"
 
-[sub_resource type="Resource" id="Resource_81efq"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_8au5x"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_defo"
 material = "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
 
-[sub_resource type="Resource" id="Resource_c73em"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_8bf1o"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_fushime"
 material = "res://Resources/Assets/Fg/chika/ex/chika_fushime.png"
 
-[sub_resource type="Resource" id="Resource_88u8x"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_nkobx"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_ira1"
 material = "res://Resources/Assets/Fg/chika/ex/chika_ira1.png"
 
-[sub_resource type="Resource" id="Resource_6u40w"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_sttev"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_ira2"
 material = "res://Resources/Assets/Fg/chika/ex/chika_ira2.png"
 
-[sub_resource type="Resource" id="Resource_dh5sc"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_6iadh"]
+script = ExtResource("3_yqeyj")
 label_name = "chika_yokome"
 material = "res://Resources/Assets/Fg/chika/ex/chika_yokome.png"
 
-[sub_resource type="Resource" id="Resource_vuaxh"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_kmul4"]
+script = ExtResource("2_2ab33")
 character_id = "chika"
 character_name = "chika"
 asset_folder = "res://Resources/Assets/Fg/chika"
@@ -70,569 +70,569 @@ obj_scale = 0.75
 obj_pos_y = 233.0
 base_name = "chika"
 expression_name = "chika_defo"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_hvu2b")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_81efq"), SubResource("Resource_c73em"), SubResource("Resource_88u8x"), SubResource("Resource_6u40w"), SubResource("Resource_dh5sc")])
-ac = Array[ExtResource("3_xxlsl")]([SubResource("Resource_310vi"), SubResource("Resource_uvp3a"), SubResource("Resource_pmyyl")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_77nym")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_8au5x"), SubResource("Resource_8bf1o"), SubResource("Resource_nkobx"), SubResource("Resource_sttev"), SubResource("Resource_6iadh")])
+ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_ryxp5"), SubResource("Resource_w5ity"), SubResource("Resource_mq8bx")])
 
-[sub_resource type="Resource" id="Resource_ubip2"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_vvhdr"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac1"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac1.png"
 
-[sub_resource type="Resource" id="Resource_u51i0"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_rejbb"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac2"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac2.png"
 
-[sub_resource type="Resource" id="Resource_f85d8"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_wfgxx"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac3"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac3.png"
 
-[sub_resource type="Resource" id="Resource_7jiwl"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_ovate"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac4"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac4.png"
 
-[sub_resource type="Resource" id="Resource_rb8gi"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_3xevw"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac5"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac5.png"
 
-[sub_resource type="Resource" id="Resource_vwiqs"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_hx1nt"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac6"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac6.png"
 
-[sub_resource type="Resource" id="Resource_fc85v"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_ol3gu"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac7"
 material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac7.png"
 
-[sub_resource type="Resource" id="Resource_i6spy"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_r8ok3"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko"
 material = "res://Resources/Assets/Fg/chiriko/base/chiriko.png"
 
-[sub_resource type="Resource" id="Resource_7a3a3"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_wkkt3"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_defo"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo.png"
 
-[sub_resource type="Resource" id="Resource_e3dsk"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_0067p"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_defo_c"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo_c.png"
 
-[sub_resource type="Resource" id="Resource_cj1hj"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_av8te"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_e1"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e1.png"
 
-[sub_resource type="Resource" id="Resource_fvfq2"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_6cim1"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_e2"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e2.png"
 
-[sub_resource type="Resource" id="Resource_76tyt"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_p4c77"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_e3"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e3.png"
 
-[sub_resource type="Resource" id="Resource_7ekkx"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_bhak8"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_hawawa"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_hawawa.png"
 
-[sub_resource type="Resource" id="Resource_kap2t"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_wwtbe"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_kyoton"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_kyoton.png"
 
-[sub_resource type="Resource" id="Resource_0b1rl"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_jkt1k"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_Nsmile_c"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_c.png"
 
-[sub_resource type="Resource" id="Resource_5sk5k"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_b7pub"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_Nsmile_o"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_o.png"
 
-[sub_resource type="Resource" id="Resource_5f71v"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_ops3m"]
+script = ExtResource("3_yqeyj")
 label_name = "chiriko_sad"
 material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_sad.png"
 
-[sub_resource type="Resource" id="Resource_3wb74"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_cd6rc"]
+script = ExtResource("2_2ab33")
 character_id = "chiriko"
 character_name = "chiriko"
 asset_folder = "res://Resources/Assets/Fg/chiriko"
 obj_scale = 0.75
 base_name = "chiriko"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_i6spy")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_7a3a3"), SubResource("Resource_e3dsk"), SubResource("Resource_cj1hj"), SubResource("Resource_fvfq2"), SubResource("Resource_76tyt"), SubResource("Resource_7ekkx"), SubResource("Resource_kap2t"), SubResource("Resource_0b1rl"), SubResource("Resource_5sk5k"), SubResource("Resource_5f71v")])
-ac = Array[ExtResource("3_xxlsl")]([SubResource("Resource_ubip2"), SubResource("Resource_u51i0"), SubResource("Resource_f85d8"), SubResource("Resource_7jiwl"), SubResource("Resource_rb8gi"), SubResource("Resource_vwiqs"), SubResource("Resource_fc85v")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_r8ok3")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_wkkt3"), SubResource("Resource_0067p"), SubResource("Resource_av8te"), SubResource("Resource_6cim1"), SubResource("Resource_p4c77"), SubResource("Resource_bhak8"), SubResource("Resource_wwtbe"), SubResource("Resource_jkt1k"), SubResource("Resource_b7pub"), SubResource("Resource_ops3m")])
+ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_vvhdr"), SubResource("Resource_rejbb"), SubResource("Resource_wfgxx"), SubResource("Resource_ovate"), SubResource("Resource_3xevw"), SubResource("Resource_hx1nt"), SubResource("Resource_ol3gu")])
 
-[sub_resource type="Resource" id="Resource_ag3ob"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_nkfuh"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac1"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac1.png"
 
-[sub_resource type="Resource" id="Resource_ouhsu"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_dcgqv"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac2"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac2.png"
 
-[sub_resource type="Resource" id="Resource_kp71o"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_rw345"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac3"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac3.png"
 
-[sub_resource type="Resource" id="Resource_fyom5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_1hp68"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac4"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac4.png"
 
-[sub_resource type="Resource" id="Resource_ajq84"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_m2f15"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac5"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac5.png"
 
-[sub_resource type="Resource" id="Resource_8nfdv"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_l427a"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac6"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac6.png"
 
-[sub_resource type="Resource" id="Resource_vw15l"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_1sl46"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_ac7"
 material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac7.png"
 
-[sub_resource type="Resource" id="Resource_ilhcu"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_dl8hx"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko"
 material = "res://Resources/Assets/Fg/eiko/base/eiko.png"
 
-[sub_resource type="Resource" id="Resource_1ifcm"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_cvw8g"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_defo"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_defo.png"
 
-[sub_resource type="Resource" id="Resource_2sb3v"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_d0r6j"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_kyaha1"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha1.png"
 
-[sub_resource type="Resource" id="Resource_pmlee"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_jrgi3"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_kyaha2"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha2.png"
 
-[sub_resource type="Resource" id="Resource_otiye"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_pxdvo"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_magao"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_magao.png"
 
-[sub_resource type="Resource" id="Resource_jwo1r"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_slvcc"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_Nsmile"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile.png"
 
-[sub_resource type="Resource" id="Resource_fbbnk"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_osxk8"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_Nsmile_o"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile_o.png"
 
-[sub_resource type="Resource" id="Resource_i03g7"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_a1qnj"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_sad"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_sad.png"
 
-[sub_resource type="Resource" id="Resource_qys8f"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_o0vta"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_smile"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_smile.png"
 
-[sub_resource type="Resource" id="Resource_ewhpd"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_8pouh"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai1"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai1.png"
 
-[sub_resource type="Resource" id="Resource_t4nq1"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_cxt3c"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai2"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai2.png"
 
-[sub_resource type="Resource" id="Resource_ukg1y"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_gtfrc"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai3"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai3.png"
 
-[sub_resource type="Resource" id="Resource_jl0sk"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_v5tu7"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai4"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai4.png"
 
-[sub_resource type="Resource" id="Resource_vedlg"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_gepbw"]
+script = ExtResource("3_yqeyj")
 label_name = "eiko_yeah"
 material = "res://Resources/Assets/Fg/eiko/ex/eiko_yeah.png"
 
-[sub_resource type="Resource" id="Resource_hshgo"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_7ljrn"]
+script = ExtResource("2_2ab33")
 character_id = "eiko"
 character_name = "eiko"
 asset_folder = "res://Resources/Assets/Fg/eiko"
 obj_scale = 0.75
 base_name = "eiko"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_ilhcu")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_1ifcm"), SubResource("Resource_2sb3v"), SubResource("Resource_pmlee"), SubResource("Resource_otiye"), SubResource("Resource_jwo1r"), SubResource("Resource_fbbnk"), SubResource("Resource_i03g7"), SubResource("Resource_qys8f"), SubResource("Resource_ewhpd"), SubResource("Resource_t4nq1"), SubResource("Resource_ukg1y"), SubResource("Resource_jl0sk"), SubResource("Resource_vedlg")])
-ac = Array[ExtResource("3_xxlsl")]([SubResource("Resource_ag3ob"), SubResource("Resource_ouhsu"), SubResource("Resource_kp71o"), SubResource("Resource_fyom5"), SubResource("Resource_ajq84"), SubResource("Resource_8nfdv"), SubResource("Resource_vw15l")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_dl8hx")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_cvw8g"), SubResource("Resource_d0r6j"), SubResource("Resource_jrgi3"), SubResource("Resource_pxdvo"), SubResource("Resource_slvcc"), SubResource("Resource_osxk8"), SubResource("Resource_a1qnj"), SubResource("Resource_o0vta"), SubResource("Resource_8pouh"), SubResource("Resource_cxt3c"), SubResource("Resource_gtfrc"), SubResource("Resource_v5tu7"), SubResource("Resource_gepbw")])
+ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_nkfuh"), SubResource("Resource_dcgqv"), SubResource("Resource_rw345"), SubResource("Resource_1hp68"), SubResource("Resource_m2f15"), SubResource("Resource_l427a"), SubResource("Resource_1sl46")])
 
-[sub_resource type="Resource" id="Resource_f3pxo"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_tpnph"]
+script = ExtResource("3_yqeyj")
 label_name = "kokko"
 material = "res://Resources/Assets/Fg/kokko/base/kokko.png"
 
-[sub_resource type="Resource" id="Resource_yo6wf"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_i0tqy"]
+script = ExtResource("3_yqeyj")
 label_name = "kokko_defo"
 material = "res://Resources/Assets/Fg/kokko/ex/kokko_defo.png"
 
-[sub_resource type="Resource" id="Resource_fat1b"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_lae3q"]
+script = ExtResource("3_yqeyj")
 label_name = "kokko_fushime1"
 material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime1.png"
 
-[sub_resource type="Resource" id="Resource_m1y7o"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_0l006"]
+script = ExtResource("3_yqeyj")
 label_name = "kokko_fushime2"
 material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime2.png"
 
-[sub_resource type="Resource" id="Resource_6v13n"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_06cx3"]
+script = ExtResource("3_yqeyj")
 label_name = "kokko_niya"
 material = "res://Resources/Assets/Fg/kokko/ex/kokko_niya.png"
 
-[sub_resource type="Resource" id="Resource_3l568"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_q6ghd"]
+script = ExtResource("2_2ab33")
 character_id = "kokko"
 character_name = "kokko"
 asset_folder = "res://Resources/Assets/Fg/kokko"
 obj_scale = 0.75
 base_name = "kokko"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_f3pxo")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_yo6wf"), SubResource("Resource_fat1b"), SubResource("Resource_m1y7o"), SubResource("Resource_6v13n")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_tpnph")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_i0tqy"), SubResource("Resource_lae3q"), SubResource("Resource_0l006"), SubResource("Resource_06cx3")])
 
-[sub_resource type="Resource" id="Resource_weifc"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_cwowo"]
+script = ExtResource("3_yqeyj")
 label_name = "shikine"
 material = "res://Resources/Assets/Fg/shikine/base/shikine.png"
 
-[sub_resource type="Resource" id="Resource_cij6d"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_63te3"]
+script = ExtResource("3_yqeyj")
 label_name = "shikine_defo"
 material = "res://Resources/Assets/Fg/shikine/ex/shikine_defo.png"
 
-[sub_resource type="Resource" id="Resource_f8an7"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_2en7b"]
+script = ExtResource("2_2ab33")
 character_id = "shikine"
 character_name = "shikine"
 asset_folder = "res://Resources/Assets/Fg/shikine"
 obj_scale = 0.75
 base_name = "shikine"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_weifc")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_cij6d")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_cwowo")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_63te3")])
 
-[sub_resource type="Resource" id="Resource_kd35c"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_erlkr"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac1"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac1.png"
 
-[sub_resource type="Resource" id="Resource_7a3i3"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_32qfa"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac2"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac2.png"
 
-[sub_resource type="Resource" id="Resource_dyw6x"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_3ntch"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac3"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac3.png"
 
-[sub_resource type="Resource" id="Resource_h3vtb"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_xgb6l"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac4"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac4.png"
 
-[sub_resource type="Resource" id="Resource_ekcy5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_wyx3q"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac5"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac5.png"
 
-[sub_resource type="Resource" id="Resource_akqls"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_e1ikk"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac6"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac6.png"
 
-[sub_resource type="Resource" id="Resource_n7o3x"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_85ln8"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_ac7"
 material = "res://Resources/Assets/Fg/shio/ac/shio_ac7.png"
 
-[sub_resource type="Resource" id="Resource_tbqhm"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_mai01"]
+script = ExtResource("3_yqeyj")
 label_name = "shio"
 material = "res://Resources/Assets/Fg/shio/base/shio.png"
 
-[sub_resource type="Resource" id="Resource_78jpe"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_v1fsl"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_defo"
 material = "res://Resources/Assets/Fg/shio/ex/shio_defo.png"
 
-[sub_resource type="Resource" id="Resource_l6xnd"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_edkb4"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_konwaku"
 material = "res://Resources/Assets/Fg/shio/ex/shio_konwaku.png"
 
-[sub_resource type="Resource" id="Resource_7bsw7"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_30rpi"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_kyoton"
 material = "res://Resources/Assets/Fg/shio/ex/shio_kyoton.png"
 
-[sub_resource type="Resource" id="Resource_8axk0"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_q7kun"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_Nsmile"
 material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile.png"
 
-[sub_resource type="Resource" id="Resource_mkktr"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_r6dq7"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_Nsmile_o"
 material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile_o.png"
 
-[sub_resource type="Resource" id="Resource_o0dqt"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_p3qaw"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_smile"
 material = "res://Resources/Assets/Fg/shio/ex/shio_smile.png"
 
-[sub_resource type="Resource" id="Resource_8t4wh"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_32e5u"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_yabai1"
 material = "res://Resources/Assets/Fg/shio/ex/shio_yabai1.png"
 
-[sub_resource type="Resource" id="Resource_jg50j"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_i3yuf"]
+script = ExtResource("3_yqeyj")
 label_name = "shio_yabai2"
 material = "res://Resources/Assets/Fg/shio/ex/shio_yabai2.png"
 
-[sub_resource type="Resource" id="Resource_11fs8"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_d6ae0"]
+script = ExtResource("2_2ab33")
 character_id = "shio"
 character_name = "shio"
 asset_folder = "res://Resources/Assets/Fg/shio"
 obj_scale = 0.75
 base_name = "shio"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_tbqhm")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_78jpe"), SubResource("Resource_l6xnd"), SubResource("Resource_7bsw7"), SubResource("Resource_8axk0"), SubResource("Resource_mkktr"), SubResource("Resource_o0dqt"), SubResource("Resource_8t4wh"), SubResource("Resource_jg50j")])
-ac = Array[ExtResource("3_xxlsl")]([SubResource("Resource_kd35c"), SubResource("Resource_7a3i3"), SubResource("Resource_dyw6x"), SubResource("Resource_h3vtb"), SubResource("Resource_ekcy5"), SubResource("Resource_akqls"), SubResource("Resource_n7o3x")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_mai01")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_v1fsl"), SubResource("Resource_edkb4"), SubResource("Resource_30rpi"), SubResource("Resource_q7kun"), SubResource("Resource_r6dq7"), SubResource("Resource_p3qaw"), SubResource("Resource_32e5u"), SubResource("Resource_i3yuf")])
+ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_erlkr"), SubResource("Resource_32qfa"), SubResource("Resource_3ntch"), SubResource("Resource_xgb6l"), SubResource("Resource_wyx3q"), SubResource("Resource_e1ikk"), SubResource("Resource_85ln8")])
 
-[sub_resource type="Resource" id="Resource_jn8m5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_t5nr8"]
+script = ExtResource("3_yqeyj")
 label_name = "shiraishi"
 material = "res://Resources/Assets/Fg/shiraishi/base/shiraishi.png"
 
-[sub_resource type="Resource" id="Resource_evcoo"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_xix13"]
+script = ExtResource("3_yqeyj")
 label_name = "shiraishi_defo"
 material = "res://Resources/Assets/Fg/shiraishi/ex/shiraishi_defo.png"
 
-[sub_resource type="Resource" id="Resource_ayxt2"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_3ltik"]
+script = ExtResource("2_2ab33")
 character_id = "shiraishi"
 character_name = "shiraishi"
 asset_folder = "res://Resources/Assets/Fg/shiraishi"
 obj_scale = 0.75
 base_name = "shiraishi"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_jn8m5")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_evcoo")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_t5nr8")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_xix13")])
 
-[sub_resource type="Resource" id="Resource_1w5ci"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_3lgsw"]
+script = ExtResource("3_yqeyj")
 label_name = "su_ac1"
 material = "res://Resources/Assets/Fg/su/ac/su_ac1.png"
 
-[sub_resource type="Resource" id="Resource_7b5fa"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_wo5o6"]
+script = ExtResource("3_yqeyj")
 label_name = "su_ac2"
 material = "res://Resources/Assets/Fg/su/ac/su_ac2.png"
 
-[sub_resource type="Resource" id="Resource_jaxwg"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_10mo4"]
+script = ExtResource("3_yqeyj")
 label_name = "su_ac3"
 material = "res://Resources/Assets/Fg/su/ac/su_ac3.png"
 
-[sub_resource type="Resource" id="Resource_n2r6c"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_8qapb"]
+script = ExtResource("3_yqeyj")
 label_name = "su"
 material = "res://Resources/Assets/Fg/su/base/su.png"
 
-[sub_resource type="Resource" id="Resource_id68r"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_pivuc"]
+script = ExtResource("3_yqeyj")
 label_name = "su_akire"
 material = "res://Resources/Assets/Fg/su/ex/su_akire.png"
 
-[sub_resource type="Resource" id="Resource_dgppf"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_bga5c"]
+script = ExtResource("3_yqeyj")
 label_name = "su_awate"
 material = "res://Resources/Assets/Fg/su/ex/su_awate.png"
 
-[sub_resource type="Resource" id="Resource_c56s1"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_yeth3"]
+script = ExtResource("3_yqeyj")
 label_name = "su_defo"
 material = "res://Resources/Assets/Fg/su/ex/su_defo.png"
 
-[sub_resource type="Resource" id="Resource_vvtn5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_n51n0"]
+script = ExtResource("3_yqeyj")
 label_name = "su_ehhen"
 material = "res://Resources/Assets/Fg/su/ex/su_ehhen.png"
 
-[sub_resource type="Resource" id="Resource_68tbo"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_75ppf"]
+script = ExtResource("3_yqeyj")
 label_name = "su_fushime2"
 material = "res://Resources/Assets/Fg/su/ex/su_fushime2.png"
 
-[sub_resource type="Resource" id="Resource_4t4cs"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_s7qoc"]
+script = ExtResource("3_yqeyj")
 label_name = "su_fushime"
 material = "res://Resources/Assets/Fg/su/ex/su_fushime.png"
 
-[sub_resource type="Resource" id="Resource_6wvt6"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_sh1ah"]
+script = ExtResource("3_yqeyj")
 label_name = "su_ha"
 material = "res://Resources/Assets/Fg/su/ex/su_ha.png"
 
-[sub_resource type="Resource" id="Resource_gfp1e"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_your1"]
+script = ExtResource("3_yqeyj")
 label_name = "su_iyashi"
 material = "res://Resources/Assets/Fg/su/ex/su_iyashi.png"
 
-[sub_resource type="Resource" id="Resource_ggwa5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_b8epx"]
+script = ExtResource("3_yqeyj")
 label_name = "su_jito"
 material = "res://Resources/Assets/Fg/su/ex/su_jito.png"
 
-[sub_resource type="Resource" id="Resource_h6tx5"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_4k4df"]
+script = ExtResource("3_yqeyj")
 label_name = "su_keno"
 material = "res://Resources/Assets/Fg/su/ex/su_keno.png"
 
-[sub_resource type="Resource" id="Resource_3fles"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_vxyob"]
+script = ExtResource("3_yqeyj")
 label_name = "su_konwaku"
 material = "res://Resources/Assets/Fg/su/ex/su_konwaku.png"
 
-[sub_resource type="Resource" id="Resource_p61bf"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_xj0y5"]
+script = ExtResource("3_yqeyj")
 label_name = "su_kyogaku"
 material = "res://Resources/Assets/Fg/su/ex/su_kyogaku.png"
 
-[sub_resource type="Resource" id="Resource_kffsi"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_e47lx"]
+script = ExtResource("3_yqeyj")
 label_name = "su_kyoton"
 material = "res://Resources/Assets/Fg/su/ex/su_kyoton.png"
 
-[sub_resource type="Resource" id="Resource_6io35"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_nghfd"]
+script = ExtResource("3_yqeyj")
 label_name = "su_moo1"
 material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
 
-[sub_resource type="Resource" id="Resource_1f4el"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_akou1"]
+script = ExtResource("3_yqeyj")
 label_name = "su_moo2"
 material = "res://Resources/Assets/Fg/su/ex/su_moo2.png"
 
-[sub_resource type="Resource" id="Resource_7knc6"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_2q6mg"]
+script = ExtResource("3_yqeyj")
 label_name = "su_Nsmile"
 material = "res://Resources/Assets/Fg/su/ex/su_Nsmile.png"
 
-[sub_resource type="Resource" id="Resource_61pg1"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_nsbdy"]
+script = ExtResource("3_yqeyj")
 label_name = "su_Nsmile_o"
 material = "res://Resources/Assets/Fg/su/ex/su_Nsmile_o.png"
 
-[sub_resource type="Resource" id="Resource_pvu4b"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_8rkx4"]
+script = ExtResource("3_yqeyj")
 label_name = "su_smile"
 material = "res://Resources/Assets/Fg/su/ex/su_smile.png"
 
-[sub_resource type="Resource" id="Resource_6oeot"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_diond"]
+script = ExtResource("3_yqeyj")
 label_name = "su_smile_o"
 material = "res://Resources/Assets/Fg/su/ex/su_smile_o.png"
 
-[sub_resource type="Resource" id="Resource_f1lhx"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_73cqv"]
+script = ExtResource("3_yqeyj")
 label_name = "su_tired"
 material = "res://Resources/Assets/Fg/su/ex/su_tired.png"
 
-[sub_resource type="Resource" id="Resource_d0vra"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_4lmxu"]
+script = ExtResource("3_yqeyj")
 label_name = "su_uun"
 material = "res://Resources/Assets/Fg/su/ex/su_uun.png"
 
-[sub_resource type="Resource" id="Resource_hovls"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_fky7k"]
+script = ExtResource("3_yqeyj")
 label_name = "su_yabai"
 material = "res://Resources/Assets/Fg/su/ex/su_yabai.png"
 
-[sub_resource type="Resource" id="Resource_02xo6"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_6fliq"]
+script = ExtResource("3_yqeyj")
 label_name = "su_zetsubo"
 material = "res://Resources/Assets/Fg/su/ex/su_zetsubo.png"
 
-[sub_resource type="Resource" id="Resource_lshu1"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_2p7e5"]
+script = ExtResource("2_2ab33")
 character_id = "su"
 character_name = "su"
 asset_folder = "res://Resources/Assets/Fg/su"
 obj_scale = 0.75
 base_name = "su"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_n2r6c")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_id68r"), SubResource("Resource_dgppf"), SubResource("Resource_c56s1"), SubResource("Resource_vvtn5"), SubResource("Resource_68tbo"), SubResource("Resource_4t4cs"), SubResource("Resource_6wvt6"), SubResource("Resource_gfp1e"), SubResource("Resource_ggwa5"), SubResource("Resource_h6tx5"), SubResource("Resource_3fles"), SubResource("Resource_p61bf"), SubResource("Resource_kffsi"), SubResource("Resource_6io35"), SubResource("Resource_1f4el"), SubResource("Resource_7knc6"), SubResource("Resource_61pg1"), SubResource("Resource_pvu4b"), SubResource("Resource_6oeot"), SubResource("Resource_f1lhx"), SubResource("Resource_d0vra"), SubResource("Resource_hovls"), SubResource("Resource_02xo6")])
-ac = Array[ExtResource("3_xxlsl")]([SubResource("Resource_1w5ci"), SubResource("Resource_7b5fa"), SubResource("Resource_jaxwg")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_8qapb")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_pivuc"), SubResource("Resource_bga5c"), SubResource("Resource_yeth3"), SubResource("Resource_n51n0"), SubResource("Resource_75ppf"), SubResource("Resource_s7qoc"), SubResource("Resource_sh1ah"), SubResource("Resource_your1"), SubResource("Resource_b8epx"), SubResource("Resource_4k4df"), SubResource("Resource_vxyob"), SubResource("Resource_xj0y5"), SubResource("Resource_e47lx"), SubResource("Resource_nghfd"), SubResource("Resource_akou1"), SubResource("Resource_2q6mg"), SubResource("Resource_nsbdy"), SubResource("Resource_8rkx4"), SubResource("Resource_diond"), SubResource("Resource_73cqv"), SubResource("Resource_4lmxu"), SubResource("Resource_fky7k"), SubResource("Resource_6fliq")])
+ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_3lgsw"), SubResource("Resource_wo5o6"), SubResource("Resource_10mo4")])
 
-[sub_resource type="Resource" id="Resource_fmoeo"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_0yksj"]
+script = ExtResource("3_yqeyj")
 label_name = "syunji"
 material = "res://Resources/Assets/Fg/syunji/base/syunji.png"
 
-[sub_resource type="Resource" id="Resource_53y2s"]
-script = ExtResource("3_xxlsl")
+[sub_resource type="Resource" id="Resource_qs5uw"]
+script = ExtResource("3_yqeyj")
 label_name = "syunji_defo"
 material = "res://Resources/Assets/Fg/syunji/ex/syunji_defo.png"
 
-[sub_resource type="Resource" id="Resource_hq0vx"]
-script = ExtResource("2_fcrp5")
+[sub_resource type="Resource" id="Resource_x8uvs"]
+script = ExtResource("2_2ab33")
 character_id = "syunji"
 character_name = "syunji"
 asset_folder = "res://Resources/Assets/Fg/syunji"
 obj_scale = 0.75
 base_name = "syunji"
-base = Array[ExtResource("3_xxlsl")]([SubResource("Resource_fmoeo")])
-ex = Array[ExtResource("3_xxlsl")]([SubResource("Resource_53y2s")])
+base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_0yksj")])
+ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_qs5uw")])
 
-[sub_resource type="Resource" id="Resource_enn3f"]
-script = ExtResource("4_hq2gn")
-characters = Array[ExtResource("2_fcrp5")]([SubResource("Resource_vuaxh"), SubResource("Resource_3wb74"), SubResource("Resource_hshgo"), SubResource("Resource_3l568"), SubResource("Resource_f8an7"), SubResource("Resource_11fs8"), SubResource("Resource_ayxt2"), SubResource("Resource_lshu1"), SubResource("Resource_hq0vx")])
+[sub_resource type="Resource" id="Resource_crneb"]
+script = ExtResource("4_t3ije")
+characters = Array[ExtResource("2_2ab33")]([SubResource("Resource_kmul4"), SubResource("Resource_cd6rc"), SubResource("Resource_7ljrn"), SubResource("Resource_q6ghd"), SubResource("Resource_2en7b"), SubResource("Resource_d6ae0"), SubResource("Resource_3ltik"), SubResource("Resource_2p7e5"), SubResource("Resource_x8uvs")])
 
-[sub_resource type="Resource" id="Resource_k8vk0"]
+[sub_resource type="Resource" id="Resource_lnrm7"]
 script = ExtResource("ui_command")
 action = 1
 text_window_label = "Main Text 1"
 
-[sub_resource type="Resource" id="Resource_tggtk"]
+[sub_resource type="Resource" id="Resource_hecyx"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "Main Text 1"
@@ -644,12 +644,12 @@ horizontal_alignment = 1
 fade_in = false
 window_fade_enabled = true
 
-[sub_resource type="Resource" id="Resource_ppbfj"]
+[sub_resource type="Resource" id="Resource_skbdb"]
 script = ExtResource("ui_command")
 sync_text_window_appearance = true
 text_window_label = "Main Text 1"
 
-[sub_resource type="Resource" id="Resource_i3iyi"]
+[sub_resource type="Resource" id="Resource_2s63w"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "Main Text 1"
@@ -661,12 +661,12 @@ fade_in = false
 window_fade_enabled = true
 window_fade_in = false
 
-[sub_resource type="Resource" id="Resource_0hwlw"]
+[sub_resource type="Resource" id="Resource_o76js"]
 script = ExtResource("ui_command")
 sync_text_window_appearance = true
 text_window_label = "Main Text 1"
 
-[sub_resource type="Resource" id="Resource_8o3ks"]
+[sub_resource type="Resource" id="Resource_r5pf1"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -687,12 +687,12 @@ slide_from_scale = 1.52
 slide_from_rotation = -19.0
 slide_duration = 5.0
 
-[sub_resource type="Resource" id="Resource_j5gsj"]
+[sub_resource type="Resource" id="Resource_q054k"]
 script = ExtResource("ui_command")
 action = 1
 text_window_label = "Main Text 1"
 
-[sub_resource type="Resource" id="Resource_nbp4s"]
+[sub_resource type="Resource" id="Resource_yemxm"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -710,15 +710,15 @@ slide_from_y = 214.0
 slide_from_rotation = -8.0
 slide_duration = 5.0
 
-[sub_resource type="Resource" id="Resource_ilemu"]
+[sub_resource type="Resource" id="Resource_gss83"]
 script = ExtResource("ui_command")
 action = 1
 text_window_label = "Main Text 1"
 
-[sub_resource type="Resource" id="Resource_gdlfl"]
+[sub_resource type="Resource" id="Resource_ckho5"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "こちらがスウだ"
@@ -726,7 +726,7 @@ horizontal_alignment = 1
 window_fade_enabled = true
 window_fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_o2vsc"]
+[sub_resource type="Resource" id="Resource_ux5l3"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -743,14 +743,14 @@ slide_from_y = 214.0
 slide_from_rotation = -8.0
 slide_duration = 5.0
 
-[sub_resource type="Resource" id="Resource_bwgq7"]
+[sub_resource type="Resource" id="Resource_wd6aq"]
 script = ExtResource("ui_command")
 sync_text_window_appearance = true
 
-[sub_resource type="Resource" id="Resource_o0g3l"]
+[sub_resource type="Resource" id="Resource_u4jhx"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "毎朝なにかをノートに書いている"
@@ -758,7 +758,7 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_y0yak"]
+[sub_resource type="Resource" id="Resource_glcbp"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -770,10 +770,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_7ch56"]
+[sub_resource type="Resource" id="Resource_krfdu"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "あ、おはよ"
@@ -787,7 +787,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_s2uqp"]
+[sub_resource type="Resource" id="Resource_cjm0y"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -799,10 +799,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_y0h3m"]
+[sub_resource type="Resource" id="Resource_sj81k"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "おはよう"
@@ -814,7 +814,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_o22qo"]
+[sub_resource type="Resource" id="Resource_t2yke"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -826,10 +826,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_g2c5p"]
+[sub_resource type="Resource" id="Resource_2ga7j"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -841,7 +841,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_5stvv"]
+[sub_resource type="Resource" id="Resource_6bsjn"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -853,10 +853,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_2iu7o"]
+[sub_resource type="Resource" id="Resource_4y8bn"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -871,7 +871,7 @@ q_duration_x = 0.0
 q_duration_y = 1.0
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_wvajy"]
+[sub_resource type="Resource" id="Resource_4hf4u"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -885,30 +885,30 @@ obj_scale = 0.75
 fade_enabled = true
 fade_in = false
 
-[sub_resource type="Resource" id="Resource_g3qng"]
+[sub_resource type="Resource" id="Resource_ns6k2"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "挨拶はしてくれたけど、またノートに向き直ってしまった"
 horizontal_alignment = 1
 speaker_align_to_text = true
 
-[sub_resource type="Resource" id="Resource_1wec0"]
+[sub_resource type="Resource" id="Resource_ljtyd"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "何をしているんだろう……？"
 horizontal_alignment = 1
 speaker_align_to_text = true
 
-[sub_resource type="Resource" id="Resource_flsxf"]
+[sub_resource type="Resource" id="Resource_wjynk"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "ねえ、何を書いてるの？"
@@ -920,10 +920,10 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_y0v5r"]
+[sub_resource type="Resource" id="Resource_1iiqn"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "数学だよ"
@@ -935,28 +935,28 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ys0bw"]
+[sub_resource type="Resource" id="Resource_ata7f"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "うーん、淡白でよくわからない"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_2frpd"]
+[sub_resource type="Resource" id="Resource_d1e1m"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "誰かに聞いてみようかな？"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_ei45k"]
+[sub_resource type="Resource" id="Resource_62vpk"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "彩里さん、おはよう"
@@ -970,7 +970,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_vnjc7"]
+[sub_resource type="Resource" id="Resource_17ce8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -990,10 +990,10 @@ slide_from_y = 236.0
 slide_from_scale = 0.75
 slide_duration = 0.5
 
-[sub_resource type="Resource" id="Resource_r7kbb"]
+[sub_resource type="Resource" id="Resource_2tklw"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "おはよー"
@@ -1005,7 +1005,7 @@ q_duration_x = 0.0
 q_duration_y = 1.4
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_pcsvm"]
+[sub_resource type="Resource" id="Resource_4k0vq"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1017,10 +1017,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_nk5jo"]
+[sub_resource type="Resource" id="Resource_k6s1l"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "スウっていつも何の勉強してるのかな？ あんなに頭良いのに"
@@ -1032,7 +1032,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_bnu1c"]
+[sub_resource type="Resource" id="Resource_36nhf"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1044,10 +1044,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_4cgkm"]
+[sub_resource type="Resource" id="Resource_0hyv7"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "まあ、うーん……"
@@ -1059,7 +1059,7 @@ q_duration_x = 0.0
 q_duration_y = 1.3
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_akojq"]
+[sub_resource type="Resource" id="Resource_3vv4n"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1071,10 +1071,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_4d7rs"]
+[sub_resource type="Resource" id="Resource_g3sfc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "勉強というか、趣味なんじゃないかな？"
@@ -1086,7 +1086,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_0js44"]
+[sub_resource type="Resource" id="Resource_jfyjx"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1098,10 +1098,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_aauk7"]
+[sub_resource type="Resource" id="Resource_i5s8g"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "どういうこと？"
@@ -1113,7 +1113,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_48i0v"]
+[sub_resource type="Resource" id="Resource_voo04"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1125,10 +1125,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_g7rum"]
+[sub_resource type="Resource" id="Resource_4syxs"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "シキネくんも漫画とか読むでしょ？"
@@ -1140,7 +1140,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_1q00y"]
+[sub_resource type="Resource" id="Resource_bf7dp"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1152,10 +1152,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_fs3b4"]
+[sub_resource type="Resource" id="Resource_x8wtb"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "うん！ 大好き！"
@@ -1167,7 +1167,7 @@ q_duration_x = 0.0
 q_duration_y = 1.3
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_pfhhk"]
+[sub_resource type="Resource" id="Resource_pg3e8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1179,13 +1179,13 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_ych5n"]
+[sub_resource type="Resource" id="Resource_4wjug"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
-text = "なんか読んでる巻があるときとか、
+text = "何か読んでる巻があるときとか、
 時間ができたら読みたくなるでしょ？"
 speaker = "シオ"
 horizontal_alignment = 1
@@ -1195,7 +1195,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_0ujx4"]
+[sub_resource type="Resource" id="Resource_c4ima"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1207,10 +1207,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_sg45s"]
+[sub_resource type="Resource" id="Resource_js4bs"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "あるね、キリが良くなるまであとちょっとって、読み進めたくなるね"
@@ -1222,7 +1222,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_vhvck"]
+[sub_resource type="Resource" id="Resource_6ewjq"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1234,10 +1234,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_r1kff"]
+[sub_resource type="Resource" id="Resource_rwobp"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "その感じ"
@@ -1249,7 +1249,7 @@ q_duration_x = 0.0
 q_duration_y = 1.2
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_qdgl1"]
+[sub_resource type="Resource" id="Resource_e0ret"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1261,10 +1261,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_owqel"]
+[sub_resource type="Resource" id="Resource_3nxs6"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "スウちゃんはきっと何か難しい数学の問題を見かけたら
@@ -1277,7 +1277,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_pqlpx"]
+[sub_resource type="Resource" id="Resource_1krrl"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1289,10 +1289,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_d3jlp"]
+[sub_resource type="Resource" id="Resource_io2sp"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "へえ〜"
@@ -1304,7 +1304,7 @@ q_duration_x = 0.0
 q_duration_y = 0.8
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_estll"]
+[sub_resource type="Resource" id="Resource_4da3q"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1316,10 +1316,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_yuobv"]
+[sub_resource type="Resource" id="Resource_0sjhb"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "なにそれ、こわい"
@@ -1331,7 +1331,7 @@ q_duration_x = 0.0
 q_duration_y = 1.4
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_grej8"]
+[sub_resource type="Resource" id="Resource_g2uea"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1343,10 +1343,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_waran"]
+[sub_resource type="Resource" id="Resource_kmeyh"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "ああいう子が将来大成するんだよ"
@@ -1358,7 +1358,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_nufgs"]
+[sub_resource type="Resource" id="Resource_hglfd"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1370,10 +1370,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_mmbt0"]
+[sub_resource type="Resource" id="Resource_idyxw"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "きっとそうなんだろうなという気がするよ"
@@ -1385,7 +1385,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_uaq8c"]
+[sub_resource type="Resource" id="Resource_7mbkf"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1397,10 +1397,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_womqy"]
+[sub_resource type="Resource" id="Resource_81ytv"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "だから邪魔しないであげてね"
@@ -1412,7 +1412,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_t4t5x"]
+[sub_resource type="Resource" id="Resource_dg233"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1424,10 +1424,10 @@ obj_pos_x = -65.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_etdai"]
+[sub_resource type="Resource" id="Resource_qbup3"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "だから邪魔しないであげてね"
@@ -1435,7 +1435,7 @@ speaker = "シオ"
 horizontal_alignment = 1
 speaker_align_to_text = true
 
-[sub_resource type="Resource" id="Resource_c1v8i"]
+[sub_resource type="Resource" id="Resource_ggdys"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -1450,10 +1450,10 @@ fade_enabled = true
 fade_in = false
 fade_duration = 0.4
 
-[sub_resource type="Resource" id="Resource_qoivy"]
+[sub_resource type="Resource" id="Resource_lprer"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "ふむ"
@@ -1461,29 +1461,29 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_w2cue"]
+[sub_resource type="Resource" id="Resource_jiqoc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "何やらすごいことをやっていることはわかったぞ"
 horizontal_alignment = 1
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_vmph7"]
+[sub_resource type="Resource" id="Resource_8hn5h"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "でもそう聞くとなんか邪魔したくなってくるな？"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_gf31l"]
+[sub_resource type="Resource" id="Resource_yclxy"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "いや……"
@@ -1491,39 +1491,39 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_vbqpj"]
+[sub_resource type="Resource" id="Resource_8bvbo"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "よく考えたら漫画に夢中になってるのと同じってことだろ？"
 horizontal_alignment = 1
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_xj443"]
+[sub_resource type="Resource" id="Resource_fo1df"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "対象が数学だからって尊重しなきゃいけない
 っていうのはおかしいのではないかな？"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_0hlle"]
+[sub_resource type="Resource" id="Resource_s5y8j"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "ぼかあ、許せないんだ、そういうの"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_xoxfr"]
+[sub_resource type="Resource" id="Resource_ekhre"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "よし、邪魔してやろ"
@@ -1533,10 +1533,10 @@ q_duration_y = 0.4
 q_gain_x = 0.0
 q_gain_y = 5.0
 
-[sub_resource type="Resource" id="Resource_m0g00"]
+[sub_resource type="Resource" id="Resource_yduq7"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -1550,7 +1550,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_k6pxg"]
+[sub_resource type="Resource" id="Resource_jyn4r"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1570,16 +1570,16 @@ slide_from_y = 242.0
 slide_from_scale = 0.75
 slide_duration = 0.55
 
-[sub_resource type="Resource" id="Resource_3xqp8"]
+[sub_resource type="Resource" id="Resource_2hrlu"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "真剣な眼差しだ、かっこいい"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_4e0tu"]
+[sub_resource type="Resource" id="Resource_q78a8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1591,16 +1591,16 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_ggvow"]
+[sub_resource type="Resource" id="Resource_4js08"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "頬を指でトントンと叩いて考え事をしている"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_o26mw"]
+[sub_resource type="Resource" id="Resource_ro6kc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1616,16 +1616,16 @@ q_duration_y = 0.4
 q_gain_x = 0.0
 q_gain_y = 3.0
 
-[sub_resource type="Resource" id="Resource_k7x2l"]
+[sub_resource type="Resource" id="Resource_gmrm2"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "高度な数式を頭の中で組み立てているのだろう"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_ai1lj"]
+[sub_resource type="Resource" id="Resource_kw7qw"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1637,16 +1637,16 @@ obj_pos_x = -29.0
 obj_pos_y = 247.0
 obj_scale = 1.02
 
-[sub_resource type="Resource" id="Resource_687nc"]
+[sub_resource type="Resource" id="Resource_x3nua"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "邪魔するのにぴったりな状況である"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_furi0"]
+[sub_resource type="Resource" id="Resource_2ao32"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1658,10 +1658,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_uivju"]
+[sub_resource type="Resource" id="Resource_lvc3k"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "やあ、スウ"
@@ -1673,7 +1673,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ifg6d"]
+[sub_resource type="Resource" id="Resource_hpjqg"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1685,10 +1685,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_0inug"]
+[sub_resource type="Resource" id="Resource_y0anc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "どうしたー？"
@@ -1700,7 +1700,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_fk5lg"]
+[sub_resource type="Resource" id="Resource_uphcf"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1712,10 +1712,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_i258c"]
+[sub_resource type="Resource" id="Resource_3ajda"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "はは、見てみなよ"
@@ -1723,7 +1723,7 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_iu174"]
+[sub_resource type="Resource" id="Resource_pq2jk"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1735,16 +1735,16 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_lks3b"]
+[sub_resource type="Resource" id="Resource_hw4o8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "スウは俺に向き合うことなく、片手間で俺の相手をしているんだ"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_be8m1"]
+[sub_resource type="Resource" id="Resource_xq54g"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1756,16 +1756,16 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_8w330"]
+[sub_resource type="Resource" id="Resource_47qd1"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "その程度の人間だって思われているんだ"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_ufabd"]
+[sub_resource type="Resource" id="Resource_ulmqj"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1777,10 +1777,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_a6rkv"]
+[sub_resource type="Resource" id="Resource_u25sq"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "過去問解いたら結果が悪くてさ"
@@ -1792,7 +1792,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_yfqwq"]
+[sub_resource type="Resource" id="Resource_iasgt"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1804,10 +1804,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_5sk0q"]
+[sub_resource type="Resource" id="Resource_5pwj7"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "そっかー、何点？"
@@ -1819,7 +1819,7 @@ q_duration_x = 0.0
 q_duration_y = 1.4
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_w04jb"]
+[sub_resource type="Resource" id="Resource_pwlpu"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1831,10 +1831,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_4x1ey"]
+[sub_resource type="Resource" id="Resource_v5r88"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "いや、問題やっただけだから何点とかないけど"
@@ -1846,7 +1846,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_nm4y1"]
+[sub_resource type="Resource" id="Resource_6sfab"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1858,10 +1858,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_3a3kd"]
+[sub_resource type="Resource" id="Resource_pavo0"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "そっかー、ドンマイ"
@@ -1873,7 +1873,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_1gj1d"]
+[sub_resource type="Resource" id="Resource_3d0sn"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1885,10 +1885,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_oi1ne"]
+[sub_resource type="Resource" id="Resource_pxgbd"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "午後から雨が降るんだって"
@@ -1900,7 +1900,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_6uxg1"]
+[sub_resource type="Resource" id="Resource_4qfvr"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1912,10 +1912,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_ioyce"]
+[sub_resource type="Resource" id="Resource_wuprl"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "そうなんだー"
@@ -1927,7 +1927,7 @@ q_duration_x = 0.0
 q_duration_y = 1.2
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_2lsub"]
+[sub_resource type="Resource" id="Resource_c6x0s"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1939,10 +1939,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_cjikd"]
+[sub_resource type="Resource" id="Resource_p11sj"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "今年のクリスマスって日曜なんだって"
@@ -1954,7 +1954,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_hs5am"]
+[sub_resource type="Resource" id="Resource_velxd"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1966,10 +1966,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_0j7ff"]
+[sub_resource type="Resource" id="Resource_l5qre"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "知ってるー"
@@ -1981,7 +1981,7 @@ q_duration_x = 0.0
 q_duration_y = 1.2
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_l3lrc"]
+[sub_resource type="Resource" id="Resource_yfmqe"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -1993,10 +1993,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_okeii"]
+[sub_resource type="Resource" id="Resource_d7cqr"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "ネギトロの語源はねぎ取るかららしいよ"
@@ -2008,7 +2008,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_tl03w"]
+[sub_resource type="Resource" id="Resource_xwfad"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2020,10 +2020,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_ibnok"]
+[sub_resource type="Resource" id="Resource_8o3bk"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "それデマらしいよー"
@@ -2035,7 +2035,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_w2lbf"]
+[sub_resource type="Resource" id="Resource_mxj4l"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2047,10 +2047,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_l3xp1"]
+[sub_resource type="Resource" id="Resource_a866r"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2064,7 +2064,7 @@ q_duration_x = 0.0
 q_duration_y = 1.1
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ocafb"]
+[sub_resource type="Resource" id="Resource_ei3xa"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2076,10 +2076,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_v8pom"]
+[sub_resource type="Resource" id="Resource_ml68u"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2091,7 +2091,7 @@ q_duration_x = 0.0
 q_duration_y = 1.4
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_7x8hn"]
+[sub_resource type="Resource" id="Resource_n37ik"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2103,10 +2103,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_oh06a"]
+[sub_resource type="Resource" id="Resource_3uvv2"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "かわいいなあ"
@@ -2120,7 +2120,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_qm3cl"]
+[sub_resource type="Resource" id="Resource_ce1po"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2132,10 +2132,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_it5om"]
+[sub_resource type="Resource" id="Resource_2golh"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2147,7 +2147,7 @@ q_duration_x = 0.0
 q_duration_y = 1.2
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_s7h1r"]
+[sub_resource type="Resource" id="Resource_pnhgl"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2159,10 +2159,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_xf104"]
+[sub_resource type="Resource" id="Resource_y7aym"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "かわいい、本当に"
@@ -2174,7 +2174,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_juivr"]
+[sub_resource type="Resource" id="Resource_6d5gl"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2186,10 +2186,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_2qfw2"]
+[sub_resource type="Resource" id="Resource_2pq34"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2201,7 +2201,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_y0uow"]
+[sub_resource type="Resource" id="Resource_67o47"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2214,10 +2214,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_2ku5w"]
+[sub_resource type="Resource" id="Resource_now5q"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……え、何……？"
@@ -2231,7 +2231,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_kik73"]
+[sub_resource type="Resource" id="Resource_m021j"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2247,10 +2247,10 @@ q_duration_x = 0.0
 q_gain_x = 0.0
 q_gain_y = 7.0
 
-[sub_resource type="Resource" id="Resource_h81fn"]
+[sub_resource type="Resource" id="Resource_g2ig4"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "かわいいよ スウ"
@@ -2262,7 +2262,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_m8et4"]
+[sub_resource type="Resource" id="Resource_5porm"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2274,10 +2274,10 @@ accessory_name = "su_ac3"
 obj_pos_x = 5.0
 obj_pos_y = 255.0
 
-[sub_resource type="Resource" id="Resource_a8sqb"]
+[sub_resource type="Resource" id="Resource_ba8mi"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "あの……何を言ってるの、マジで"
@@ -2289,7 +2289,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_fwopt"]
+[sub_resource type="Resource" id="Resource_2uydc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2301,10 +2301,10 @@ accessory_name = "su_ac3"
 obj_pos_x = 5.0
 obj_pos_y = 255.0
 
-[sub_resource type="Resource" id="Resource_svdao"]
+[sub_resource type="Resource" id="Resource_inx6p"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "かわいいよ（小声）"
@@ -2318,7 +2318,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_32nlj"]
+[sub_resource type="Resource" id="Resource_lf5bl"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2331,10 +2331,10 @@ obj_pos_x = 5.0
 obj_pos_y = 265.0
 obj_scale = 1.51
 
-[sub_resource type="Resource" id="Resource_bevma"]
+[sub_resource type="Resource" id="Resource_tc8qs"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "やめろ――！！ 何なんだ！！"
@@ -2347,7 +2347,7 @@ q_duration_y = 1.5
 q_gain_x = 0.0
 q_frequency_x = 7.0
 
-[sub_resource type="Resource" id="Resource_5iq56"]
+[sub_resource type="Resource" id="Resource_6l8nb"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2366,16 +2366,16 @@ q_gain_y = 13.0
 q_frequency_x = 7.0
 q_frequency_y = 7.0
 
-[sub_resource type="Resource" id="Resource_w4bhx"]
+[sub_resource type="Resource" id="Resource_kc10f"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "このとき内心、俺はこう思っていた"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_qbnyy"]
+[sub_resource type="Resource" id="Resource_rv0gc"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2389,10 +2389,10 @@ obj_pos_y = 255.0
 fade_enabled = true
 fade_in = false
 
-[sub_resource type="Resource" id="Resource_2dk6j"]
+[sub_resource type="Resource" id="Resource_fu3po"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "計画通り"
@@ -2400,16 +2400,16 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.3
 
-[sub_resource type="Resource" id="Resource_q4l8n"]
+[sub_resource type="Resource" id="Resource_x3a3g"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "もう全く集中できなくなっているじゃないか"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_84bp6"]
+[sub_resource type="Resource" id="Resource_em54f"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2423,16 +2423,16 @@ obj_pos_y = 242.0
 obj_scale = 0.75
 fade_enabled = true
 
-[sub_resource type="Resource" id="Resource_eh442"]
+[sub_resource type="Resource" id="Resource_jctmt"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "からかい甲斐のあるやつめ"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_ps3ng"]
+[sub_resource type="Resource" id="Resource_fmron"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2445,10 +2445,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_2ytss"]
+[sub_resource type="Resource" id="Resource_8trtf"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "かわいいんだよなあ、いつも"
@@ -2460,7 +2460,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ojoux"]
+[sub_resource type="Resource" id="Resource_cybo0"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2473,10 +2473,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_5uhd7"]
+[sub_resource type="Resource" id="Resource_h16ca"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "うぐ……"
@@ -2488,7 +2488,7 @@ q_duration_x = 0.0
 q_duration_y = 1.4
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_sslf7"]
+[sub_resource type="Resource" id="Resource_ubs0m"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2508,10 +2508,10 @@ q_duration_y = 0.4
 q_gain_x = 0.0
 q_gain_y = 4.0
 
-[sub_resource type="Resource" id="Resource_5731i"]
+[sub_resource type="Resource" id="Resource_vsr3r"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "よし、そろそろオチをつけるか"
@@ -2519,19 +2519,19 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_6x1ry"]
+[sub_resource type="Resource" id="Resource_kykix"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "川っていいよね、川、いいよね、ということでしたーっていうね……"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_ngvtl"]
+[sub_resource type="Resource" id="Resource_eikbv"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "本当にかわいい"
@@ -2543,7 +2543,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_hesm5"]
+[sub_resource type="Resource" id="Resource_5x60y"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2556,10 +2556,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_xshta"]
+[sub_resource type="Resource" id="Resource_xfu3l"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "％＆＠＄＊※〜ッ！！"
@@ -2572,7 +2572,7 @@ q_duration_y = 1.5
 q_gain_x = 0.0
 q_frequency_x = 8.0
 
-[sub_resource type="Resource" id="Resource_s003y"]
+[sub_resource type="Resource" id="Resource_hl5s3"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2592,10 +2592,10 @@ q_gain_y = 11.0
 q_frequency_x = 7.0
 q_frequency_y = 7.0
 
-[sub_resource type="Resource" id="Resource_eg5cf"]
+[sub_resource type="Resource" id="Resource_2175s"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "川が……"
@@ -2607,7 +2607,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ti57g"]
+[sub_resource type="Resource" id="Resource_07bgx"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2620,10 +2620,10 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_ygx5k"]
+[sub_resource type="Resource" id="Resource_dtnuk"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2635,7 +2635,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_gbpyk"]
+[sub_resource type="Resource" id="Resource_1rtrq"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2647,7 +2647,7 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_4p5id"]
+[sub_resource type="Resource" id="Resource_7kcqv"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2662,10 +2662,10 @@ obj_scale = 0.75
 fade_enabled = true
 fade_duration = 0.2
 
-[sub_resource type="Resource" id="Resource_0rmnt"]
+[sub_resource type="Resource" id="Resource_si1ky"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "あっ……"
@@ -2677,7 +2677,7 @@ q_duration_x = 0.0
 q_duration_y = 1.1
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_cqfub"]
+[sub_resource type="Resource" id="Resource_s0p4c"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2689,7 +2689,7 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_70v8d"]
+[sub_resource type="Resource" id="Resource_nm4p4"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2702,10 +2702,10 @@ obj_pos_x = -99.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_aq72g"]
+[sub_resource type="Resource" id="Resource_xgaxr"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -2717,7 +2717,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_itwx3"]
+[sub_resource type="Resource" id="Resource_va2ig"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2729,7 +2729,7 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_m1feu"]
+[sub_resource type="Resource" id="Resource_owrs8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2742,10 +2742,10 @@ obj_pos_x = -99.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_7exxm"]
+[sub_resource type="Resource" id="Resource_ybu37"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "あっ…………"
@@ -2757,7 +2757,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_i78u6"]
+[sub_resource type="Resource" id="Resource_ow4gi"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2769,7 +2769,7 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_x08we"]
+[sub_resource type="Resource" id="Resource_qck4g"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2782,10 +2782,10 @@ obj_pos_x = -99.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_sfqgd"]
+[sub_resource type="Resource" id="Resource_l2il6"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……そんなに進んでたんだ、君ら"
@@ -2799,7 +2799,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_iw4sc"]
+[sub_resource type="Resource" id="Resource_r5bd4"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2811,7 +2811,7 @@ obj_pos_x = 97.0
 obj_pos_y = 242.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_1vp3m"]
+[sub_resource type="Resource" id="Resource_8ycoh"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2824,10 +2824,10 @@ obj_pos_x = -99.0
 obj_pos_y = 236.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_0h5k6"]
+[sub_resource type="Resource" id="Resource_1jsqb"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……そんなに進んでたんだ、君ら"
@@ -2835,7 +2835,7 @@ speaker = "エーコ"
 horizontal_alignment = 1
 speaker_align_to_text = true
 
-[sub_resource type="Resource" id="Resource_8bxkd"]
+[sub_resource type="Resource" id="Resource_c4k0l"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2850,7 +2850,7 @@ fade_enabled = true
 fade_in = false
 fade_duration = 0.4
 
-[sub_resource type="Resource" id="Resource_q6qoo"]
+[sub_resource type="Resource" id="Resource_5x3sd"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2866,29 +2866,29 @@ fade_enabled = true
 fade_in = false
 fade_duration = 0.4
 
-[sub_resource type="Resource" id="Resource_ce5hk"]
+[sub_resource type="Resource" id="Resource_kgba7"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……………"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_84nmr"]
+[sub_resource type="Resource" id="Resource_3rnrj"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……………
 …………"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_o51p0"]
+[sub_resource type="Resource" id="Resource_yp5ql"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……………
@@ -2896,10 +2896,10 @@ text = "……………
 ……"
 horizontal_alignment = 1
 
-[sub_resource type="Resource" id="Resource_qf8eo"]
+[sub_resource type="Resource" id="Resource_d14q2"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "そのあと、丁寧にオチを説明した。"
@@ -2907,10 +2907,10 @@ horizontal_alignment = 1
 fade_enabled = true
 fade_duration = 0.4
 
-[sub_resource type="Resource" id="Resource_b1oir"]
+[sub_resource type="Resource" id="Resource_d8sx0"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 offset = 0.9
@@ -2925,7 +2925,7 @@ q_frequency_x = 8.0
 q_jitter = true
 q_jitter_amount = 3.3
 
-[sub_resource type="Resource" id="Resource_snu7t"]
+[sub_resource type="Resource" id="Resource_6ar56"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "su"
@@ -2953,20 +2953,20 @@ q_gain_y = 16.0
 q_frequency_x = 8.0
 q_frequency_y = 8.0
 
-[sub_resource type="Resource" id="Resource_ccce4"]
+[sub_resource type="Resource" id="Resource_4dlu2"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "それはそうなんだけど、大変な抗議を受けました"
 horizontal_alignment = 1
 fade_enabled = true
 
-[sub_resource type="Resource" id="Resource_ku10u"]
+[sub_resource type="Resource" id="Resource_54vew"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "まあ、でもわかるよ"
@@ -2980,7 +2980,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_6r02u"]
+[sub_resource type="Resource" id="Resource_tm3op"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -2994,10 +2994,10 @@ obj_scale = 0.6
 fade_enabled = true
 fade_duration = 0.25
 
-[sub_resource type="Resource" id="Resource_mlbub"]
+[sub_resource type="Resource" id="Resource_6om2h"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "スウってかわいいもんね"
@@ -3009,7 +3009,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_7go4c"]
+[sub_resource type="Resource" id="Resource_h7k8n"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -3021,10 +3021,10 @@ obj_pos_x = -139.0
 obj_pos_y = 211.0
 obj_scale = 0.6
 
-[sub_resource type="Resource" id="Resource_1bkp1"]
+[sub_resource type="Resource" id="Resource_jw2lx"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "わかるわあ"
@@ -3036,7 +3036,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_4mrm8"]
+[sub_resource type="Resource" id="Resource_dr6ox"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -3048,7 +3048,7 @@ obj_pos_x = -139.0
 obj_pos_y = 211.0
 obj_scale = 0.6
 
-[sub_resource type="Resource" id="Resource_d184j"]
+[sub_resource type="Resource" id="Resource_7bugr"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "kokko"
@@ -3062,10 +3062,10 @@ obj_scale = 0.6
 fade_enabled = true
 fade_duration = 0.25
 
-[sub_resource type="Resource" id="Resource_vtleb"]
+[sub_resource type="Resource" id="Resource_tepam"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "本当に、ああ、本当にそうなんだよね"
@@ -3077,7 +3077,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_g4svb"]
+[sub_resource type="Resource" id="Resource_tup4w"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -3089,7 +3089,7 @@ obj_pos_x = -139.0
 obj_pos_y = 211.0
 obj_scale = 0.6
 
-[sub_resource type="Resource" id="Resource_4je4c"]
+[sub_resource type="Resource" id="Resource_8sp0q"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "kokko"
@@ -3101,7 +3101,7 @@ expression_name = "kokko_niya"
 obj_pos_y = 195.0
 obj_scale = 0.6
 
-[sub_resource type="Resource" id="Resource_s00wr"]
+[sub_resource type="Resource" id="Resource_y1bv0"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -3117,10 +3117,10 @@ obj_scale = 0.6
 fade_enabled = true
 fade_duration = 0.25
 
-[sub_resource type="Resource" id="Resource_x2i3m"]
+[sub_resource type="Resource" id="Resource_pthri"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "本当に、ああ、本当にそうなんだよね"
@@ -3131,7 +3131,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_x7sca"]
+[sub_resource type="Resource" id="Resource_06xe6"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "eiko"
@@ -3145,7 +3145,7 @@ obj_scale = 0.6
 fade_enabled = true
 fade_in = false
 
-[sub_resource type="Resource" id="Resource_hdfrn"]
+[sub_resource type="Resource" id="Resource_fsr23"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "kokko"
@@ -3159,7 +3159,7 @@ obj_scale = 0.6
 fade_enabled = true
 fade_in = false
 
-[sub_resource type="Resource" id="Resource_ud0xa"]
+[sub_resource type="Resource" id="Resource_f4rnw"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "shio"
@@ -3175,10 +3175,10 @@ obj_scale = 0.6
 fade_enabled = true
 fade_in = false
 
-[sub_resource type="Resource" id="Resource_3vmy3"]
+[sub_resource type="Resource" id="Resource_eohbw"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "みんな……"
@@ -3190,10 +3190,10 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_eiy7u"]
+[sub_resource type="Resource" id="Resource_lwkdi"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "やっぱりそうだよね！ チカちゃん"
@@ -3205,10 +3205,10 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_8wmdc"]
+[sub_resource type="Resource" id="Resource_yiqjq"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……"
@@ -3220,7 +3220,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_mp3sm"]
+[sub_resource type="Resource" id="Resource_1uaxu"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "chika"
@@ -3234,10 +3234,10 @@ obj_scale = 0.75
 fade_enabled = true
 fade_duration = 0.25
 
-[sub_resource type="Resource" id="Resource_r4edp"]
+[sub_resource type="Resource" id="Resource_taftf"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……キショ"
@@ -3249,7 +3249,7 @@ q_duration_x = 0.0
 q_duration_y = 1.5
 q_gain_x = 0.0
 
-[sub_resource type="Resource" id="Resource_ffyvl"]
+[sub_resource type="Resource" id="Resource_61pve"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "chika"
@@ -3261,10 +3261,10 @@ obj_pos_x = 22.0
 obj_pos_y = 233.0
 obj_scale = 0.75
 
-[sub_resource type="Resource" id="Resource_y6ues"]
+[sub_resource type="Resource" id="Resource_08qrs"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
-display_name = "Main Text 2"
+display_name = "Main Text 1"
 kind = "main_text"
 layer = 20
 text = "……キショ"
@@ -3272,7 +3272,7 @@ speaker = "チカ"
 horizontal_alignment = 1
 speaker_align_to_text = true
 
-[sub_resource type="Resource" id="Resource_ppic2"]
+[sub_resource type="Resource" id="Resource_ts2f8"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "chika"
@@ -3287,7 +3287,7 @@ fade_enabled = true
 fade_in = false
 fade_duration = 0.4
 
-[sub_resource type="Resource" id="Resource_8v3h0"]
+[sub_resource type="Resource" id="Resource_ddq6c"]
 resource_local_to_scene = true
 script = ExtResource("5_74kfi")
 display_name = "Main Text 1"
@@ -3311,19 +3311,19 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_ptxwb")
-book_id = "342a1ead7dd516d4"
+book_id = "0cdd3948fcac59e9"
 first_section_id = "18973d539ac347eb"
 title = "ハロースウ"
 autoplay = true
 text_data_directory = "res://Books/SuKawaii"
 text_subdirectory = "SuKawaii"
 text_sync_hashes = {
-"Book.json": "4688521707868915b7d1072673c87b8090dfcbe835c8a11ff4c2db27f0c29d77",
+"Book.json": "8acc09a7f70f30088a2ae3237f5885481629f15a4199245c1b6f4530028a1a35",
 "Database/Characters.json": "242d4d3a660c1f0ba8b5193d56a973790596e611f741db957caedf321ce0845c",
-"Database/Windows.json": "b9c8f2b9eea77d7af67f60849b6d28df2b4cb64cad33de940800eae0d926bde2",
-"Direction/Blocks.json": "e16c56365392fae9c31941ab240e39294c6d645f1c215ce92f8213ee28245dfd",
-"Scenario/HelloSu.txt": "9f19e84e01900eb8e5d77f57d55aaa2ff6a5248f1389627ea758e4d37ac0091e",
-"UI.tscn": "fd7dc1aea97cfef96a70a508571073125fc27c01a6f7f8427b9f1414638983f8"
+"Database/Windows.json": "f3f4cb7ef96591ee9e7b1b822512b9a421ae67034805026737197a8eb5c3e3fa",
+"Direction/Blocks.json": "050747cca7c0847b1e35ca079eb6974e95e841d050086cd87dc7e2a1c5813f0d",
+"HelloSu.txt": "8222d4b058250c935cbea1458d25221913b87b9a63aec4a07c25c1bc270770eb",
+"UI.tscn": "a59f88b3ce3da079aa450eeb6b9c36efd2b49899f64c91db11184ad918e7adbd"
 }
 text_window_defaults = {
 "Main": {
@@ -3373,40 +3373,6 @@ text_window_defaults = {
 },
 "font_size": 40.0,
 "horizontal_alignment": 1.0,
-"layer": 0.0,
-"obj_pos_x": 0.0,
-"obj_pos_y": 0.0,
-"obj_rotation": 0.0,
-"obj_scale": 1.0,
-"speaker_align_to_text": false,
-"speaker_image": null,
-"speaker_offset_x": 0.0,
-"speaker_text_visible": true,
-"window_color": {
-"$type": "Color",
-"value": [0.0399999991059303, 0.0599999986588955, 0.100000001490116, 0.899999976158142]
-},
-"window_image": null,
-"window_position": {
-"$type": "Vector2",
-"value": [240.0, 780.0]
-},
-"window_rect_visible": true,
-"window_size": {
-"$type": "Vector2",
-"value": [1440.0, 260.0]
-}
-},
-"Main Text 2": {
-"flip_h": false,
-"flip_v": false,
-"font": null,
-"font_color": {
-"$type": "Color",
-"value": [1.0, 1.0, 1.0, 1.0]
-},
-"font_size": 40.0,
-"horizontal_alignment": 1.0,
 "layer": 20.0,
 "obj_pos_x": 0.0,
 "obj_pos_y": 0.0,
@@ -3432,7 +3398,7 @@ text_window_defaults = {
 }
 }
 }
-character_database = SubResource("Resource_enn3f")
+character_database = SubResource("Resource_crneb")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1155496395]
 layer = 128
@@ -3456,7 +3422,7 @@ offset_bottom = 780.0
 tooltip_text = "Segment 1 / 34"
 max_value = 34.0
 
-[node name="HelloSu" type="Control" parent="." unique_id=1036558856]
+[node name="HelloSu" type="Control" parent="." unique_id=1895314352]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -3465,7 +3431,7 @@ script = ExtResource("2_47ied")
 section_id = "18973d539ac347eb"
 title = "ハロースウ"
 
-[node name="Segment1" type="Control" parent="HelloSu" unique_id=2088060929]
+[node name="Segment1" type="Control" parent="HelloSu" unique_id=235861497]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -3473,7 +3439,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "af0930a7fb64708b"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment1" unique_id=313927763]
+[node name="Block1" type="Control" parent="HelloSu/Segment1" unique_id=881544027]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -3481,11 +3447,11 @@ mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "87d9b9f043e8e32c"
 inspector_order = PackedInt32Array()
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_k8vk0")])
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_lnrm7")])
 
-[node name="Block2" type="Control" parent="HelloSu/Segment1" unique_id=120441643]
+[node name="Block2" type="Control" parent="HelloSu/Segment1" unique_id=445341668]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3494,13 +3460,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "5ef5d5d418b973bc"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_tggtk")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_hecyx")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_ppbfj")])
+bg_image = ExtResource("12_weni7")
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_skbdb")])
 wait = 2.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment1" unique_id=1128029326]
+[node name="Block3" type="Control" parent="HelloSu/Segment1" unique_id=968523630]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3509,13 +3475,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "94727d1b97fe102f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_i3iyi")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2s63w")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_0hwlw")])
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_o76js")])
 
-[node name="Segment2" type="Control" parent="HelloSu" unique_id=358544018]
+[node name="Segment2" type="Control" parent="HelloSu" unique_id=670776021]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3525,7 +3491,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "4c1eae8bd378f105"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment2" unique_id=25074510]
+[node name="Block1" type="Control" parent="HelloSu/Segment2" unique_id=222624847]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3534,13 +3500,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b66f0a6c626fd214"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8o3ks")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_r5pf1")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_j5gsj")])
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_q054k")])
 
-[node name="Block2" type="Control" parent="HelloSu/Segment2" unique_id=2096546858]
+[node name="Block2" type="Control" parent="HelloSu/Segment2" unique_id=1742014661]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3549,30 +3515,29 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "8510acd5e76024fa"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_nbp4s")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yemxm")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_ilemu")])
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_gss83")])
 wait = 1.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment2" unique_id=1836584839]
+[node name="Block3" type="Control" parent="HelloSu/Segment2" unique_id=1298960694]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "3ebd111ae677c6a0"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_gdlfl"), SubResource("Resource_o2vsc")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ckho5"), SubResource("Resource_ux5l3")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
-ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_bwgq7")])
+ui_controls = Array[ExtResource("ui_command")]([SubResource("Resource_wd6aq")])
 wait = 1.0
 
-[node name="Segment3" type="Control" parent="HelloSu" unique_id=871299997]
+[node name="Segment3" type="Control" parent="HelloSu" unique_id=433899213]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3582,22 +3547,21 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "a0c13daf8815a871"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment3" unique_id=556178560]
+[node name="Block1" type="Control" parent="HelloSu/Segment3" unique_id=240385118]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "eff5fa7b7804fd0f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_o0g3l"), SubResource("Resource_y0yak")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_u4jhx"), SubResource("Resource_glcbp")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.0
 
-[node name="Segment4" type="Control" parent="HelloSu" unique_id=68000560]
+[node name="Segment4" type="Control" parent="HelloSu" unique_id=870665365]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3607,7 +3571,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "7809a9a520e0ffc9"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment4" unique_id=1340399325]
+[node name="Block1" type="Control" parent="HelloSu/Segment4" unique_id=1579323007]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3616,26 +3580,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "42ab6486ca036a40"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_7ch56"), SubResource("Resource_s2uqp")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_krfdu"), SubResource("Resource_cjm0y")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment4" unique_id=68740537]
+[node name="Block2" type="Control" parent="HelloSu/Segment4" unique_id=1013500738]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "1a152947bc23b527"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_y0h3m"), SubResource("Resource_o22qo")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_sj81k"), SubResource("Resource_t2yke")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment5" type="Control" parent="HelloSu" unique_id=943331556]
+[node name="Segment5" type="Control" parent="HelloSu" unique_id=1196616548]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3645,7 +3608,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "1dec328439dba8bd"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment5" unique_id=2103748249]
+[node name="Block1" type="Control" parent="HelloSu/Segment5" unique_id=1509487376]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3654,26 +3617,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b97ac538ca63ed0c"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_g2c5p"), SubResource("Resource_5stvv")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2ga7j"), SubResource("Resource_6bsjn")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment5" unique_id=2054814642]
+[node name="Block2" type="Control" parent="HelloSu/Segment5" unique_id=107793974]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d15e4fca6fe8beae"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2iu7o"), SubResource("Resource_wvajy")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4y8bn"), SubResource("Resource_4hf4u")])
 inspector_order = PackedInt32Array(1, 0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment6" type="Control" parent="HelloSu" unique_id=1211766288]
+[node name="Segment6" type="Control" parent="HelloSu" unique_id=751118013]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3683,7 +3645,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "840431c8e85d588e"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment6" unique_id=1858853075]
+[node name="Block1" type="Control" parent="HelloSu/Segment6" unique_id=798443171]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3692,28 +3654,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "1e94fc2857d2fddb"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_g3qng")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ns6k2")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.5
 
-[node name="Block2" type="Control" parent="HelloSu/Segment6" unique_id=2045651906]
+[node name="Block2" type="Control" parent="HelloSu/Segment6" unique_id=662313536]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d1a26ddf15fe13aa"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_1wec0")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ljtyd")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.5
 
-[node name="Segment7" type="Control" parent="HelloSu" unique_id=2001113957]
+[node name="Segment7" type="Control" parent="HelloSu" unique_id=780139563]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3723,7 +3684,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "c25b91582f8850cc"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment7" unique_id=1869142713]
+[node name="Block1" type="Control" parent="HelloSu/Segment7" unique_id=2005594007]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3732,25 +3693,24 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e9738761de6d5136"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_flsxf")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_wjynk")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 
-[node name="Block2" type="Control" parent="HelloSu/Segment7" unique_id=1375060337]
+[node name="Block2" type="Control" parent="HelloSu/Segment7" unique_id=835285453]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a8c6d277dc71a63d"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_y0v5r")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_1iiqn")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 
-[node name="Segment8" type="Control" parent="HelloSu" unique_id=2063579549]
+[node name="Segment8" type="Control" parent="HelloSu" unique_id=1898258187]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3760,7 +3720,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "17ba553a475dc50d"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment8" unique_id=770784336]
+[node name="Block1" type="Control" parent="HelloSu/Segment8" unique_id=1669660831]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3769,28 +3729,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "7a95eee9d1b79492"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ys0bw")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ata7f")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 wait = 1.5
 
-[node name="Block2" type="Control" parent="HelloSu/Segment8" unique_id=2065406307]
+[node name="Block2" type="Control" parent="HelloSu/Segment8" unique_id=994038797]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "0f269d398f057ade"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2frpd")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_d1e1m")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 wait = 1.5
 
-[node name="Segment9" type="Control" parent="HelloSu" unique_id=1927180404]
+[node name="Segment9" type="Control" parent="HelloSu" unique_id=1556906182]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3800,21 +3759,22 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "9ee8029c7b0fcb09"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment9" unique_id=1445728941]
+[node name="Block1" type="Control" parent="HelloSu/Segment9" unique_id=1697891778]
 process_mode = 4
+visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c24ef7bf453dab8d"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ei45k"), SubResource("Resource_vnjc7")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_62vpk"), SubResource("Resource_17ce8")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.4
 wait = 0.3
 
-[node name="Block2" type="Control" parent="HelloSu/Segment9" unique_id=622187133]
+[node name="Block2" type="Control" parent="HelloSu/Segment9" unique_id=852495323]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3823,27 +3783,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "3890d15b927f97cf"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_r7kbb"), SubResource("Resource_pcsvm")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2tklw"), SubResource("Resource_4k0vq")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment9" unique_id=1774904316]
+[node name="Block3" type="Control" parent="HelloSu/Segment9" unique_id=2068144587]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "683df59598737314"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_nk5jo"), SubResource("Resource_bnu1c")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_k6s1l"), SubResource("Resource_36nhf")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
-wait = 1.7
 
-[node name="Segment10" type="Control" parent="HelloSu" unique_id=477374935]
+[node name="Segment10" type="Control" parent="HelloSu" unique_id=1599042915]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3853,7 +3811,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "1b1a42e169d4d181"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment10" unique_id=344182323]
+[node name="Block1" type="Control" parent="HelloSu/Segment10" unique_id=132560402]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3862,12 +3820,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d196084782f67894"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4cgkm"), SubResource("Resource_akojq")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0hyv7"), SubResource("Resource_3vv4n")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment10" unique_id=2145995249]
+[node name="Block2" type="Control" parent="HelloSu/Segment10" unique_id=1981582647]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3876,13 +3834,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "33aa1c24da091f12"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4d7rs"), SubResource("Resource_0js44")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_g3sfc"), SubResource("Resource_jfyjx")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
-wait = 0.7
 
-[node name="Block3" type="Control" parent="HelloSu/Segment10" unique_id=811085333]
+[node name="Block3" type="Control" parent="HelloSu/Segment10" unique_id=1880117060]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3891,12 +3848,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a22156349ab7f757"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_aauk7"), SubResource("Resource_48i0v")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_i5s8g"), SubResource("Resource_voo04")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Block4" type="Control" parent="HelloSu/Segment10" unique_id=1008616238]
+[node name="Block4" type="Control" parent="HelloSu/Segment10" unique_id=815791775]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3905,27 +3862,26 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "44780c530eb958e2"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_g7rum"), SubResource("Resource_1q00y")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4syxs"), SubResource("Resource_bf7dp")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 wait = 0.6
 
-[node name="Block5" type="Control" parent="HelloSu/Segment10" unique_id=475659737]
+[node name="Block5" type="Control" parent="HelloSu/Segment10" unique_id=395454407]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "4acfa512c9942e11"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_fs3b4"), SubResource("Resource_pfhhk")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_x8wtb"), SubResource("Resource_pg3e8")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Segment11" type="Control" parent="HelloSu" unique_id=703674020]
+[node name="Segment11" type="Control" parent="HelloSu" unique_id=1686218504]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3935,7 +3891,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "f74c3abfa1b31644"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment11" unique_id=134091213]
+[node name="Block1" type="Control" parent="HelloSu/Segment11" unique_id=587522226]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3944,28 +3900,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e8426dedfc2214fc"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ych5n"), SubResource("Resource_0ujx4")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4wjug"), SubResource("Resource_c4ima")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
-wait = 2.2
+wait = 1.3
 
-[node name="Block2" type="Control" parent="HelloSu/Segment11" unique_id=2013773895]
+[node name="Block2" type="Control" parent="HelloSu/Segment11" unique_id=732321632]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c1670d3f6ff6a461"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_sg45s"), SubResource("Resource_vhvck")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_js4bs"), SubResource("Resource_6ewjq")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
-wait = 2.0
+wait = 1.3
 
-[node name="Segment12" type="Control" parent="HelloSu" unique_id=1893171124]
+[node name="Segment12" type="Control" parent="HelloSu" unique_id=381459419]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3975,7 +3930,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "ac8e8313e07e0b57"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment12" unique_id=450280148]
+[node name="Block1" type="Control" parent="HelloSu/Segment12" unique_id=250530090]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3984,12 +3939,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b0ef7baf6ccbd6af"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_r1kff"), SubResource("Resource_qdgl1")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_rwobp"), SubResource("Resource_e0ret")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment12" unique_id=1052075683]
+[node name="Block2" type="Control" parent="HelloSu/Segment12" unique_id=302166403]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -3998,13 +3953,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "2df95e172b158a6a"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_owqel"), SubResource("Resource_pqlpx")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3nxs6"), SubResource("Resource_1krrl")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
-wait = 2.9
+wait = 1.5
 
-[node name="Block3" type="Control" parent="HelloSu/Segment12" unique_id=1822082451]
+[node name="Block3" type="Control" parent="HelloSu/Segment12" unique_id=1154212537]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4013,26 +3968,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "0406d8415151c4cc"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_d3jlp"), SubResource("Resource_estll")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_io2sp"), SubResource("Resource_4da3q")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Block4" type="Control" parent="HelloSu/Segment12" unique_id=1029311797]
+[node name="Block4" type="Control" parent="HelloSu/Segment12" unique_id=121518966]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c48ea3b3f1c9265c"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yuobv"), SubResource("Resource_grej8")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0sjhb"), SubResource("Resource_g2uea")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Segment13" type="Control" parent="HelloSu" unique_id=1890366848]
+[node name="Segment13" type="Control" parent="HelloSu" unique_id=1992966803]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4042,7 +3996,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "fc5504d6954ffa4d"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment13" unique_id=1922317403]
+[node name="Block1" type="Control" parent="HelloSu/Segment13" unique_id=965534963]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4051,28 +4005,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b7a8bae891f9d0da"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_waran"), SubResource("Resource_nufgs")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_kmeyh"), SubResource("Resource_hglfd")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 wait = 0.6
 
-[node name="Block2" type="Control" parent="HelloSu/Segment13" unique_id=371131899]
+[node name="Block2" type="Control" parent="HelloSu/Segment13" unique_id=1640485944]
 process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b1dedef500bfec14"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_mmbt0"), SubResource("Resource_uaq8c")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_idyxw"), SubResource("Resource_7mbkf")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 wait = 1.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment13" unique_id=770040638]
+[node name="Block3" type="Control" parent="HelloSu/Segment13" unique_id=2055342190]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4081,13 +4034,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "3bba601d52539744"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_womqy"), SubResource("Resource_t4t5x")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_81ytv"), SubResource("Resource_dg233")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 wait = 0.4
 
-[node name="Block4" type="Control" parent="HelloSu/Segment13" unique_id=86326147]
+[node name="Block4" type="Control" parent="HelloSu/Segment13" unique_id=1224041639]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4096,12 +4049,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "854ce848b74f1f62"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_etdai"), SubResource("Resource_c1v8i")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_qbup3"), SubResource("Resource_ggdys")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("13_hq2gn")
+bg_image = ExtResource("13_hac2i")
 bg_duration = 0.0
 
-[node name="Segment14" type="Control" parent="HelloSu" unique_id=32296631]
+[node name="Segment14" type="Control" parent="HelloSu" unique_id=1928519389]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4111,7 +4064,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "f9c2ad05e92f7058"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment14" unique_id=763154964]
+[node name="Block1" type="Control" parent="HelloSu/Segment14" unique_id=1783283657]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4120,13 +4073,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "2a92f82c6fb2bcf2"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_qoivy")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_lprer")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.45
 wait = 0.4
 
-[node name="Block2" type="Control" parent="HelloSu/Segment14" unique_id=1297877972]
+[node name="Block2" type="Control" parent="HelloSu/Segment14" unique_id=921451817]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4135,13 +4088,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "4e73545fc7c27b47"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_w2cue")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_jiqoc")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.2
 
-[node name="Block3" type="Control" parent="HelloSu/Segment14" unique_id=437374016]
+[node name="Block3" type="Control" parent="HelloSu/Segment14" unique_id=2010359260]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4150,13 +4103,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "5e5f0ce2f69e1f31"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_vmph7")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8hn5h")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.6
 
-[node name="Segment15" type="Control" parent="HelloSu" unique_id=1464559196]
+[node name="Segment15" type="Control" parent="HelloSu" unique_id=2146378429]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4166,7 +4119,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "9ab2e3eaa19a24c2"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment15" unique_id=338430070]
+[node name="Block1" type="Control" parent="HelloSu/Segment15" unique_id=1984520935]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4175,13 +4128,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "31d52eb30cee2735"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_gf31l")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yclxy")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.7
 
-[node name="Block2" type="Control" parent="HelloSu/Segment15" unique_id=171491359]
+[node name="Block2" type="Control" parent="HelloSu/Segment15" unique_id=155411381]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4190,13 +4143,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "3ccdc71540290953"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_vbqpj")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8bvbo")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.8
 
-[node name="Block3" type="Control" parent="HelloSu/Segment15" unique_id=804933437]
+[node name="Block3" type="Control" parent="HelloSu/Segment15" unique_id=18798314]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4205,13 +4158,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "65fe6af758e63343"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xj443")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_fo1df")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 4.2
 
-[node name="Segment16" type="Control" parent="HelloSu" unique_id=39603255]
+[node name="Segment16" type="Control" parent="HelloSu" unique_id=1412167021]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4221,7 +4174,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "fb55a853d6c915cb"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment16" unique_id=622289041]
+[node name="Block1" type="Control" parent="HelloSu/Segment16" unique_id=1884379710]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4230,13 +4183,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a4c06cc00592347c"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0hlle")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_s5y8j")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.2
 
-[node name="Block2" type="Control" parent="HelloSu/Segment16" unique_id=98162245]
+[node name="Block2" type="Control" parent="HelloSu/Segment16" unique_id=1016560984]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4245,13 +4198,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "7a82a910d1c90321"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xoxfr")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ekhre")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.8
 
-[node name="Segment17" type="Control" parent="HelloSu" unique_id=1258435308]
+[node name="Segment17" type="Control" parent="HelloSu" unique_id=1230159639]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4261,7 +4214,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "3e9cf935ae069656"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment17" unique_id=483308928]
+[node name="Block1" type="Control" parent="HelloSu/Segment17" unique_id=1699320088]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4270,13 +4223,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "72f86ed682d6b63c"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_m0g00"), SubResource("Resource_k6pxg")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yduq7"), SubResource("Resource_jyn4r")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.4
 
-[node name="Block2" type="Control" parent="HelloSu/Segment17" unique_id=1527101927]
+[node name="Block2" type="Control" parent="HelloSu/Segment17" unique_id=1478019363]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4285,13 +4238,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c85c1bbed291a28b"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3xqp8"), SubResource("Resource_4e0tu")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2hrlu"), SubResource("Resource_q78a8")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.9
 
-[node name="Block3" type="Control" parent="HelloSu/Segment17" unique_id=822909607]
+[node name="Block3" type="Control" parent="HelloSu/Segment17" unique_id=1214058230]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4300,13 +4253,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b84ee1afd228a5ed"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ggvow"), SubResource("Resource_o26mw")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4js08"), SubResource("Resource_ro6kc")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.4
 
-[node name="Segment18" type="Control" parent="HelloSu" unique_id=896286569]
+[node name="Segment18" type="Control" parent="HelloSu" unique_id=559576935]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4316,7 +4269,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "396fd72393305d69"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment18" unique_id=2135648507]
+[node name="Block1" type="Control" parent="HelloSu/Segment18" unique_id=1043941401]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4325,13 +4278,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "02fcf808fa959c30"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_k7x2l"), SubResource("Resource_ai1lj")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_gmrm2"), SubResource("Resource_kw7qw")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.6
 
-[node name="Block2" type="Control" parent="HelloSu/Segment18" unique_id=1919939607]
+[node name="Block2" type="Control" parent="HelloSu/Segment18" unique_id=1714008562]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4340,13 +4293,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "04e964778ac73639"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_687nc"), SubResource("Resource_furi0")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_x3nua"), SubResource("Resource_2ao32")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.2
 
-[node name="Block3" type="Control" parent="HelloSu/Segment18" unique_id=288360258]
+[node name="Block3" type="Control" parent="HelloSu/Segment18" unique_id=283943284]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4355,12 +4308,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "f7433adcdafde25a"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_uivju"), SubResource("Resource_ifg6d")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_lvc3k"), SubResource("Resource_hpjqg")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block4" type="Control" parent="HelloSu/Segment18" unique_id=1630839687]
+[node name="Block4" type="Control" parent="HelloSu/Segment18" unique_id=67579832]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4369,13 +4322,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a863167ca9b5a69f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0inug"), SubResource("Resource_fk5lg")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_y0anc"), SubResource("Resource_uphcf")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Segment19" type="Control" parent="HelloSu" unique_id=144832333]
+[node name="Segment19" type="Control" parent="HelloSu" unique_id=694098317]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4385,7 +4338,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "6ab2d7847dbf6534"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment19" unique_id=249930973]
+[node name="Block1" type="Control" parent="HelloSu/Segment19" unique_id=1938156763]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4394,13 +4347,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "4a143906bc332fb3"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_i258c"), SubResource("Resource_iu174")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3ajda"), SubResource("Resource_pq2jk")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.4
 
-[node name="Block2" type="Control" parent="HelloSu/Segment19" unique_id=607792465]
+[node name="Block2" type="Control" parent="HelloSu/Segment19" unique_id=465592232]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4409,13 +4362,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "d2a7a9b041fd0aa3"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_lks3b"), SubResource("Resource_be8m1")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_hw4o8"), SubResource("Resource_xq54g")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 3.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment19" unique_id=592136400]
+[node name="Block3" type="Control" parent="HelloSu/Segment19" unique_id=1375349595]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4424,13 +4377,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "0cbb9f6362375fac"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8w330"), SubResource("Resource_ufabd")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_47qd1"), SubResource("Resource_ulmqj")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.4
 
-[node name="Segment20" type="Control" parent="HelloSu" unique_id=2052167955]
+[node name="Segment20" type="Control" parent="HelloSu" unique_id=505669486]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4440,7 +4393,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "d1fc6ee08f03c28d"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment20" unique_id=1794142789]
+[node name="Block1" type="Control" parent="HelloSu/Segment20" unique_id=1304841111]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4449,13 +4402,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b36b4e5050ef7e4a"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_a6rkv"), SubResource("Resource_yfqwq")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_u25sq"), SubResource("Resource_iasgt")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.5
 
-[node name="Block2" type="Control" parent="HelloSu/Segment20" unique_id=812988759]
+[node name="Block2" type="Control" parent="HelloSu/Segment20" unique_id=1606521743]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4464,12 +4417,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "92b7e49cc2feb2bf"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_5sk0q"), SubResource("Resource_w04jb")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_5pwj7"), SubResource("Resource_pwlpu")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment20" unique_id=679755759]
+[node name="Block3" type="Control" parent="HelloSu/Segment20" unique_id=1186379957]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4478,13 +4431,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "18a3668edf1c746b"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4x1ey"), SubResource("Resource_nm4y1")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_v5r88"), SubResource("Resource_6sfab")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.1
 
-[node name="Block4" type="Control" parent="HelloSu/Segment20" unique_id=868948664]
+[node name="Block4" type="Control" parent="HelloSu/Segment20" unique_id=234659446]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4493,12 +4446,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "0c63d9be945b6594"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3a3kd"), SubResource("Resource_1gj1d")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_pavo0"), SubResource("Resource_3d0sn")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment21" type="Control" parent="HelloSu" unique_id=1921978716]
+[node name="Segment21" type="Control" parent="HelloSu" unique_id=950802867]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4508,7 +4461,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "b10bb968d440a480"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment21" unique_id=367554668]
+[node name="Block1" type="Control" parent="HelloSu/Segment21" unique_id=1947467936]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4517,13 +4470,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "ed502c9d196cf739"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_oi1ne"), SubResource("Resource_6uxg1")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_pxgbd"), SubResource("Resource_4qfvr")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.3
 
-[node name="Block2" type="Control" parent="HelloSu/Segment21" unique_id=1209507600]
+[node name="Block2" type="Control" parent="HelloSu/Segment21" unique_id=1656918682]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4532,12 +4485,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "7eaa85f8231a0277"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ioyce"), SubResource("Resource_2lsub")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_wuprl"), SubResource("Resource_c6x0s")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment21" unique_id=508296651]
+[node name="Block3" type="Control" parent="HelloSu/Segment21" unique_id=987429044]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4546,13 +4499,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "50e98e3848325f1f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_cjikd"), SubResource("Resource_hs5am")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_p11sj"), SubResource("Resource_velxd")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.5
 
-[node name="Block4" type="Control" parent="HelloSu/Segment21" unique_id=1060402055]
+[node name="Block4" type="Control" parent="HelloSu/Segment21" unique_id=520705068]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4561,12 +4514,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e7635affca0eb565"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0j7ff"), SubResource("Resource_l3lrc")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_l5qre"), SubResource("Resource_yfmqe")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment22" type="Control" parent="HelloSu" unique_id=1481983363]
+[node name="Segment22" type="Control" parent="HelloSu" unique_id=160955829]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4576,7 +4529,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "14cb1a1fbd1de38e"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment22" unique_id=634830739]
+[node name="Block1" type="Control" parent="HelloSu/Segment22" unique_id=1103080175]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4585,13 +4538,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "f69b68bd507a8237"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_okeii"), SubResource("Resource_tl03w")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_d7cqr"), SubResource("Resource_xwfad")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.7
 
-[node name="Block2" type="Control" parent="HelloSu/Segment22" unique_id=784480093]
+[node name="Block2" type="Control" parent="HelloSu/Segment22" unique_id=1249367834]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4600,13 +4553,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "96dd6d8693bd9897"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ibnok"), SubResource("Resource_w2lbf")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8o3bk"), SubResource("Resource_mxj4l")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block3" type="Control" parent="HelloSu/Segment22" unique_id=1714040344]
+[node name="Block3" type="Control" parent="HelloSu/Segment22" unique_id=295755752]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4615,12 +4568,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "9fd0404d099144db"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_l3xp1"), SubResource("Resource_ocafb")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_a866r"), SubResource("Resource_ei3xa")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block4" type="Control" parent="HelloSu/Segment22" unique_id=1368383325]
+[node name="Block4" type="Control" parent="HelloSu/Segment22" unique_id=416643739]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4629,12 +4582,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "39a6b022eff0fdff"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_v8pom"), SubResource("Resource_7x8hn")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ml68u"), SubResource("Resource_n37ik")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment23" type="Control" parent="HelloSu" unique_id=1269625430]
+[node name="Segment23" type="Control" parent="HelloSu" unique_id=1759140400]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4644,7 +4597,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "b1831ce4177b3106"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment23" unique_id=1405192015]
+[node name="Block1" type="Control" parent="HelloSu/Segment23" unique_id=751501495]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4653,13 +4606,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c4ee7c5281082df5"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_oh06a"), SubResource("Resource_qm3cl")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3uvv2"), SubResource("Resource_ce1po")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block2" type="Control" parent="HelloSu/Segment23" unique_id=1505116912]
+[node name="Block2" type="Control" parent="HelloSu/Segment23" unique_id=2036824397]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4668,12 +4621,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "05a10c50b01b86f7"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_it5om"), SubResource("Resource_s7h1r")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2golh"), SubResource("Resource_pnhgl")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block3" type="Control" parent="HelloSu/Segment23" unique_id=1591088705]
+[node name="Block3" type="Control" parent="HelloSu/Segment23" unique_id=1817335626]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4682,13 +4635,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "114e678e86a160a4"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xf104"), SubResource("Resource_juivr")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_y7aym"), SubResource("Resource_6d5gl")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.3
 
-[node name="Block4" type="Control" parent="HelloSu/Segment23" unique_id=17270512]
+[node name="Block4" type="Control" parent="HelloSu/Segment23" unique_id=345507346]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4697,13 +4650,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "87c9fe944f2b8bd6"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2qfw2"), SubResource("Resource_y0uow")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2pq34"), SubResource("Resource_67o47")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Segment24" type="Control" parent="HelloSu" unique_id=538343687]
+[node name="Segment24" type="Control" parent="HelloSu" unique_id=499259683]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4713,7 +4666,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "47ad05f458efd6c8"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment24" unique_id=1457582468]
+[node name="Block1" type="Control" parent="HelloSu/Segment24" unique_id=1005850954]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4722,13 +4675,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "2e9796ff4a6e0bf6"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2ku5w"), SubResource("Resource_kik73")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_now5q"), SubResource("Resource_m021j")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.7
 
-[node name="Block2" type="Control" parent="HelloSu/Segment24" unique_id=439439582]
+[node name="Block2" type="Control" parent="HelloSu/Segment24" unique_id=999682066]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4737,13 +4690,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "45a60644104a3acc"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_h81fn"), SubResource("Resource_m8et4")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_g2ig4"), SubResource("Resource_5porm")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.3
 
-[node name="Block3" type="Control" parent="HelloSu/Segment24" unique_id=647214604]
+[node name="Block3" type="Control" parent="HelloSu/Segment24" unique_id=812595724]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4752,13 +4705,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c821a7bdc140c020"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_a8sqb"), SubResource("Resource_fwopt")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ba8mi"), SubResource("Resource_2uydc")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.9
 
-[node name="Segment25" type="Control" parent="HelloSu" unique_id=1336866545]
+[node name="Segment25" type="Control" parent="HelloSu" unique_id=344011064]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4768,7 +4721,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "a1a0ec1aca3a645f"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment25" unique_id=481636817]
+[node name="Block1" type="Control" parent="HelloSu/Segment25" unique_id=1824344837]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4777,13 +4730,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a0fc62ee07fb4c78"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_svdao"), SubResource("Resource_32nlj")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_inx6p"), SubResource("Resource_lf5bl")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.4
 
-[node name="Block2" type="Control" parent="HelloSu/Segment25" unique_id=1557974198]
+[node name="Block2" type="Control" parent="HelloSu/Segment25" unique_id=243656448]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4792,13 +4745,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "80883742554a824b"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_bevma"), SubResource("Resource_5iq56")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_tc8qs"), SubResource("Resource_6l8nb")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.8
 
-[node name="Block3" type="Control" parent="HelloSu/Segment25" unique_id=1486410418]
+[node name="Block3" type="Control" parent="HelloSu/Segment25" unique_id=1531504967]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4807,13 +4760,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "3ca0f84e58912072"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_w4bhx"), SubResource("Resource_qbnyy")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_kc10f"), SubResource("Resource_rv0gc")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.9
 
-[node name="Block4" type="Control" parent="HelloSu/Segment25" unique_id=1290026578]
+[node name="Block4" type="Control" parent="HelloSu/Segment25" unique_id=1218362584]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4822,13 +4775,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "76a4bf22a09f4103"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2dk6j")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_fu3po")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.3
 
-[node name="Segment26" type="Control" parent="HelloSu" unique_id=76704362]
+[node name="Segment26" type="Control" parent="HelloSu" unique_id=881450422]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4838,7 +4791,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "daa65e7f6c93eedf"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment26" unique_id=301663960]
+[node name="Block1" type="Control" parent="HelloSu/Segment26" unique_id=382527028]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4847,13 +4800,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b301aa38efcbc2db"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_q4l8n"), SubResource("Resource_84bp6")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_x3a3g"), SubResource("Resource_em54f")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.1
 
-[node name="Block2" type="Control" parent="HelloSu/Segment26" unique_id=1958833392]
+[node name="Block2" type="Control" parent="HelloSu/Segment26" unique_id=445495828]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4862,13 +4815,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "6513e6380f0ceff8"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_eh442"), SubResource("Resource_ps3ng")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_jctmt"), SubResource("Resource_fmron")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 1.9
 
-[node name="Block3" type="Control" parent="HelloSu/Segment26" unique_id=1422005275]
+[node name="Block3" type="Control" parent="HelloSu/Segment26" unique_id=1429276753]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4877,13 +4830,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "61822fb797d13784"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2ytss"), SubResource("Resource_ojoux")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8trtf"), SubResource("Resource_cybo0")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.5
 
-[node name="Block4" type="Control" parent="HelloSu/Segment26" unique_id=13344219]
+[node name="Block4" type="Control" parent="HelloSu/Segment26" unique_id=264361943]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4892,12 +4845,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "41cfc18eef69b96f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_5uhd7"), SubResource("Resource_sslf7")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_h16ca"), SubResource("Resource_ubs0m")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment27" type="Control" parent="HelloSu" unique_id=650856222]
+[node name="Segment27" type="Control" parent="HelloSu" unique_id=795531667]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4907,7 +4860,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "6f6fe8bdaf8e563e"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment27" unique_id=1114380039]
+[node name="Block1" type="Control" parent="HelloSu/Segment27" unique_id=326040413]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4916,13 +4869,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c6fa6e1e42b8878b"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_5731i")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_vsr3r")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("14_310vi")
+bg_image = ExtResource("14_eeq3p")
 bg_duration = 0.35
 wait = 1.7
 
-[node name="Block2" type="Control" parent="HelloSu/Segment27" unique_id=650417330]
+[node name="Block2" type="Control" parent="HelloSu/Segment27" unique_id=216372917]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4931,13 +4884,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "879699efe7499c3c"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_6x1ry")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_kykix")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("14_310vi")
+bg_image = ExtResource("14_eeq3p")
 bg_duration = 0.0
 wait = 3.4
 
-[node name="Segment28" type="Control" parent="HelloSu" unique_id=832248697]
+[node name="Segment28" type="Control" parent="HelloSu" unique_id=874410710]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4947,7 +4900,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "2f842daca519a70f"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment28" unique_id=1073755687]
+[node name="Block1" type="Control" parent="HelloSu/Segment28" unique_id=522648359]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4956,13 +4909,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "292fdec7f4905a91"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ngvtl"), SubResource("Resource_hesm5")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_eikbv"), SubResource("Resource_5x60y")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.25
 wait = 0.1
 
-[node name="Block2" type="Control" parent="HelloSu/Segment28" unique_id=397211016]
+[node name="Block2" type="Control" parent="HelloSu/Segment28" unique_id=370153598]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4971,13 +4924,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "f32ca47a5ebc50ca"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xshta"), SubResource("Resource_s003y")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xfu3l"), SubResource("Resource_hl5s3")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block3" type="Control" parent="HelloSu/Segment28" unique_id=12753471]
+[node name="Block3" type="Control" parent="HelloSu/Segment28" unique_id=2067065106]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -4986,13 +4939,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "c88c4256e9f65b68"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_eg5cf"), SubResource("Resource_ti57g")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_2175s"), SubResource("Resource_07bgx")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block4" type="Control" parent="HelloSu/Segment28" unique_id=76838092]
+[node name="Block4" type="Control" parent="HelloSu/Segment28" unique_id=874927283]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5001,13 +4954,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "8cfffe86a18f2686"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ygx5k"), SubResource("Resource_gbpyk"), SubResource("Resource_4p5id")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_dtnuk"), SubResource("Resource_1rtrq"), SubResource("Resource_7kcqv")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.3
 
-[node name="Segment29" type="Control" parent="HelloSu" unique_id=1301448155]
+[node name="Segment29" type="Control" parent="HelloSu" unique_id=654171626]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5017,7 +4970,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "d94bd10037516003"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment29" unique_id=138222937]
+[node name="Block1" type="Control" parent="HelloSu/Segment29" unique_id=1641136673]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5026,12 +4979,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "09a4026b8f42a919"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0rmnt"), SubResource("Resource_cqfub"), SubResource("Resource_70v8d")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_si1ky"), SubResource("Resource_s0p4c"), SubResource("Resource_nm4p4")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment29" unique_id=1036604434]
+[node name="Block2" type="Control" parent="HelloSu/Segment29" unique_id=1731126527]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5040,13 +4993,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "5cb8a3564c569bc9"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_aq72g"), SubResource("Resource_itwx3"), SubResource("Resource_m1feu")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_xgaxr"), SubResource("Resource_va2ig"), SubResource("Resource_owrs8")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block3" type="Control" parent="HelloSu/Segment29" unique_id=785412029]
+[node name="Block3" type="Control" parent="HelloSu/Segment29" unique_id=1427093156]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5055,12 +5008,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "6d273d5e2240047e"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_7exxm"), SubResource("Resource_i78u6"), SubResource("Resource_x08we")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ybu37"), SubResource("Resource_ow4gi"), SubResource("Resource_qck4g")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block4" type="Control" parent="HelloSu/Segment29" unique_id=1805605814]
+[node name="Block4" type="Control" parent="HelloSu/Segment29" unique_id=1392805145]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5069,13 +5022,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "22085385d0f43630"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_sfqgd"), SubResource("Resource_iw4sc"), SubResource("Resource_1vp3m")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_l2il6"), SubResource("Resource_r5bd4"), SubResource("Resource_8ycoh")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 0.7
 
-[node name="Block5" type="Control" parent="HelloSu/Segment29" unique_id=547796026]
+[node name="Block5" type="Control" parent="HelloSu/Segment29" unique_id=1404873209]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5084,12 +5037,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "41c11dd8bdaffd10"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_0h5k6"), SubResource("Resource_8bxkd"), SubResource("Resource_q6qoo")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_1jsqb"), SubResource("Resource_c4k0l"), SubResource("Resource_5x3sd")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Segment30" type="Control" parent="HelloSu" unique_id=76497535]
+[node name="Segment30" type="Control" parent="HelloSu" unique_id=1790734912]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5099,7 +5052,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "3d144dcc7fbe2420"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment30" unique_id=1083480790]
+[node name="Block1" type="Control" parent="HelloSu/Segment30" unique_id=2138384844]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5108,13 +5061,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "2343834dfdf8f5a9"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ce5hk")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_kgba7")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.45
 wait = 0.6
 
-[node name="Block2" type="Control" parent="HelloSu/Segment30" unique_id=631909501]
+[node name="Block2" type="Control" parent="HelloSu/Segment30" unique_id=131522423]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5123,13 +5076,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "f184da14dcee9376"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_84nmr")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3rnrj")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 wait = 0.8
 
-[node name="Block3" type="Control" parent="HelloSu/Segment30" unique_id=1278079529]
+[node name="Block3" type="Control" parent="HelloSu/Segment30" unique_id=1140042237]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5138,13 +5091,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "ea19d6c8707727ac"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_o51p0")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yp5ql")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 wait = 1.1
 
-[node name="Block4" type="Control" parent="HelloSu/Segment30" unique_id=219833295]
+[node name="Block4" type="Control" parent="HelloSu/Segment30" unique_id=1799022533]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5153,13 +5106,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "e8fc956d8dfd31e6"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_qf8eo")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_d14q2")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.0
 wait = 2.1
 
-[node name="Segment31" type="Control" parent="HelloSu" unique_id=697404597]
+[node name="Segment31" type="Control" parent="HelloSu" unique_id=1314676035]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5169,7 +5122,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "6b207e6af3282c00"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment31" unique_id=1711431728]
+[node name="Block1" type="Control" parent="HelloSu/Segment31" unique_id=1672378382]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5178,26 +5131,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b42b5905e6e84290"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_b1oir"), SubResource("Resource_snu7t")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_d8sx0"), SubResource("Resource_6ar56")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment31" unique_id=1426350433]
+[node name="Block2" type="Control" parent="HelloSu/Segment31" unique_id=921708885]
 process_mode = 4
+visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "a7b9a3e716652897"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ccce4")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_4dlu2")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("6_v4l2u")
+bg_image = ExtResource("12_weni7")
 bg_duration = 0.0
 wait = 2.3
 
-[node name="Segment32" type="Control" parent="HelloSu" unique_id=96975161]
+[node name="Segment32" type="Control" parent="HelloSu" unique_id=463200269]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5207,7 +5161,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "b438b911f16aa1a1"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment32" unique_id=1615831806]
+[node name="Block1" type="Control" parent="HelloSu/Segment32" unique_id=1426745354]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5216,13 +5170,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "ddf4529966c7f0d1"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ku10u"), SubResource("Resource_6r02u")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_54vew"), SubResource("Resource_tm3op")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.3
 wait = 0.2
 
-[node name="Block2" type="Control" parent="HelloSu/Segment32" unique_id=1810085829]
+[node name="Block2" type="Control" parent="HelloSu/Segment32" unique_id=74568718]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5231,13 +5185,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "60c381231421645f"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_mlbub"), SubResource("Resource_7go4c")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_6om2h"), SubResource("Resource_h7k8n")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 wait = 0.5
 
-[node name="Block3" type="Control" parent="HelloSu/Segment32" unique_id=1490493270]
+[node name="Block3" type="Control" parent="HelloSu/Segment32" unique_id=1203328051]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5246,13 +5200,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "9e0a727368f13f65"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_1bkp1"), SubResource("Resource_4mrm8"), SubResource("Resource_d184j")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_jw2lx"), SubResource("Resource_dr6ox"), SubResource("Resource_7bugr")])
 inspector_order = PackedInt32Array(0, 1, 2)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 wait = 0.1
 
-[node name="Block4" type="Control" parent="HelloSu/Segment32" unique_id=1679062404]
+[node name="Block4" type="Control" parent="HelloSu/Segment32" unique_id=1678445097]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5261,26 +5215,27 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "f289266b024b6d1a"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_vtleb"), SubResource("Resource_g4svb"), SubResource("Resource_4je4c"), SubResource("Resource_s00wr")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_tepam"), SubResource("Resource_tup4w"), SubResource("Resource_8sp0q"), SubResource("Resource_y1bv0")])
 inspector_order = PackedInt32Array(0, 1, 2, 3)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 wait = 0.9
 
-[node name="Block5" type="Control" parent="HelloSu/Segment32" unique_id=1187148567]
+[node name="Block5" type="Control" parent="HelloSu/Segment32" unique_id=198828832]
 process_mode = 4
+visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "1b12fd0a232751c9"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_x2i3m"), SubResource("Resource_x7sca"), SubResource("Resource_hdfrn"), SubResource("Resource_ud0xa")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_pthri"), SubResource("Resource_06xe6"), SubResource("Resource_fsr23"), SubResource("Resource_f4rnw")])
 inspector_order = PackedInt32Array(0, 1, 2, 3)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 
-[node name="Segment33" type="Control" parent="HelloSu" unique_id=861237901]
+[node name="Segment33" type="Control" parent="HelloSu" unique_id=1903335306]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5290,20 +5245,21 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "b420aedb044e4ee7"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment33" unique_id=1494700466]
+[node name="Block1" type="Control" parent="HelloSu/Segment33" unique_id=757878627]
 process_mode = 4
+visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "308819b577653691"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_3vmy3")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_eohbw")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 
-[node name="Block2" type="Control" parent="HelloSu/Segment33" unique_id=1965091144]
+[node name="Block2" type="Control" parent="HelloSu/Segment33" unique_id=1700931692]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5312,13 +5268,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "36727e7e8a58a791"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_eiy7u")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_lwkdi")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 wait = 0.8
 
-[node name="Block3" type="Control" parent="HelloSu/Segment33" unique_id=202246354]
+[node name="Block3" type="Control" parent="HelloSu/Segment33" unique_id=425922730]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5327,13 +5283,13 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "0cf65cb4a3a97290"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8wmdc"), SubResource("Resource_mp3sm")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_yiqjq"), SubResource("Resource_1uaxu")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 wait = 0.5
 
-[node name="Block4" type="Control" parent="HelloSu/Segment33" unique_id=507882551]
+[node name="Block4" type="Control" parent="HelloSu/Segment33" unique_id=266637764]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5342,12 +5298,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "4bb2d2b15c743ac6"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_r4edp"), SubResource("Resource_ffyvl")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_taftf"), SubResource("Resource_61pve")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 
-[node name="Block5" type="Control" parent="HelloSu/Segment33" unique_id=459661805]
+[node name="Block5" type="Control" parent="HelloSu/Segment33" unique_id=771084028]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5356,12 +5312,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "996bdc59a111ff87"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_y6ues"), SubResource("Resource_ppic2")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_08qrs"), SubResource("Resource_ts2f8")])
 inspector_order = PackedInt32Array(0, 1)
-bg_image = ExtResource("15_310vi")
+bg_image = ExtResource("15_nhntk")
 bg_duration = 0.0
 
-[node name="Segment34" type="Control" parent="HelloSu" unique_id=1442031910]
+[node name="Segment34" type="Control" parent="HelloSu" unique_id=1496199036]
 process_mode = 4
 visible = false
 anchors_preset = 0
@@ -5371,16 +5327,17 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 segment_id = "90cd741aa3153f38"
 
-[node name="Block1" type="Control" parent="HelloSu/Segment34" unique_id=1956268620]
+[node name="Block1" type="Control" parent="HelloSu/Segment34" unique_id=1733655975]
 process_mode = 4
+visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_4ubm5")
 block_id = "b001f2a767bcf677"
-objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_8v3h0")])
+objects = Array[ExtResource("5_74kfi")]([SubResource("Resource_ddq6c")])
 inspector_order = PackedInt32Array(0)
-bg_image = ExtResource("5_ikql7")
+bg_image = ExtResource("9_wjnxy")
 bg_duration = 0.55
 wait = 2.1

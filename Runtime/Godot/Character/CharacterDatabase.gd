@@ -1,6 +1,7 @@
 @tool
 extends Resource
 
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Profile = preload("res://Runtime/Godot/Character/CharacterProfile.gd")
 const DEFAULT_PATH := "res://Resources/CharacterSettings.tres"
 
@@ -41,6 +42,22 @@ func _refresh_profiles() -> void:
 
 func _on_profile_changed() -> void:
 	emit_changed()
+
+func core_catalog(strict := false) -> Dictionary:
+	var profiles := []
+	for profile in characters:
+		profiles.append(profile.core_data() if profile != null else null)
+	return Catalog.build(profiles, strict)
+
+# Import checks every assigned resource, including currently inactive choices.
+func material_paths() -> Array:
+	var paths := {}
+	for profile in characters:
+		if profile == null: continue
+		for part in Catalog.PARTS:
+			for row in profile.get(part):
+				if row != null and not row.material.is_empty(): paths[row.material] = true
+	return paths.keys()
 
 func find_character(id: String) -> Resource:
 	for profile in characters:

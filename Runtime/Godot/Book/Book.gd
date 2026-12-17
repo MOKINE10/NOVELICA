@@ -2,6 +2,9 @@
 class_name NovelicaBook
 extends Control
 
+const CorePlayback = preload("res://Core/Book/BookPlayback.gd")
+const CoreModel = preload("res://Core/Book/BookModel.gd")
+const CoreData = preload("res://Runtime/Godot/Book/BookCoreData.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
@@ -36,8 +39,6 @@ signal playback_failed(message: String)
 @export_group("")
 var text_sync_error := ""
 var _ui_layer: CanvasLayer
-var _section_ui_state := {}
-var _routes := {}
 var _initial_bg: Texture2D
 var playing := false
 var completed := false
@@ -47,7 +48,7 @@ var last_error := ""
 var _sections: Array[Section] = []
 var _driving := false
 var _queued := false
-var _generation := 0
+var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 
 func _notification(what: int) -> void:
@@ -115,24 +116,25 @@ func _edited() -> void:
 func claim_section(section: Control) -> void:
 	if _driving: return
 	stop()
-	current_index = _sections.find(section)
-	if is_instance_valid(_ui_layer): _section_ui_state = _ui_layer.capture_state()
+	_core_playback.select_preview(_sections.find(section), _sections.size(), false)
+	_sync_playback_state()
+	if is_instance_valid(_ui_layer): _ui_layer.mark_section()
 	for child in _sections:
 		child.visible = child == section
 	section.process_mode = Node.PROCESS_MODE_INHERIT
 	section.set_process(true)
 
+func _capture_core(include_seek := false) -> Dictionary:
+	return CoreData.capture(book_id, first_section_id, auto_advance, get_sections(), include_seek)
+
 func validate() -> String:
-	var ids := {}
-	for section in get_sections():
-		if section.section_id.is_empty() or ids.has(section.section_id): return "Section IDs must be nonempty and unique."
-		ids[section.section_id] = section
-		var error := section.validate()
-		if not error.is_empty(): return error
-	if not ids.is_empty() and not ids.has(first_section_id): return "Select a valid First Section."
-	for section in get_sections():
-		if not section.next_section_id.is_empty() and not ids.has(section.next_section_id): return "Missing Next Section for " + str(section.name)
-	return ""
+	return CoreModel.validate(_capture_core())
+
+func _sync_playback_state() -> void:
+	playing = _core_playback.playing
+	completed = _core_playback.completed
+	current_index = _core_playback.current_index
+	elapsed = _core_playback.elapsed
 
 func play(previous_bg: Texture2D = null) -> bool:
 	if not EditorPlayback.allow(self, play.bind(previous_bg)): return false
@@ -140,107 +142,125 @@ func play(previous_bg: Texture2D = null) -> bool:
 	if not is_inside_tree(): return false
 	if _queued or _sections != get_sections(): _sync()
 	stop()
-	last_error = validate()
-	if not last_error.is_empty():
+	var success := _core_playback.start(_capture_core())
+	last_error = _core_playback.last_error
+	_sync_playback_state()
+	if not success:
 		playback_failed.emit(last_error)
 		playback_changed.emit()
 		return false
 	if is_instance_valid(_ui_layer): _ui_layer.reset_state()
-	_routes.clear()
-	for section in _sections: _routes[section.section_id] = section.next_section_id
-	elapsed = 0.0
-	current_index = -1
 	_bg = _initial_bg
-	playing = true
-	for section in _sections:
-		section.hide()
-	_start_next()
-	advance(0.0)
+	for section in _sections: section.hide()
+	_drain_core()
 	return true
 
-func _start_next() -> void:
-	var previous := get_current_section()
-	if previous != null:
-		_bg = previous.get_bg_image()
-		previous.process_mode = Node.PROCESS_MODE_DISABLED
-	var target: String = _routes.get(previous.section_id, "") if previous != null else first_section_id
-	if target.is_empty() or _sections.is_empty():
-		playing = false
-		completed = true
-		book_finished.emit(book_id)
-		playback_changed.emit()
-		return
-	var entries := previous.playback_entries() if previous != null else []
-	var segment := previous.get_current_segment() if previous != null else null
-	var last_block := segment.get_current_block() if segment != null else null
-	var textures: Array = last_block.character_textures() if last_block != null else []
-	if previous != null: previous.hide()
-	current_index = -1
-	for i in _sections.size():
-		if _sections[i].section_id == target:
-			current_index = i
-			break
-	if current_index < 0:
-		last_error = "Missing Section: " + target
-		stop()
-		playback_failed.emit(last_error)
-		return
-	var section := get_current_section()
-	section.show()
-	if is_instance_valid(_ui_layer): _section_ui_state = _ui_layer.capture_state()
-	section.process_mode = Node.PROCESS_MODE_INHERIT
-	section.set_process(false)
-	_driving = true
-	var success := section.play(_bg, entries)
-	textures.clear()
-	_driving = false
-	if not success:
-		last_error = section.last_error
-		stop()
-		playback_failed.emit(last_error)
-		return
-	section_started.emit(current_index, section.section_id)
+func _drain_core() -> void:
+	var generation := _core_playback.generation
+	while generation == _core_playback.generation:
+		var command := _core_playback.next_command()
+		_sync_playback_state()
+		if command.is_empty(): return
+		match command.kind:
+			"start_section", "finished":
+				var previous: Section = _sections[command.previous_index] if command.previous_index >= 0 else null
+				if previous != null:
+					_bg = previous.get_bg_image()
+					previous.process_mode = Node.PROCESS_MODE_DISABLED
+				if command.kind == "finished":
+					book_finished.emit(command.book_id)
+					playback_changed.emit()
+					return
+				var entries := previous.playback_entries() if previous != null else []
+				var segment := previous.get_current_segment() if previous != null else null
+				var last_block := segment.get_current_block() if segment != null else null
+				var textures: Array = last_block.character_textures() if last_block != null else []
+				if previous != null: previous.hide()
+				var section := get_current_section()
+				if section == null:
+					stop()
+					return
+				section.show()
+				if is_instance_valid(_ui_layer): _ui_layer.mark_section()
+				section.process_mode = Node.PROCESS_MODE_INHERIT
+				section.set_process(false)
+				_driving = true
+				var success := section.play(_bg, entries)
+				textures.clear()
+				_driving = false
+				if generation != _core_playback.generation: return
+				if not success:
+					_fail_core(section.last_error)
+					return
+				_core_playback.acknowledge_start(command.token)
+				section_started.emit(command.index, command.section_id)
+				if generation != _core_playback.generation: return
+				playback_changed.emit()
+			"advance_section":
+				var section := get_current_section()
+				if section == null:
+					stop()
+					return
+				var before := section.elapsed
+				section.advance(command.delta)
+				if generation != _core_playback.generation: return
+				_core_playback.auto_advance = auto_advance
+				_core_playback.acknowledge_advance(command.token, maxf(0.0, section.elapsed - before), section.playing, section.completed)
+				_sync_playback_state()
+			"seek_segment":
+				var section := get_current_section()
+				if section == null:
+					stop()
+					return
+				if is_instance_valid(_ui_layer):
+					_ui_layer.rewind_section()
+					if generation != _core_playback.generation: return
+					for item in command.ui_commands:
+						var token: int = _ui_layer.begin_data(item)
+						if generation != _core_playback.generation: return
+						_ui_layer.step_data(item, token, item.duration)
+						if generation != _core_playback.generation: return
+				if generation != _core_playback.generation: return
+				section.show()
+				section.process_mode = Node.PROCESS_MODE_INHERIT
+				section.set_process(false)
+				_driving = true
+				var success := section.seek_segment(command.segment_index)
+				_driving = false
+				if generation != _core_playback.generation: return
+				_core_playback.acknowledge_seek(command.token, success, section.last_error)
+				_sync_playback_state()
+				playback_changed.emit()
+			"failed":
+				_fail_core(command.message)
+				return
+			"stopped":
+				_stop_children()
+				playback_changed.emit()
+				return
+
+func _fail_core(message: String) -> void:
+	_core_playback.fail(message)
+	last_error = message
+	_sync_playback_state()
+	_stop_children()
 	playback_changed.emit()
+	playback_failed.emit(message)
 
 func advance(delta: float) -> void:
-	if not playing or not is_finite(delta) or delta < 0.0: return
-	var remaining := delta
-	var generation := _generation
-	var visited := {}
-	while playing and generation == _generation:
-		var section := get_current_section()
-		if section == null:
-			stop()
-			return
-		if visited.has(section.section_id) and visited[section.section_id] == remaining:
-			last_error = "Section cycle without elapsed time."
-			stop()
-			playback_failed.emit(last_error)
-			return
-		visited[section.section_id] = remaining
-		var before := section.elapsed
-		section.advance(remaining)
-		if generation != _generation: return
-		var consumed := maxf(0.0, section.elapsed - before)
-		elapsed += consumed
-		remaining = maxf(0.0, remaining - consumed)
-		if section.playing: return
-		if not section.completed:
-			stop()
-			return
-		if not auto_advance: return
-		_start_next()
+	if _core_playback.begin_frame(delta): _drain_core()
 
 func next_section() -> void:
 	var section := get_current_section()
-	if playing and section != null and section.completed:
-		_start_next()
-		advance(0.0)
+	if _core_playback.request_next(section != null and section.completed): _drain_core()
 
 func stop() -> void:
-	_generation += 1
-	playing = false
-	completed = false
+	_core_playback.stop()
+	_sync_playback_state()
+	_stop_children()
+	playback_changed.emit()
+
+func _stop_children() -> void:
 	_driving = true
 	for section in _sections:
 		if is_instance_valid(section):
@@ -248,13 +268,12 @@ func stop() -> void:
 			section.set_process(false)
 			section.process_mode = Node.PROCESS_MODE_DISABLED
 	_driving = false
-	playback_changed.emit()
 
 func preview_section(index: int) -> void:
 	stop()
-	elapsed = 0.0
-	current_index = index if index >= 0 and index < _sections.size() else -1
-	if is_instance_valid(_ui_layer): _section_ui_state = _ui_layer.capture_state()
+	_core_playback.select_preview(index, _sections.size())
+	_sync_playback_state()
+	if is_instance_valid(_ui_layer): _ui_layer.mark_section()
 	_driving = true
 	for i in _sections.size():
 		_sections[i].visible = i == current_index
@@ -267,12 +286,7 @@ func preview_section(index: int) -> void:
 
 func reset_preview() -> void:
 	if is_instance_valid(_ui_layer): _ui_layer.reset_state()
-	var index := 0
-	for i in _sections.size():
-		if _sections[i].section_id == first_section_id:
-			index = i
-			break
-	preview_section(index)
+	preview_section(CoreModel.preview_index(_capture_core()))
 
 func _process(delta: float) -> void:
 	if reset_trigger:
@@ -291,8 +305,8 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	request_ready()
-	_generation += 1
-	playing = false
+	_core_playback.stop()
+	_sync_playback_state()
 	for section in _sections:
 		if is_instance_valid(section) and section.configuration_changed.is_connected(_edited):
 			section.configuration_changed.disconnect(_edited)
@@ -328,25 +342,8 @@ func seek_segment(index: int) -> bool:
 		playback_failed.emit(error)
 		return false
 	stop()
-	_routes.clear()
-	for item in _sections: _routes[item.section_id]=item.next_section_id
-	if is_instance_valid(_ui_layer):
-		_ui_layer.reset_state()
-		_ui_layer.restore_state(_section_ui_state)
-		# Reconstruct preceding UI commands in this Section without replaying animation.
-		for i in index:
-			for block in section.get_segments()[i].get_blocks():
-				for command in preload("res://Runtime/Godot/UI/UiControl.gd").ordered(block.ui_controls, block.objects):
-					if command == null or command.start_time(block.objects)<0: continue
-					_ui_layer.begin_command(command)
-					_ui_layer.step_command(command,command.duration())
-	section.show()
-	section.process_mode=Node.PROCESS_MODE_INHERIT
-	section.set_process(false)
-	_driving=true
-	var success := section.seek_segment(index)
-	_driving=false
-	playing=success
-	elapsed=0.0
-	playback_changed.emit()
-	return success
+	var success := _core_playback.start_seek(_capture_core(true), current_index, index)
+	_sync_playback_state()
+	if not success: return false
+	_drain_core()
+	return playing

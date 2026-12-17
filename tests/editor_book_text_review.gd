@@ -13,7 +13,7 @@ func _run() -> void:
 	var folder="/tmp/novelica-editor-txt-"+Crypto.new().generate_random_bytes(6).hex_encode()
 	check(actions.save_to(folder),"Save TXT writes a linked bundle: " + book.text_sync_error)
 	check(EditorInterface.save_scene()==OK,"Ordinary scene save synchronizes TXT")
-	var path=folder.path_join("Scenario/Bell.txt")
+	var path=folder.path_join("Bell.txt")
 	var original=FileAccess.get_file_as_string(path)
 	var handle=FileAccess.open(path,FileAccess.WRITE)
 	handle.store_string(original.replace("チャイム！","外部で変更！")+"[Segment]\n[Block]\n[スウ]\n……ひみつ。\n[Block]\n地の文"); handle.close()

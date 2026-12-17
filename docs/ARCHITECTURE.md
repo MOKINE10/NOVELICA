@@ -1,44 +1,57 @@
-# NOVELICAのアーキテクチャ
+# アーキテクチャ
 
-この非Core版では、Godot 4のノードとGDScriptが進行の判断、演出の計算、表示を担当する。
+NOVELICAは、**作品を編集するEditor、進行を決めるCore、画面に反映するRuntime** の三つに役割を分けています。現在はすべて同じGodotプロジェクト内で動作します。
 
-## 作品の構造
+```text
+    Godot Editor                         ゲーム実行
+    Inspector / Timeline                  入力 / 経過時間
+           │                                  │
+           └────────── Godot Runtime ─────────┘
+                     │              ▲
+           設定値・時刻・操作       再生位置・演出値・イベント
+                     ▼              │
+                     NOVELICA Core
+```
 
-| 単位 | 再生時の役割 | 主な実装 |
+| 層 | 責務 | 実装 |
 | --- | --- | --- |
-| Book | 開始Sectionと各Sectionの遷移先をIDで解決し、作品全体を進める | [Book.gd](../Runtime/Godot/Book/Book.gd) |
-| Section | Segmentの順序、進行、頭出し位置を管理する | [Section.gd](../Runtime/Godot/Book/Section.gd) |
-| Segment | 複数のBlockを順に再生し、残った時間を次のBlockに渡す | [Segment.gd](../Runtime/Godot/Book/Segment.gd) |
-| Block | 背景、各Objの開始時刻、演出時間、UI命令、末尾のWaitをまとめる | [Block.gd](../Runtime/Godot/Block/Block.gd) |
-| Obj | 本文、補助テキスト、画像、キャラクター、任意のシーンなどの表示単位 | [BlockEntry.gd](../Runtime/Godot/Block/BlockEntry.gd)、[Runtime/Godot/Obj/NodeObj.gd](../Runtime/Godot/Obj/NodeObj.gd) |
+| Editor | シーンツリーの編集、プロパティ、タイムライン、Undo／Redo、プレビューの操作 | [addons/novelica_block](../addons/novelica_block/) |
+| Core | 作品の構造、台本の解析、経路と時間の計算、素材の選択、レイアウト、UIの状態 | [Core](../Core/) |
+| Godot Runtime | 編集データとCoreの値の変換、ファイル操作、素材の取得、描画、入力、シグナル通知 | [Runtime/Godot](../Runtime/Godot/) |
 
-## 編集から再生まで
+Runtimeのうち、Coreの入出力をGodotの型や操作に変換する部分をAdapterと呼びます。Coreが受け渡すのは文字列、数値、真偽値、配列、辞書などです。GodotのNodeやTextureはRuntimeが管理します。Core自身はGDScriptの `RefCounted` などを使います。
 
-1. **Editor** — [novelica_block](../addons/novelica_block/) がInspector、Block Timeline、各階層の再生パネルを追加する。シーンツリーの編集、プレビュー、UndoとRedo、保存操作をGodot側で扱う。
-2. **読込と保存** — [Runtime/Godot/Text](../Runtime/Godot/Text/) がBookの構造を読み取り、SectionごとのTXTと既定値・詳細JSONを合わせる。UIは `UI.tscn` に保存する。
-3. **再生と描画** — Bookから順に子ノードを進める。Blockが背景を切り替え、各Objが文字・画像を表示する。キャラクターはDBから立ち絵や表情を選び、重ねて描画する。
-4. **演出と操作** — Fadeで透明度、Slideで位置・拡大率・回転、Quakeで変位を変える。Jitterには乱数を使う。シークバーからSegmentの先頭へ移動するときは、直前までのUI命令も反映する。
+## 作品をどう表すか
 
-## 作品単位で持ち出せるBookを目指す
+Godotのシーンツリーは[Bookの階層](Book.md)を直接編集するための画面です。再生時には各階層が必要な値を取り出し、編集用の設定と再生中の状態を分けます。
 
-`Books/` の中の1作品を配布単位とする構想がある。
+| 単位 | 再生時の判断 |
+| --- | --- |
+| Book | 最初のSectionと、各Sectionの次の行き先をIDから決める |
+| Section | Segmentを順に進め、頭出しで必要になる背景の参照元を決める |
+| Segment | Blockが使った時間を引き、残りを次のBlockへ渡す |
+| Block | 背景、各オブジェクト、UI命令を共通の時計で進め、最後にWaitを加える |
+| オブジェクト | 表示内容と、指定時刻の位置・拡大率・回転・不透明度・揺れを組み合わせる |
 
-- **制作時**は複数のBookで素材やキャラクターDBを共有できる。編集用シーンやインポート設定は制作環境で管理する。
-- **配布時**は作品の構造、台本、演出、必要なキャラクター定義、共通UIの指定と、参照する画像・フォントなどを1作品分にまとめる。素材IDからBook内の相対パスを解決できるようにし、配布前に参照漏れを検出する。別作品や元のプロジェクトのフォルダ配置に依存しない。
-- **再生時**は各Runtimeが素材を自分の方式で読み込み、変換、キャッシュ、解放を行う。Coreには素材IDや寸法を渡す。共通の素材管理方式は要求しない。
+## 一つの演出が画面に届くまで
 
-共通仕様だけで作ったBookは、対応する形式バージョンの各Runtimeで再生できることを目指す。Godot固有のシーンやシェーダーを使う場合は、共通の代替表現を用意するか、必要な拡張機能をBookに明記する。代替のない必須機能に未対応なら再生前にその箇所を知らせる。
+例として、開始を0.3秒遅らせ、0.4秒かけてキャラクターを線形にフェードインさせます。
 
-### 現状と検証方法
+1. Inspectorで **Start Offset** を0.3、**Fade Duration** を0.4にします。Timelineのバーは0.3秒から0.7秒までを示します。
+2. [CoreData](../Runtime/Godot/Block/CoreData.gd)がBlockの設定を値に変換し、[BlockPlayback](../Core/Block/BlockPlayback.gd)が開始時刻と所要時間を計算します。
+3. Block開始から0.5秒の時点で、演出の経過時間は0.2秒です。[ObjectEffects](../Core/Effects/ObjectEffects.gd)が不透明度を0.5と求めます。
+4. Godotが立ち絵・表情・追加パーツを[オブジェクトごとに合成](NodeObj.md)し、その結果に不透明度を適用します。パーツの重なりを保ったままキャラクター全体が現れます。
 
-現在の保存形式は編集用。台本やDBの `res://`、JSONに記録したGDScriptのパス、`UI.tscn`、Godot側の既定フォントなどがあるため、`Books/SuKawaii/` のコピーだけでは完結しない。配布用の書き出しは未実装。
+他に演出がなくWaitが1秒なら、次のBlockに進むのは1.7秒後です。フレームが境界を越えたら、超過分を次のBlockに渡します。Timelineの表示精度に合わせて再生時計を丸めることはありません。
 
-最初の検証では「ハロースウ」を1作品分だけ書き出し、元の素材やプロジェクトを参照できない環境で開く。通常再生と全Segmentの頭出しで、Blockの順序と尺、話者、本文、背景、表情、UI状態を制作時の同じ版と比較する。Jitterの乱数値や描画ピクセルの完全一致は求めない。
+## 保存と復元
 
-## 今後の計画
+[台本と設定](BookTextSync.md)を読み込むときは、Runtimeがファイルを開き、CoreがSectionごとのTXTとJSONを照合します。既定値に個別設定を重ね、IDとラベルで対応する演出を特定します。Runtimeが素材やUIを復元してGodotの編集用ノードを組み立てます。
 
-将来はシナリオ解析、進行、イベント、演出計算、状態管理を共通のCoreに分け、C++化する計画がある。各プラットフォームのAdapterが素材管理、描画、入力、音声を担当する。Godotに加え、UnityやWebAssemblyでの利用を目指す。
+素材は、Coreが参照IDやキャラクターのラベルを扱い、Runtimeが実際の画像やフォントを解決します。たとえば話者名の位置合わせでは、Godotが折り返し後の行幅を測り、Coreがその数値から座標を計算します。
 
-音声については、再生の指示やタイミングをCoreで扱い、音源の読込や実際の再生を各プラットフォームが受け持つ構想がある。専用のBGM・効果音制御、選択肢や条件に応じた汎用の分岐機能は今後の課題である。
+## 再現性の範囲
 
-[プロジェクト構成](ProjectLayout.md) · [UIとSeek](UI.md) · [TXTの仕様](BookTextSync.md)
+進行順、演出の時刻、同じ入力に対する補間値、シーク後の背景やUI状態を共通の規則で決めます。Jitterの乱数、フォントの字形、独自シーンの描画は環境や更新間隔で変わる場合があります。Generalの内部処理やシェーダーにはGodotの機能を利用できます。
+
+[Coreの技術資料](core/README.md) · [プロジェクト構成](ProjectLayout.md) · [ロードマップ](ROADMAP.md)

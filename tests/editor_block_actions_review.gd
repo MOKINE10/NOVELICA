@@ -8,7 +8,7 @@ func check_names(segment: Control) -> void:
 
 func _run() -> void:
 	await settle(40)
-	EditorInterface.open_scene_from_path("res://Examples/SegmentDemo.tscn")
+	EditorInterface.open_scene_from_path("res://tests/fixtures/Segment.tscn")
 	await settle(20)
 	var segment = EditorInterface.get_edited_scene_root()
 	var initial_count: int = segment.get_blocks().size()

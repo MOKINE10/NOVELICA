@@ -31,6 +31,8 @@ extends TextureRect
 		if is_node_ready():
 			update_textures()
 
+const Layout = preload("res://Core/Layout/ObjectLayout.gd")
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const CLEAR_PATH := "res://Resources/Assets/BasicImages/clear.png"
 var _material_paths: Dictionary = {}
 
@@ -44,8 +46,8 @@ func _layer_path(part: String, basename: String) -> String:
 	if not _material_paths.is_empty():
 		var path: String = _material_paths.get(part, "")
 		return CLEAR_PATH if path.is_empty() else path
-	if basename == "[clear]":
-		return CLEAR_PATH
+	# Legacy standalone preview without a character database.
+	if basename == "[clear]": return CLEAR_PATH
 	return "%s%s/%s/%s.png" % [asset_root_path, character_id, part, basename]
 
 func _ready():
@@ -68,7 +70,7 @@ func update_textures():
 		anchor_top = 0.5
 		anchor_right = 0.5
 		anchor_bottom = 0.5
-		pivot_offset = texture.get_size() / 2
+		pivot_offset = LayoutData.center(texture.get_size())
 		position = Vector2.ZERO
 
 	# 表情
@@ -83,11 +85,13 @@ func update_textures():
 		ac_node.texture = resolve_texture(_layer_path("ac", accessory_name))
 		ac_node.visible = true
 
-	var texture_size := texture.get_size() if texture else Vector2.ZERO
+	var layers := []
+	if texture: layers.append(LayoutData.pair(texture.get_size()))
 	for layer_name in ["Ex", "Ac"]:
 		var layer := get_node_or_null(layer_name) as TextureRect
 		if layer and layer.texture:
-			texture_size = texture_size.max(layer.texture.get_size())
+			layers.append(LayoutData.pair(layer.texture.get_size()))
+	var texture_size := LayoutData.vector(Layout.layer_bounds(layers))
 	# SubViewport 内でも、表示内容の更新後に NodeObj へサイズを伝える。
 	call_deferred("_notify_parent_texture_ready", texture_size)
 

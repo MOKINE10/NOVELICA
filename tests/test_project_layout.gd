@@ -4,6 +4,7 @@ const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Values = preload("res://Runtime/Godot/Text/Values.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
 var failures := 0
+var book_ids := []
 
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -20,6 +21,21 @@ func check_book(scene_path: String, folder: String) -> void:
 	check(scene.text_sync_hashes == Text.hashes(files), "Sync hashes for " + folder)
 	var id: String = scene.book_id
 	check(not id.is_empty(), "Book ID for " + folder)
+	check(id not in book_ids, "Sample Book IDs must be distinct")
+	book_ids.append(id)
+	var manifest: Dictionary = JSON.parse_string(files["Book.json"])
+	for record in manifest.sections:
+		check(record.scenario == record.name + ".txt" and files.has(record.scenario), "Section TXT beside Book.json")
+	if folder.get_file() == "SuKawaii":
+		var defaults: Dictionary = JSON.parse_string(files["Database/Windows.json"])
+		check(defaults.has("Main Text 1") and not defaults.has("Main Text 2"), "Single numbered window preset")
+		check(not files["HelloSu.txt"].contains("Main Text 2"), "Use the same window throughout HelloSu")
+		for section in scene.get_sections():
+			for segment in section.get_segments():
+				for block in segment.get_blocks():
+					for entry in block.objects:
+						if entry.kind == "main_text":
+							check(entry.display_name == "Main Text 1", "Consistent main text in the scene")
 	var count: int = scene.get_sections().size()
 	scene.free()
 	if files.is_empty(): return
@@ -33,6 +49,9 @@ func check_book(scene_path: String, folder: String) -> void:
 		check(restored.get_node("UILayer").has_method("capture_state"), "Legacy UILayer resolves")
 		var exported := io.export_files(restored)
 		check(io.error.is_empty(), "Re-export " + folder + " " + io.error)
+		for record in manifest.sections:
+			var path: String = record.scenario
+			check(exported.has(path) and exported[path] == files[path], "Sample TXT re-exports without changes: " + path)
 		for key in ["Database/Characters.json", "Direction/Blocks.json"]:
 			check(exported.has(key) and not str(exported[key]).contains("res://Runtime/Godot/"), "Stable schema 1 type IDs in " + key)
 		restored.free()

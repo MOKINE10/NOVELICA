@@ -3,7 +3,7 @@ extends SceneTree
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
-const Demo = preload("res://Examples/SegmentDemo.tscn")
+const Demo = preload("res://tests/fixtures/Segment.tscn")
 var failures := 0
 var starts: Array[int] = []
 var finishes := 0

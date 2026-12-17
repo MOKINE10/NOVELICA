@@ -1,6 +1,10 @@
 @tool
 extends Control
 
+const Layout = preload("res://Core/Layout/ObjectLayout.gd")
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
+var _applying_effect_state := false
+
 @export_range(-500, 500, 1) var obj_pos_x: float = 0.0:
 	set(value):
 		obj_pos_x = value
@@ -49,7 +53,8 @@ var block_managed := false
 var _preserve_content_layout := false
 
 const OUTPUT_SHADER = preload("res://Runtime/Godot/Obj/NodeObjOutput.gdshader")
-const QuakeMotion = preload("res://Runtime/Godot/Effects/QuakeMotion.gd")
+const Standalone = preload("res://Core/Effects/StandaloneEffects.gd")
+var _standalone: Standalone
 const TYPE_SCENE_PATHS := {
 	"texture": "res://Runtime/Godot/Display/TextureDisplay.tscn",
 	"label": "res://Runtime/Godot/Display/LabelDisplay.tscn",
@@ -136,14 +141,15 @@ func _sync_render_size() -> void:
 	if not is_instance_valid(_viewport):
 		return
 	# Render at natural size; scaling/rotation happen after compositing.
-	var content_size := Vector2i(maxi(1, ceili(obj_texture_size.x)), maxi(1, ceili(obj_texture_size.y)))
+	var bounds := Layout.render_size(LayoutData.pair(obj_texture_size))
+	var content_size := Vector2i(bounds.content[0], bounds.content[1])
 	# SubViewport requires >= 2 pixels, even for a 1-pixel source image.
-	_viewport.size = content_size.max(Vector2i(2, 2))
+	_viewport.size = Vector2i(bounds.surface[0], bounds.surface[1])
 	_viewport.size_2d_override = content_size
 	_viewport.size_2d_override_stretch = true
 	_draw_root.size = Vector2(content_size)
 	_output.size = Vector2(content_size)
-	_output.pivot_offset = obj_texture_size / 2.0
+	_output.pivot_offset = LayoutData.vector(bounds.pivot)
 	if is_instance_valid(_obj_child) and _obj_child is Control and not _preserve_content_layout:
 		_obj_child.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_obj_child.position = Vector2.ZERO
@@ -151,18 +157,17 @@ func _sync_render_size() -> void:
 		_obj_child.rotation = 0.0
 		_obj_child.size = obj_texture_size
 
-func update_transform():
-	if not is_instance_valid(_output):
+func update_transform() -> void:
+	if _applying_effect_state or not is_instance_valid(_output):
 		return
-	var scaled_tex = obj_texture_size * obj_scale
-	var offset_x = (self.size.x - obj_texture_size.x)/2 + (scaled_tex.x + self.size.x) * obj_pos_x / 1000
-	var offset_y = (self.size.y - obj_texture_size.y)/2 + (scaled_tex.y + self.size.y) * obj_pos_y / 1000
-	_quake_initial_position = Vector2(offset_x, offset_y)
-	_output.position = _quake_initial_position + _quake_offset
-	_output.scale = Vector2(obj_scale, obj_scale)
-	_output.rotation = deg_to_rad(obj_rotation)
-	_output.flip_h = flip_h
-	_output.flip_v = flip_v
+	var pose := Layout.placement(LayoutData.transform_data(self, _quake_offset),
+		LayoutData.pair(size), LayoutData.pair(obj_texture_size))
+	_quake_initial_position = LayoutData.vector(pose.base)
+	_output.position = LayoutData.vector(pose.position)
+	_output.scale = LayoutData.vector(pose.scale)
+	_output.rotation = pose.rotation
+	_output.flip_h = pose.flip_h
+	_output.flip_v = pose.flip_v
 
 func _create_obj_child():
 	if not is_instance_valid(_draw_root):
@@ -215,10 +220,7 @@ func replace_content(content: Node, capture_size: Vector2, preserve_layout := fa
 	notify_texture_size(capture_size)
 
 func stop_effects() -> void:
-	if _fade_tween != null:
-		_fade_tween.kill()
-	if _slide_tween != null:
-		_slide_tween.kill()
+	_standalone = null
 	_is_sliding = false
 	_is_quaking = false
 	_quake_offset = Vector2.ZERO
@@ -229,28 +231,43 @@ func stop_effects() -> void:
 		_output.modulate.a = 1.0
 		update_transform()
 
+# Block frames contain all fields. Independently triggered effects supply only
+# their active fields, leaving the other properties under the author's control.
+func apply_effect_state(state: Dictionary) -> void:
+	if state.has("alpha"): _apply_fade(state.alpha)
+	if state.has("sliding"): _is_sliding = state.sliding
+	if state.has("quaking"): _is_quaking = state.quaking
+	if not state.has("obj_pos_x") and not state.has("quake_x"): return
+	_applying_effect_state = true
+	if state.has("obj_pos_x"):
+		obj_pos_x = state.obj_pos_x
+		obj_pos_y = state.obj_pos_y
+		obj_scale = state.obj_scale
+		obj_rotation = state.obj_rotation
+	if state.has("flip_h"):
+		flip_h = state.flip_h
+		flip_v = state.flip_v
+	if state.has("quake_x"): _quake_offset = Vector2(state.quake_x, state.quake_y)
+	_applying_effect_state = false
+	update_transform()
+
+func _apply_fade(alpha: float) -> void:
+	_output.modulate.a = alpha
+
+func _effects() -> Standalone:
+	if _standalone == null: _standalone = Standalone.new()
+	return _standalone
+
 func begin_effects(use_fade: bool, use_slide: bool, use_quake: bool) -> void:
-	if use_fade:
-		_start_fade()
-		if block_managed:
-			_fade_tween.pause()
-	if use_slide:
-		_start_slide()
-		if block_managed:
-			_slide_tween.pause()
-	if use_quake:
-		_start_quake()
-	if block_managed:
-		advance_effects(0.0)
+	if use_fade: _start_fade()
+	if use_slide: _start_slide()
+	if use_quake: _start_quake()
+	if block_managed: advance_effects(0.0)
 
 func advance_effects(delta: float) -> void:
-	# A Block advances all objects from one clock, including delayed starts.
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.custom_step(delta)
-	if _slide_tween != null and _slide_tween.is_valid():
-		_slide_tween.custom_step(delta)
-	if _is_quaking:
-		_update_quake(delta)
+	if _standalone == null or not _standalone.active(): return
+	var state := _standalone.advance(delta, _quake_data() if _standalone.quaking else {})
+	if not state.is_empty(): apply_effect_state(state)
 
 @export_enum("LINEAR", "EASE_IN", "EASE_OUT", "EASE_IN_OUT")
 var fade_type: int = FadeType.LINEAR
@@ -260,20 +277,10 @@ var fade_type: int = FadeType.LINEAR
 var fade_duration := 1.0
 
 @export var fade_trigger := false
-var _fade_tween: Tween
 
-func _start_fade():
-	if not is_instance_valid(_output):
-		return
-	if _fade_tween != null:
-		_fade_tween.kill()
-	var from_alpha = 0.0 if fade_in else 1.0
-	var to_alpha = 1.0 if fade_in else 0.0
-	_output.modulate.a = from_alpha
-	_fade_tween = create_tween()
-	_fade_tween.tween_property(_output, "modulate:a", to_alpha, fade_duration)\
-		.set_trans(_get_transition(fade_type))\
-		.set_ease(_get_ease(fade_type))
+func _start_fade() -> void:
+	if not is_instance_valid(_output): return
+	_apply_fade(_effects().start_fade(fade_in, fade_duration, fade_type))
 
 @export_enum("LINEAR", "EASE_IN", "EASE_OUT", "EASE_IN_OUT")
 var slide_type: int = FadeType.LINEAR
@@ -286,23 +293,14 @@ var slide_type: int = FadeType.LINEAR
 @export var slide_trigger := false
 
 var _is_sliding := false
-var _slide_tween: Tween
 
-func _start_slide():
-	if _slide_tween != null:
-		_slide_tween.kill()
+func _start_slide() -> void:
 	_is_sliding = true
-	var tween = create_tween()
-	_slide_tween = tween
-	tween.parallel().tween_property(self, "obj_pos_x", obj_pos_x, slide_duration).from(slide_from_x).set_trans(_get_transition(slide_type)).set_ease(_get_ease(slide_type))
-	tween.parallel().tween_property(self, "obj_pos_y", obj_pos_y, slide_duration).from(slide_from_y).set_trans(_get_transition(slide_type)).set_ease(_get_ease(slide_type))
-	tween.parallel().tween_property(self, "obj_scale", obj_scale, slide_duration).from(slide_from_scale).set_trans(_get_transition(slide_type)).set_ease(_get_ease(slide_type))
-	tween.parallel().tween_property(self, "obj_rotation", obj_rotation, slide_duration).from(slide_from_rotation).set_trans(_get_transition(slide_type)).set_ease(_get_ease(slide_type))
-	tween.tween_callback(Callable(self, "_on_slide_end"))
-
-func _on_slide_end():
-	_is_sliding = false
-	update_transform()
+	_effects().start_slide({
+		"obj_pos_x": obj_pos_x, "obj_pos_y": obj_pos_y, "obj_scale": obj_scale, "obj_rotation": obj_rotation,
+		"slide_from_x": slide_from_x, "slide_from_y": slide_from_y,
+		"slide_from_scale": slide_from_scale, "slide_from_rotation": slide_from_rotation,
+		"slide_type": slide_type, "slide_duration": slide_duration})
 
 enum FadeType {
 	LINEAR,
@@ -310,25 +308,6 @@ enum FadeType {
 	EASE_OUT,
 	EASE_IN_OUT
 }
-
-func _get_transition(ftype: int) -> Tween.TransitionType:
-	match ftype:
-		FadeType.LINEAR:
-			return Tween.TRANS_LINEAR
-		_:
-			return Tween.TRANS_SINE
-
-func _get_ease(ftype: int) -> Tween.EaseType:
-	match ftype:
-		FadeType.EASE_IN:
-			return Tween.EASE_IN
-		FadeType.EASE_OUT:
-			return Tween.EASE_OUT
-		FadeType.EASE_IN_OUT:
-			return Tween.EASE_IN_OUT
-		_:
-			return Tween.EASE_IN_OUT
-
 
 @export var q_decay_enabled: bool = true:
 	set(value):
@@ -351,67 +330,32 @@ func _get_ease(ftype: int) -> Tween.EaseType:
 @export var quake_trigger := false
 
 var _is_quaking := false
-var _quake_elapsed := 0.0
 var _quake_initial_position := Vector2.ZERO
 
-func _start_quake():
-	_is_quaking = maxf(QuakeMotion.end_time(q_duration_x, q_frequency_x, q_decay_enabled), QuakeMotion.end_time(q_duration_y, q_frequency_y, q_decay_enabled)) > 0.0
-	_quake_elapsed = 0.0
+func _quake_data() -> Dictionary:
+	return {"q_duration_x": q_duration_x, "q_duration_y": q_duration_y,
+		"q_gain_x": q_gain_x, "q_gain_y": q_gain_y,
+		"q_frequency_x": q_frequency_x, "q_frequency_y": q_frequency_y,
+		"q_decay_enabled": q_decay_enabled, "q_jitter": q_jitter, "q_jitter_amount": q_jitter_amount}
+
+func _start_quake() -> void:
+	_is_quaking = _effects().start_quake(_quake_data())
 	_quake_offset = Vector2.ZERO
-	update_transform()
-
-# 減衰関数（時間tにおけるスカラー）
-func _get_decay(t: float, duration: float) -> float:
-	return QuakeMotion.decay_at(t, duration)
-
-func _update_quake(delta: float):
-	_quake_elapsed += delta
-
-	var offset = Vector2.ZERO
-	if q_jitter and q_decay_enabled:
-		offset = Vector2(
-			randf_range(-1.0, 1.0) * q_gain_x * _get_decay(_quake_elapsed, q_duration_x),
-			randf_range(-1.0, 1.0) * q_gain_y * _get_decay(_quake_elapsed, q_duration_y)
-		) * q_jitter_amount
-	else:
-		offset = Vector2(
-			QuakeMotion.sine_offset(_quake_elapsed, q_duration_x, q_frequency_x, q_gain_x, q_decay_enabled),
-			QuakeMotion.sine_offset(_quake_elapsed, q_duration_y, q_frequency_y, q_gain_y, q_decay_enabled)
-		)
-
-	_quake_offset = offset
-
-	if _quake_elapsed >= maxf(QuakeMotion.end_time(q_duration_x, q_frequency_x, q_decay_enabled), QuakeMotion.end_time(q_duration_y, q_frequency_y, q_decay_enabled)):
-		_quake_offset = Vector2.ZERO
-		_is_quaking = false
-	# Recalculate the base position so a simultaneous Slide cannot be overwritten.
 	update_transform()
 
 func _validate_property(property: Dictionary) -> void:
 	if not q_decay_enabled and property.name in ["q_jitter", "q_jitter_amount"]:
 		property.usage |= PROPERTY_USAGE_READ_ONLY
 
-func _get_ease_progress(t: float) -> float:
-	match quake_ease_type:
-		0: return t
-		1: return t * t
-		2: return 1.0 - pow(1.0 - t, 2)
-		3: return 0.5 * (1.0 - cos(PI * t))
-		_: return t
-
-func _process(_delta):
-	if block_managed:
-		return
+func _process(delta: float) -> void:
+	if block_managed: return
 	if fade_trigger:
 		_start_fade()
 		fade_trigger = false
 	if slide_trigger:
 		_start_slide()
 		slide_trigger = false
-	if _is_sliding:
-		update_transform()
 	if quake_trigger:
 		_start_quake()
 		quake_trigger = false
-	if _is_quaking:
-		_update_quake(_delta)
+	advance_effects(delta)

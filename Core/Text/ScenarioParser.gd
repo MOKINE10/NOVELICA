@@ -1,0 +1,274 @@
+@tool
+extends RefCounted
+
+const BlockPlayback = preload("res://Core/Block/BlockPlayback.gd")
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
+
+# Syntax and typed values only. Assets stay symbolic; empty IDs are assigned by the host.
+const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker"}
+const TYPES := {"Ch":"character","Img":"image","Text":"sub_text","General":"general"}
+const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
+const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
+const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color"]
+var error := ""
+var source := ""
+var line_number := 0
+var used_ids := {}
+
+func fail(message: String) -> void:
+	if error.is_empty(): error = "%s:%d: %s" % [source, line_number, message]
+
+func string_value(raw: String) -> String:
+	if not raw.begins_with("\""): return raw
+	var json := JSON.new()
+	if json.parse(raw)!=OK or not json.data is String: fail("Invalid quoted string: " + raw); return ""
+	return json.data
+
+# Scan brackets only outside JSON quoted strings; filenames, labels and bodies can contain brackets.
+func lex(line: String) -> Array:
+	var result := []
+	var pos := 0
+	while pos < line.length():
+		while pos<line.length() and line[pos] in [" ","\t"]: pos+=1
+		if pos>=line.length(): break
+		if line[pos]!="[": fail("Expected [tag]."); return []
+		pos+=1
+		var start := pos
+		var quoted := false
+		var escaped := false
+		while pos<line.length():
+			var c := line[pos]
+			if c=="]" and not quoted: break
+			if c=="\"" and not escaped: quoted=not quoted
+			escaped=c=="\\" and not escaped
+			pos+=1
+		if pos==line.length(): fail("Unclosed tag."); return []
+		var head := line.substr(start,pos-start)
+		pos+=1
+		start=pos
+		quoted=false
+		escaped=false
+		while pos<line.length():
+			var c := line[pos]
+			if c=="[" and not quoted: break
+			if c=="\"" and not escaped: quoted=not quoted
+			escaped=c=="\\" and not escaped
+			pos+=1
+		if quoted: fail("Unclosed quoted string."); return []
+		result.append({"head":head,"raw":line.substr(start,pos-start).strip_edges()})
+	return result
+
+func number(raw: String, integer := false) -> float:
+	if not raw.is_valid_float() or not is_finite(raw.to_float()): fail("Invalid number: " + raw); return 0.0
+	var value := raw.to_float()
+	if integer and value!=floor(value): fail("Expected integer: " + raw)
+	return value
+
+func identifier(raw: String) -> String:
+	var id := string_value(raw)
+	if id.is_empty(): return ""
+	if used_ids.has(id): fail("Duplicate ID: " + id)
+	used_ids[id] = true
+	return id
+
+func operation(key: String, value: Variant, kind := "value") -> Dictionary:
+	return {"key": key, "value": value, "kind": kind}
+
+func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
+	var result: Array = []
+	for t in tokens:
+		var tag: String = t.head
+		var raw: String = t.raw
+		if seen.has(tag): fail("Duplicate tag: " + tag); return []
+		seen[tag] = true
+		if tag == "Type": continue
+		if tag in ["FI", "FO", "WI", "WO", "SL"]:
+			var duration := number(raw)
+			if duration < 0: fail("Negative duration: " + tag)
+			if tag in ["FI", "FO"]:
+				if seen.has("FI") and seen.has("FO"): fail("FI and FO cannot both be specified.")
+				result.append_array([operation("fade_enabled", true), operation("fade_in", tag == "FI"), operation("fade_duration", duration)])
+			elif tag in ["WI", "WO"]:
+				if kind != "main_text": fail("Window Fade requires W.")
+				if seen.has("WI") and seen.has("WO"): fail("WI and WO cannot both be specified.")
+				result.append_array([operation("window_fade_enabled", true), operation("window_fade_in", tag == "WI"), operation("window_fade_duration", duration)])
+			else: result.append_array([operation("slide_enabled", true), operation("slide_duration", duration)])
+		elif tag in ["CW", "CH"]:
+			var size := number(raw)
+			if size < 1: fail("Capture size must be positive.")
+			result.append(operation(tag, size, "capture"))
+		elif TAGS.has(tag):
+			var key: String = TAGS[tag]
+			if tag in ["FT", "ST", "WT"]:
+				var index := EASE.find(string_value(raw))
+				if index < 0: fail("Unknown easing: " + raw); return []
+				result.append(operation(key, index))
+			elif tag in ["Img", "Font", "Scene"]:
+				result.append(operation(tag, string_value(raw), "asset"))
+			elif tag in ["FH", "FV", "QD", "QJ"]:
+				if raw.to_lower() not in ["true", "false"]: fail("Expected true/false: " + tag); return []
+				result.append(operation(key, raw.to_lower() == "true"))
+			elif tag == "FC":
+				var color_text := string_value(raw)
+				var components: Variant
+				if Color.html_is_valid(color_text):
+					var color := Color.html(color_text)
+					components = [color.r, color.g, color.b, color.a]
+				else:
+					var json := JSON.new()
+					if json.parse(color_text) != OK: fail("Invalid color: " + raw); return []
+					components = json.data
+					if not components is Array or components.size() != 4: fail("Invalid color: " + raw); return []
+					for component in components:
+						if not (component is float or component is int): fail("Invalid color component."); return []
+				result.append(operation(key, components, "color"))
+			elif tag in ["CID", "Base", "Ex", "Ac", "Text", "Speaker"]:
+				result.append(operation(key, string_value(raw)))
+			else:
+				var parsed := number(raw, tag in ["L", "FS"])
+				if (tag in ["L", "S", "SS", "QX", "QY", "QGX", "QGY", "QFX", "QFY", "QJA"] and parsed < 0) or (tag == "FS" and parsed < 1): fail("Out of range: " + tag)
+				result.append(operation(key, int(parsed) if tag in ["L", "FS"] else parsed))
+			if tag in ["QX", "QY"]: result.append(operation("quake_enabled", true))
+		else: fail("Unknown tag: " + tag); return []
+	# The composer normalizes each opening/closing batch after applying its tags.
+	result.append({"kind": "finalize", "seen": seen.duplicate()})
+	return result
+
+func background(tokens: Array) -> Dictionary:
+	var result := {"line": line_number, "image": string_value(tokens[0].raw), "operations": []}
+	var seen := {"Bg": true}
+	for t in tokens.slice(1):
+		if seen.has(t.head): fail("Duplicate Bg tag: " + t.head); break
+		seen[t.head] = true
+		match t.head:
+			"BM": result.operations.append(operation("bg_mask", string_value(t.raw), "asset"))
+			"BD":
+				var duration := number(t.raw)
+				if duration < 0: fail("Negative Bg duration.")
+				result.operations.append(operation("bg_duration", duration))
+			"BS":
+				var softness := number(t.raw)
+				if softness < 0.001 or softness > 0.5: fail("Bg Softness must be 0.001–0.5.")
+				result.operations.append(operation("bg_softness", softness))
+			"BMC":
+				if t.raw not in ["Alpha", "Luminance"]: fail("Unknown Bg channel.")
+				result.operations.append(operation("bg_mask_channel", 1 if t.raw == "Alpha" else 0))
+			_: fail("Unknown Bg tag: " + t.head)
+	return result
+
+static func is_separator(line: String) -> bool:
+	return line.begins_with("***") and line.replace("*", "").is_empty()
+
+func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
+	error = ""
+	source = file
+	var segments: Array = []
+	var segment: Dictionary = {}
+	var block: Dictionary = {}
+	var entry: Dictionary = {}
+	var body: Array = []
+	var speaker := ""
+	var window_name: String = windows.keys()[0] if windows.size() == 1 else "Main"
+	var seen := {}
+	var labels := {}
+	var bg_seen := false
+	var lines := text.trim_prefix("\ufeff").replace("\r\n", "\n").split("\n")
+	var i := 0
+	while i < lines.size():
+		line_number = i + 1
+		var line: String = lines[i]
+		i += 1
+		if not entry.is_empty():
+			if not line.begins_with("[/W]"):
+				body.append(line.substr(1) if line.begins_with("\\") else line)
+				continue
+			entry.close = {"line": line_number, "operations": tags(lex(line).slice(1), entry.kind, seen)}
+			entry.text = "\n".join(body)
+			entry = {}
+			if not error.is_empty(): break
+			continue
+		var stripped := line.strip_edges()
+		if stripped.is_empty() or is_separator(stripped): continue
+		if not stripped.begins_with("["):
+			if block.is_empty(): fail("Content must follow Block."); break
+			if labels.has(window_name): fail("Duplicate object label: " + window_name); break
+			labels[window_name] = true
+			var start := i - 1
+			var end := i
+			while i < lines.size():
+				var next := lines[i].strip_edges()
+				if next.begins_with("[") or is_separator(next): break
+				i += 1
+				if not next.is_empty(): end = i
+			block.items.append({"kind": "main_text", "label": window_name, "line": line_number,
+				"speaker": speaker, "operations": [], "text": "\n".join(lines.slice(start, end)),
+				"builtin": not windows.has(window_name), "close": {"line": end, "operations": []}})
+			continue
+		var tokens := lex(line)
+		if not error.is_empty(): break
+		if tokens.is_empty(): continue
+		var head: String = tokens[0].head
+		if head == "Segment" or head.begins_with("Segment "):
+			if tokens.size() != 1 or not tokens[0].raw.is_empty(): fail("Invalid Segment header."); break
+			segment = {"id": identifier(head.substr(7).strip_edges()), "line": line_number, "blocks": []}
+			segments.append(segment)
+			block = {}
+		elif head == "Block" or head.begins_with("Block "):
+			if segment.is_empty(): fail("Block must follow Segment."); break
+			if tokens.size() != 1 or not tokens[0].raw.is_empty(): fail("Invalid Block header."); break
+			block = {"id": identifier(head.substr(5).strip_edges()), "line": line_number, "items": []}
+			segment.blocks.append(block)
+			speaker = ""
+			bg_seen = false
+			labels = {}
+		elif block.is_empty(): fail("Content must follow Block."); break
+		elif head == "Wait" and not tokens[0].raw.is_empty():
+			if block.has("wait") or tokens.size() != 1: fail("Expected one [Wait] per Block."); break
+			var seconds := number(tokens[0].raw)
+			if seconds < 0.0: fail("Negative Block Wait."); break
+			block["wait"] = BlockPlayback.normalized_wait(seconds)
+		elif head.begins_with("W ") or head.begins_with("O "):
+			if not tokens[0].raw.is_empty(): fail("Unexpected text after object header."); break
+			var label := string_value(head.substr(2))
+			var kind := "main_text" if head.begins_with("W ") else ""
+			if kind.is_empty():
+				for t in tokens.slice(1):
+					if t.head == "Type": kind = TYPES.get(string_value(t.raw), "")
+				if kind.is_empty(): fail("O requires a valid Type."); break
+			if label.strip_edges().is_empty(): fail("Object label is required.")
+			if labels.has(label): fail("Duplicate object label: " + label)
+			labels[label] = true
+			seen = {}
+			var item := {"kind": kind, "label": label, "line": line_number, "speaker": speaker,
+				"operations": tags(tokens.slice(1), kind, seen), "text": "", "close": {}}
+			block.items.append(item)
+			if kind == "main_text":
+				window_name = label
+				entry = item
+				body = []
+		elif head == "Bg":
+			if bg_seen: fail("Duplicate Bg."); break
+			bg_seen = true
+			var item := background(tokens)
+			item["kind"] = "background"
+			block.items.append(item)
+		elif tokens.size() == 1 and tokens[0].raw.is_empty() and head not in ["/W", "W", "O"]:
+			speaker = string_value(head)
+		else: fail("Unknown structural line: " + head)
+		if not error.is_empty(): break
+	if error.is_empty() and not entry.is_empty(): fail("Missing [/W].")
+	return segments if error.is_empty() else []
+
+# Validation after combining defaults, detail and TXT.
+static func entry_error(entry: Dictionary, preceding: Array, character: Dictionary) -> String:
+	for other in preceding:
+		if other.layer == entry.layer: return "Duplicate Layer %d: %s / %s" % [entry.layer, other.label, entry.label]
+	return Catalog.entry_error(entry, character)
+
+static func normalized_effects(state: Dictionary, seen: Dictionary) -> Dictionary:
+	var result := {}
+	if not state.q_decay_enabled: result["q_jitter"] = false
+	if state.fade_enabled and not seen.has("FT"): result["fade_type"] = 0
+	if state.slide_enabled and not seen.has("ST"): result["slide_type"] = 0
+	if state.window_fade_enabled and not seen.has("WT"): result["window_fade_type"] = 0
+	return result

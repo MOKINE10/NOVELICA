@@ -1,6 +1,8 @@
 @tool
 extends TextureRect
 
+const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
+
 var _size_update_queued := false
 
 
@@ -23,7 +25,7 @@ func _update_display_size() -> void:
 
 	var texture_size := texture.get_size() if texture else Vector2.ZERO
 	size = texture_size
-	pivot_offset = texture_size / 2.0
+	pivot_offset = LayoutData.center(texture_size)
 	var ancestor := get_parent()
 	while ancestor:
 		if ancestor.has_method("notify_texture_size"):

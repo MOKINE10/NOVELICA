@@ -45,16 +45,15 @@ func _run() -> void:
 	obj.fade_duration = 1.0
 	obj.fade_trigger = true
 	obj._process(0.0)
-	obj._fade_tween.pause()
-	obj._fade_tween.custom_step(0.5)
+	obj.advance_effects(0.5)
 	check(output.modulate.a > 0.0 and output.modulate.a < 1.0, "Fade must advance on Output")
 	check(obj.modulate.a == 1.0 and fg.modulate.a == 1.0 and fg.get_node("Ex").modulate.a == 1.0, "Fade must not change layer opacity")
-	var previous_fade: Tween = obj._fade_tween
 	obj.fade_in = true
 	obj._start_fade()
-	check(not previous_fade.is_valid(), "Retriggered fade must cancel its old tween")
-	obj._fade_tween.pause()
-	obj._fade_tween.custom_step(1.1)
+	check(output.modulate.a == 0.0, "Retrigger must immediately restart opacity")
+	obj.advance_effects(0.25)
+	check(output.modulate.a > 0.0 and output.modulate.a < 0.5, "Only the replacement fade advances")
+	obj.advance_effects(0.85)
 	check(is_equal_approx(output.modulate.a, 1.0), "Fade must reach its final opacity")
 
 	var other = load("res://Runtime/Godot/Obj/NodeObj.tscn").instantiate()
@@ -66,7 +65,7 @@ func _run() -> void:
 	check(other_output.texture != output.texture, "NodeObj instances must not share a ViewportTexture")
 	check(other_output.size == Vector2.ONE, "A 1-pixel texture must not include a second pixel of padding when flipped")
 
-	# Both tween setters and quake updates must preserve the other's contribution.
+	# Slide and quake share the same frame.
 	obj.position = Vector2(123, 45)
 	var node_position: Vector2 = obj.position
 	obj.slide_duration = 1.0
@@ -76,27 +75,24 @@ func _run() -> void:
 	obj.slide_trigger = true
 	obj.quake_trigger = true
 	obj._process(0.0)
-	obj._slide_tween.pause()
-	obj._slide_tween.custom_step(0.3)
-	obj._update_quake(0.3)
+	obj.advance_effects(0.3)
 	check(is_zero_approx(obj._quake_offset.x), "Each quake axis must stop at its own duration")
 	check(output.position.is_equal_approx(obj._quake_initial_position + obj._quake_offset), "Slide and quake must compose their positions")
-	obj._slide_tween.custom_step(1.0)
-	obj._update_quake(2.0)
+	obj.advance_effects(2.0)
 	check(output.position.is_equal_approx(Vector2(-593.792, -557.192)), "Concurrent effects must settle at the slide destination")
 	check(not obj._is_sliding and not obj._is_quaking and obj.position == node_position, "Effects must finish without moving the NodeObj container")
 	check(other_output.position == other_position and other_output.modulate.a == 1.0, "Other instances must remain unchanged")
 	obj.q_duration_x = 0.0
 	obj.q_duration_y = 0.0
 	obj._start_quake()
-	obj._update_quake(0.0)
+	obj.advance_effects(0.0)
 	check(not obj._is_quaking and obj._quake_offset == Vector2.ZERO, "Zero-duration quake must finish without NaN")
 	obj.q_jitter = true
 	obj.q_duration_y = 0.5
 	obj._start_quake()
-	obj._update_quake(0.1)
+	obj.advance_effects(0.1)
 	obj._start_quake()
-	obj._update_quake(0.6)
+	obj.advance_effects(0.6)
 	check(output.position.is_equal_approx(obj._quake_initial_position), "Repeated jitter must not accumulate drift")
 
 	# Size updates must traverse DrawRoot/VP, including expression-only characters.

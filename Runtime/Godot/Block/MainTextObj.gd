@@ -6,7 +6,6 @@ var _window_fade_enabled := false
 var _window_fade_in := true
 var _window_fade_duration := 1.0
 var _window_fade_type := 0
-var _window_fade_tween: Tween
 
 func configure_window_fade(entry: Resource) -> void:
 	_window_fade_enabled = entry.window_fade_enabled
@@ -20,50 +19,33 @@ func set_editor_visibility(show_text: bool) -> void:
 	if _obj_child is MainText:
 		_obj_child.text_root.visible = show_text
 
+func apply_effect_state(state: Dictionary) -> void:
+	super.apply_effect_state(state)
+	if state.has("window_alpha"): _output.modulate.a = state.window_alpha
+
+func _apply_fade(alpha: float) -> void:
+	if _obj_child is MainText: _obj_child.set_dialogue_alpha(alpha)
+
 func begin_effects(use_fade: bool, use_slide: bool, use_quake: bool) -> void:
 	set_editor_visibility(true)
 	if _window_fade_enabled:
-		if _window_fade_tween != null:
-			_window_fade_tween.kill()
-		_output.modulate.a = 0.0 if _window_fade_in else 1.0
-		_window_fade_tween = create_tween()
-		_window_fade_tween.tween_property(_output, "modulate:a", 1.0 if _window_fade_in else 0.0, _window_fade_duration)\
-			.set_trans(_get_transition(_window_fade_type)).set_ease(_get_ease(_window_fade_type))
-		if block_managed:
-			_window_fade_tween.pause()
+		_output.modulate.a = _effects().start_fade(_window_fade_in, _window_fade_duration, _window_fade_type, true)
 	super.begin_effects(use_fade, use_slide, use_quake)
-
-func _start_fade() -> void:
-	if not _obj_child is MainText:
-		return
-	if _fade_tween != null:
-		_fade_tween.kill()
-	var from_alpha := 0.0 if fade_in else 1.0
-	_obj_child.set_dialogue_alpha(from_alpha)
-	_fade_tween = create_tween()
-	_fade_tween.tween_method(_obj_child.set_dialogue_alpha, from_alpha, 1.0 - from_alpha, fade_duration)\
-		.set_trans(_get_transition(fade_type)).set_ease(_get_ease(fade_type))
-
-func advance_effects(delta: float) -> void:
-	super.advance_effects(delta)
-	if _window_fade_tween != null and _window_fade_tween.is_valid():
-		_window_fade_tween.custom_step(delta)
 
 func stop_effects() -> void:
 	super.stop_effects()
-	if _window_fade_tween != null:
-		_window_fade_tween.kill()
 	if is_instance_valid(_obj_child) and _obj_child is MainText:
 		_obj_child.set_dialogue_alpha(1.0)
 
 func update_transform() -> void:
-	if not is_instance_valid(_output):
+	if _applying_effect_state or not is_instance_valid(_output):
 		return
 	if not _obj_child is MainText or not is_instance_valid(_obj_child.text_root):
 		super.update_transform()
 		return
-	if obj_texture_size != size.max(Vector2.ONE):
-		obj_texture_size = size.max(Vector2.ONE)
+	var capture := LayoutData.block_capture(size)
+	if obj_texture_size != capture:
+		obj_texture_size = capture
 		_sync_render_size()
 	_obj_child.set_block_size(size)
 	# Capture the Block area so moving text can extend outside the fixed window.
@@ -75,8 +57,9 @@ func update_transform() -> void:
 	_output.flip_v = false
 	var text: Control = _obj_child.text_root
 	var window: Control = _obj_child.window
-	var scaled_text := window.size * obj_scale
-	_quake_initial_position = window.position + (scaled_text + size) * Vector2(obj_pos_x, obj_pos_y) / 1000.0
-	text.position = _quake_initial_position + _quake_offset
-	text.scale = Vector2(-obj_scale if flip_h else obj_scale, -obj_scale if flip_v else obj_scale)
-	text.rotation = deg_to_rad(obj_rotation)
+	var pose := Layout.placement(LayoutData.transform_data(self, _quake_offset),
+		LayoutData.pair(size), LayoutData.pair(window.size), LayoutData.pair(window.position))
+	_quake_initial_position = LayoutData.vector(pose.base)
+	text.position = LayoutData.vector(pose.position)
+	text.scale = LayoutData.vector(pose.scale)
+	text.rotation = pose.rotation

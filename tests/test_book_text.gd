@@ -40,8 +40,8 @@ func run() -> void:
 	var files:=text.export_files(book)
 	check(text.error.is_empty(),"Export: " + text.error)
 	if files.is_empty(): book.free(); quit(1); return
-	check(files.has("Scenario/Bell.txt") and files.has("Scenario/Sprint.txt") and files.has("Scenario/LastPudding.txt"),"Section names are readable scenario filenames")
-	check(str(files.get("Scenario/Bell.txt","")).count("[Segment ")==2 and str(files.get("Scenario/Bell.txt","")).count("[Block ")==4,"One Section TXT contains all its Segments and Blocks")
+	check(files.has("Bell.txt") and files.has("Sprint.txt") and files.has("LastPudding.txt"),"Section names are readable scenario filenames")
+	check(str(files.get("Bell.txt","")).count("[Segment ")==2 and str(files.get("Bell.txt","")).count("[Block ")==4,"One Section TXT contains all its Segments and Blocks")
 	check_readable_scenarios(files)
 	check_plain_text(files)
 	var restored=text.import_files(files)
@@ -113,7 +113,7 @@ func run() -> void:
 func check_plain_text(files: Dictionary) -> void:
 	var text := Text.new()
 	var draft := files.duplicate()
-	var path := "Scenario/Bell.txt"
+	var path := "Bell.txt"
 	var windows: Dictionary=JSON.parse_string(files["Database/Windows.json"])
 	windows["Main Text 2"]={"layer":21,"font_size":43}
 	draft["Database/Windows.json"]=JSON.stringify(windows)
@@ -182,12 +182,12 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	var text := Text.new()
 	var legacy := files.duplicate()
 	var divider := "*".repeat(40)+"\n"
-	var bell_txt: String=files["Scenario/Bell.txt"]
+	var bell_txt: String=files["Bell.txt"]
 	check(bell_txt.begins_with(divider+"[Segment ") and bell_txt.count(divider+"[Segment ")==2 and bell_txt.count(divider+"[Block ")==4,"Each Segment and Block starts with a 40-star divider")
 	var manifest: Dictionary=JSON.parse_string(legacy["Book.json"])
 	var old_paths := []
 	for section in manifest.sections:
-		var path: String="Scenario/%s.txt"%section.properties.section_id
+		var path: String="Scenario/%s.txt" % (section.name if section.name == "Bell" else section.properties.section_id)
 		legacy[path]=legacy[section.scenario].replace(divider+"[Segment ","[Segment ")
 		legacy.erase(section.scenario)
 		section.scenario=path
@@ -198,15 +198,22 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	var book=text.load_book(folder)
 	check(book!=null,"Read old ID-based scenarios: " + text.error)
 	if book==null: return
+	var conflict := folder.path_join("Bell.txt")
+	var draft := FileAccess.open(conflict, FileAccess.WRITE)
+	draft.store_string("Unmanaged draft")
+	draft.close()
+	check(not text.save_book(book,folder) and text.error.contains("Untracked"),"Do not overwrite root TXT during migration")
+	check(FileAccess.get_file_as_string(conflict)=="Unmanaged draft" and text.read_files(folder)==legacy,"Both copies survive a blocked migration")
+	DirAccess.remove_absolute(conflict)
 	check(text.save_book(book,folder),"Migrate legacy scenarios: " + text.error)
-	for path in old_paths: check(not FileAccess.file_exists(folder.path_join(path)),"Retire migrated hash filename")
-	check(FileAccess.file_exists(folder.path_join("Scenario/Bell.txt")),"Migration writes readable filename")
+	for path in old_paths: check(not FileAccess.file_exists(folder.path_join(path)),"Retire migrated legacy filename")
+	check(FileAccess.file_exists(folder.path_join("Bell.txt")),"Migration writes readable filename")
 	var bell=book.get_node("Bell")
 	var identity: String=bell.section_id
 	bell.name="放課後のチャイム"
 	check(text.save_book(book,folder),"Save Japanese Section rename: " + text.error)
-	check(not FileAccess.file_exists(folder.path_join("Scenario/Bell.txt")),"Rename retires old managed filename")
-	var path := folder.path_join("Scenario/放課後のチャイム.txt")
+	check(not FileAccess.file_exists(folder.path_join("Bell.txt")),"Rename retires old managed filename")
+	var path := folder.path_join("放課後のチャイム.txt")
 	var source := FileAccess.get_file_as_string(path)
 	check(source==bell_txt,"Legacy TXT gains Segment dividers once and stays identical after another save")
 	var handle := FileAccess.open(path,FileAccess.WRITE)
@@ -223,21 +230,21 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	check(text.save_book(book,folder),"Save ASCII rename: " + text.error)
 	bell.name="Bell"
 	check(text.save_book(book,folder),"Save case-only rename: " + text.error)
-	var existing := FileAccess.get_file_as_string(folder.path_join("Scenario/Bell.txt"))
+	var existing := FileAccess.get_file_as_string(folder.path_join("Bell.txt"))
 	bell.name="Draft"
-	handle=FileAccess.open(folder.path_join("Scenario/Draft.txt"),FileAccess.WRITE)
+	handle=FileAccess.open(folder.path_join("Draft.txt"),FileAccess.WRITE)
 	handle.store_string("An unrelated writer's draft"); handle.close()
 	check(not text.save_book(book,folder) and text.error.contains("Untracked"),"Never overwrite unrelated files during rename")
-	check(FileAccess.get_file_as_string(folder.path_join("Scenario/Bell.txt"))==existing,"Rejected rename leaves original scenario intact")
+	check(FileAccess.get_file_as_string(folder.path_join("Bell.txt"))==existing,"Rejected rename leaves original scenario intact")
 	bell.name="sprint"
 	check(text.export_files(book).is_empty() and text.error.contains("same TXT filename"),"Reject case-insensitive filename collisions")
-	check(Text.scenario_path("日本語 ? 場面.")=="Scenario/日本語 _ 場面.txt","Sanitize filesystem characters while preserving readable Japanese")
-	check(Text.scenario_path("CON")=="Scenario/_CON.txt","Avoid Windows device filenames")
+	check(Text.scenario_path("日本語 ? 場面.")=="日本語 _ 場面.txt","Sanitize filesystem characters while preserving readable Japanese")
+	check(Text.scenario_path("CON")=="_CON.txt","Avoid Windows device filenames")
 	book.free()
 	# A failed replacement must restore both overwritten and retired files.
 	text=Text.new()
 	var rollback_folder := folder.path_join("rollback")
-	check(text.write_transaction(rollback_folder,{"Scenario/Old.txt":"original","Book.json":"old manifest"}),"Stage rollback fixture")
+	check(text.write_transaction(rollback_folder,{"Old.txt":"original","Book.json":"old manifest"}),"Stage rollback fixture")
 	DirAccess.make_dir_recursive_absolute(rollback_folder.path_join("blocked"))
-	check(not text.write_transaction(rollback_folder,{"Scenario/New.txt":"new","Book.json":"new manifest","blocked":"cannot replace a directory"},["Scenario/Old.txt"]),"Replacement failure is reported")
-	check(FileAccess.get_file_as_string(rollback_folder.path_join("Scenario/Old.txt"))=="original" and FileAccess.get_file_as_string(rollback_folder.path_join("Book.json"))=="old manifest" and not FileAccess.file_exists(rollback_folder.path_join("Scenario/New.txt")),"Failed migration restores the previous bundle")
+	check(not text.write_transaction(rollback_folder,{"New.txt":"new","Book.json":"new manifest","blocked":"cannot replace a directory"},["Old.txt"]),"Replacement failure is reported")
+	check(FileAccess.get_file_as_string(rollback_folder.path_join("Old.txt"))=="original" and FileAccess.get_file_as_string(rollback_folder.path_join("Book.json"))=="old manifest" and not FileAccess.file_exists(rollback_folder.path_join("New.txt")),"Failed migration restores the previous bundle")

@@ -100,7 +100,7 @@ func _run() -> void:
 	book.set_process(false)
 	book.advance(100.0)
 	check(book.completed, "Playback finishes")
-	for path in ["res://Examples/SegmentDemo.tscn", "res://Examples/BlockDemo.tscn"]:
+	for path in ["res://tests/fixtures/Segment.tscn", "res://Examples/BlockDemo.tscn"]:
 		EditorInterface.open_scene_from_path(path)
 		await settle(20)
 		button = await button_for(EditorInterface.get_edited_scene_root())

@@ -7,7 +7,7 @@
 		"anchors_preset": 15,
 		"auto_advance": true,
 		"autoplay": true,
-		"book_id": "342a1ead7dd516d4",
+		"book_id": "0cdd3948fcac59e9",
 		"clip_contents": true,
 		"first_section_id": "18973d539ac347eb",
 		"grow_horizontal": 2,
@@ -77,7 +77,7 @@
 				"section_id": "18973d539ac347eb",
 				"title": "ハロースウ"
 			},
-			"scenario": "Scenario/HelloSu.txt",
+			"scenario": "HelloSu.txt",
 			"segments": {
 				"14cb1a1fbd1de38e": {
 					"anchor_bottom": 1.0,

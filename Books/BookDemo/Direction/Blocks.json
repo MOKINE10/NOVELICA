@@ -143,6 +143,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "プリン！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -245,9 +254,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -263,7 +272,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -430,6 +439,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "持った！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -532,9 +550,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -550,7 +568,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -717,6 +735,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "急いだ甲斐、あったね！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -819,9 +846,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -837,7 +864,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -1004,6 +1031,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "先回り！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -1106,9 +1142,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -1124,7 +1160,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -1291,6 +1327,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "よし、右！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -1393,9 +1438,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -1411,7 +1456,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -1578,6 +1623,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "ノートは！？",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -1680,9 +1734,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -1698,7 +1752,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -1865,6 +1919,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "即決！？",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -1967,9 +2030,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -1985,7 +2048,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -2152,6 +2215,15 @@
 				"slide_type": 0,
 				"speaker": "スウ",
 				"text": "半分こ！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -2254,9 +2326,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -2272,7 +2344,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -2439,6 +2511,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "残り一個！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -2447,7 +2528,7 @@
 			"Su": {
 				"accessory_name": "[clear]",
 				"asset_root_path": "res://Resources/Assets/Fg/",
-				"base_name": "su",
+				"base_name": "shio",
 				"capture_size": {
 					"$type": "Vector2",
 					"value": [
@@ -2455,10 +2536,10 @@
 						500.0
 					]
 				},
-				"character_id": "su",
+				"character_id": "shio",
 				"display_name": "Su",
 				"editor_visible": true,
-				"expression_name": "su_smile",
+				"expression_name": "shio_defo",
 				"fade_duration": 0.8,
 				"fade_enabled": false,
 				"fade_in": true,
@@ -2480,10 +2561,10 @@
 				"image": null,
 				"kind": "character",
 				"layer": 2,
-				"obj_pos_x": 120.0,
-				"obj_pos_y": 200.0,
+				"obj_pos_x": 92.0,
+				"obj_pos_y": 245.0,
 				"obj_rotation": 0.0,
-				"obj_scale": 0.5,
+				"obj_scale": 0.75,
 				"offset": 0.0,
 				"q_decay_enabled": true,
 				"q_duration_x": 0.5,
@@ -2541,9 +2622,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -2559,7 +2640,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -2726,6 +2807,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "チャイム！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.3,
 				"window_fade_enabled": true,
 				"window_fade_in": true,
@@ -2828,9 +2918,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -2846,7 +2936,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -3044,6 +3134,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "走るよ！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -3146,9 +3245,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -3164,7 +3263,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,
@@ -3331,6 +3430,15 @@
 				"slide_type": 0,
 				"speaker": "エーコ",
 				"text": "こっちは左！",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
 				"window_fade_duration": 0.6,
 				"window_fade_enabled": false,
 				"window_fade_in": true,
@@ -3433,9 +3541,9 @@
 			}
 		},
 		"properties": {
-			"anchor_bottom": 0.0,
+			"anchor_bottom": 1.0,
 			"anchor_left": 0.0,
-			"anchor_right": 0.0,
+			"anchor_right": 1.0,
 			"anchor_top": 0.0,
 			"anchors_preset": 0,
 			"autoplay": false,
@@ -3451,7 +3559,7 @@
 			"grow_horizontal": 1,
 			"grow_vertical": 1,
 			"layout_mode": 0,
-			"mouse_filter": 0,
+			"mouse_filter": 2,
 			"offset_bottom": 0.0,
 			"offset_left": 0.0,
 			"offset_right": 0.0,

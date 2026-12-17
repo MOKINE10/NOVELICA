@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_br2af"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_rqkar"]
 
 [node name="UILayer" type="CanvasLayer" unique_id=1155496395]
 layer = 128
-script = ExtResource("1_br2af")
+script = ExtResource("1_rqkar")
 
 [node name="Root" type="Control" parent="." unique_id=587922348]
 layout_mode = 3

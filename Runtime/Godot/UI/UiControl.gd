@@ -2,8 +2,13 @@
 class_name NovelicaUiControl
 extends Resource
 
-enum Target { ALL_UI, SEEK_BAR, CUSTOM }
-enum Action { SHOW, HIDE, FADE_IN, FADE_OUT }
+const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const Timing = preload("res://Core/Block/UiTiming.gd")
+const Command = preload("res://Core/UI/UiCommand.gd")
+
+enum Target { ALL_UI = Command.Target.ALL_UI, SEEK_BAR = Command.Target.SEEK_BAR, CUSTOM = Command.Target.CUSTOM }
+enum Action { SHOW = Command.Action.SHOW, HIDE = Command.Action.HIDE,
+	FADE_IN = Command.Action.FADE_IN, FADE_OUT = Command.Action.FADE_OUT }
 @export var target: Target = Target.SEEK_BAR:
 	set(value): target=value; notify_property_list_changed(); emit_changed()
 ## Relative to UILayer/Root. A parent affects its descendants.
@@ -20,16 +25,10 @@ enum Action { SHOW, HIDE, FADE_IN, FADE_OUT }
 	set(value): text_window_label=value; emit_changed()
 
 func start_time(entries: Array) -> float:
-	if not sync_text_window_appearance: return 0.0
-	for entry in entries:
-		if entry == null or entry.kind != "main_text": continue
-		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
-		if entry.window_fade_enabled and not entry.window_fade_in: return -1.0
-		return entry.offset + (entry.window_fade_duration if entry.window_fade_enabled else 0.0)
-	return -1.0
+	return Timing.start_time(CoreData.command_data(self), CoreData.entries_data(entries))
 
 func duration() -> float:
-	return fade_duration if action in [Action.FADE_IN,Action.FADE_OUT] else 0.0
+	return Timing.duration(CoreData.command_data(self))
 
 static func ordered(commands: Array, entries: Array) -> Array:
 	var result := commands.duplicate()

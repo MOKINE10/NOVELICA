@@ -1,0 +1,726 @@
+[
+	{
+		"bg": [
+			0.0,
+			0.2,
+			1
+		],
+		"error": "",
+		"objects": [
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": false,
+				"expression_name": "[clear]",
+				"fade_duration": 7.5,
+				"fade_enabled": false,
+				"fade_in": true,
+				"fade_type": 3,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 42,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "main_text",
+				"layer": 20,
+				"obj_pos_x": 15.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "話者",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 22.0,
+				"speaker_text_visible": true,
+				"text": "本文",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			},
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "actor",
+				"display_name": "Actor",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 1.0,
+				"fade_enabled": false,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 40,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "character",
+				"layer": 2,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 88.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 0.75,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "Text",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			},
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Caption",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 1.0,
+				"fade_enabled": false,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 40,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "sub_text",
+				"layer": 3,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "Text",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			},
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						88.0,
+						250.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Scene",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 1.0,
+				"fade_enabled": false,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 40,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "general",
+				"layer": 4,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "Text",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			}
+		],
+		"order": [
+			2,
+			1,
+			0
+		],
+		"txt": "****************************************\n[Segment seg]\n****************************************\n[Block block]\n[話者]\n[W Main]\n本文\n[/W]\n[Bg]\"\" [BM]\"\" [BD]0.0 [BS]0.2 [BMC]Alpha\n[O Actor] [Type]Ch [CID]actor [L]2 [Base]\"[clear]\" [Ex]\"[clear]\" [Ac]\"[clear]\"\n[O Caption] [Type]Text [L]3 [Text]Text\n[O Scene] [Type]General [L]4 [Scene]\"\" [CW]88.0 [CH]250.0\n"
+	},
+	{
+		"bg": [
+			0.1,
+			0.2,
+			1
+		],
+		"error": "",
+		"objects": [
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": false,
+				"expression_name": "[clear]",
+				"fade_duration": 0.2,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 42,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "main_text",
+				"layer": 8,
+				"obj_pos_x": 15.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.2,
+				"q_decay_enabled": false,
+				"q_duration_x": 0.3,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": true,
+				"scene": null,
+				"slide_duration": 0.4,
+				"slide_enabled": true,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": -2.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "別名",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 22.0,
+				"speaker_text_visible": true,
+				"text": "複数行\n[/W]本文",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 0.1,
+				"window_fade_enabled": true,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			},
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "actor",
+				"display_name": "Actor",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 1.0,
+				"fade_enabled": false,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 40,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "character",
+				"layer": 1,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 123.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 2.0,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "Text",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			}
+		],
+		"order": [
+			1,
+			0
+		],
+		"txt": "****************************************\n[Segment seg]\n****************************************\n[Block block]\n[別名]\n[W Main] [T]0.2 [L]8 [WI]0.1 [WT]Linear\n複数行\n\\[/W]本文\n[/W] [FI]0.2 [FT]Linear [SL]0.4 [ST]Linear [SX]-2.0 [SY]0.0 [SS]1.0 [SR]0.0 [QX]0.3 [QY]0.5 [QGX]10.0 [QGY]10.0 [QFX]5.0 [QFY]5.0 [QD]false [QJ]false [QJA]1.0\n[Bg]\"\" [BM]\"\" [BD]0.1 [BS]0.2 [BMC]Alpha\n[O Actor] [Type]Ch [CID]actor [L]1 [Y]123.0 [S]2.0 [Base]\"[clear]\" [Ex]\"[clear]\" [Ac]\"[clear]\"\n"
+	},
+	{
+		"bg": [
+			0.0,
+			0.2,
+			1
+		],
+		"error": "",
+		"objects": [
+			{
+				"accessory_name": "[clear]",
+				"asset_root_path": "res://Resources/Assets/Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Caption",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.3,
+				"fade_enabled": true,
+				"fade_in": false,
+				"fade_type": 3,
+				"flip_h": false,
+				"flip_v": false,
+				"font": null,
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						0.666666686534882,
+						0.133333340287209,
+						1.0
+					]
+				},
+				"font_size": 14,
+				"horizontal_alignment": 0,
+				"image": null,
+				"kind": "sub_text",
+				"layer": 0,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "A [B]",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			}
+		],
+		"order": [
+			0
+		],
+		"txt": "****************************************\n[Segment seg]\n****************************************\n[Block block]\n[Bg]\"\" [BM]\"\" [BD]0.0 [BS]0.2 [BMC]Alpha\n[O Caption] [Type]Text [Text]\"A [B]\" [FS]14 [FC]\"[1.0,0.666666686534882,0.133333340287209,1.0]\" [FO]0.3 [FT]EaseInOut\n"
+	},
+	{
+		"bg": [],
+		"error": "compose.txt:6: Duplicate Layer 20: Main / Actor",
+		"objects": [],
+		"order": [],
+		"txt": ""
+	},
+	{
+		"bg": [],
+		"error": "compose.txt:3: Unknown material label: bad",
+		"objects": [],
+		"order": [],
+		"txt": ""
+	}
+]

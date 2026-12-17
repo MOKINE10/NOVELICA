@@ -26,7 +26,7 @@ func _run() -> void:
 	block.set_process(false)
 	check(block.playing and not book.playing,"Save and Play starts only the requested Block")
 	var files=load("res://Runtime/Godot/Text/BookText.gd").new().read_files(Paths.directory_for(book))
-	var last="Scenario/LastPudding.txt"
+	var last="LastPudding.txt"
 	check(str(files.get(last,"")).contains("別Sectionもまとめて保存"),"Saving from Block updates other Sections too")
 	block.playing=false
 	for scope in [block.get_parent(),book.get_node("Bell"),book]:
@@ -40,7 +40,7 @@ func _run() -> void:
 		check(scope.playing,"Save and Play resumes " + str(scope.name))
 	book.stop()
 	check(guard.reasons(book).is_empty(),"Playback itself does not mark authored content dirty: " + str(guard.reasons(book)))
-	var path=Paths.directory_for(book).path_join("Scenario/Bell.txt")
+	var path=Paths.directory_for(book).path_join("Bell.txt")
 	var source=FileAccess.get_file_as_string(path)
 	var handle=FileAccess.open(path,FileAccess.WRITE)
 	handle.store_string(source.replace("チャイム", "TXTから更新")); handle.close()
