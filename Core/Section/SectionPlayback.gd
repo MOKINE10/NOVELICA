@@ -17,6 +17,36 @@ var _pending: Dictionary = {}
 var _first_start := false
 var _background_source: Dictionary = {}
 var _next_requested := false
+var _sealed := false
+var _waiting := false
+var jump_target := {}
+var _gaps := {}
+var _exit_checked := false
+var _fade_duration := 0.0
+var _fade_elapsed := 0.0
+var _destination := {}
+
+func fading_out() -> bool:
+	return _fade_elapsed < _fade_duration
+
+func begin_exit(duration: float, destination := {}) -> void:
+	_exit_checked = true
+	_destination = destination
+	_fade_duration = duration
+	_fade_elapsed = 0.0
+
+func update_path(segments: Array, sealed: bool, gaps := {}) -> void:
+	_gaps = gaps.duplicate()
+	_data.segments = segments.duplicate(true)
+	_sealed = sealed
+
+func waiting_for_route() -> bool:
+	return _waiting
+
+func wait_for_route() -> void:
+	_waiting = true
+	_phase = "idle"
+	_remaining = 0.0
 
 func start(data: Dictionary, index: int = 0) -> bool:
 	stop()
@@ -37,6 +67,12 @@ func start(data: Dictionary, index: int = 0) -> bool:
 	return true
 
 func stop() -> void:
+	_waiting = false
+	begin_exit(0.0)
+	_exit_checked = false
+	jump_target = {}
+	_gaps = {}
+	_sealed = false
 	generation += 1
 	_token += 1
 	_pending.clear()
@@ -59,11 +95,12 @@ func begin_frame(delta: float) -> bool:
 	if not playing or delta < 0.0 or not is_finite(delta): return false
 	if _phase != "idle" or not _pending.is_empty(): return false
 	_remaining = delta
-	_phase = "step"
+	_phase = "start" if _waiting or fading_out() else "step"
+	_waiting = false
 	return true
 
 func request_next(child_completed: bool) -> bool:
-	if not playing or not child_completed: return false
+	if not playing or not child_completed or fading_out(): return false
 	if not _pending.is_empty():
 		# A child's completion signal may request Next before its current command
 		# is acknowledged. Consume that command first, then honor one Next.
@@ -82,13 +119,32 @@ func next_command() -> Dictionary:
 		stop()
 		return {"kind": "stopped"}
 	if _phase == "start":
+		if fading_out():
+			var consumed := minf(_remaining, _fade_duration - _fade_elapsed)
+			elapsed += consumed
+			_remaining -= consumed
+			_fade_elapsed += consumed
+			if _fade_elapsed + 1e-9 >= _fade_duration: _fade_elapsed = _fade_duration
+			else: _phase = "idle"
+			return {"kind": "advance_exit", "time": _fade_elapsed}
+		if not _destination.is_empty():
+			_phase = "idle"
+			return {"kind": "jump", "destination": _destination}
+		if not _first_start and not _exit_checked and (_data.has("groups") or not jump_target.is_empty()):
+			var target := jump_target
+			jump_target = {}
+			return {"kind": "end_segment", "operation": target}
+		if not _first_start and _gaps.has(current_index + 1):
+			return {"kind": "open_group", "at": _gaps[current_index + 1]}
 		var previous := current_index
 		if current_index + 1 >= _data.segments.size():
+			if _sealed: return {"kind": "open_group"}
 			playing = false
 			completed = true
 			_phase = "idle"
 			_remaining = 0.0
 			return {"kind": "finished", "section_id": _data.section_id, "previous_index": previous}
+		_exit_checked = false
 		current_index += 1
 		_pending = {"kind": "start_segment", "token": _token, "index": current_index,
 			"previous_index": previous, "segment_id": _data.segments[current_index].segment_id,

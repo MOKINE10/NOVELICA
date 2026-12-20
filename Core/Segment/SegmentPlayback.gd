@@ -1,6 +1,11 @@
 @tool
 extends RefCounted
 
+const Functions = preload("res://Core/Interaction/Functions.gd")
+var functions := Functions.new()
+var variables := {}
+var wait_elapsed := 0.0
+var _gate := ""
 const Model = preload("res://Core/Segment/SegmentModel.gd")
 var playing := false
 var completed := false
@@ -26,10 +31,20 @@ func start(data: Dictionary) -> bool:
 	_block_elapsed = 0.0
 	_remaining = 0.0
 	playing = true
+	wait_elapsed = 0.0
 	_phase = "start"
+	_begin_gate("on_start")
 	return true
 
+func _begin_gate(key: String) -> void:
+	if _data.get(key, []).is_empty(): return
+	functions.start(_data[key])
+	_gate = key
+
 func stop() -> void:
+	_gate = ""
+	functions.start([])
+	functions.target = {}
 	generation += 1
 	_token += 1
 	_pending.clear()
@@ -50,7 +65,7 @@ func begin_frame(delta: float) -> bool:
 	# supported and invalidates the old command through its token/generation.
 	if _phase != "idle" or not _pending.is_empty(): return false
 	_remaining = delta
-	_phase = "step"
+	_phase = "step" if _gate.is_empty() else "start"
 	return true
 
 # Commands are delivered one at a time. The adapter applies them and acknowledges
@@ -60,6 +75,29 @@ func next_command() -> Dictionary:
 	if not playing or not _pending.is_empty() or _phase == "idle": return {}
 	_token += 1
 	if _phase == "start":
+		var at_end: bool = current_index + 1 >= _data.blocks.size()
+		if at_end and _gate.is_empty(): _begin_gate("on_end")
+		while not _gate.is_empty():
+			var event := functions.step(_remaining, variables)
+			wait_elapsed += functions.consumed
+			_remaining = maxf(0.0, _remaining - functions.consumed)
+			match event.get("kind", ""):
+				"wait":
+					_phase = "idle"
+					return {}
+				"message":
+					event.token = _token
+					_pending = event
+					return event.duplicate(true)
+				"failed":
+					last_error = event.message
+					stop()
+					return event
+			if _gate == "on_start" and at_end:
+				_gate = ""
+				_begin_gate("on_end")
+			else:
+				_gate = ""
 		var previous := current_index
 		if current_index + 1 >= _data.blocks.size():
 			playing = false
@@ -80,11 +118,16 @@ func next_command() -> Dictionary:
 
 func acknowledge(token: int, duration: float = 0.0) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
-	if _pending.kind == "start_block":
+	if _pending.kind == "message":
+		_phase = "start"
+	elif _pending.kind == "start_block":
 		if not is_finite(duration) or duration < 0.0: return false
 		# Duration comes from the started Block Core, after the adapter resolves
 		# the inherited background and availability of UI. No assets enter here.
 		_block_duration = duration
+		if _data.has("audio_plan"):
+			var bar: Dictionary = _data.audio_plan.blocks[current_index]
+			_block_duration = bar.end - bar.at
 		_phase = "step"
 	else:
 		var step: float = _pending.delta

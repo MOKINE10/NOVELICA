@@ -9,6 +9,7 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 ## NOVELICA Seek Bar
 
 - 必須UI。`UILayer/Root/SeekBar`にHSliderとして配置する。
+- [Groupの分岐](Interaction.md)は未確定の間だけ仮のSegment数を使う。未確定地点以降でバーを離すと再生位置に戻る。作者指定ジャンプで飛ばしたGroupはその区間だけシークできない。Routeが開くとバーを再分割する。
 - 現在のSectionのSegment1〜Nに対応する。Sectionの経路は任意・循環可能なため、Book全体の通し番号にはしない。
 - バーの長さをSegment数Nで等分する。Segment1は左端、Segment2は1/N、Segment3は2/Nというように、Segment切り替え時だけ1区間ずつ離散的に進む。Segment内の経過時間やBlock切り替えでは動かない。最後のSegment完了時は右端、Section切り替え時は左端へ移る。
 - ドラッグ中はBookの自動進行を一時停止し、離した時に選択Segmentの先頭へ移動する。クリックとキーボードによる変更にも対応する。

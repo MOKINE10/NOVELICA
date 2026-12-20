@@ -3,6 +3,7 @@ extends Button
 
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
+const Route = preload("res://Runtime/Godot/Book/Route.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 
 var dialog := ConfirmationDialog.new()
@@ -29,7 +30,7 @@ func _can_delete() -> bool:
 	if not is_instance_valid(_target) or root == null or _target == root or not root.is_ancestor_of(_target):
 		return false
 	var parent := _target.get_parent()
-	return (_target is Block and parent is Segment) or (_target is Segment and parent is Section)
+	return (_target is Block and parent is Segment) or (_target is Segment and (parent is Section or parent is Route))
 
 func _prompt() -> void:
 	if not _can_delete(): return

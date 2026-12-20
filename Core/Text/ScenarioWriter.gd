@@ -55,23 +55,45 @@ static func object_line(entry: Dictionary, context: Dictionary) -> String:
 	match entry.kind:
 		"character":
 			for tag in ["Base", "Ex", "Ac"]: text += token(tag, entry[Parser.TAGS[tag]])
+		"video":
+			text += token("Video", asset_text(entry.video))
+			if entry.video_mute: text += token("Mute", true)
 		"image": text += token("Img", asset_text(entry.image))
 		"sub_text": text += token("Text", entry.text) + entry_tags(entry, defaults, ["Font", "FS", "FC"])
 		"general":
 			text += token("Scene", asset_text(entry.scene)) + token("CW", entry.capture_size[0]) + token("CH", entry.capture_size[1])
 	return text + effects(entry)
 
-static func write(segments: Array, context: Dictionary) -> String:
+static func write(segments: Array, context: Dictionary, structure := []) -> String:
 	var lines := PackedStringArray()
-	for segment in segments:
+	if structure.is_empty():
+		for i in segments.size(): structure.append({"kind": "segment", "index": i})
+	for item in structure:
 		lines.append(SEPARATOR)
+		match item.kind:
+			"group":
+				var header := "[Group %s] [Mode]%s [Length]%d" % [quote(item.name), item.mode, item.length]
+				for track in ["BGM", "Ambient"]:
+					var duration: float = item.get("fade_out", {}).get(track, 2.0)
+					if duration != 2.0: header += token(track + "FadeOut", duration)
+				lines.append(header)
+				continue
+			"route":
+				lines.append("[Route %s]" % quote(item.name) + (token("If", item.condition) if not item.condition.is_empty() else ""))
+				continue
+			"/group", "/route":
+				lines.append("[/%s]" % item.kind.substr(1).capitalize())
+				continue
+		var segment: Dictionary = segments[item.index]
 		lines.append("[Segment %s]" % quote(segment.id))
 		for block in segment.blocks:
 			lines.append(SEPARATOR)
 			lines.append("[Block %s]" % quote(block.id))
 			for entry in block.objects:
 				if entry.kind != "main_text": continue
-				lines.append("[%s]" % quote(entry.speaker))
+				var speaker: String = entry.speaker
+				var reserved := speaker.begins_with("Group ") or speaker.begins_with("Route ") or speaker in ["/Group", "/Route"]
+				lines.append("[%s]" % (JSON.stringify(speaker) if reserved else quote(speaker)))
 				var defaults := Composer.baseline(context, entry.kind, entry.display_name, "")
 				lines.append("[W %s]" % quote(entry.display_name) + entry_tags(entry, defaults, Parser.STATIC_TAGS) + effects(entry, true))
 				for line in entry.text.split("\n"):

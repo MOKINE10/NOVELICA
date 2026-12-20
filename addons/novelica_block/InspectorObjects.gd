@@ -4,8 +4,8 @@ extends VBoxContainer
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Actions = preload("res://addons/novelica_block/BlockActions.gd")
 const Component = preload("res://addons/novelica_block/ObjectComponent.gd")
-const KINDS := ["general", "image", "sub_text", "main_text", "character"]
-const LABELS := ["General", "Image", "Sub Text", "Main Text", "Character"]
+const KINDS := ["general", "image", "sub_text", "main_text", "character", "video"]
+const LABELS := ["General", "Image", "Sub Text", "Main Text", "Character", "Video"]
 
 signal entry_selected(entry: Resource)
 var block: Control

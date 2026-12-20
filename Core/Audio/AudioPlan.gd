@@ -1,0 +1,124 @@
+@tool
+extends RefCounted
+
+const TRACKS := ["BGM", "Ambient", "Voice", "SE"]
+const ACTIONS := ["Play", "Stop", "Volume"]
+
+static func persistent(track: String) -> bool:
+	return track in ["BGM", "Ambient"]
+
+static func create(track: String, action: String) -> Dictionary:
+	var op := {"track": track, "action": action, "offset": 0.0, "block_id": "",
+		"wait_for_completion": false, "fade_duration": 0.0}
+	if not persistent(track): op.channel = 0
+	if action != "Stop": op.volume = 1.0
+	if action == "Play":
+		op.asset = ""
+		if persistent(track): op.loop = true
+		else:
+			op.pitch = 1.0
+			op.pan = 0.0
+	return op
+
+static func _number(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(value)
+
+static func validate(op: Variant, ids: Dictionary) -> String:
+	if not op is Dictionary or op.get("track") not in TRACKS or op.get("action") not in ACTIONS:
+		return "Unknown audio operation."
+	var defaults := create(op.track, op.action)
+	for field in op:
+		if not defaults.has(field): return "Unknown audio property: " + str(field)
+		var value: Variant = op[field]
+		if defaults[field] is int or defaults[field] is float:
+			if not _number(value): return "Invalid audio value: " + field
+		elif typeof(defaults[field]) != typeof(value): return "Invalid audio property: " + field
+	var item := defaults.merged(op, true)
+	if item.has("channel") and (item.channel < 0 or item.channel != floor(item.channel)):
+		return "Channel must be a nonnegative integer."
+	if item.fade_duration < 0 or item.get("volume", 1.0) < 0 or item.get("pitch", 1.0) <= 0 or absf(item.get("pan", 0.0)) > 1:
+		return "Invalid fade, volume, pitch or pan."
+	if not item.block_id.is_empty() and not ids.has(item.block_id): return "Target Block is missing."
+	if item.block_id.is_empty() and (item.wait_for_completion or item.offset < 0):
+		return "Wait for Completion and negative offsets require Sync Block Head."
+	if item.action == "Play" and item.asset.is_empty(): return "Choose an audio file."
+	return ""
+
+static func remap(operations: Array, ids: Dictionary) -> Array:
+	var result := operations.duplicate(true)
+	for op in result:
+		if ids.has(op.get("block_id", "")): op.block_id = ids[op.block_id]
+	return result
+
+# Resolve heads in order. A wait uses the planned, uninterrupted operation
+# length, so a later negative offset cannot move its own anchor recursively.
+static func build(blocks: Array, operations: Array, lengths: Dictionary, initial := {}, serial := 0) -> Dictionary:
+	var ids := {}
+	var synced := {}
+	var events := []
+	var errors := []
+	for block in blocks: ids[block.id] = true
+	for i in operations.size():
+		var op: Variant = operations[i]
+		var problem := validate(op, ids)
+		if not problem.is_empty():
+			errors.append("Audio #%d: %s" % [i + 1, problem])
+			continue
+		var event := create(op.track, op.action).merged(op, true)
+		event.index = i
+		event.persistent = persistent(event.track)
+		event.key = event.track if event.persistent else "%s %d" % [event.track, int(event.channel)]
+		event.offset = snappedf(event.offset, 0.1)
+		event.at = event.offset
+		event.span = event.fade_duration
+		if event.action == "Play":
+			event.length = lengths.get(event.asset, 0.0)
+			if not _number(event.length) or event.length <= 0:
+				errors.append("Audio #%d: Missing or empty audio file: %s" % [i + 1, event.asset])
+				continue
+			event.loop = event.get("loop", false)
+			event.pitch = event.get("pitch", 1.0)
+			event.pan = event.get("pan", 0.0)
+			if not event.persistent: event.span = event.length / event.pitch
+		if not event.block_id.is_empty():
+			if not synced.has(event.block_id): synced[event.block_id] = []
+			synced[event.block_id].append(event)
+		events.append(event)
+	var cursor := 0.0
+	var bars := []
+	for block in blocks:
+		var visual_end: float = cursor + block.hold_start
+		var hold := visual_end
+		for event in synced.get(block.id, []):
+			event.at = maxf(0.0, cursor + event.offset)
+			if event.wait_for_completion: hold = maxf(hold, event.at + event.span)
+		var end: float = hold + block.wait
+		bars.append({"at": cursor, "visual_end": visual_end, "hold": hold, "end": end, "id": block.id})
+		cursor = end
+	# A relative 0.1 + 0.2 and an absolute 0.3 share the same list ordering.
+	for event in events: event.at = snappedf(event.at, 1e-9)
+	events.sort_custom(func(a, b): return a.index < b.index if a.at == b.at else a.at < b.at)
+	# Resolve actual lifetimes after replacement or Stop, even across Block heads.
+	var active := {}
+	for event in events:
+		if event.persistent: continue
+		var prior: Dictionary = active.get(event.key, {})
+		if not prior.is_empty() and prior.end <= event.at:
+			active.erase(event.key)
+			prior = {}
+		match event.action:
+			"Play":
+				if not prior.is_empty(): prior.end = event.at
+				event.natural_end = event.at + event.span
+				event.end = event.natural_end
+				active[event.key] = event
+			"Stop", "Volume":
+				if not prior.is_empty():
+					prior.end = minf(prior.natural_end, event.at + event.fade_duration) if event.action == "Stop" else prior.natural_end
+	# A Segment owns Voice and SE. Only explicit waits may extend the sequence.
+	for event in events:
+		if event.has("end") and event.end > cursor + 1e-9:
+			event.cut_at_end = true
+			event.end = maxf(event.at, cursor)
+	return {"blocks": bars, "events": events, "duration": cursor,
+		"initial": initial.duplicate(true), "serial": serial, "errors": errors}

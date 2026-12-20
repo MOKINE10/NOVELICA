@@ -2,8 +2,8 @@
 extends RefCounted
 
 const FOLDERS := {"Bg": "res://Resources/Assets/Bg/", "Img": "res://Resources/Assets/Image/",
-	"Scene": "res://Scenes/", "Font": "res://Resources/", "bg_mask": "res://Resources/"}
-const TAGS := {"bg_image": "Bg", "bg_mask": "bg_mask", "image": "Img", "font": "Font", "scene": "Scene"}
+	"Video": "res://Resources/Assets/Video/", "Scene": "res://Scenes/", "Font": "res://Resources/", "bg_mask": "res://Resources/"}
+const TAGS := {"bg_image": "Bg", "bg_mask": "bg_mask", "image": "Img", "video": "Video", "font": "Font", "scene": "Scene"}
 
 # Keep schema 1 scene references stable across the directory move.
 const SCENE_PATHS := {
@@ -50,7 +50,7 @@ func resolve(ref: Dictionary) -> Dictionary:
 	if not path.begins_with("res://"):
 		path = FOLDERS[tag].path_join(path)
 		# Schema 1 appends .png even for an extensionless Scene name.
-		if path.get_extension().is_empty(): path += ".png"
+		if path.get_extension().is_empty(): path += ".ogv" if tag == "Video" else ".png"
 	if not _allowed(tag, path):
 		return {"error": "Asset must be under Resources: " + path, "line": ref.line}
 	return {"path": runtime_path(path)}

@@ -9,11 +9,26 @@ Sectionは一つの章に相当し、台本のファイルを分ける単位で�
 | 操作 | 結果 |
 | --- | --- |
 | Add Segment | 空のBlock1を含むSegmentを選択位置の直後に挿入。未選択時は末尾に追加 |
+| Add Group | RouteAとRouteBを含む[分岐](Interaction.md)を挿入。Routeの中でも使用可能 |
 | Duplicate | 演出を含めて複製。Segmentと各Blockに新しいIDを発行 |
 | ↑／↓ またはツリーのドラッグ | 再生順を変更 |
 | Remove | 確認後に配下のBlockごと削除 |
 
-追加・削除・並べ替えの後は、子の名前が `Segment1`、`Segment2` の順に揃います。各操作はUndo／Redoに対応します。
+SectionとRouteの直下で、SegmentとGroupを別々に1から数えます。追加・複製・削除・並べ替え・Undo／Redoのたびに番号を振り直します。
+
+GroupのInspectorで **Label** に「帰り道」と入力すると、ツリーには `Group1 帰り道` と表示されます。空欄なら `Group1` です。同じラベルも使えます。次の例ではRouteAの中と外にそれぞれ `Group1` があります。
+
+```text
+Section
+├─ Segment1
+├─ Group1 帰り道
+│  ├─ RouteA
+│  │  ├─ Segment1
+│  │  └─ Group1 寄り道
+│  └─ RouteB
+├─ Segment2
+└─ Group2 駅前
+```
 
 ## 自動進行
 

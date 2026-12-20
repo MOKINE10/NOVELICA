@@ -1,0 +1,211 @@
+****************************************
+[Segment ab863108f202d327]
+****************************************
+[Block 8cfd4afcf2b96aaa]
+[エーコ]
+[W Main]
+スウ、見て。放送室から借りてきた。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.5
+****************************************
+[Block 13fb104b65b625ad]
+[""]
+[W Main]
+『今の時間を終わらせるボタン』
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Button] [Type]Video [Video]res://Resources/Assets/Video/MotionAudio.mp4
+[Wait]0.3
+****************************************
+[Block 2b2e6644a6ad9cc2]
+[スウ]
+[W Main]
+……それ、借りてきていいやつ？
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_jito [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_smile [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 3c04f6c2eac0482e]
+****************************************
+[Block a820d74b400bf190]
+[エーコ]
+[W Main]
+授業中に押すと、すぐチャイムが鳴るんだって。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_Nsmile_o [Ac]"[clear]"
+[Wait]2.0
+****************************************
+[Block 0eb4018350f7fb5d]
+[スウ]
+[W Main]
+今、放課後だけど。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_akire [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_magao [Ac]"[clear]"
+[Wait]1.0
+****************************************
+[Block 0745d9d814c893a0]
+[エーコ]
+[W Main]
+……押してみる？
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_jito [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_Nsmile [Ac]"[clear]"
+[Wait]0.2
+****************************************
+[Group Bell] [Mode]Fixed [Length]5
+****************************************
+[Route Skip] [If]skip
+****************************************
+[Segment cd4ca101e9e55760]
+****************************************
+[Block 92cfe72405b880e2]
+[エーコ]
+[W Main]
+ぽちっ。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyogaku [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.1
+****************************************
+[Block 54de888c11b98001]
+[スウ]
+[W Main]
+わ、もう真っ暗！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_awate [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yabai1 [Ac]"[clear]"
+[Wait]1.3
+****************************************
+[Block b6f40433012ca371]
+[エーコ]
+[W Main]
+すごい！　部活、終わった！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_jito [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_kyaha1 [Ac]"[clear]"
+[Wait]1.4
+****************************************
+[Segment 15a999d6c04bd8e9]
+****************************************
+[Block e8e20e7311ca4c70]
+[スウ]
+[W Main]
+……今日、引退試合じゃなかった？
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_jito [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_magao [Ac]"[clear]"
+[Wait]1.9
+****************************************
+[Block f05d5bc7a910313c]
+[エーコ]
+[W Main]
+巻き戻すボタン、借りてくる。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_fushime [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yabai3 [Ac]"[clear]"
+[Wait]0.6
+****************************************
+[/Route]
+****************************************
+[Route Stay]
+****************************************
+[Segment 81ae3b0dd9707930]
+****************************************
+[Block c83f80a44852ce0f]
+[スウ]
+[W Main]
+授業中に押したいのは、放課後が楽しみだからでしょ。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_smile [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_magao [Ac]"[clear]"
+[Wait]2.4
+****************************************
+[Block b56763ba1ee64662]
+[エーコ]
+[W Main]
+……そっか。じゃ、アイス食べて帰ろっか。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_Nsmile [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_smile [Ac]"[clear]"
+[Wait]1.8
+****************************************
+[Block 0271cfd05be6ff57]
+[スウ]
+[W Main]
+うん。遠回りして。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_iyashi [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_Nsmile [Ac]"[clear]"
+[Wait]0.6
+****************************************
+[/Route]
+****************************************
+[/Group]
+****************************************
+[Segment 62409077e40b9540]
+****************************************
+[Block 0485a4ef29ed5641]
+[""]
+[W Main]
+翌朝。一時間目は、抜き打ちの小テストだった。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[Wait]1.8
+****************************************
+[Block c705df192ef1a8ac]
+[スウ]
+[W Main]
+エーコ！　昨日のボタン！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_awate [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_magao [Ac]"[clear]"
+[Wait]1.1
+****************************************
+[Block fe99c26c1c694544]
+[エーコ]
+[W Main]
+朝イチで先生に返しちゃった。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyogaku [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_sad [Ac]"[clear]"
+[Wait]1.5
+****************************************
+[Block ad41b400ddfa2bca]
+[先生]
+[W Main]
+では、解答時間を終了します。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_zetsubo [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yabai4 [Ac]"[clear]"
+[Wait]1.3
+****************************************
+[Block 816ecb21c8d22222]
+[スウ]
+[W Main]
+押すなよ！！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.32 [QGX]0.0 [QGY]11.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_moo2 [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yabai2 [Ac]"[clear]"
+[Wait]1.3

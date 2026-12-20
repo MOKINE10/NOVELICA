@@ -18,7 +18,14 @@ func snapshot(text: String, details := {}) -> Dictionary:
 		for block in segment.get_blocks():
 			var data := codec.properties(block, ["objects", "play_trigger", "reset_trigger"])
 			data.objects = []
-			for entry in block.objects: data.objects.append(codec.properties(entry))
+			for entry in block.objects:
+				var properties := codec.properties(entry)
+				# Pre-video fixtures have no video fields. Only their exact
+				# defaults are equivalent to absence in these legacy cases.
+				if properties.get("video") == null and properties.get("video_mute") == false:
+					properties.erase("video")
+					properties.erase("video_mute")
+				data.objects.append(properties)
 			item.blocks.append(data)
 		result.segments.append(item)
 		section.add_child(segment)

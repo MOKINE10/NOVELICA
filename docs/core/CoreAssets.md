@@ -38,13 +38,14 @@ if registered:
 
 | タグ | 短い名前の基準 | 種別 |
 | --- | --- | --- |
+| Video | `res://Resources/Assets/Video/` | video（OGV、MP4） |
 | Img | `res://Resources/Assets/Image/` | texture |
 | Bg | `res://Resources/Assets/Bg/` | texture |
 | BM（内部名 bg_mask） | `res://Resources/` | texture |
 | Font | `res://Resources/` | font |
 | Scene | `res://Scenes/` | scene |
 
-- 拡張子のない短い名前には Scene を含めて .png を付ける。明示した res:// パスには付けない。
+- 拡張子のない短い名前にはVideoで `.ogv`、その他はSceneを含めて `.png` を付ける。明示した res:// パスには付けない。
 - Scene 以外は正規化したパスが Resources 配下になることを確認する。登録時も同じ制約を適用する。
 - `Runtime/Godot/Text/Scenario.gd` が実ファイルの存在と型を確認し、読込失敗時は元の TXT のファイル名と行番号を報告する。
 - ID 登録の対象は TXT の素材タグ。詳細 JSON、Characters.json、tres、tscn はそれぞれの形式で保存する。詳細側に保存された Resource 参照は TXT で上書きされる場合も読み込める必要がある。既存 Book のパスを自動移行する機能は含まない。

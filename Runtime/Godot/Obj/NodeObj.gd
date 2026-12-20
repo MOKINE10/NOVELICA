@@ -69,6 +69,8 @@ func _ready() -> void:
 	if not block_managed:
 		_create_obj_child()
 	else:
+		# Full-screen Block layers must let unhandled clicks reach the Segment.
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		visibility_changed.connect(_prime_composite)
 		_prime_composite()
 

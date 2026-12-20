@@ -17,7 +17,7 @@ const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 		editor_visible = value
 		emit_changed()
 
-@export_enum("general", "image", "sub_text", "main_text", "character") var kind: String = "image":
+@export_enum("general", "image", "sub_text", "main_text", "character", "video") var kind: String = "image":
 	set(value):
 		kind = value
 		notify_property_list_changed()
@@ -47,6 +47,19 @@ const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 @export var image: Texture2D:
 	set(value):
 		image = value
+		emit_changed()
+
+@export var video: VideoStream:
+	set(value):
+		video = value
+		emit_changed()
+
+@export_range(0.0, 3600.0, 0.001, "or_greater", "suffix:s") var video_duration: float:
+	get: return CoreData.video_length(video)
+
+@export var video_mute := false:
+	set(value):
+		video_mute = value
 		emit_changed()
 
 @export_group("Text")
@@ -357,6 +370,11 @@ func _validate_property(property: Dictionary) -> void:
 	var show := true
 	if key in ["scene", "capture_size"]:
 		show = kind == "general"
+	elif key in ["video", "video_mute", "video_duration"]:
+		show = kind == "video"
+		if key == "video_duration":
+			property.usage &= ~PROPERTY_USAGE_STORAGE
+			property.usage |= PROPERTY_USAGE_READ_ONLY
 	elif key == "image":
 		show = kind == "image"
 	elif key in ["text", "font", "font_size", "font_color"]:

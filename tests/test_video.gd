@@ -1,0 +1,93 @@
+extends SceneTree
+
+const Block = preload("res://Runtime/Godot/Block/Block.gd")
+const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
+const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
+const Text = preload("res://Runtime/Godot/Text/BookText.gd")
+const Scenario = preload("res://Runtime/Godot/Text/Scenario.gd")
+const OGV := "res://Resources/Assets/Video/Motion.ogv"
+const MP4 := "res://Resources/Assets/Video/MotionAudio.mp4"
+var failures := 0
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var path := MP4 if "--mp4" in OS.get_cmdline_user_args() else OGV
+	var clip := load(path) as VideoStream
+	if clip == null:
+		push_error("Video loader unavailable for " + path)
+		quit(1)
+		return
+	var entry := Entry.new()
+	entry.kind = "video"
+	entry.display_name = "Movie"
+	entry.offset = 0.3
+	entry.layer = 40
+	entry.video_mute = true
+	check(entry.animation_duration() == 0.0, "Empty video has no duration")
+	entry.video = clip
+	entry.fade_enabled = true
+	entry.fade_duration = 1.0
+	check(is_equal_approx(entry.animation_duration(), 2.0), "File duration includes concurrent short effects")
+	entry.fade_duration = 3.0
+	check(entry.animation_duration() == 3 and entry.video_duration == 2, "Longer effect outlasts video")
+	entry.fade_duration = 1.0
+	var segment := Segment.new()
+	segment.size = Vector2(960,540)
+	var block := Block.new()
+	block.objects.assign([entry])
+	block.wait = 0.4
+	var next := Block.new()
+	next.wait = 1.0
+	segment.add_child(block)
+	segment.add_child(next)
+	root.add_child(segment)
+	segment.set_process(false)
+	await process_frame
+	check(is_equal_approx(segment.audio_timeline().blocks[1].at, 2.7), "Audio sync includes video, offset and Wait")
+	check(segment.play(), "Segment starts")
+	var obj := block.get_object(0)
+	var display: VideoStreamPlayer = obj._obj_child
+	check(not display.is_playing() and not obj.visible, "Wait until Start Offset")
+	check(display.size == segment.size and obj.get_node("Output").size == segment.size, "Full Block layer")
+	segment.size = Vector2(800,450)
+	check(display.size == segment.size, "Follow Block resize")
+	segment.advance(0.8)
+	check(display.is_playing() and not display.paused and display.volume == 0, "Play muted clip")
+	check(is_equal_approx(display.stream_position, 0.5) and is_equal_approx(obj.get_node("Output").modulate.a, 0.5), "Overshoot and shared Fade")
+	segment.stop()
+	check(display.paused, "Stop freezes video")
+	segment.play()
+	segment.advance(2.4)
+	display = block.get_object(0)._obj_child
+	check(display.paused and display.stream_position > 1.95 and block.visible, "Wait retains final frame")
+	segment.advance(0.3)
+	check(next.playing and not is_instance_valid(display), "Next Block releases decoder")
+	segment.free()
+	var sample = load("res://Examples/BookDemo.tscn").instantiate()
+	var demo = sample.get_node("Bell/Segment1/Block1")
+	demo.objects.append(entry)
+	var io := Text.new()
+	var files := io.export_files(sample)
+	check(io.error.is_empty() and files["Bell.txt"].contains("[Type]Video") and files["Bell.txt"].contains("[Mute]true"), "Video TXT " + io.error)
+	check(not files["Direction/Blocks.json"].contains("video_duration"), "Do not serialize derived duration")
+	var copy = io.import_files(files)
+	check(copy != null, "Read Book with video " + io.error)
+	if copy != null:
+		var restored = copy.get_sections()[1].get_segments()[0].get_blocks()[0].objects.back()
+		check(restored.video == clip and restored.video_mute and restored.layer == 40, "Restore video and options")
+		copy.free()
+	sample.free()
+	var parser := Scenario.new()
+	var token := "MotionAudio.mp4" if path == MP4 else "Motion"
+	var parsed := parser.parse("[Segment]\n[Block]\n[O Movie] [Type]Video [Video]%s\n" % token, "Video.txt")
+	check(parsed.size() == 1 and parsed[0].get_blocks()[0].objects[0].video == clip, "Short path " + parser.error)
+	for node in parsed: node.free()
+	print("Video ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)

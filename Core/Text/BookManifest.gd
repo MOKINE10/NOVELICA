@@ -91,7 +91,9 @@ func parse_section(text: String, source: String, ids: Dictionary, settings: Dict
 		segment.properties.erase("segment_id")
 		for block in segment.blocks:
 			block["detail"] = details.get(block.id, {}) if not block.id.is_empty() else {}
-	return {"segments": segments, "source": source, "end_line": parser.line_number}
+	var result := {"segments": segments, "source": source, "end_line": parser.line_number}
+	if parser.structure.size() != segments.size(): result.structure = parser.structure
+	return result
 
 # Build the complete ordered hierarchy before the adapter decodes Resources.
 # All explicit IDs share one registry. Omitted IDs are allocated by the host.

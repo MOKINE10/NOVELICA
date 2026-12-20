@@ -2,6 +2,9 @@
 extends RefCounted
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
+const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Group = preload("res://Runtime/Godot/Book/Group.gd")
+const Route = preload("res://Runtime/Godot/Book/Route.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Values = preload("res://Runtime/Godot/Text/Values.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
@@ -81,7 +84,7 @@ func write(section: Node) -> String:
 				objects.append(_capture(entry, keys))
 			blocks.append({"id": block.block_id, "wait": block.wait, "background": _capture(block, BG_FIELDS), "objects": objects})
 		segments.append({"id": segment.segment_id, "blocks": blocks})
-	return Writer.write(segments, context)
+	return Writer.write(segments, context, TreeData.capture(section).events)
 
 func assign_id(id: String) -> String:
 	if not id.is_empty(): return id
@@ -108,6 +111,7 @@ func _resolve_asset(ref: Dictionary, existing: Resource) -> Resource:
 				return null
 	var actual := ""
 	if resource is Texture2D: actual = "texture"
+	elif resource is VideoStream: actual = "video"
 	elif resource is Font: actual = "font"
 	elif resource is PackedScene: actual = "scene"
 	var validation := Assets.type_error(ref, actual)
@@ -202,16 +206,41 @@ func restore_section(data: Dictionary) -> Array:
 			if not error.is_empty(): break
 		if not error.is_empty(): break
 		line_number = data.end_line
-		var validation: String = segment.validate()
-		if not validation.is_empty(): fail(validation)
-		if not error.is_empty(): break
 		if not segment_data.properties.is_empty():
 			codec.apply(segment, segment_data.properties)
 			if not codec.error.is_empty():
 				error = codec.error
 				break
+		var validation: String = segment.validate()
+		if not validation.is_empty():
+			fail(validation)
+			break
 	line_number = data.end_line
 	if not error.is_empty():
 		for segment in segments: segment.free()
 		return []
-	return segments
+	if not data.has("structure"): return segments
+	var top := []
+	var parents := []
+	for item in data.structure:
+		if item.kind.begins_with("/"):
+			parents.pop_back()
+			continue
+		var node: Node
+		if item.kind == "segment":
+			node = segments[item.index]
+		elif item.kind == "group":
+			node = Group.new()
+			node.label = "" if item.name == "Group" else item.name
+			node.seek_length_mode = item.mode
+			node.fixed_length = item.length
+			node.bgm_fade_out = item.fade_out.BGM
+			node.ambient_fade_out = item.fade_out.Ambient
+		else:
+			node = Route.new()
+			node.name = item.name
+			node.condition = item.condition
+		if parents.is_empty(): top.append(node)
+		else: parents.back().add_child(node, true)
+		if item.kind != "segment": parents.append(node)
+	return top

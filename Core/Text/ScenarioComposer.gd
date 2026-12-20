@@ -7,6 +7,11 @@ const Assets = preload("res://Core/Assets/AssetReference.gd")
 # Context contains plain entry defaults, named windows and character profiles.
 # Only the first occurrence of each window establishes its saved defaults.
 static func export_detail(data: Dictionary, windows: Dictionary) -> Dictionary:
+	# Omit unused fields so existing schema 1 works retain identical hashes.
+	if data.kind != "video" and data.has("video"):
+		data = data.duplicate()
+		data.erase("video")
+		data.erase("video_mute")
 	if data.kind != "main_text": return data
 	var label: String = data.display_name
 	if not windows.has(label):
@@ -42,6 +47,7 @@ static func compose_entry(item: Dictionary, detail: Dictionary, context: Diction
 	# defaults even when the previous save left a value in Blocks.json.
 	var reset := Parser.STATIC_TAGS.duplicate()
 	if item.kind == "character": reset.append_array(["CID", "Base", "Ex", "Ac"])
+	if item.kind == "video": reset.append_array(["Video", "Mute"])
 	if item.kind == "sub_text": reset.append_array(["Text", "Font", "FS", "FC"])
 	for tag in reset:
 		var key: String = Parser.TAGS[tag]

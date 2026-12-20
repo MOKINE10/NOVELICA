@@ -38,6 +38,12 @@ Core の実装は `RefCounted` を利用する GDScript であり、まだ Godot
 
 返却した演出状態を変更しても内部状態は変化しない。負数・非有限の delta は時計を変更せず空 Dictionary を返す。`duration` は上位の Segment が参照する。単独 Block は演出時間を過ぎても完了や自動非表示を発行せず、最後の表示を維持する。
 
+## 動画の時計
+
+[Video](../Block.md#video) はAdapterから素材長 `video_duration` を秒で受け取る。CoreはStart Offsetからの経過時間を動画の長さまでに制限した `video_position` と、終了を表す `video_finished` を返す。動画と演出の所要時間の最大値をオブジェクトの尺とする。BlockのWaitや後続の音声操作の同期時刻にもこの尺を使う。
+
+Godot側は `VideoStreamPlayer` をNodeObjの描画領域に置き、再生開始時と時計のずれが0.12秒を超えたときに再生位置を合わせる。終了時は最終フレームを保つ。動画の音声は映像の再生に従い、SegmentのChannelを消費しない。MP4では拡張の0秒シークが非同期のため、先頭フレーム内の正の時刻を指定し、消音した状態で1回だけプレイヤーを更新してプレビューを作る。終了時も同じ方法で最終フレームを表示する。
+
 ## 表示と寿命
 
 表示対象の Block にだけ描画ノードを作る。初回表示と再表示で VP を1回更新し、その後は表示中のみ更新する。非表示の Block で `get_object()` が null になる場合がある。編集データには `objects` を使う。Main Text の本文 Fade は話者名と話者画像にも適用し、Window Fade は合成後に1回掛ける。

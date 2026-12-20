@@ -11,6 +11,7 @@ const Transition = preload("res://Runtime/Godot/Block/CharacterTransition.gd")
 const Timing = preload("res://Runtime/Godot/Block/BlockTiming.gd")
 const ObjScene = preload("res://Runtime/Godot/Obj/NodeObj.tscn")
 const Bg = preload("res://Runtime/Godot/Block/Bg.gd")
+const VideoDisplay = preload("res://Runtime/Godot/Display/VideoDisplay.gd")
 const TextureScene = preload("res://Runtime/Godot/Display/TextureDisplay.tscn")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const CharacterScene = preload("res://Runtime/Godot/Obj/NodeObjFg.tscn")
@@ -111,7 +112,10 @@ var _ui_layer: Node
 var _ui_tokens := {}
 var _core_playback: CorePlayback
 var elapsed := 0.0
-var playing := false
+var playing := false:
+	set(value):
+		playing = value
+		if not playing: pause_videos(true)
 # Segment owns the clock while running; standalone Block playback stays unchanged.
 var segment_managed := false
 var _timing: Timing
@@ -283,6 +287,10 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 		"general":
 			var content: Node = entry.scene.instantiate() if entry.scene != null else Control.new()
 			obj.replace_content(content, entry.capture_size, true, true)
+		"video":
+			var content := VideoDisplay.new()
+			obj.replace_content(content, LayoutData.block_capture(size))
+			content.configure(entry.video, entry.video_mute)
 		"image":
 			var content = TextureScene.instantiate()
 			content.texture = entry.image
@@ -333,7 +341,7 @@ func _resize_objects() -> void:
 			continue
 		var entry := _snapshots[i]
 		obj.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		if entry.kind == "main_text":
+		if entry.kind in ["main_text", "video"]:
 			obj.notify_texture_size(LayoutData.block_capture(obj.size))
 
 func playback_entries() -> Array:
@@ -395,6 +403,11 @@ func get_playback_duration() -> float:
 	# Captured from the same settings as the running effects, including Quake rounding.
 	return _timing.duration if _timing != null else 0.0
 
+func sequence_timing(previous_bg: Texture2D, previous: Array) -> Timing:
+	var changes := Transition.changes(objects, previous, _character_database)
+	return Timing.new(objects, bg_duration if bg_image != previous_bg else 0.0,
+		ui_controls if _find_ui_layer() != null else [], wait, changes)
+
 func timeline_timing(drag_index := -1, drag_offset := 0.0) -> Timing:
 	# A single Block preview starts from transparent. Managed playback may inherit a Bg.
 	if playing and drag_index < 0: return _timing
@@ -414,6 +427,12 @@ func reset_preview() -> void:
 	preview_ended.emit()
 	rebuild_preview()
 
+func pause_videos(value: bool) -> void:
+	for i in _snapshots.size():
+		if _snapshots[i] != null and _snapshots[i].kind == "video" and is_instance_valid(_instances[i]):
+			var display: VideoDisplay = _instances[i]._obj_child
+			if is_instance_valid(display): display.set_suspended(value)
+
 func advance(delta: float) -> void:
 	if not playing or delta < 0.0 or not is_finite(delta):
 		return
@@ -427,7 +446,10 @@ func advance(delta: float) -> void:
 		obj.process_mode = Node.PROCESS_MODE_INHERIT
 		if obj is MainTextObj: obj.set_editor_visibility(true)
 	for output in frame.objects:
-		_instances[output.index].apply_effect_state(output.state)
+		var obj = _instances[output.index]
+		obj.apply_effect_state(output.state)
+		if output.state.has("video_position"):
+			obj._obj_child.present(output.state.video_position, output.state.video_finished)
 	for index in frame.transitions:
 		var old: Control = _transitions[index]
 		var blend: Dictionary = frame.transitions[index]

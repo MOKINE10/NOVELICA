@@ -1,9 +1,12 @@
 @tool
 extends EditorProperty
 
+const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const RESOURCES := "res://Resources"
 const BG := RESOURCES + "/Assets/Bg"
 const FG := RESOURCES + "/Assets/Fg"
+const VIDEO_FORMATS := ["ogv", "mp4"]
+const VIDEOS := RESOURCES + "/Assets/Video"
 const IMAGES := RESOURCES + "/Assets/Image"
 
 var root_path := RESOURCES
@@ -19,6 +22,9 @@ static func create_for(property: String) -> EditorProperty:
 	match property:
 		"bg_image":
 			picker.root_path = BG
+		"video":
+			picker.root_path = VIDEOS
+			picker.resource_type = "VideoStream"
 		"image":
 			picker.root_path = IMAGES
 		"bg_mask", "speaker_image", "window_image":
@@ -78,6 +84,7 @@ func _ready() -> void:
 	if not directory_mode:
 		var patterns := PackedStringArray()
 		for extension in ResourceLoader.get_recognized_extensions_for_type(resource_type):
+			if resource_type == "VideoStream" and extension not in VIDEO_FORMATS: continue
 			patterns.append("*." + extension)
 		dialog.add_filter(",".join(patterns), resource_type)
 	dialog.file_selected.connect(_select_path)
@@ -112,11 +119,15 @@ func _select_path(path: String) -> bool:
 			return _reject("Folder not found")
 		_commit(path.trim_suffix("/") + "/")
 		return true
+	if resource_type == "VideoStream" and path.get_extension().to_lower() not in VIDEO_FORMATS:
+		return _reject("Choose an OGV or MP4 video.")
 	if not ResourceLoader.exists(path):
 		return _reject("Resource not found")
 	var resource = load(path)
 	if resource == null or not resource.is_class(resource_type):
 		return _reject("Choose a " + resource_type + " resource")
+	if resource_type == "VideoStream" and CoreData.video_length(resource) <= 0.0:
+		return _reject("Cannot decode video. Use Ogg Theora or MP4 (H.264 + AAC).")
 	_commit(resource)
 	return true
 
@@ -145,6 +156,7 @@ func _can_drop_data(_position: Vector2, data: Variant) -> bool:
 		return false
 	if directory_mode:
 		return DirAccess.dir_exists_absolute(path)
+	if resource_type == "VideoStream" and path.get_extension().to_lower() not in VIDEO_FORMATS: return false
 	if not ResourceLoader.exists(path):
 		return false
 	var resource = load(path)

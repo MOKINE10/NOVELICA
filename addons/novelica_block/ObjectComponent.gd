@@ -9,13 +9,14 @@ const WindowDefaults = preload("res://addons/novelica_block/WindowDefaults.gd")
 const SlidePreview = preload("res://addons/novelica_block/SlidePreview.gd")
 const EffectActions = preload("res://addons/novelica_block/EffectActions.gd")
 const FadeDirection = preload("res://addons/novelica_block/FadeDirection.gd")
-const KIND_LABELS := {"general": "General", "image": "Image", "sub_text": "Sub Text", "main_text": "Main Text", "character": "Character"}
+const KIND_LABELS := {"general": "General", "image": "Image", "sub_text": "Sub Text", "main_text": "Main Text", "character": "Character", "video": "Video"}
 # Shared NodeObj/NodeObjFg properties keep their original Inspector names via capitalize().
 # Only Block-specific labels and explicitly agreed UI names belong in this mapping.
 const PROPERTY_LABELS := {
 	"display_name": "Name", "kind": "Type", "layer": "Layer", "offset": "Start Offset",
 	"editor_visible": "Editor Visible",
 	"scene": "Scene", "capture_size": "Capture Size", "image": "Image",
+	"video": "Video", "video_duration": "Duration", "video_mute": "Mute",
 	"text": "Text", "speaker": "Speaker", "font": "Font", "font_size": "Font Size", "font_color": "Font Color",
 	"horizontal_alignment": "Horizontal Alignment", "speaker_align_to_text": "Align to Text Start",
 	"speaker_offset_x": "Offset X", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
