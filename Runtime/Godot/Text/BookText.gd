@@ -71,7 +71,10 @@ func export_files(book: Node) -> Dictionary:
 				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait"]),
 					"objects": objects, "inspector_order": order}
 				blocks.append({"id": block.block_id, "detail": detail})
-			segments.append({"id": segment.segment_id, "properties": props(segment, ["segment_id"]), "blocks": blocks})
+			var properties := props(segment, ["segment_id"])
+			for key in ["audio_controls", "on_start", "on_end"]:
+				if segment.get(key).is_empty(): properties.erase(key)
+			segments.append({"id": segment.segment_id, "properties": properties, "blocks": blocks})
 		sections.append({"name": str(section.name), "properties": props(section), "segments": segments})
 	var core := Manifest.new()
 	var result := core.build(props(book), sections)
@@ -186,6 +189,7 @@ func import_files(files: Dictionary, folder := "") -> Node:
 		var segments := scenario.restore_section(record)
 		if not scenario.error.is_empty(): fail(scenario.error); break
 		for segment in segments: section.add_child(segment)
+		Section.TreeData.renumber(section)
 	if error.is_empty():
 		var ui_path := (OS.get_environment("TMPDIR") if not OS.get_environment("TMPDIR").is_empty() else (OS.get_environment("TEMP") if OS.has_environment("TEMP") else "/tmp")).path_join("novelica_ui_%s.tscn"%Crypto.new().generate_random_bytes(8).hex_encode())
 		var handle := FileAccess.open(ui_path,FileAccess.WRITE)

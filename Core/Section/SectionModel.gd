@@ -5,6 +5,7 @@ const SegmentModel = preload("res://Core/Segment/SegmentModel.gd")
 
 static func validate(data: Dictionary) -> String:
 	# Section identity/routing is still validated by Book, as before extraction.
+	if not data.get("route_error", "").is_empty(): return data.route_error
 	var ids := {}
 	var block_ids := {}
 	for segment in data.segments:
@@ -25,4 +26,6 @@ static func preceding_block(counts: Array, index: int) -> Dictionary:
 	return {"segment_index": -1, "block_index": -1}
 
 static func background_before(data: Dictionary, index: int) -> Dictionary:
-	return preceding_block(data.segments.map(func(segment): return segment.blocks.size()), index)
+	var result := preceding_block(data.segments.map(func(segment): return segment.blocks.size()), index)
+	if result.segment_index < data.get("head", 0): return {"segment_index": -1, "block_index": -1}
+	return result

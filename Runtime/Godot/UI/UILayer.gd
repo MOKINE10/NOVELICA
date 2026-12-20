@@ -32,7 +32,7 @@ func _ready() -> void:
 func _request_seek(value: float) -> void:
 	if not is_instance_valid(book): return
 	var section = book.get_current_section()
-	var count: int = section.get_segments().size() if section != null else 0
+	var count: int = section.seek_count() if section != null else 0
 	if count == 0: return
 	_requested = clampi(roundi(value), 0, count - 1)
 	call_deferred("_seek")
@@ -44,7 +44,7 @@ func _seek() -> void:
 	if _requested < 0 or not is_instance_valid(book): return
 	var index := _requested
 	_requested = -1
-	book.seek_segment(index)
+	if not book.seek_segment(index): _sync_bar()
 
 func resolve(command: Resource) -> Control:
 	return _target(CoreData.command_data(command))
@@ -150,19 +150,28 @@ func _notification(what: int) -> void:
 		_save_depth -= 1
 		if _save_depth == 0: _apply_state(_state.capture())
 
-func _process(_delta: float) -> void:
+func _sync_bar() -> void:
 	if not is_instance_valid(book): return
 	var section = book.get_current_section()
-	var count: int = section.get_segments().size() if section != null else 0
+	var count: int = section.seek_count() if section != null else 0
 	seek_bar.editable = count>0
 	if not _dragging:
+		seek_bar.set_block_signals(true)
 		seek_bar.max_value=maxi(1,count)
+		seek_bar.set_block_signals(false)
 		var current = section.get_current_segment() if section != null else null
 		var position_index: int = maxi(0, section.current_index) if section != null else 0
-		if current != null and current.completed and position_index == count - 1:
+		if section != null and section.routes.can_seek(position_index):
+			position_index = section.routes.positions[position_index]
+		if current != null and current.completed and not section.fading_out() and position_index == count - 1:
 			position_index = count
 		seek_bar.set_value_no_signal(position_index)
 	seek_bar.tooltip_text="Segment %d / %d"%[mini(floori(seek_bar.value)+1,count),count]
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(book): return
+	_sync_bar()
+	var section = book.get_current_section()
 	if not follow_text_window or section == null: return
 	var segment = section.get_current_segment()
 	var block = segment.get_current_block() if segment != null else null

@@ -58,6 +58,7 @@ func check_book(scene_path: String, folder: String) -> void:
 
 func _initialize() -> void:
 	check_book("res://Examples/BookDemo.tscn", "res://Books/BookDemo")
+	check_book("res://Examples/InteractionDemo.tscn", "res://Books/InteractionDemo")
 	check_book("res://Books/SuKawaii.tscn", "res://Books/SuKawaii")
 	var codec := Values.new()
 	var invalid = codec.decode({"$type": "DataResource", "script": "res://Runtime/Godot/Book/Book.gd"})

@@ -7,6 +7,7 @@ const Timeline = preload("res://addons/novelica_block/Timeline.gd")
 const Inspector = preload("res://addons/novelica_block/BlockInspector.gd")
 const CharacterSettings = preload("res://addons/novelica_block/CharacterSettings.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
+const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
@@ -39,6 +40,7 @@ func _enter_tree() -> void:
 	panel.inspect_entry.connect(_inspect_entry)
 	add_control_to_bottom_panel(panel, "Block Timeline")
 	segment_panel = SegmentPlayback.new()
+	segment_panel.history = get_undo_redo()
 	segment_panel.inspect_block.connect(func(block: Control): EditorInterface.inspect_object(block))
 	add_control_to_bottom_panel(segment_panel, "Segment Playback")
 	section_panel = SegmentPlayback.new()
@@ -69,8 +71,8 @@ func _edit(object: Object) -> void:
 			object.get_parent().preview_section(object.get_parent().get_sections().find(object))
 		section_panel.bind_segment(object)
 	elif object is Segment:
-		if object.get_parent() is Section:
-			object.get_parent().preview_segment(object.get_parent().get_segments().find(object))
+		var section := TreeData.section_of(object)
+		if section != null: section.preview_segment(section.get_segments().find(object))
 		segment_panel.bind_segment(object)
 	elif object is BlockScript:
 		if object.get_parent() is Segment:

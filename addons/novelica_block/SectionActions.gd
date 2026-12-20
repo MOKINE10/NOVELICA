@@ -1,7 +1,11 @@
 @tool
 extends VBoxContainer
+const Group = preload("res://Runtime/Godot/Book/Group.gd")
+const Route = preload("res://Runtime/Godot/Book/Route.gd")
+const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 var book_mode := false
+const AudioPlan = preload("res://Core/Audio/AudioPlan.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Actions = preload("res://addons/novelica_block/BlockActions.gd")
@@ -13,9 +17,13 @@ var dialog: ConfirmationDialog
 var _pending: Node
 
 func _ready() -> void:
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()
 	add_child(row)
-	for item in [["Add Section" if book_mode else "Add Segment",_add],["Duplicate",_duplicate],["↑",_up],["↓",_down],["Remove",_remove]]:
+	var kind := "Section" if book_mode else ("Route" if section is Group else "Segment")
+	var tools := [["Add " + kind, _add]]
+	if not book_mode and not section is Group: tools.append(["Add Group", _add_group])
+	tools.append_array([["Duplicate",_duplicate],["↑",_up],["↓",_down],["Remove",_remove]])
+	for item in tools:
 		var button := Button.new()
 		button.text = item[0]
 		button.pressed.connect(item[1])
@@ -25,11 +33,14 @@ func _ready() -> void:
 	list.item_selected.connect(func(index: int): selected = index)
 	add_child(list)
 	dialog = ConfirmationDialog.new()
-	dialog.title = "Remove Section" if book_mode else "Remove Segment"
+	dialog.title = "Remove " + kind
 	dialog.dialog_text = "Remove this item and all its contents?"
 	dialog.confirmed.connect(_confirm_remove)
 	add_child(dialog)
 	section.configuration_changed.connect(_refresh)
+	if section is Route:
+		var parent := TreeData.section_of(section)
+		if parent != null: parent.configuration_changed.connect(_refresh)
 	_refresh()
 
 func _refresh() -> void:
@@ -62,7 +73,33 @@ func _insert(segment: Node) -> void:
 	history.add_undo_method(get_script(),"remove",section,segment)
 	history.commit_action()
 
+static func new_route() -> Control:
+	var route := Route.new()
+	route.name = "Route"
+	var segment := Segment.new()
+	segment.add_child(Block.new())
+	route.add_child(segment)
+	return route
+
+static func new_group() -> Group:
+	var group := Group.new()
+	group.name = "Group"
+	var first := new_route()
+	first.name = "RouteA"
+	first.condition = "choice"
+	group.add_child(first)
+	var fallback := new_route()
+	fallback.name = "RouteB"
+	group.add_child(fallback)
+	return group
+
+func _add_group() -> void:
+	_insert(new_group())
+
 func _add() -> void:
+	if section is Group:
+		_insert(new_route())
+		return
 	if book_mode:
 		var created := Section.new()
 		created.name = "Section"
@@ -88,10 +125,46 @@ func _duplicate() -> void:
 		created.autoplay = source.autoplay
 		created.clip_contents = source.clip_contents
 		created.next_section_id = created.section_id if source.next_section_id == source.section_id else source.next_section_id
-		for child in source.get_segments(): created.add_child(clone_segment(child))
+		_clone_children(source, created)
 		_insert(created)
 		return
-	_insert(clone_segment(source))
+	var container := Control.new()
+	_clone_children(section, container, source)
+	var copy := container.get_child(0)
+	container.remove_child(copy)
+	container.free()
+	_insert(copy)
+
+static func _clone_children(source: Node, parent: Node, single: Node = null) -> void:
+	var ids := {}
+	var copies := []
+	var queue := [[source, parent]]
+	while not queue.is_empty():
+		var pair: Array = queue.pop_back()
+		for child in TreeData.items(pair[0]):
+			if single != null and pair[0] == source and child != single: continue
+			var copy: Control
+			if child is Segment:
+				copy = clone_segment(child)
+				ids[child.segment_id] = copy.segment_id
+				copies.append(copy)
+			else:
+				copy = child.get_script().new()
+				copy.name = child.name
+				if child is Group:
+					copy.label = child.label
+					copy.seek_length_mode = child.seek_length_mode
+					copy.fixed_length = child.fixed_length
+					copy.bgm_fade_out = child.bgm_fade_out
+					copy.ambient_fade_out = child.ambient_fade_out
+				else: copy.condition = child.condition
+				queue.append([child, copy])
+			pair[1].add_child(copy, true)
+	for copy in copies:
+		for op in copy.on_start + copy.on_end:
+			if op.action == "Set Next Segment":
+				for key in ["segment_id", "fallback"]:
+					if ids.has(op.get(key, "")): op[key] = ids[op[key]]
 
 func _move(direction: int) -> void:
 	var segments: Array = _items()
@@ -121,7 +194,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(section) and section.configuration_changed.is_connected(_refresh):section.configuration_changed.disconnect(_refresh)
 
 func _items() -> Array:
-	return section.get_sections() if book_mode else section.get_segments()
+	return section.get_sections() if book_mode else TreeData.items(section)
 static func _own_children(node: Node, root: Node) -> void:
 	# Bg, Objects and their descendants are transient previews.
 	if node is Block: return
@@ -133,6 +206,13 @@ static func clone_segment(source: Segment, mode := Actions.AddNewButton.Mode.DUP
 	var result := Segment.new()
 	result.clip_contents = source.clip_contents
 	result.autoplay = source.autoplay
+	var ids := {}
 	for original in source.get_blocks():
-		result.add_child(Actions.clone_block(original, mode))
+		var copy := Actions.clone_block(original, mode)
+		ids[original.block_id] = copy.block_id
+		result.add_child(copy)
+	if mode == Actions.AddNewButton.Mode.DUPLICATE_ALL:
+		result.on_start = source.on_start
+		result.on_end = source.on_end
+		result.audio_controls = AudioPlan.remap(source.audio_controls, ids)
 	return result

@@ -10,6 +10,12 @@ const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
+const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
+var audio_session: AudioSession
+signal game_message(message: String, payload: Dictionary)
+var variables := {}
+var _video_suspended := false
+
 signal configuration_changed
 signal window_defaults_changed
 signal playback_changed
@@ -82,6 +88,7 @@ func get_current_section() -> Section:
 	return null
 
 func _queue_sync() -> void:
+	if audio_session != null and audio_session.changing_players: return
 	if not _queued:
 		_queued = true
 		call_deferred("_flush_sync")
@@ -142,6 +149,7 @@ func play(previous_bg: Texture2D = null) -> bool:
 	if not is_inside_tree(): return false
 	if _queued or _sections != get_sections(): _sync()
 	stop()
+	for section in _sections: section.reset_routes()
 	var success := _core_playback.start(_capture_core())
 	last_error = _core_playback.last_error
 	_sync_playback_state()
@@ -155,7 +163,47 @@ func play(previous_bg: Texture2D = null) -> bool:
 	_drain_core()
 	return true
 
+func _section_audio(section: Section) -> AudioSession:
+	if audio_session == null and section.has_audio():
+		audio_session = AudioSession.new(self)
+	return audio_session
+
+func _end_audio() -> void:
+	if audio_session != null: audio_session.close()
+	audio_session = null
+
+func resolve_jump(target: String, priority: bool) -> Dictionary:
+	var location := CoreModel.find_segment(_capture_core(), target)
+	if location.is_empty(): return {}
+	if _sections[location.section].routes.reveal(location.segment, priority, true) < 0: return {}
+	location.same_section = location.section == current_index
+	location.id = target
+	return location
+
 func _drain_core() -> void:
+	var visited := {}
+	while true:
+		_dispatch()
+		var section := get_current_section()
+		if not playing or section == null or section.pending_jump.is_empty(): return
+		var location := section.pending_jump
+		var target: String = location.id
+		if visited.has(target):
+			_fail_core("Segment jump cycle without elapsed time.")
+			return
+		visited[target] = true
+		var destination := _sections[location.section]
+		var index := destination.routes.reveal(location.segment)
+		if destination != section:
+			section.hide()
+			_ui_layer.reset_state()
+			_ui_layer.mark_section()
+			destination.clear_entry()
+		if not _prepare_seek(location.section, index):
+			_fail_core("Cannot jump to Segment: " + target)
+			return
+
+func _dispatch() -> void:
 	var generation := _core_playback.generation
 	while generation == _core_playback.generation:
 		var command := _core_playback.next_command()
@@ -168,6 +216,7 @@ func _drain_core() -> void:
 					_bg = previous.get_bg_image()
 					previous.process_mode = Node.PROCESS_MODE_DISABLED
 				if command.kind == "finished":
+					_end_audio()
 					book_finished.emit(command.book_id)
 					playback_changed.emit()
 					return
@@ -185,7 +234,7 @@ func _drain_core() -> void:
 				section.process_mode = Node.PROCESS_MODE_INHERIT
 				section.set_process(false)
 				_driving = true
-				var success := section.play(_bg, entries)
+				var success := section.play(_bg, entries, _section_audio(section))
 				textures.clear()
 				_driving = false
 				if generation != _core_playback.generation: return
@@ -202,8 +251,11 @@ func _drain_core() -> void:
 					stop()
 					return
 				var before := section.elapsed
-				section.advance(command.delta)
+				if section.pending_jump.is_empty(): section.advance(command.delta)
 				if generation != _core_playback.generation: return
+				if not section.last_error.is_empty():
+					_fail_core(section.last_error)
+					return
 				_core_playback.auto_advance = auto_advance
 				_core_playback.acknowledge_advance(command.token, maxf(0.0, section.elapsed - before), section.playing, section.completed)
 				_sync_playback_state()
@@ -213,7 +265,8 @@ func _drain_core() -> void:
 					stop()
 					return
 				if is_instance_valid(_ui_layer):
-					_ui_layer.rewind_section()
+					if section.routes.after_join(command.segment_index): _ui_layer.reset_state()
+					else: _ui_layer.rewind_section()
 					if generation != _core_playback.generation: return
 					for item in command.ui_commands:
 						var token: int = _ui_layer.begin_data(item)
@@ -225,7 +278,8 @@ func _drain_core() -> void:
 				section.process_mode = Node.PROCESS_MODE_INHERIT
 				section.set_process(false)
 				_driving = true
-				var success := section.seek_segment(command.segment_index)
+				section.variables = variables
+				var success := section.seek_segment(command.segment_index, _section_audio(section))
 				_driving = false
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge_seek(command.token, success, section.last_error)
@@ -261,6 +315,7 @@ func stop() -> void:
 	playback_changed.emit()
 
 func _stop_children() -> void:
+	_end_audio()
 	_driving = true
 	for section in _sections:
 		if is_instance_valid(section):
@@ -285,6 +340,7 @@ func preview_section(index: int) -> void:
 	playback_changed.emit()
 
 func reset_preview() -> void:
+	for section in _sections: section.reset_routes()
 	if is_instance_valid(_ui_layer): _ui_layer.reset_state()
 	preview_section(CoreModel.preview_index(_capture_core()))
 
@@ -300,10 +356,19 @@ func _process(delta: float) -> void:
 		next_trigger = false
 		next_section()
 	# Keep the Section and slider range stable while the user chooses a destination.
-	if is_instance_valid(_ui_layer) and _ui_layer.is_seeking(): return
+	var seeking: bool = is_instance_valid(_ui_layer) and _ui_layer.is_seeking()
+	if audio_session != null: audio_session.pause(seeking)
+	if seeking != _video_suspended:
+		_video_suspended = seeking
+		var section := get_current_section()
+		var segment := section.get_current_segment() if section != null else null
+		var block := segment.get_current_block() if segment != null else null
+		if block != null and block.playing: block.pause_videos(seeking)
+	if seeking: return
 	advance(delta)
 
 func _exit_tree() -> void:
+	_end_audio()
 	request_ready()
 	_core_playback.stop()
 	_sync_playback_state()
@@ -335,15 +400,22 @@ func get_character_database() -> Resource:
 func seek_segment(index: int) -> bool:
 	if not EditorPlayback.allow(self, seek_segment.bind(index)): return false
 	var section := get_current_section()
-	if section == null or index < 0 or index >= section.get_segments().size(): return false
+	if section == null: return false
+	index = section.routes.at_position(index)
+	if not section.routes.can_seek(index): return false
 	var error := validate()
 	if not error.is_empty():
 		last_error=error
 		playback_failed.emit(error)
 		return false
-	stop()
-	var success := _core_playback.start_seek(_capture_core(true), current_index, index)
-	_sync_playback_state()
-	if not success: return false
+	if not _prepare_seek(current_index, index): return false
 	_drain_core()
 	return playing
+
+func _prepare_seek(section_index: int, index: int) -> bool:
+	stop()
+	var data := _capture_core(true)
+	data.sections[section_index].head = _sections[section_index].routes.head(index)
+	var success := _core_playback.start_seek(data, section_index, index)
+	_sync_playback_state()
+	return success

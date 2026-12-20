@@ -17,6 +17,11 @@
 *.jpeg binary
 *.webp binary
 *.ogg binary
+*.ogv binary
+*.mp4 binary
+*.dylib binary
+*.dll binary
+*.so binary
 *.wav binary
 *.mp3 binary
 *.ttf binary

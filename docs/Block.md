@@ -12,12 +12,34 @@ Inspectorの **Objects** で種類を選び、**+ Add Object** を押します�
 | Main Text | 本文、話者、固定のテキストウィンドウを表示する | Text、Speaker、Text Window |
 | Sub Text | 見出しや効果音の文字を置く | Text、Font、Font Size、Font Color |
 | Image | 画像を1枚表示する | Image |
+| [Video](#video) | 動画を画面全体に1回再生する | Video、Duration、Mute |
 | General | Godotのシーンをそのまま演出に使う | Scene、Capture Size |
 
 - **Name** はBlock内で重複しない名前にします。台本と詳細設定はBlock IDとこの名前で対応します。
 - **Layer** は0から始まり、1つの番号に1つのオブジェクトを置きます。最初のMain Textの標準値は20です。Inspectorの見出しをドラッグしても描画順は変わりません。
 - **Transform** は位置、拡大率、回転、反転を決めます。通常のオブジェクトでは位置0が中央です。位置の単位は[表示領域と素材寸法に応じた相対値](core/CoreLayout.md)です。
 - **Editor Visible** は配置プレビューにだけ作用します。Main Textでは本文だけを隠します。再生すると各オブジェクトが指定時刻に現れます。
+
+## Video
+
+1. **Objects → Video → + Add Object** で追加します。**Block Timeline** の **Add Object** からも選べます。
+2. **Content → Video → Choose…** で `Resources/Assets/Video/` 内のMP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
+3. **Block Timeline → Play** で確認します。編集時と **Reset** 後は先頭フレームを表示します。
+
+| 形式 | 映像 | 動画内の音声 | 確認用の2秒動画 |
+| --- | --- | --- | --- |
+| `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Resources/Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
+| `.ogv` | Theora | Vorbis | [Motion.ogv](../Resources/Assets/Video/Motion.ogv)（無音） |
+
+MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
+
+このプロジェクトではGodot 4.6.1のForward+を使います。macOSではMetal、WindowsではMedia Foundation、LinuxではGStreamerなど、環境ごとに必要な機能が異なります。OpenGLのCompatibilityレンダラーは拡張の対象外です。[対応環境と制約](../addons/native_video/README.md#known-limitations)も参照してください。
+
+初期配置ではBlockの幅と高さに合わせて映像を伸縮します。縦横比が異なる場合は画面と同じ比率の動画を用意すると、元の形を保てます。Layerをキャラクターや本文より小さくすると、背後に動画を流せます。Transform、Fade、Slide、Quake、Editor Visibleも他のオブジェクトと同じように使えます。
+
+**Duration** は動画の再生時間を秒で表示する読み取り専用の欄です。素材を選ぶと自動で決まります。たとえばStart Offsetが0.3秒で動画が2秒なら、映像はBlock開始から2.3秒後に終わります。並行する演出が長ければTimelineのバーはその終了まで伸びます。動画が先に終わった場合やWait中は最終フレームを保ち、次のBlockに移ると動画を解放します。
+
+動画の音声も標準で再生します。**Mute** をオンにすると、その動画だけを消音できます。映像のFadeは音量に影響しません。音量やフェードを別に設定したいときは動画を消音して[Segmentの音声操作](Audio.md)を使ってください。
 
 ## 開始時刻と演出
 
@@ -63,7 +85,7 @@ Timelineのバーの長さは、そのオブジェクトで最も長い演出の
 
 ## キャラクターと素材
 
-素材欄の **Choose…** から選べる範囲はBgが `Resources/Assets/Bg/`、Imageが `Resources/Assets/Image/`、キャラクターが `Resources/Assets/Fg/` です。フォント、マスク、話者画像、ウィンドウ画像、Generalのシーンは `Resources/` 以下から選びます。
+素材欄の **Choose…** から選べる範囲はBgが `Resources/Assets/Bg/`、Imageが `Resources/Assets/Image/`、Videoが `Resources/Assets/Video/`、キャラクターが `Resources/Assets/Fg/` です。フォント、マスク、話者画像、ウィンドウ画像、Generalのシーンは `Resources/` 以下から選びます。
 
 1. 下部の **Character Settings → Scan Fg** でキャラクターごとの `base`、`ex`、`ac` にあるPNGを登録します。初期ラベルは拡張子を除いたファイル名です。再走査しても既存のラベルや並び順は維持します。
 2. 各リストの **Label / Material / Condition** で名前、素材、条件を設定します。同名ラベルは上から調べ、条件が空欄の最初の行を選びます。条件式を入力して保存できますが、評価処理は未実装です。

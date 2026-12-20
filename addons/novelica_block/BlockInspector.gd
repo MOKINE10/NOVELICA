@@ -10,7 +10,11 @@ const WindowDefaults = preload("res://addons/novelica_block/WindowDefaults.gd")
 const FadeDirection = preload("res://addons/novelica_block/FadeDirection.gd")
 const SectionLink = preload("res://addons/novelica_block/SectionLink.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
+const Group = preload("res://Runtime/Godot/Book/Group.gd")
+const Route = preload("res://Runtime/Godot/Book/Route.gd")
+const Functions = preload("res://addons/novelica_block/Functions.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
+const AudioControls = preload("res://addons/novelica_block/AudioControls.gd")
 const SegmentActions = preload("res://addons/novelica_block/SegmentActions.gd")
 const SectionActions = preload("res://addons/novelica_block/SectionActions.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
@@ -27,14 +31,14 @@ var _current: WeakRef
 var _creating_duration_editor := false
 
 func _can_handle(object: Object) -> bool:
-	return object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl
 
 func _parse_begin(object: Object) -> void:
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
 		windows.setup(null, object, history)
 		add_custom_control(windows)
-	if object is Book or object is Section or object is Segment or object is Block:
+	if object is Group or object is Route or object is Book or object is Section or object is Segment or object is Block:
 		var text_actions := BookTextActions.new()
 		text_actions.context = object
 		var ancestor: Node = object
@@ -45,7 +49,7 @@ func _parse_begin(object: Object) -> void:
 			ancestor = ancestor.get_parent()
 		text_actions.history = history
 		add_custom_control(text_actions)
-	if object is Section or object is Book:
+	if object is Section or object is Book or object is Group or object is Route:
 		var actions := SectionActions.new()
 		actions.book_mode = object is Book
 		actions.section = object
@@ -56,6 +60,14 @@ func _parse_begin(object: Object) -> void:
 		actions.segment = object
 		actions.history = history
 		add_custom_control(actions)
+		var functions := Functions.new()
+		functions.segment = object
+		functions.history = history
+		add_custom_control(functions)
+		var controls := AudioControls.new()
+		controls.segment = object
+		controls.history = history
+		add_custom_control(controls)
 	if object is Block:
 		var actions := Actions.new()
 		actions.block = object
@@ -77,14 +89,14 @@ func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: P
 	if name in ["first_section_id", "next_section_id"] and (object is Book or object is Section):
 		add_property_editor(name,SectionLink.new(),false,"First Section" if name=="first_section_id" else "Next Section")
 		return true
-	if object is Block and name == "bg_duration":
+	if (object is Block and name == "bg_duration") or (object is Group and name == "bgm_fade_out"):
 		# The factory invokes inspector plugins too; let the nested call use the default editor.
 		if _creating_duration_editor:
 			return false
 		_creating_duration_editor = true
 		var editor := EditorInspector.instantiate_property_editor(object, _type, name, _hint, _hint_string, _usage)
 		_creating_duration_editor = false
-		add_property_editor(name, editor, false, "Fade Duration")
+		add_property_editor(name, editor, false, "BGM Fade Out" if object is Group else "Fade Duration")
 		return true
 	var picker := CharacterPicker.create_for(name)
 	if picker == null:

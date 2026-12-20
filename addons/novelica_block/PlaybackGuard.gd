@@ -107,7 +107,7 @@ func _snapshot(node: Node, values: RefCounted) -> Dictionary:
 		for entry in node.objects: result.objects.append(values.properties(entry) if entry!=null else null)
 	if node.has_method("get_blocks") or node.has_method("get_segments"):
 		var children:=[]
-		for child in (node.get_blocks() if node.has_method("get_blocks") else node.get_segments()): children.append(_snapshot(child,values))
+		for child in (node.get_blocks() if node.has_method("get_blocks") else preload("res://Runtime/Godot/Book/BranchTree.gd").items(node)): children.append(_snapshot(child,values))
 		result.children=children
 	return result
 

@@ -14,9 +14,27 @@ const EFFECT_PROPERTIES := [
 	"window_fade_enabled", "window_fade_in", "window_fade_duration", "window_fade_type"
 ]
 
+# Avoid opening another decoder every time an Inspector or timeline refreshes.
+static var _video_lengths := {}
+
+static func video_length(stream: VideoStream) -> float:
+	if stream == null: return 0.0
+	var key := stream.get_instance_id()
+	var modified := FileAccess.get_modified_time(stream.file) if Engine.is_editor_hint() and FileAccess.file_exists(stream.file) else 0
+	var cached: Dictionary = _video_lengths.get(key, {})
+	if cached.get("modified", -1) == modified: return cached.duration
+	var probe := VideoStreamPlayer.new()
+	probe.stream = stream
+	var duration := probe.get_stream_length()
+	probe.free()
+	if not is_finite(duration) or duration <= 0.0: return 0.0
+	_video_lengths[key] = {"duration": duration, "modified": modified}
+	return duration
+
 static func entry_data(entry: Resource) -> Dictionary:
 	var data := {"label": entry.display_name, "offset": entry.offset, "layer": entry.layer}
 	for key in EFFECT_PROPERTIES: data[key] = entry.get(key)
+	if entry.kind == "video": data.video_duration = entry.video_duration
 	return data
 
 static func entries_data(entries: Array) -> Array:

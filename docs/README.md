@@ -62,7 +62,7 @@ Segmentの目安は5〜10秒、会話なら2〜4ターンほどです。Blockは
 
 シークバーでは、現在のSectionに含まれる各Segmentに同じ幅を割り当てます。上の例で最初のSegmentを選ぶと、「チャイム！」から掛け合いを見返せます。
 
-頭出しの際は、移動先までの背景とUIの状態を復元し、選んだSegmentの最初のBlockから演出を開始します。制作時には、そこで見せたい人物や台詞を先頭のBlockに設定します。前の会話から人物が退場する演出は、その会話の末尾に置くと、頭出しした瞬間に次の場面が始まります。
+頭出しの際は、移動先までの背景、UI、BGMとAmbientの状態を復元し、選んだSegmentの最初のBlockから演出を開始します。制作時には、そこで見せたい人物や台詞を先頭のBlockに設定します。前の会話から人物が退場する演出は、その会話の末尾に置くと、頭出しした瞬間に次の場面が始まります。
 
 ## NOVELICA Editorでの編集
 
@@ -73,8 +73,10 @@ GodotのInspectorで演出を設定し、**Block Timeline** でバーを左右�
 | 目的 | ガイド |
 | --- | --- |
 | デモを動かして最初の作品を作る | [サンプルの再生](../README.md#サンプルを再生する) · [Book](Book.md) · [再生と編集](BookPlayback.md) |
+| 入力待ちや条件分岐を作る | [Function・Group・Route](Interaction.md) |
 | 会話の順番や進行を決める | [Section](Section.md) · [Segment](Segment.md) |
 | 絵や台詞を動かす | [BlockとTimeline](Block.md) · [UIとシークバー](UI.md) |
+| 音を鳴らす・台詞を重ねる | [Segmentの音声操作](Audio.md) |
 | 台本を書き、Godotと同期する | [TXTの記法と保存](BookTextSync.md) |
 | 実装を理解する | [アーキテクチャ](ARCHITECTURE.md) · [ディレクトリ構成](ProjectLayout.md) · [Coreの仕様](core/README.md) · [NodeObj](NodeObj.md) |
 | 開発方針を確認する | [ロードマップ](ROADMAP.md) · [コントリビューションの受付方針](../CONTRIBUTING.md) |

@@ -29,7 +29,8 @@ Godotのシーンツリーは[Bookの階層](Book.md)を直接編集するため
 | --- | --- |
 | Book | 最初のSectionと、各Sectionの次の行き先をIDから決める |
 | Section | Segmentを順に進め、頭出しで必要になる背景の参照元を決める |
-| Segment | Blockが使った時間を引き、残りを次のBlockへ渡す |
+| Group・Route | [Interaction](Interaction.md)の条件式を評価し、再生順、合流点、仮の区間数、シーク可能範囲を計算する |
+| Segment | 開始と終了のFunctionを順に実行する。[音声操作](Audio.md)を進め、音声待ちを含むBlockの時間を引いて残りを次のBlockへ渡す |
 | Block | 背景、各オブジェクト、UI命令を共通の時計で進め、最後にWaitを加える |
 | オブジェクト | 表示内容と、指定時刻の位置・拡大率・回転・不透明度・揺れを組み合わせる |
 

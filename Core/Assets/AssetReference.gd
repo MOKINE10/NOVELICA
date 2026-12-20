@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-const KINDS := {"Bg": "texture", "Img": "texture", "bg_mask": "texture", "Font": "font", "Scene": "scene"}
+const KINDS := {"Bg": "texture", "Img": "texture", "bg_mask": "texture", "Font": "font", "Scene": "scene", "Video": "video"}
 
 # IDs are opaque and scoped by tag. Even a schema 1 path is just a token here.
 static func from_tag(tag: String, asset_id: String, line: int, detail: Variant = null) -> Dictionary:

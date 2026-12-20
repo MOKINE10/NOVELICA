@@ -5,8 +5,8 @@ const BlockPlayback = preload("res://Core/Block/BlockPlayback.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 
 # Syntax and typed values only. Assets stay symbolic; empty IDs are assigned by the host.
-const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker"}
-const TYPES := {"Ch":"character","Img":"image","Text":"sub_text","General":"general"}
+const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Video":"video","Mute":"video_mute","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker"}
+const TYPES := {"Ch":"character","Img":"image","Text":"sub_text","General":"general","Video":"video"}
 const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
 const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
 const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color"]
@@ -14,6 +14,7 @@ var error := ""
 var source := ""
 var line_number := 0
 var used_ids := {}
+var structure := []
 
 func fail(message: String) -> void:
 	if error.is_empty(): error = "%s:%d: %s" % [source, line_number, message]
@@ -82,6 +83,7 @@ func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
 		if seen.has(tag): fail("Duplicate tag: " + tag); return []
 		seen[tag] = true
 		if tag == "Type": continue
+		if tag in ["Video", "Mute"] and kind != "video": fail("Video settings require Type Video."); return []
 		if tag in ["FI", "FO", "WI", "WO", "SL"]:
 			var duration := number(raw)
 			if duration < 0: fail("Negative duration: " + tag)
@@ -103,9 +105,9 @@ func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
 				var index := EASE.find(string_value(raw))
 				if index < 0: fail("Unknown easing: " + raw); return []
 				result.append(operation(key, index))
-			elif tag in ["Img", "Font", "Scene"]:
+			elif tag in ["Img", "Font", "Scene", "Video"]:
 				result.append(operation(tag, string_value(raw), "asset"))
-			elif tag in ["FH", "FV", "QD", "QJ"]:
+			elif tag in ["FH", "FV", "QD", "QJ", "Mute"]:
 				if raw.to_lower() not in ["true", "false"]: fail("Expected true/false: " + tag); return []
 				result.append(operation(key, raw.to_lower() == "true"))
 			elif tag == "FC":
@@ -162,6 +164,8 @@ static func is_separator(line: String) -> bool:
 func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 	error = ""
 	source = file
+	structure = []
+	var parents := []
 	var segments: Array = []
 	var segment: Dictionary = {}
 	var block: Dictionary = {}
@@ -208,7 +212,44 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 		if not error.is_empty(): break
 		if tokens.is_empty(): continue
 		var head: String = tokens[0].head
-		if head == "Segment" or head.begins_with("Segment "):
+		if head.begins_with("Group ") or head.begins_with("Route ") or head in ["/Group", "/Route"]:
+			var closing := head.begins_with("/")
+			var kind := head.trim_prefix("/").get_slice(" ", 0).to_lower()
+			var parent: String = "" if parents.is_empty() else parents.back()
+			var event := {"kind": "/" + kind if closing else kind}
+			if closing:
+				if parent != kind or tokens.size() != 1 or tokens[0].raw != "": fail("Unmatched " + head); break
+				parents.pop_back()
+			else:
+				if (kind == "route") != (parent == "group"): fail("Invalid Group / Route nesting."); break
+				var label := string_value(head.substr(6))
+				if label.strip_edges().is_empty() or label.validate_node_name() != label or tokens[0].raw != "":
+					fail("Invalid Group or Route name.")
+					break
+				event.name = label
+				if kind == "group":
+					event.mode = "Average"
+					event.length = 1
+					event.fade_out = {"BGM": 2.0, "Ambient": 2.0}
+				else:
+					event.condition = ""
+				for part in tokens.slice(1):
+					if kind == "route" and part.head == "If": event.condition = string_value(part.raw)
+					elif kind == "group" and part.head == "Mode" and part.raw in ["Average","Random","Fixed"]: event.mode = part.raw
+					elif kind == "group" and part.head == "Length" and part.raw.is_valid_int() and int(part.raw) > 0: event.length = int(part.raw)
+					elif kind == "group" and part.head in ["BGMFadeOut", "AmbientFadeOut"]:
+						var duration := number(part.raw)
+						if duration < 0: fail("Negative Group fade duration.")
+						event.fade_out[part.head.trim_suffix("FadeOut")] = duration
+					else: fail("Invalid branch setting: " + part.head)
+				parents.append(kind)
+			if not error.is_empty(): break
+			structure.append(event)
+			block = {}
+			segment = {}
+		elif head == "Segment" or head.begins_with("Segment "):
+			if not parents.is_empty() and parents.back() == "group": fail("Expected Route."); break
+			structure.append({"kind": "segment", "index": segments.size()})
 			if tokens.size() != 1 or not tokens[0].raw.is_empty(): fail("Invalid Segment header."); break
 			segment = {"id": identifier(head.substr(7).strip_edges()), "line": line_number, "blocks": []}
 			segments.append(segment)
@@ -257,6 +298,7 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 		else: fail("Unknown structural line: " + head)
 		if not error.is_empty(): break
 	if error.is_empty() and not entry.is_empty(): fail("Missing [/W].")
+	if error.is_empty() and not parents.is_empty(): fail("Missing closing Group or Route.")
 	return segments if error.is_empty() else []
 
 # Validation after combining defaults, detail and TXT.

@@ -2,11 +2,28 @@
 class_name NovelicaSection
 extends Control
 
+const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Routes = preload("res://Core/Interaction/Routes.gd")
+var routes := Routes.new()
+var variables := {}
+var _authored: Array[Segment] = []
+var pending_jump := {}
+signal game_message(message: String, payload: Dictionary)
+
 const CorePlayback = preload("res://Core/Section/SectionPlayback.gd")
 const CoreModel = preload("res://Core/Section/SectionModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/SectionCoreData.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
+const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
+const AudioSchedule = preload("res://Runtime/Godot/Audio/AudioSchedule.gd")
+var audio_session: AudioSession
+var _owns_audio := false
+var _audio_plans := []
+var _entry_audio := {}
+var _entry_serial := 0
+var _entry_poses := []
+
 signal configuration_changed
 signal playback_changed
 signal segment_started(index: int, segment_id: String)
@@ -35,6 +52,45 @@ var _driving := false
 var _queued := false
 var _core_playback := CorePlayback.new()
 var _bg: Texture2D
+var _held: Segment
+
+func send_message(message: String, payload: Dictionary) -> void:
+	game_message.emit(message, payload)
+	if book_managed and playing: get_parent().game_message.emit(message, payload)
+
+func reset_routes() -> void:
+	routes = Routes.new()
+	routes.build(TreeData.capture(self).events)
+
+func waiting_for_route() -> bool:
+	return _core_playback.waiting_for_route()
+
+func seek_count() -> int:
+	return routes.length
+
+func path_segments() -> Array[Segment]:
+	var result: Array[Segment] = []
+	for index in routes.prefix: result.append(_authored[index])
+	return result
+
+func route_error() -> String:
+	var check := Routes.new()
+	check.build(TreeData.capture(self).events, false)
+	return check.error
+
+func _preview_path(segment: Node) -> Dictionary:
+	var tree := TreeData.capture(self)
+	var layout := Routes.new()
+	layout.build(tree.events, false)
+	var index: int = tree.segments.find(segment)
+	if index < 0 or not layout.error.is_empty(): return {"segments": [segment], "reset": false}
+	var where := layout.reveal(index)
+	var result := []
+	for i in range(layout.head(where), where + 1): result.append(tree.segments[layout.prefix[i]])
+	return {"segments": result, "reset": layout.after_join(where)}
+
+func preview_sequence(segment: Node) -> Array:
+	return _preview_path(segment).segments
 
 func _ready() -> void:
 	book_managed = get_parent().has_method("get_current_section")
@@ -46,8 +102,7 @@ func _ready() -> void:
 
 func get_segments() -> Array[Segment]:
 	var result: Array[Segment] = []
-	for child in get_children():
-		if child is Segment: result.append(child)
+	result.assign(TreeData.capture(self).segments)
 	return result
 
 func get_current_segment() -> Segment:
@@ -56,6 +111,7 @@ func get_current_segment() -> Segment:
 	return null
 
 func _queue_sync() -> void:
+	if audio_session != null and audio_session.changing_players: return
 	if not _queued:
 		_queued = true
 		call_deferred("_flush_sync")
@@ -66,16 +122,17 @@ func _flush_sync() -> void:
 func _sync() -> void:
 	_queued = false
 	stop()
-	for segment in _segments:
+	for segment in _authored:
 		if is_instance_valid(segment):
 			if segment.configuration_changed.is_connected(_edited): segment.configuration_changed.disconnect(_edited)
-			segment.section_managed = segment.get_parent() == self
+			segment.section_managed = TreeData.section_of(segment) == self
 			if not segment.section_managed:
 				segment.process_mode = Node.PROCESS_MODE_INHERIT
 				segment.set_process(true)
-	_segments = get_segments()
-	for segment in _segments: segment.name = "_Segment_%d" % segment.get_instance_id()
-	for i in _segments.size(): _segments[i].name = "Segment%d" % (i+1)
+	TreeData.renumber(self)
+	_authored = get_segments()
+	_segments = _authored
+	reset_routes()
 	for segment in _segments:
 		segment.section_managed = true
 		segment.configuration_changed.connect(_edited)
@@ -97,6 +154,7 @@ func claim_segment(segment: Control) -> void:
 	if _driving: return
 	_claim_parent()
 	stop()
+	_segments = _authored
 	_core_playback.select_preview(_segments.find(segment), _segments.size(), false)
 	_sync_playback_state()
 	for child in _segments:
@@ -105,6 +163,8 @@ func claim_segment(segment: Control) -> void:
 	segment.set_process(true)
 
 func validate() -> String:
+	var problem := route_error()
+	if not problem.is_empty(): return problem
 	return CoreModel.validate(CoreData.capture(section_id, auto_advance, get_segments()))
 
 func _sync_playback_state() -> void:
@@ -113,8 +173,35 @@ func _sync_playback_state() -> void:
 	current_index = _core_playback.current_index
 	elapsed = _core_playback.elapsed
 
-func _start_core(index: int, report_errors: bool) -> bool:
-	var success := _core_playback.start(CoreData.capture(section_id, auto_advance, _segments), index)
+func has_audio() -> bool:
+	for segment in get_segments():
+		if not segment.audio_controls.is_empty(): return true
+	return not _entry_audio.is_empty()
+
+func bg_before(segment: Node) -> Texture2D:
+	var path := _preview_path(segment)
+	var segments: Array = path.segments
+	var source := CoreModel.preceding_block(segments.map(func(s): return s.get_blocks().size()), segments.find(segment))
+	if source.segment_index < 0: return null if path.reset else _initial_bg
+	return segments[source.segment_index].get_blocks()[source.block_index].bg_image
+
+func plan_for_segment(segment: Node) -> Dictionary:
+	var path := _preview_path(segment)
+	var segments: Array = path.segments
+	var index := segments.find(segment)
+	if index < 0: return {}
+	if path.reset: return AudioSchedule.section_plans(segments, null, [], {}, 0).back()
+	if not has_audio():
+		return AudioSchedule.capture(segment, bg_before(segment), segment.preceding_entries(), {}, 0)
+	return AudioSchedule.section_plans(segments.slice(0, index + 1), _initial_bg, _entry_poses, _entry_audio, _entry_serial).back()
+
+func _start_core(index: int, report_errors: bool, session: AudioSession = null, follow := true) -> bool:
+	_segments = path_segments()
+	var data := CoreData.capture(section_id, auto_advance, _segments)
+	data.head = routes.head(index)
+	if routes.events.size() > _authored.size(): data.groups = true
+	data.route_error = routes.error
+	var success := _core_playback.start(data, index)
 	last_error = _core_playback.last_error
 	_sync_playback_state()
 	if not success:
@@ -122,36 +209,123 @@ func _start_core(index: int, report_errors: bool) -> bool:
 			playback_failed.emit(last_error)
 			playback_changed.emit()
 		return false
-	for segment in _segments: segment.hide()
-	_drain_core()
-	return true
+	_core_playback.update_path(data.segments, routes.frontier >= 0, routes.gaps)
+	if session != null or has_audio():
+		audio_session = session if session != null else AudioSession.new(self)
+		_owns_audio = session == null
+	_refresh_audio()
+	for segment in _authored: segment.hide()
+	if follow: _drain_core()
+	else: _dispatch()
+	return last_error.is_empty()
+
+func _refresh_audio() -> void:
+	_audio_plans.clear()
+	if audio_session == null: return
+	_audio_plans = AudioSchedule.section_plans(_segments, _initial_bg, _entry_poses, _entry_audio, _entry_serial, routes.resets)
+	for i in _segments.size():
+		_segments[i].initial_audio_state = _audio_plans[i].initial.duplicate(true)
 
 func playback_entries() -> Array:
 	var current := get_current_segment()
 	return current.playback_entries() if current != null else _previous_entries
 
-func play(previous_bg: Texture2D = null, previous_entries: Array = []) -> bool:
+func play(previous_bg: Texture2D = null, previous_entries: Array = [], session: AudioSession = null) -> bool:
 	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return false
 	_claim_parent()
 	_initial_bg = previous_bg
 	_previous_entries = previous_entries
 	if not is_inside_tree(): return false
-	if _queued or _segments != get_segments(): _sync()
+	if _queued or _authored != get_segments(): _sync()
 	stop()
-	return _start_core(0, true)
+	if book_managed and get_parent()._driving:
+		variables = get_parent().variables
+	else:
+		reset_routes()
+		variables = variables.duplicate(true)
+	var problem := validate()
+	if not problem.is_empty():
+		_fail(problem)
+		return false
+	_entry_poses = previous_entries
+	_entry_audio = session.clock.persistent_tracks() if session != null else {}
+	_entry_serial = session.clock.serial if session != null else 0
+	return _start_core(0, true, session)
+
+func clear_entry() -> void:
+	_entry_audio = {}
+	_entry_serial = 0
+	_entry_poses = []
+	_initial_bg = null
+	_previous_entries = []
 
 func _drain_core() -> void:
+	_dispatch()
+	if book_managed and (get_parent().playing or get_parent()._driving): return
+	var visited := {}
+	while not pending_jump.is_empty() and playing:
+		var target: String = pending_jump.id
+		if visited.has(target):
+			_fail("Segment jump cycle without elapsed time.")
+			return
+		visited[target] = true
+		var index := routes.reveal(pending_jump.segment)
+		stop()
+		_previous_entries = _entry_poses
+		if not _start_core(index, true, null, false): return
+
+func _exit_destination(op: Dictionary) -> Dictionary:
+	if op.is_empty(): return {}
+	var priority: bool = op.get("jump_priority", false)
+	for target in [op.segment_id, op.get("fallback", "")]:
+		if target.is_empty(): continue
+		if book_managed and (get_parent().playing or get_parent()._driving):
+			var location: Dictionary = get_parent().resolve_jump(target, priority)
+			if not location.is_empty(): return location
+		else:
+			var index := _authored.map(func(s): return s.segment_id).find(target)
+			if routes.reveal(index, priority, true) >= 0: return {"segment": index, "id": target}
+	return {}
+
+func fading_out() -> bool:
+	return _core_playback.fading_out()
+
+func _dispatch() -> void:
 	var generation := _core_playback.generation
 	while generation == _core_playback.generation:
 		var command := _core_playback.next_command()
 		_sync_playback_state()
 		if command.is_empty(): return
 		match command.kind:
+			"end_segment":
+				var destination := _exit_destination(command.operation)
+				var target: int = destination.get("segment", -1)
+				if not destination.get("same_section", true):
+					target = -1
+				var fades := routes.exit_fades(current_index, not destination.is_empty(), target)
+				var duration := 0.0
+				if audio_session != null and not fades.is_empty():
+					duration = audio_session.begin_exit(fades)
+				_core_playback.begin_exit(duration, destination)
+			"advance_exit":
+				audio_session.advance_to(command.time)
+			"jump":
+				pending_jump = command.destination
+				return
+			"open_group":
+				if not routes.open(variables, command.get("at", -1)):
+					_core_playback.wait_for_route()
+					return
+				_segments = path_segments()
+				_core_playback.update_path(CoreData.capture(section_id, auto_advance, _segments).segments, routes.frontier >= 0, routes.gaps)
+				_refresh_audio()
+				playback_changed.emit()
 			"start_segment", "finished":
 				var previous: Segment = _segments[command.previous_index] if command.previous_index >= 0 else null
 				if command.kind == "start_segment" and not command.inherit_previous:
 					var source: Dictionary = command.background_source
-					_bg = _initial_bg
+					_bg = null if routes.after_join(command.index) else _initial_bg
+					if routes.after_join(command.index): _previous_entries = []
 					if source.segment_index >= 0:
 						var prior = _segments[source.segment_index].get_blocks()[source.block_index]
 						_bg = prior.bg_image
@@ -161,21 +335,32 @@ func _drain_core() -> void:
 					_previous_entries = previous.playback_entries()
 				if previous != null: previous.process_mode = Node.PROCESS_MODE_DISABLED
 				if command.kind == "finished":
+					_end_audio()
 					section_finished.emit(command.section_id)
 					playback_changed.emit()
 					return
+				if routes.resets.has(command.index):
+					_bg = null
+					_previous_entries = []
+					if audio_session != null: audio_session.close()
+					if book_managed: get_parent().get_ui_layer().reset_state()
+					if generation != _core_playback.generation: return
 				var last_block := previous.get_current_block() if previous != null else null
 				var textures: Array = last_block.character_textures() if last_block != null else []
-				if previous != null: previous.hide()
 				var segment := get_current_segment()
 				if segment == null:
 					stop()
 					return
+				if previous != null:
+					if not segment.on_start.is_empty() and not routes.resets.has(command.index):
+						_held = previous
+					else: previous.hide()
 				segment.show()
 				segment.process_mode = Node.PROCESS_MODE_INHERIT
 				segment.set_process(false)
 				_driving = true
-				var success := segment.play(_bg, _previous_entries)
+				var plan: Dictionary = _audio_plans[command.index] if not _audio_plans.is_empty() else {}
+				var success := segment.play(_bg, _previous_entries, audio_session, plan, variables)
 				textures.clear()
 				_driving = false
 				if generation != _core_playback.generation: return
@@ -187,6 +372,7 @@ func _drain_core() -> void:
 					playback_changed.emit()
 					playback_failed.emit(last_error)
 					return
+				if segment.current_index >= 0 or segment.completed: _release_held()
 				_core_playback.acknowledge_start(command.token)
 				segment_started.emit(command.index, command.segment_id)
 				if generation != _core_playback.generation: return
@@ -196,11 +382,16 @@ func _drain_core() -> void:
 				if segment == null:
 					stop()
 					return
-				var before := segment.elapsed
+				var before := segment.total_elapsed
 				segment.advance(command.delta)
 				if generation != _core_playback.generation: return
+				if segment.current_index >= 0 or segment.completed: _release_held()
+				if segment.completed: _core_playback.jump_target = segment.next_segment
+				if not segment.last_error.is_empty():
+					_fail(segment.last_error)
+					return
 				_core_playback.auto_advance = auto_advance
-				_core_playback.acknowledge_advance(command.token, maxf(0.0, segment.elapsed - before), segment.playing, segment.completed)
+				_core_playback.acknowledge_advance(command.token, maxf(0.0, segment.total_elapsed - before), segment.playing, segment.completed)
 				_sync_playback_state()
 			"stopped":
 				_stop_children()
@@ -214,15 +405,33 @@ func next_segment() -> void:
 	var segment := get_current_segment()
 	if _core_playback.request_next(segment != null and segment.completed): _drain_core()
 
+func _fail(reason: String) -> void:
+	stop()
+	last_error = reason
+	playback_failed.emit(last_error)
+	playback_changed.emit()
+
 func stop() -> void:
+	pending_jump = {}
 	_core_playback.stop()
 	_sync_playback_state()
 	_stop_children()
 	playback_changed.emit()
 
+func _end_audio() -> void:
+	if _owns_audio and audio_session != null: audio_session.close()
+	_owns_audio = false
+	audio_session = null
+
+func _release_held() -> void:
+	if is_instance_valid(_held): _held.hide()
+	_held = null
+
 func _stop_children() -> void:
+	_release_held()
+	_end_audio()
 	_driving = true
-	for segment in _segments:
+	for segment in _authored:
 		if is_instance_valid(segment):
 			segment.stop()
 			segment.set_process(false)
@@ -232,6 +441,7 @@ func _stop_children() -> void:
 func preview_segment(index: int) -> void:
 	_claim_parent()
 	stop()
+	_segments = _authored
 	_core_playback.select_preview(index, _segments.size())
 	_sync_playback_state()
 	_driving = true
@@ -245,6 +455,7 @@ func preview_segment(index: int) -> void:
 	playback_changed.emit()
 
 func reset_preview() -> void:
+	if not book_managed or not get_parent()._driving: reset_routes()
 	preview_segment(0)
 
 func _process(delta: float) -> void:
@@ -261,10 +472,11 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 func _exit_tree() -> void:
+	_end_audio()
 	request_ready()
 	_core_playback.stop()
 	_sync_playback_state()
-	for segment in _segments:
+	for segment in _authored:
 		if is_instance_valid(segment) and segment.configuration_changed.is_connected(_edited):
 			segment.configuration_changed.disconnect(_edited)
 
@@ -276,10 +488,12 @@ func get_bg_image() -> Texture2D:
 	var current := get_current_segment()
 	return current.get_bg_image() if current != null else _initial_bg
 
-func seek_segment(index: int) -> bool:
+func seek_segment(index: int, session: AudioSession = null) -> bool:
+	if not book_managed or not get_parent()._driving: index = routes.at_position(index)
+	if not routes.can_seek(index): return false
 	_claim_parent()
-	if _queued or _segments != get_segments(): _sync()
-	if index < 0 or index >= _segments.size(): return false
+	if _queued or _authored != get_segments(): _sync()
+	if not routes.can_seek(index): return false
 	stop()
-	_previous_entries = []
-	return _start_core(index, false)
+	_previous_entries = _entry_poses if session != null or has_audio() else []
+	return _start_core(index, false, session)

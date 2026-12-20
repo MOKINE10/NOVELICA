@@ -42,7 +42,7 @@ F6／F5のビルド前にも同じ確認を行う。Godot標準の実行前自�
 ## 保存一式
 
 ```text
-Book.json                   Book設定、Section名・経路、Section/Segment設定
+Book.json                   Book設定、Section名・経路、Section/Segment設定、音声操作
 <Section名>.txt             Segment、Block、本文、話者、Bg、基本演出
 Direction/Blocks.json        Block詳細、obj詳細、UI Controls、Inspector表示順
 Database/Windows.json       ウィンドウ名別の静的デフォルト
@@ -50,7 +50,7 @@ Database/Characters.json    キャラ名・素材一覧・条件・現行デフ�
 UI.tscn                     GodotのUIツリーを保持するテキストシーン
 ```
 
-本文TXTだけでは全設定を復元できないので、フォルダ一式を管理する。画像・フォント・一般objの表示シーン等の外部アセットはコピーせず、`res://`パスで参照する。同じアセット配置とNOVELICAランタイムを持つプロジェクトで復元する。UIはGodotのノード構成自体がアセットに相当するため、Godotのテキストシーンとして保持する。
+本文TXTだけでは全設定を復元できないので、フォルダ一式を管理する。[音声](Audio.md)・画像・フォント・一般objの表示シーン等の外部アセットはコピーせず、`res://`パスで参照する。同じアセット配置とNOVELICAランタイムを持つプロジェクトで復元する。UIはGodotのノード構成自体がアセットに相当するため、Godotのテキストシーンとして保持する。
 
 更新対象を全て検証・一時ファイルへ書き出してから置き換える。書き込み失敗時は置き換え済みファイルを元へ戻す。改名・削除・旧形式からの移行で不要になった管理対象のTXTは、変更されていないことを確認して保存時に削除する。無関係なファイルは削除・上書きしない。失敗時は削除した旧TXTも復元する。
 
@@ -65,6 +65,33 @@ SectionをGodotで改名すると、次の保存でTXT名とBook.jsonの参照�
 ファイル名に使用できない記号は置換し、末尾のドットや空白を除去する。日本語・内部の空白は保持する。Windowsの予約名には`_`を付ける。変換後の名前が重複する場合（大文字小文字だけの違いも含む）は、保存前にエラーで知らせる。Section名を変更して解消する。
 
 従来の `Scenario/<Section名>.txt` と `Scenario/<Section ID>.txt` は、Book.jsonの参照から読み込める。次の保存でBook直下に移し、移行済みの管理対象TXTだけを旧フォルダから取り除く。移動先に未管理の同名ファイルがある場合は保存を中止する。TXT内のSegment・Block IDは、詳細設定との対応を維持するため引き続き保持する。
+
+## 分岐とFunctionの保存
+
+[インタラクション](Interaction.md)の順序はSectionのTXTに保存します。RouteにはSegmentやさらに内側のGroupを入れられます。Ifは省略すると常に成立します。
+
+`[Group Answer]` の `Answer` はInspectorの **Label** です。表示用の連番は記入しません。読込時にSectionまたはRouteごとにGroupを上から数え、`Group1 Answer` のように表示します。従来の既定名を使った `[Group Group]` はラベル空欄を表します。
+
+```text
+[Group Answer] [Mode]Average [Length]1
+[Route Correct] [If]"score >= 3"
+[Segment]
+[Block]
+正解！
+[Wait]1
+[/Route]
+[Route Retry]
+[Segment]
+[Block]
+もう一回。
+[Wait]1
+[/Route]
+[/Group]
+```
+
+Groupの終了時に音を消す秒数は、たとえば `[Group Answer] [Mode]Average [Length]1 [BGMFadeOut]1.5 [AmbientFadeOut]0` と書きます。各タグを省略すると2秒、0なら即停止です。初期値のタグは保存時に省略します。
+
+FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実行順の配列で保存します。Set Next Segmentの `segment_id` と `fallback` はSegment ID、`jump_priority` は真偽値です。空のリストは省略します。選択済みRoute、仮の乱数、変数、入力待ちの途中状態は作品ファイルに含めません。
 
 ## TXTの記法
 
@@ -85,7 +112,7 @@ SectionをGodotで改名すると、次の保存でTXT名とBook.jsonの参照�
 [Wait]2.0
 ```
 
-- 構造は`Segment`→`Block`。順序はTXTの記述順。名前はSegment1、Block1から振り直す。Section名・経路はBook.jsonで管理する。
+- 基本構造は`Segment`→`Block`。[分岐](Interaction.md)がある場合はGroupとRouteでSegment列を囲む。順序はTXTの記述順。名前はSegment1、Block1から振り直す。Section名・経路はBook.jsonで管理する。
 - Segment設定は所属Section内のSegment IDで照合し、Block詳細はBook全体のBlock IDで照合する。別Sectionへ移動したSegmentには移動先の設定を使い、同じIDのBlockには元の詳細を引き継ぐ。
 - `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。既存IDの重複はエラー。
 - `W`と`O`のラベル、解決後のLayerはBlock内で一意。改名は安定IDで追跡せず、「Block ID＋ラベル」で詳細設定と対応させる。外部でラベルを変えても元のラベルの詳細は引き継がれない。Main Textの新しいラベルはWindows.jsonにも登録する。
@@ -136,7 +163,7 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 | --- | --- |
 | 構造 | `Segment`、`Block` で区切り、`Wait` で末尾の保持秒数を指定 |
 | 本文 | `W` と `/W` で囲む。`Speaker` で個別に話者を指定 |
-| オブジェクト | `O` に名前、`Type` に Ch / Img / Text / General を指定 |
+| オブジェクト | `O` に名前、`Type` に Ch / Img / Video / Text / General を指定 |
 | 配置 | `T` 開始秒、`L` レイヤー、`X`・`Y` 位置、`S` 拡大率、`R` 回転、`FH`・`FV` 反転 |
 | Fade | `FI` 表示または `FO` 非表示の所要秒数、`FT` 補間 |
 | Slide | `SL` 秒数、`ST` 補間、`SX`・`SY` 開始位置、`SS` 開始倍率、`SR` 開始角度 |
@@ -144,10 +171,13 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 | Window Fade | W開始行に `WI` 表示または `WO` 非表示の所要秒数、`WT` 補間 |
 | Character | `CID` キャラクターID、`Base` 立ち絵、`Ex` 表情、`Ac` 追加パーツ |
 | Image・Sub Text | `Img` 画像、`Text` 文字列、`Font` フォント、`FS` サイズ、`FC` 色 |
+| [Video](Block.md#video) | `Video` 動画、`Mute` 動画の消音（省略時はfalse） |
 | General | `Scene` 表示するシーン、`CW`・`CH` 描画範囲の幅と高さ |
 | 背景 | `Bg` 画像、`BM` マスク、`BMC` チャンネル、`BD` 秒数、`BS` 境界のぼかし |
 
 FT／ST／WTは`Linear`、`EaseIn`、`EaseOut`、`EaseInOut`。Boolは`true`／`false`。FCはHTML色または引用したRGBA配列。書き出しでは色精度を保持するためRGBA配列を使用する。
+
+`[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Resources/Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
 
 外部アセットは完全な`res://`パスで書き出す。Bgの短い名前は`Resources/Assets/Bg`、Imgは`Resources/Assets/Image`を基準とし、拡張子を省略した画像名には`.png`を補う。シーン内に埋め込んだ画像Resource等は`@detail`として、JSON側のデータを参照する。
 

@@ -1,6 +1,7 @@
 @tool
 extends HFlowContainer
 
+const Route = preload("res://Runtime/Godot/Book/Route.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const AddNewButton = preload("res://addons/novelica_block/AddNewButton.gd")
@@ -18,8 +19,11 @@ var _pending := {}
 
 func _ready() -> void:
 	var add := AddNewButton.new()
-	add.setup("Add New Segment", _add, not segment.get_parent() is Section or segment == EditorInterface.get_edited_scene_root())
+	add.setup("Add New Segment", _add, not _can_insert())
 	add_child(add)
+	var group := _button("Add Group", _add_group)
+	group.disabled = not _can_insert()
+	group.tooltip_text = "Insert a Group with two Routes immediately after this Segment."
 	_button("Copy", _copy)
 	_paste = _button("Paste", _confirm_paste)
 	_paste.disabled = clipboard.is_empty()
@@ -40,12 +44,21 @@ func _button(caption: String, action: Callable) -> Button:
 	add_child(button)
 	return button
 
-func _add(mode := AddNewButton.Mode.OBJECTS_ONLY) -> void:
+func _can_insert() -> bool:
 	var parent := segment.get_parent()
-	if not parent is Section or segment == EditorInterface.get_edited_scene_root():
-		return
-	var added := Sections.clone_segment(segment, mode)
-	history.create_action("Add New Segment", UndoRedo.MERGE_DISABLE, segment)
+	return (parent is Section or parent is Route) and segment != EditorInterface.get_edited_scene_root()
+
+func _add(mode := AddNewButton.Mode.OBJECTS_ONLY) -> void:
+	if _can_insert():
+		_insert_after(Sections.clone_segment(segment, mode), "Add New Segment")
+
+func _add_group() -> void:
+	if _can_insert():
+		_insert_after(Sections.new_group(), "Add Group")
+
+func _insert_after(added: Node, action: String) -> void:
+	var parent := segment.get_parent()
+	history.create_action(action, UndoRedo.MERGE_DISABLE, segment)
 	history.add_do_method(Sections, "insert", parent, added, segment.get_index() + 1, EditorInterface.get_edited_scene_root())
 	history.add_do_reference(added)
 	history.add_undo_method(Sections, "remove", parent, added)
@@ -55,7 +68,9 @@ func _copy() -> void:
 	var blocks := []
 	for block in segment.get_blocks():
 		blocks.append(Blocks.snapshot(block))
-	clipboard = {"autoplay": segment.autoplay, "clip_contents": segment.clip_contents, "blocks": blocks}
+	clipboard = {"on_start": segment.on_start.duplicate(true), "on_end": segment.on_end.duplicate(true), "audio_controls": segment.audio_controls.duplicate(true),
+		"ids": segment.get_blocks().map(func(block): return block.block_id),
+		"autoplay": segment.autoplay, "clip_contents": segment.clip_contents, "blocks": blocks}
 	_paste.disabled = false
 
 func _confirm_paste() -> void:
@@ -71,17 +86,20 @@ func _paste_confirmed() -> void:
 	_pending = {}
 	var existing := segment.get_blocks()
 	var incoming: Array = data.blocks
+	var ids := {}
 	history.create_action("Paste Segment", UndoRedo.MERGE_DISABLE, segment)
-	for key in ["autoplay", "clip_contents"]:
+	for key in ["autoplay", "clip_contents", "on_start", "on_end"]:
 		history.add_do_property(segment, key, data[key])
 		history.add_undo_property(segment, key, segment.get(key))
 	# Reuse matching Blocks to keep their IDs and previous editor history intact.
 	for i in mini(existing.size(), incoming.size()):
+		ids[data.ids[i]] = existing[i].block_id
 		history.add_do_method(Blocks, "apply_data", existing[i], incoming[i])
 		history.add_undo_method(Blocks, "apply_data", existing[i], Blocks.snapshot(existing[i]))
 	for i in range(existing.size(), incoming.size()):
 		var added := Block.new()
 		Blocks.apply_data(added, incoming[i])
+		ids[data.ids[i]] = added.block_id
 		history.add_do_method(Blocks, "insert_block", segment, added, segment.get_child_count() + i - existing.size(), EditorInterface.get_edited_scene_root())
 		history.add_do_reference(added)
 		history.add_undo_method(Blocks, "remove_block", segment, added)
@@ -90,4 +108,6 @@ func _paste_confirmed() -> void:
 		history.add_do_method(Blocks, "remove_block", segment, removed)
 		history.add_undo_method(Blocks, "insert_block", segment, removed, removed.get_index(), removed.owner)
 		history.add_undo_reference(removed)
+	history.add_do_property(segment, "audio_controls", Sections.AudioPlan.remap(data.audio_controls, ids))
+	history.add_undo_property(segment, "audio_controls", segment.audio_controls)
 	history.commit_action()

@@ -8,8 +8,11 @@ const Timing = preload("res://Core/Block/UiTiming.gd")
 static func capture(book_id: String, first_section_id: String, auto_advance: bool, sections: Array, include_seek := false) -> Dictionary:
 	var result: Array = []
 	for section in sections:
-		var segments: Array = section.get_segments()
+		var segments: Array = section.path_segments() if include_seek else section.get_segments()
 		var data := SectionData.capture(section.section_id, section.auto_advance, segments)
+		if not include_seek:
+			var error: String = section.route_error()
+			if not error.is_empty(): data.route_error = error
 		data.name = str(section.name)
 		data.next_section_id = section.next_section_id
 		if include_seek:

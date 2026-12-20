@@ -12,6 +12,16 @@ static func validate(data: Dictionary) -> String:
 		if not error.is_empty(): return error
 	return validate_routes(data.first_section_id, data.sections, ids)
 
+static func find_segment(data: Dictionary, target: String) -> Dictionary:
+	var location := {}
+	for i in data.sections.size():
+		var segments: Array = data.sections[i].segments
+		for j in segments.size():
+			if segments[j].segment_id != target: continue
+			if not location.is_empty(): return {}
+			location = {"section": i, "segment": j}
+	return location
+
 static func validate_routes(first_section_id: String, sections: Array, ids: Dictionary) -> String:
 	if not sections.is_empty() and not ids.has(first_section_id): return "Select a valid First Section."
 	for section in sections:
@@ -27,7 +37,7 @@ static func preview_index(data: Dictionary) -> int:
 # within each Block. Each item carries the captured command, including its target.
 static func seek_commands(section: Dictionary, index: int) -> Array:
 	var result: Array = []
-	for i in index:
+	for i in range(section.get('head', 0), index):
 		var blocks: Array = section.segments[i].blocks
 		for j in blocks.size():
 			var commands: Array = blocks[j].get("ui_commands", [])

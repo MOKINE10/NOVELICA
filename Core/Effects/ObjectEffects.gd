@@ -22,6 +22,7 @@ static func quake_duration(data: Dictionary) -> float:
 
 static func duration(data: Dictionary) -> float:
 	var result: float = data.fade_duration if data.fade_enabled else 0.0
+	if data.kind == "video": result = maxf(result, data.video_duration)
 	if data.slide_enabled: result = maxf(result, data.slide_duration)
 	if data.quake_enabled: result = maxf(result, quake_duration(data))
 	if data.kind == "main_text" and data.window_fade_enabled:
@@ -39,6 +40,9 @@ static func evaluate(data: Dictionary, time: float, noise_x := 0.0, noise_y := 0
 		"quake_x": 0.0, "quake_y": 0.0,
 		"sliding": false, "quaking": false
 	}
+	if data.kind == "video":
+		state.video_position = clampf(time, 0.0, data.video_duration)
+		state.video_finished = time + 1e-9 >= data.video_duration
 	if data.fade_enabled:
 		state.alpha = alpha(time, data.fade_duration, data.fade_type, data.fade_in)
 	if data.kind == "main_text" and data.window_fade_enabled:

@@ -5,8 +5,8 @@ const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Actions = preload("res://addons/novelica_block/BlockActions.gd")
 const Canvas = preload("res://addons/novelica_block/TimelineCanvas.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
-const KINDS := ["general", "image", "sub_text", "main_text", "character"]
-const LABELS := ["General", "Image", "Sub Text", "Main Text", "Character"]
+const KINDS := ["general", "image", "sub_text", "main_text", "character", "video"]
+const LABELS := ["General", "Image", "Sub Text", "Main Text", "Character", "Video"]
 
 signal inspect_entry(entry: Resource)
 var block: Control

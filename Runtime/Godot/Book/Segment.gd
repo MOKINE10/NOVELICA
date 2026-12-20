@@ -2,12 +2,48 @@
 class_name NovelicaSegment
 extends Control
 
+const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+signal game_message(message: String, payload: Dictionary)
+@export_storage var on_start: Array = []:
+	set(value):
+		on_start = value.duplicate(true)
+		if is_node_ready(): _block_edited()
+@export_storage var on_end: Array = []:
+	set(value):
+		on_end = value.duplicate(true)
+		if is_node_ready(): _block_edited()
+var variables := {}
+var _plan := {}
+var _audio_started := false
+var _button: BaseButton
+var waiting: Dictionary:
+	get: return _core_playback.functions.waiting
+var next_segment: Dictionary:
+	get: return _core_playback.functions.target
+var total_elapsed: float:
+	get: return elapsed + _core_playback.wait_elapsed
+
 const CorePlayback = preload("res://Core/Segment/SegmentPlayback.gd")
 const SectionModel = preload("res://Core/Section/SectionModel.gd")
 const CoreModel = preload("res://Core/Segment/SegmentModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/SegmentCoreData.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
+
+const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
+const AudioSchedule = preload("res://Runtime/Godot/Audio/AudioSchedule.gd")
+var audio_session: AudioSession
+var _owns_audio := false
+var initial_audio_state := {}
+
+@export_storage var audio_controls: Array = []:
+	set(value):
+		audio_controls = value.duplicate(true)
+		# JSON has one number type. Restore integral channels without rounding bad input.
+		for op in audio_controls:
+			if op is Dictionary and op.get("channel") is float and is_finite(op.channel) and op.channel == floor(op.channel):
+				op.channel = int(op.channel)
+		if is_node_ready(): _block_edited()
 
 signal configuration_changed
 signal playback_changed
@@ -36,7 +72,7 @@ var _names_queued := false
 var _core_playback := CorePlayback.new()
 
 func _ready() -> void:
-	section_managed = get_parent().has_method("get_current_segment")
+	section_managed = TreeData.section_of(self) != null
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not child_order_changed.is_connected(_queue_sync):
 		child_order_changed.connect(_queue_sync)
@@ -57,6 +93,7 @@ func get_current_block() -> Block:
 	return null
 
 func _queue_sync() -> void:
+	if audio_session != null and audio_session.changing_players: return
 	if not _sync_queued:
 		_sync_queued = true
 		call_deferred("_flush_sync")
@@ -113,7 +150,7 @@ func _sync_blocks() -> void:
 		block.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Parent selection runs after child _ready(). Never preview the first
 	# Block of every Segment on load, or steal focus on a hidden edit.
-	if not section_managed or (get_parent().is_node_ready() and get_parent().get_current_segment() == self):
+	if not section_managed or (TreeData.section_of(self).is_node_ready() and TreeData.section_of(self).get_current_segment() == self):
 		preview_block(0)
 	else:
 		_core_playback.preview(-1, _blocks.size())
@@ -128,7 +165,7 @@ func _block_edited() -> void:
 	configuration_changed.emit()
 
 func validate() -> String:
-	return CoreModel.validate(CoreData.capture(segment_id, get_blocks()))
+	return CoreModel.validate(CoreData.for_segment(self))
 
 func _sync_playback_state() -> void:
 	playing = _core_playback.playing
@@ -141,9 +178,9 @@ func preceding_entries(block: Block = null) -> Array:
 	var blocks := get_blocks()
 	var index := blocks.find(block) if block != null else 0
 	if index > 0: return blocks[index - 1].objects
-	var section := get_parent()
+	var section := TreeData.section_of(self)
 	if section == null or not section.has_method("get_segments"): return []
-	var segments: Array = section.get_segments()
+	var segments: Array = section.preview_sequence(self)
 	var counts := segments.map(func(segment): return segment.get_blocks().size())
 	var source := SectionModel.preceding_block(counts, segments.find(self))
 	if source.segment_index < 0: return []
@@ -153,7 +190,14 @@ func playback_entries() -> Array:
 	var current := get_current_block()
 	return current.playback_entries() if current != null else _initial_entries
 
-func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> bool:
+func audio_timeline() -> Dictionary:
+	var section := TreeData.section_of(self)
+	if section != null and section.has_method("plan_for_segment"):
+		return section.plan_for_segment(self)
+	return AudioSchedule.capture(self, null, [], {}, 0)
+
+func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
+		session: AudioSession = null, plan: Dictionary = {}, state: Variant = null) -> bool:
 	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return false
 	_claim_parent()
 	_initial_bg = previous_bg
@@ -163,36 +207,76 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> bo
 	if _sync_queued or _blocks != get_blocks():
 		_sync_blocks()
 	stop()
-	var success := _core_playback.start(CoreData.capture(segment_id, _blocks))
+	if state != null: variables = state
+	else: variables = variables.duplicate(true)
+	_core_playback.variables = variables
+	var data := CoreData.for_segment(self)
+	if session != null:
+		audio_session = session
+	elif not audio_controls.is_empty() or (section_managed and TreeData.section_of(self).has_audio()):
+		plan = audio_timeline()
+		audio_session = AudioSession.new(self)
+		_owns_audio = true
+		if section_managed and previous_entries == null:
+			_initial_bg = TreeData.section_of(self).bg_before(self)
+	if audio_session != null:
+		if plan.is_empty(): plan = AudioSchedule.capture(self, _initial_bg, _initial_entries, {}, 0)
+		data.audio_plan = plan
+	var success := _core_playback.start(data)
 	last_error = _core_playback.last_error
 	_sync_playback_state()
 	if not success:
+		_end_audio()
 		playback_failed.emit(last_error)
 		playback_changed.emit()
 		return false
+	initial_audio_state = plan.get("initial", {}).duplicate(true)
+	_plan = plan
+	_audio_started = false
 	for block in _blocks:
 		block.hide()
 		block.set_process(false)
 		block.process_mode = Node.PROCESS_MODE_DISABLED
 	_drain_core()
 	playback_changed.emit()
-	return true
+	return last_error.is_empty()
 
 func _drain_core() -> void:
 	var generation := _core_playback.generation
 	while generation == _core_playback.generation:
 		var command := _core_playback.next_command()
 		_sync_playback_state()
-		if command.is_empty(): return
+		if command.is_empty():
+			_bind_button()
+			return
 		match command.kind:
+			"message":
+				game_message.emit(command.message, command.payload)
+				if generation != _core_playback.generation: return
+				var section := TreeData.section_of(self)
+				if section != null: section.send_message(command.message, command.payload)
+				if generation != _core_playback.generation: return
+				_core_playback.acknowledge(command.token)
+			"failed":
+				last_error = command.message
+				_bind_button()
+				_end_audio()
+				playback_failed.emit(last_error)
+				playback_changed.emit()
+				return
 			"start_block", "finished":
+				if not _audio_started and audio_session != null:
+					audio_session.start(_plan)
+					_audio_started = true
 				var previous: Block = _blocks[command.previous_index] if command.previous_index >= 0 else null
 				var previous_bg: Texture2D = previous.get_bg_image() if previous != null else _initial_bg
 				if previous != null:
 					previous.playing = false
 					previous.process_mode = Node.PROCESS_MODE_DISABLED
 				if command.kind == "finished":
+					_bind_button()
 					# Keep the last display visible, including zero-duration Blocks.
+					_end_audio()
 					segment_finished.emit(command.segment_id)
 					playback_changed.emit()
 					return
@@ -226,13 +310,52 @@ func _drain_core() -> void:
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
 				_sync_playback_state()
+				if audio_session != null and _audio_started: audio_session.advance_to(elapsed)
+
+func accept_input(button := "") -> bool:
+	return playing and _core_playback.functions.accept(button)
+
+func _input(event: InputEvent) -> void:
+	if not playing or waiting.is_empty() or Engine.is_editor_hint(): return
+	if waiting.action == "Wait Button" and InputMap.has_action(waiting.button) and event.is_action_pressed(waiting.button):
+		accept_input(waiting.button)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not playing or waiting.get("action") != "Wait Click" or Engine.is_editor_hint(): return
+	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
+		accept_input()
+
+func _pressed() -> void:
+	if is_instance_valid(_button): accept_input(waiting.get("button", ""))
+
+func _bind_button() -> void:
+	var next: BaseButton
+	if waiting.get("action") == "Wait Button":
+		var parent := get_parent()
+		while parent != null and not parent.has_method("get_ui_layer"): parent = parent.get_parent()
+		if parent != null and parent.get_ui_layer() != null:
+			var root: Control = parent.get_ui_layer().ui_root
+			var path: String = waiting.button
+			if not path.begins_with("/") and not ".." in path.split("/"):
+				next = root.get_node_or_null(NodePath(path)) as BaseButton
+	if next == _button: return
+	if is_instance_valid(_button) and _button.pressed.is_connected(_pressed): _button.pressed.disconnect(_pressed)
+	_button = next
+	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
 	if _core_playback.begin_frame(delta):
 		_drain_core()
 
+func _end_audio() -> void:
+	if _owns_audio and audio_session != null: audio_session.close()
+	_owns_audio = false
+	audio_session = null
+
 func stop() -> void:
+	_end_audio()
 	_core_playback.stop()
+	_bind_button()
 	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block):
@@ -284,8 +407,10 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 func _exit_tree() -> void:
+	_end_audio()
 	request_ready()
 	_core_playback.stop()
+	_bind_button()
 	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block) and block.renamed.is_connected(_queue_names):
@@ -294,8 +419,8 @@ func _exit_tree() -> void:
 			block.configuration_changed.disconnect(_block_edited)
 
 func _claim_parent() -> void:
-	if section_managed and get_parent() != null and get_parent().has_method("claim_segment"):
-		get_parent().claim_segment(self)
+	var section := TreeData.section_of(self)
+	if section_managed and section != null: section.claim_segment(self)
 
 func get_bg_image() -> Texture2D:
 	var current := get_current_block()

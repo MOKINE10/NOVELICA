@@ -7,6 +7,7 @@ static var bypass := false
 static func allow(scope: Node, resume: Callable) -> bool:
 	if not Engine.is_editor_hint() or bypass or not handler.is_valid(): return true
 	var parent := scope.get_parent()
+	while parent != null and parent.has_method("branch_kind"): parent = parent.get_parent()
 	if parent != null:
 		if "_driving" in parent and parent._driving: return true
 		if "_updating" in parent and parent._updating: return true

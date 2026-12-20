@@ -33,6 +33,12 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 
 開始直後にも時間0の更新を行う。0秒 Block は有限回の処理で通過し、最後の Block の画像は Adapter が残す。空 Segment は Block を生成せず完了する。大きな delta のうち全 Block の終了後に余った時間は Segment の経過時間へ加算しない。
 
+## 音声を使う場合
+
+`audio_controls` と `audio_lengths` があれば操作と素材長を検証する。Godot側の `AudioSchedule` が、継承した背景、キャラクターの状態、UIの有無を反映したBlockの演出時間とWaitを取得する。`Core/Audio/AudioPlan.gd` はこれを使い、同期先、開始時刻、完了待ちを解決する。`audio_plan` があるときは `acknowledge` がこの計算済みのBlock尺を採用する。
+
+`AudioState` がSegmentの経過時間に沿って各トラックの状態を更新する。先行Segmentの終了時のBGMとAmbientを次の初期値とし、同じ再生を識別する番号も渡す。`AudioSession` は番号が変わったトラックだけを作り直す。シークはセッションを作り直して曲中位置から開始する。[音声操作の仕様](../Audio.md)を参照。
+
 ## Block 開始時に継続時間を確定する理由
 
 同じ背景画像なら Bg の待ち時間は0になる。また UI が存在しない場合、UI 命令は再生時間に加わらない。前の Block の背景を引き継いで、Block Core を開始してから、その実効時間を Segment Core に渡すことで、実際の待ち時間が進行に反映される。
