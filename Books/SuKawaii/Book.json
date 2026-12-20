@@ -382,6 +382,72 @@
 					"anchor_right": 1.0,
 					"anchor_top": 0.0,
 					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"res://Resources/Assets/Audio/Chime.wav"
+								],
+								[
+									"block_id",
+									"8510acd5e76024fa"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"SE"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
 					"autoplay": false,
 					"clip_contents": false,
 					"grow_horizontal": 1,
@@ -679,6 +745,72 @@
 					"anchor_right": 1.0,
 					"anchor_top": 0.0,
 					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"res://Resources/Assets/Audio/Chime.wav"
+								],
+								[
+									"block_id",
+									""
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"SE"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
 					"autoplay": false,
 					"clip_contents": false,
 					"grow_horizontal": 1,
@@ -778,6 +910,58 @@
 					"anchor_right": 1.0,
 					"anchor_top": 0.0,
 					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"res://Resources/Assets/Audio/BGM1.ogg"
+								],
+								[
+									"block_id",
+									""
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop"
+									},
+									true
+								],
+								[
+									"offset",
+									1.0
+								],
+								[
+									"track",
+									"BGM"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									0.2
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
 					"autoplay": false,
 					"clip_contents": false,
 					"grow_horizontal": 1,
