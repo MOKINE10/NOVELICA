@@ -5,7 +5,17 @@ extends EditorPlugin
 var failures := 0
 
 func _enter_tree() -> void:
-	call_deferred("_run")
+	call_deferred("_start")
+
+# The editor opens the main scene or the previous tabs on its own after startup.
+# Wait for that first, or it can replace the scene under test and be saved instead.
+func _start() -> void:
+	var deadline := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < deadline:
+		if not EditorInterface.get_resource_filesystem().is_scanning() and EditorInterface.get_edited_scene_root() != null:
+			break
+		await get_tree().process_frame
+	await _run()
 
 func check(condition: bool, message: String) -> void:
 	if not condition:

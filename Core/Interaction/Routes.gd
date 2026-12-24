@@ -125,6 +125,14 @@ func open(variables: Dictionary, at := -1) -> bool:
 			return true
 	return false
 
+# A changed answer reopens only the Groups after that Segment.
+func forget_after(segment: int) -> void:
+	var at: int = _segment_events.get(segment, events.size())
+	for record in [choices, skipped]:
+		for group in record.keys():
+			if group > at: record.erase(group)
+	_project()
+
 # One exit per boundary, including a Group at the very end of a Section.
 # At a shared boundary the innermost Group finishes the playing tracks.
 func exit_fades(index: int, jumping := false, destination := -1) -> Dictionary:

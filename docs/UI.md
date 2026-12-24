@@ -20,6 +20,34 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - UILayerの`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
 - 高さは`Seek Bar Height`で変更できる。
 
+## 入力部品（UIキット）
+
+`UILayer/Root` 以下に置きます。使い方と変数に入る値は[インタラクション](Interaction.md#選択肢で入力を受け取る)を参照してください。
+
+| ノード | 役割 |
+| --- | --- |
+| `NovelicaChoice` | 選択肢 |
+| `NovelicaPressButton` | 押す、長押し、連打 |
+| `NovelicaSlider` | 数値を選ぶ |
+| `NovelicaToggle` | 一つまたは複数のオン／オフ |
+| `NovelicaTextInput` | 文字や数値の入力 |
+| `NovelicaGauge` | 変数をバーや値で表示する。入力は受け取らない |
+
+Gauge以外は、Wait Inputで待つ間だけ表示します。編集中は配置を確認できるよう常に表示し、プレビューの再生中はゲームと同じ条件で隠します。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
+
+UI Controlsで親や部品を非表示にすると、答えられないまま待ち続けます。Wait Inputの前にShowかFade Inで戻すか、Time Limitを設定してください。シーンツリーの目のアイコンで隠した部品は、待つ間だけ自動で表示します。Gaugeの表示はUI Controlsで切り替えます。
+
+キーボードでは、矢印キーで最初の項目に移動し、決定キーで答えます。押しっぱなしの決定キーで誤って答えないよう、最初はどの項目も選びません。Textは開いた時点で入力できます。
+
+見た目は [InputTheme.tres](../Runtime/Godot/UI/Kit/InputTheme.tres) が初期値です。変えるには、複製したThemeを編集して `Root` か部品の **Theme** に設定します。設定したThemeにない型は初期値で表示します。
+
+| Themeの型 | 対象 |
+| --- | --- |
+| `InputButton`・`InputToggle` | ボタンと決定・トグル |
+| `InputSlider`・`InputField` | スライダー・入力欄 |
+| `InputBar`・`InputTimer` | ゲージと進み具合・残り時間 |
+| `InputLabel`・`InputList` | 文字・部品の間隔 |
+
 ## BlockのUI Controls
 
 BlockのInspectorの`UI Controls`配列へ`NovelicaUiControl`を追加する。各要素は独立した命令で、複数登録できる。Blockのコピー・ペースト・複製でも保持する。

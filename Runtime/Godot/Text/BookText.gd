@@ -41,7 +41,25 @@ func capture_ui(book: Node) -> String:
 	if status!=OK: fail("Cannot serialize UI layer: " + error_string(status)); return ""
 	var text := FileAccess.get_file_as_string(path)
 	DirAccess.remove_absolute(path)
-	return text
+	return stable_ids(text)
+
+# ResourceSaver creates new local IDs on every pack; these are not content edits.
+static func stable_ids(text: String) -> String:
+	var header := RegEx.create_from_string('(?m)^\\[(ext|sub)_resource[^\\n]*\\bid="([^"]+)"\\]')
+	var names := {}
+	for found in header.search_all(text):
+		names[found.get_string(1)+":"+found.get_string(2)]="%s_%d"%[found.get_string(1),names.size()+1]
+	# One pass, so a new ID can never be taken for an old one.
+	var uses := RegEx.create_from_string('(?m)^\\[(ext|sub)_resource[^\\n]*\\bid="([^"]+)"\\]|\\b(Ext|Sub)Resource\\("([^"]+)"\\)')
+	var result := ""
+	var last := 0
+	for found in uses.search_all(text):
+		var group := 2 if not found.get_string(2).is_empty() else 4
+		var key := found.get_string(group-1).to_lower()+":"+found.get_string(group)
+		if not names.has(key): continue
+		result+=text.substr(last,found.get_start(group)-last)+names[key]
+		last=found.get_end(group)
+	return result+text.substr(last)
 
 func _owners(node: Node, root: Node, owners: Dictionary) -> void:
 	for child in node.get_children():

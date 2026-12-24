@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
+[ext_resource type="Script" uid="uid://cm1e5l54876o8" path="res://Runtime/Godot/UI/Kit/TextInput.gd" id="ext_2"]
+[ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="ext_3"]
+[ext_resource type="Script" uid="uid://b3ngdk6yoe8lp" path="res://Runtime/Godot/UI/Kit/SliderInput.gd" id="ext_4"]
+[ext_resource type="Script" uid="uid://b3x8twgxk4q7n" path="res://Runtime/Godot/UI/Kit/ToggleInput.gd" id="ext_5"]
+[ext_resource type="Script" uid="uid://dloe8bv8ccj0i" path="res://Runtime/Godot/UI/Kit/PressButton.gd" id="ext_6"]
+[ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_7"]
+
+[sub_resource type="StyleBoxFlat" id="sub_8"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.19607843, 0.25882354, 0.3529412, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sub_9"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sub_10"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="UILayer" type="CanvasLayer" unique_id=543807165]
+layer = 128
+script = ExtResource("ext_1")
+
+[node name="Root" type="Control" parent="." unique_id=2144571222]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="Root" unique_id=799379265]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+theme_override_styles/slider = SubResource("sub_8")
+theme_override_styles/grabber_area = SubResource("sub_9")
+theme_override_styles/grabber_area_highlight = SubResource("sub_10")
+max_value = 1.0
+
+[node name="Name" type="Control" parent="Root" unique_id=620555274]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 612.0
+offset_right = 1460.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_2")
+placeholder = "名前"
+max_length = 12
+
+[node name="Season" type="Control" parent="Root" unique_id=2102529584]
+anchors_preset = 0
+offset_left = 360.0
+offset_top = 602.0
+offset_right = 1560.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_3")
+options = "春
+夏
+秋
+冬"
+
+[node name="Energy" type="Control" parent="Root" unique_id=2016929608]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 596.0
+offset_right = 1460.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_4")
+format = "元気 {value}%"
+
+[node name="Items" type="Control" parent="Root" unique_id=240072808]
+anchors_preset = 0
+offset_left = 360.0
+offset_top = 612.0
+offset_right = 1560.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_5")
+toggles = "[x] かさ | umbrella
+本 | book
+おやつ | snack"
+
+[node name="Charge" type="Control" parent="Root" unique_id=1136355983]
+anchors_preset = 0
+offset_left = 720.0
+offset_top = 584.0
+offset_right = 1200.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_6")
+text = "長押し"
+mode = 1
+hold_duration = 1.5
+
+[node name="Taps" type="Control" parent="Root" unique_id=1124085802]
+anchors_preset = 0
+offset_left = 720.0
+offset_top = 584.0
+offset_right = 1200.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_6")
+text = "連打！"
+mode = 2
+press_count = 0
+
+[node name="Finish" type="Control" parent="Root" unique_id=1654408431]
+anchors_preset = 0
+offset_left = 720.0
+offset_top = 612.0
+offset_right = 1200.0
+offset_bottom = 724.0
+mouse_filter = 2
+script = ExtResource("ext_6")
+text = "おしまい"
+
+[node name="NameTag" type="Control" parent="Root" unique_id=663861043]
+anchors_preset = 0
+offset_left = 66.0
+offset_top = 36.0
+offset_right = 426.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("ext_7")
+variable = "name"
+label = "名前"
+display = 2
+
+[node name="EnergyGauge" type="Control" parent="Root" unique_id=219278332]
+anchors_preset = 0
+offset_left = 1254.0
+offset_top = 36.0
+offset_right = 1854.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("ext_7")
+variable = "energy"
+label = "元気"
+format = "{value}%"

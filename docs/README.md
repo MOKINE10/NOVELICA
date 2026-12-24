@@ -80,3 +80,4 @@ GodotのInspectorで演出を設定し、**Block Timeline** でバーを左右�
 | 台本を書き、Godotと同期する | [TXTの記法と保存](BookTextSync.md) |
 | 実装を理解する | [アーキテクチャ](ARCHITECTURE.md) · [ディレクトリ構成](ProjectLayout.md) · [Coreの仕様](core/README.md) · [NodeObj](NodeObj.md) |
 | 開発方針を確認する | [ロードマップ](ROADMAP.md) · [コントリビューションの受付方針](../CONTRIBUTING.md) |
+| 過去の作業の経緯を確認する | [作業記録](worklog/README.md) |

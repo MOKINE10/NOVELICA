@@ -142,6 +142,11 @@ func _set(property: StringName, value: Variant) -> bool:
 		return true
 	return false
 
+# The parent chooses what is shown on load. Saving that selection only adds noise.
+func _validate_property(property: Dictionary) -> void:
+	if property.name in ["visible", "process_mode"] and get_parent() != null and get_parent().has_method("get_current_block"):
+		property.usage &= ~PROPERTY_USAGE_STORAGE
+
 func _ready() -> void:
 	# Also covers a Block inserted into a Segment that's already in the tree.
 	segment_managed = get_parent().has_method("get_current_block")

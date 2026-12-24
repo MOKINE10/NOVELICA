@@ -2,6 +2,14 @@
 extends VBoxContainer
 
 const Steps = preload("res://Core/Interaction/Functions.gd")
+# Kind, script and size of the inputs offered by "New".
+const KINDS := {
+	"Choice": [preload("res://Runtime/Godot/UI/Kit/Choice.gd"), Vector2(1000, 112)],
+	"Button": [preload("res://Runtime/Godot/UI/Kit/PressButton.gd"), Vector2(480, 128)],
+	"Slider": [preload("res://Runtime/Godot/UI/Kit/SliderInput.gd"), Vector2(1000, 128)],
+	"Toggle": [preload("res://Runtime/Godot/UI/Kit/ToggleInput.gd"), Vector2(1000, 112)],
+	"Text": [preload("res://Runtime/Godot/UI/Kit/TextInput.gd"), Vector2(1000, 112)],
+}
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 var segment: Control
 var history: EditorUndoRedoManager
@@ -51,7 +59,11 @@ func _commit(key: String, steps: Array) -> void:
 
 func _add(id: int, key: String) -> void:
 	var steps: Array = segment.get(key).duplicate(true)
-	steps.append(Steps.create(Steps.DEFAULTS.keys()[id]))
+	var step := Steps.create(Steps.DEFAULTS.keys()[id])
+	if step.action == "Wait Input":
+		var found := _inputs(_ui_root())
+		if found.size() == 1: step.input = str(_ui_root().get_path_to(found[0]))
+	steps.append(step)
 	_commit(key, steps)
 
 func _move(key: String, i: int, direction: int) -> void:
@@ -62,11 +74,12 @@ func _move(key: String, i: int, direction: int) -> void:
 
 func _edit(value: Variant, key: String, i: int, field: String) -> void:
 	var steps: Array = segment.get(key).duplicate(true)
-	if i >= steps.size() or not steps[i].has(field): return
+	if i >= steps.size() or not Steps.DEFAULTS[steps[i].action].has(field): return
 	steps[i][field] = value
 	_commit(key, steps)
 
 func _card(op: Dictionary, key: String, i: int) -> void:
+	op = Steps.create(op.action).merged(op, true)
 	var panel := PanelContainer.new()
 	add_child(panel)
 	var card := VBoxContainer.new()
@@ -93,14 +106,18 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		var input: Control
 		if field in ["segment_id", "fallback"]:
 			input = _targets(op.get(field, ""), changed, field == "fallback")
-		elif field == "jump_priority":
+		elif field == "input":
+			input = _input_picker(op[field], changed, key, i)
+		elif field in ["jump_priority", "ask_again"]:
 			var check := CheckBox.new()
 			check.button_pressed = op.get(field, false)
-			check.tooltip_text = "Switch an already opened Group to the target Route."
+			check.tooltip_text = {"jump_priority": "Switch an already opened Group to the target Route.",
+				"ask_again": "Ask every time this Segment is played, also after rewinding. Off reuses the previous answer."}[field]
 			check.toggled.connect(changed)
 			input = check
-		elif field == "seconds":
+		elif field in ["seconds", "time_limit"]:
 			var spin := SpinBox.new()
+			if field == "time_limit": spin.tooltip_text = "Seconds to answer. 0 waits without a limit."
 			spin.max_value = 10
 			spin.allow_greater = true
 			spin.step = 0.1
@@ -110,13 +127,84 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		else:
 			var line := LineEdit.new()
 			line.text = op[field]
-			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready"}.get(field, "")
+			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions"}.get(field, "")
 			line.text_submitted.connect(func(_value): line.release_focus())
 			line.focus_exited.connect(func():
 				if line.is_inside_tree() and line.text != op[field]: changed.call(line.text))
 			input = line
 		input.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(input)
+
+func _ui_root() -> Control:
+	var book := TreeData.section_of(segment).get_parent() if TreeData.section_of(segment) != null else null
+	if book == null or not book.has_method("get_ui_layer") or book.get_ui_layer() == null: return null
+	return book.get_ui_layer().ui_root
+
+func _inputs(node: Node) -> Array:
+	if node == null: return []
+	var result := [node] if node.has_signal("submitted") else []
+	for child in node.get_children(): result.append_array(_inputs(child))
+	return result
+
+func _input_picker(path: String, changed: Callable, key: String, i: int) -> Control:
+	var row := HBoxContainer.new()
+	var options := OptionButton.new()
+	options.fit_to_longest_item = false
+	options.size_flags_horizontal = SIZE_EXPAND_FILL
+	options.add_item("Select Input")
+	options.set_item_disabled(0, true)
+	options.set_item_metadata(0, "")
+	var root := _ui_root()
+	for node in _inputs(root):
+		var value := str(root.get_path_to(node))
+		options.add_item(value)
+		options.set_item_metadata(options.item_count - 1, value)
+		if value == path: options.select(options.item_count - 1)
+	if not path.is_empty() and options.selected <= 0:
+		options.add_item("Missing · " + path)
+		options.select(options.item_count - 1)
+		options.set_item_disabled(options.item_count - 1, true)
+	options.item_selected.connect(func(index): changed.call(options.get_item_metadata(index)))
+	row.add_child(options)
+	var create := MenuButton.new()
+	create.text = "New"
+	create.flat = false
+	create.tooltip_text = "Add an input under UILayer/Root and use it here."
+	create.disabled = root == null or root.owner == null
+	for kind in KINDS: create.get_popup().add_item(kind)
+	create.get_popup().index_pressed.connect(func(index): _new_input(KINDS.keys()[index], key, i))
+	row.add_child(create)
+	var edit := Button.new()
+	edit.text = "Edit"
+	edit.tooltip_text = "Edit the options and layout of this input."
+	edit.disabled = root == null or path.is_empty() or root.get_node_or_null(NodePath(path)) == null
+	edit.pressed.connect(func(): EditorInterface.edit_node(root.get_node(NodePath(path))))
+	row.add_child(edit)
+	return row
+
+func _new_input(kind: String, key: String, i: int) -> void:
+	var root := _ui_root()
+	var steps: Array = segment.get(key).duplicate(true)
+	if root == null or root.owner == null or i >= steps.size() or steps[i].action != "Wait Input": return
+	var control: Control = KINDS[kind][0].new()
+	var title := kind
+	var number := 1
+	while root.has_node(NodePath(title)):
+		number += 1
+		title = "%s%d" % [kind, number]
+	control.name = title
+	# Centered on a 1920 px wide screen, just above the default text window.
+	control.size = KINDS[kind][1]
+	control.position = Vector2(960 - control.size.x / 2, 724 - control.size.y)
+	steps[i].input = title
+	history.create_action("New " + kind, UndoRedo.MERGE_DISABLE, segment)
+	history.add_do_method(root, "add_child", control)
+	history.add_do_property(control, "owner", root.owner)
+	history.add_do_reference(control)
+	history.add_do_property(segment, key, steps)
+	history.add_undo_property(segment, key, segment.get(key))
+	history.add_undo_method(root, "remove_child", control)
+	history.commit_action()
 
 func _targets(id: String, changed: Callable, optional: bool) -> OptionButton:
 	var options := OptionButton.new()

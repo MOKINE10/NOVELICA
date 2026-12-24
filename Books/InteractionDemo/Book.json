@@ -13,7 +13,7 @@
 		"grow_horizontal": 2,
 		"grow_vertical": 2,
 		"layout_mode": 3,
-		"memo": "Codex作。F6で起動し、クリックで進んで選択。巻き戻しても選択は維持。別ルートは右上の「最初から」。Book Playbackでは分岐待ちでVariablesに {\"decided\":true,\"skip\":true} または {\"decided\":true,\"skip\":false} を適用。",
+		"memo": "Codex作。F6で起動し、クリックで進んで選択。シークバーで戻ると選び直せる（Wait Input の Ask Again）。Book Playbackでは分岐待ちで Answer から選ぶ。",
 		"mouse_filter": 2,
 		"offset_bottom": 0.0,
 		"offset_left": 0.0,
@@ -135,8 +135,12 @@
 							"payload": "{\"id\":\"bell\"}"
 						},
 						{
-							"action": "Wait Until",
-							"expression": "decided"
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Choice",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "skip"
 						}
 					],
 					"pivot_offset": {

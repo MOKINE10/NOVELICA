@@ -146,9 +146,12 @@ func _notification(what: int) -> void:
 		if _save_depth > 1: return
 		_sync_controls()
 		_apply_state(_state.authored())
+		_save_bar()
 	elif what == NOTIFICATION_EDITOR_POST_SAVE and _save_depth > 0:
 		_save_depth -= 1
-		if _save_depth == 0: _apply_state(_state.capture())
+		if _save_depth == 0:
+			_apply_state(_state.capture())
+			_process(0.0)
 
 func _sync_bar() -> void:
 	if not is_instance_valid(book): return
@@ -172,10 +175,13 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(book): return
 	_sync_bar()
 	var section = book.get_current_section()
-	if not follow_text_window or section == null: return
+	if section == null: return
 	var segment = section.get_current_segment()
 	var block = segment.get_current_block() if segment != null else null
-	if block == null: return
+	if block != null: _follow(block)
+
+func _follow(block: Control) -> bool:
+	if not follow_text_window: return false
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text": continue
 		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
@@ -183,4 +189,19 @@ func _process(_delta: float) -> void:
 		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
 		seek_bar.position = LayoutData.vector(bounds.position)
 		seek_bar.size = LayoutData.vector(bounds.size)
-		break
+		return true
+	return false
+
+# Everything here follows playback, so save the same values for any selection.
+func _save_bar() -> void:
+	seek_bar.set_block_signals(true)
+	seek_bar.max_value = 1.0
+	seek_bar.set_block_signals(false)
+	seek_bar.set_value_no_signal(0.0)
+	seek_bar.editable = true
+	seek_bar.tooltip_text = ""
+	if not is_instance_valid(book): return
+	for section in book.get_sections():
+		for segment in section.get_segments():
+			for block in segment.get_blocks():
+				if _follow(block): return

@@ -1,0 +1,459 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"auto_advance": true,
+		"autoplay": true,
+		"book_id": "58f6afae0ce74c49",
+		"clip_contents": true,
+		"first_section_id": "f58404ce8d6239da",
+		"grow_horizontal": 2,
+		"grow_vertical": 2,
+		"layout_mode": 3,
+		"memo": "Claude Code作。F6で起動。Wait Inputで使う入力部品を順に試せる。シークバーで戻ると答え直せる。",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "入力部品のサンプル"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "入力部品",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "f58404ce8d6239da",
+				"title": "入力部品"
+			},
+			"scenario": "入力部品.txt",
+			"segments": {
+				"1a584f60a742e0e9": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Taps",
+							"time_limit": 5.0,
+							"timeout_value": "",
+							"variable": "taps"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "1a584f60a742e0e9"
+				},
+				"1fed0e6d2ad4c3fb": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Name",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "name"
+						}
+					],
+					"on_start": [
+						{
+							"action": "Set Variable",
+							"expression": "\"？？？\"",
+							"variable": "name"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "1fed0e6d2ad4c3fb"
+				},
+				"58f86ed9f4fc5591": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": false,
+							"input": "Finish",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "finished"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "58f86ed9f4fc5591"
+				},
+				"637195cf632531e5": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Energy",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "energy"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "637195cf632531e5"
+				},
+				"92b6dfd764c13c8a": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "92b6dfd764c13c8a"
+				},
+				"d148589c0e104e45": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Items",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "item"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "d148589c0e104e45"
+				},
+				"d9f79444e5e2d90b": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Charge",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "charge"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "d9f79444e5e2d90b"
+				},
+				"e3c813a6005fb9dd": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "e3c813a6005fb9dd"
+				},
+				"ff3aeadbdaba834e": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Season",
+							"time_limit": 5.0,
+							"timeout_value": "なし",
+							"variable": "season"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "ff3aeadbdaba834e"
+				}
+			}
+		}
+	]
+}

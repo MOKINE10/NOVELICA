@@ -53,24 +53,14 @@ func _version(root: Node) -> int:
 	return undo.get_version() if undo!=null else 0
 
 func _ui_normalized(text: String) -> String:
-	# ResourceSaver creates new local IDs on every pack; these are not content edits.
-	var resource_ids:=RegEx.new()
-	resource_ids.compile('\\[(ext_resource|sub_resource)[^\\n]*\\bid="([^"]+)"\\]')
-	var index:=0
-	for match_result in resource_ids.search_all(text):
-		var old: String=match_result.get_string(2)
-		var canonical: String="resource_%d"%index
-		text=text.replace('id="'+old+'"','id="'+canonical+'"')
-		text=text.replace('ExtResource("'+old+'")','ExtResource("'+canonical+'")')
-		text=text.replace('SubResource("'+old+'")','SubResource("'+canonical+'")')
-		index+=1
+	text=Text.stable_ids(text)
 	var lines:=PackedStringArray()
 	var seek := false
 	for line in text.split("\n"):
 		if line.begins_with("[node "): seek=line.contains('name="SeekBar"')
 		if seek:
 			var key:=line.get_slice(" = ",0)
-			if key in ["min_value","max_value","value","offset_left","offset_right","offset_top","offset_bottom"]: continue
+			if key in ["min_value","max_value","value","editable","tooltip_text","offset_left","offset_right","offset_top","offset_bottom"]: continue
 		lines.append(line)
 	return "\n".join(lines)
 

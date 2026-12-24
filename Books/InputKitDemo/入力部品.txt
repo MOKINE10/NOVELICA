@@ -1,0 +1,120 @@
+****************************************
+[Segment 1fed0e6d2ad4c3fb]
+****************************************
+[Block 7860d56234ac2bf7]
+[エーコ]
+[W Main]
+はじめまして！　名前を教えて？
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Segment ff3aeadbdaba834e]
+****************************************
+[Block 3e4b99f2aed70452]
+[スウ]
+[W Main]
+好きな季節は。……五秒で答えて。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Segment 637195cf632531e5]
+****************************************
+[Block cfff0ffa7b9973a3]
+[エーコ]
+[W Main]
+今日の元気は、どれくらい？
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Segment d148589c0e104e45]
+****************************************
+[Block b931674d0933d1aa]
+[スウ]
+[W Main]
+持っていくものを選んで。いくつでも。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Segment d9f79444e5e2d90b]
+****************************************
+[Block 41853dac4ad6f7de]
+[エーコ]
+[W Main]
+長押しで、力をためて！
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Segment 1a584f60a742e0e9]
+****************************************
+[Block 3fefbee3b59b611d]
+[スウ]
+[W Main]
+五秒間、連打。……よーい、どん。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
+****************************************
+[Group 結果] [Mode]Average [Length]1
+****************************************
+[Route RouteA] [If]"taps >= 20"
+****************************************
+[Segment 92b6dfd764c13c8a]
+****************************************
+[Block 93dc89f980d2a923]
+[スウ]
+[W Main]
+……速い。指、大丈夫？
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[/Route]
+****************************************
+[Route RouteB]
+****************************************
+[Segment e3c813a6005fb9dd]
+****************************************
+[Block 94cf4e5482f113dd]
+[スウ]
+[W Main]
+のんびりしてる。きらいじゃない。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[/Route]
+****************************************
+[/Group]
+****************************************
+[Segment 58f86ed9f4fc5591]
+****************************************
+[Block bba3423a7699f1f8]
+[エーコ]
+[W Main]
+これでおしまい。バーで戻ると、答え直せるよ！
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.3
