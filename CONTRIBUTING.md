@@ -19,6 +19,25 @@ godot --headless --path . --script tests/test_project_layout.gd
 
 CoreとGodotの境界については[アーキテクチャ](docs/ARCHITECTURE.md)を参照してください。
 
+## 統合とバージョン更新
+
+コミット、プッシュ、バージョン更新は、メンテナーの指示を受けて行います。
+
+1. 作業ブランチ（`codex/…`、`claude/…` など）にコミットし、`git merge --no-ff` で `main` に統合します。
+2. `main` をプッシュする前に、バージョンを上げるかメンテナーに確認します。機能や操作性の変更、保存形式の変更を含むときは、上げることを提案します。作品の編集や文書だけの変更なら、通常は上げません。
+3. 上げる場合は、`project.godot`、`README.md`、`docs/README.md` のバージョンを揃え、「NOVELICAのバージョンをvX.Y.Zに更新」という単独のコミットを `main` に作ります。アルファ版の間は `alpha.N` のNを一つ増やします。
+4. そのコミットに説明付きのタグを付けます。1行目は名前、空行の後に前のタグからの変更概要を書きます。
+5. `main` とタグを同時にプッシュし、GitHubと一致したことを確認します。
+
+```sh
+git log --oneline --no-merges <前のタグ>..HEAD
+git tag -a vX.Y.Z -m "NOVELICA vX.Y.Z" -m "変更の概要"
+git push --atomic origin main vX.Y.Z
+git ls-remote --tags origin "vX.Y.Z*"
+```
+
+公開済みのタグは作り直さずに済むよう、プッシュ前に `git show vX.Y.Z` で説明と対象のコミットを確認してください。
+
 ## コードと素材の扱い
 
 - NOVELICAのソースコードには[MIT License](LICENSE)が適用されます。
