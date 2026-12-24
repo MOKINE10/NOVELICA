@@ -4,6 +4,7 @@ extends RefCounted
 const Functions = preload("res://Core/Interaction/Functions.gd")
 var functions := Functions.new()
 var variables := {}
+var answers := {}
 var wait_elapsed := 0.0
 var _gate := ""
 const Model = preload("res://Core/Segment/SegmentModel.gd")
@@ -38,7 +39,8 @@ func start(data: Dictionary) -> bool:
 
 func _begin_gate(key: String) -> void:
 	if _data.get(key, []).is_empty(): return
-	functions.start(_data[key])
+	functions.answers = answers
+	functions.start(_data[key], _data.segment_id + "/" + key)
 	_gate = key
 
 func stop() -> void:
@@ -85,7 +87,7 @@ func next_command() -> Dictionary:
 				"wait":
 					_phase = "idle"
 					return {}
-				"message":
+				"message", "reroute":
 					event.token = _token
 					_pending = event
 					return event.duplicate(true)
@@ -118,7 +120,7 @@ func next_command() -> Dictionary:
 
 func acknowledge(token: int, duration: float = 0.0) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
-	if _pending.kind == "message":
+	if _pending.kind in ["message", "reroute"]:
 		_phase = "start"
 	elif _pending.kind == "start_block":
 		if not is_finite(duration) or duration < 0.0: return false

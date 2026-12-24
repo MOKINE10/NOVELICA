@@ -14,6 +14,7 @@ const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
 var audio_session: AudioSession
 signal game_message(message: String, payload: Dictionary)
 var variables := {}
+var answers := {}
 var _video_suspended := false
 
 signal configuration_changed
@@ -149,6 +150,7 @@ func play(previous_bg: Texture2D = null) -> bool:
 	if not is_inside_tree(): return false
 	if _queued or _sections != get_sections(): _sync()
 	stop()
+	answers = {}
 	for section in _sections: section.reset_routes()
 	var success := _core_playback.start(_capture_core())
 	last_error = _core_playback.last_error
@@ -162,6 +164,12 @@ func play(previous_bg: Texture2D = null) -> bool:
 	for section in _sections: section.hide()
 	_drain_core()
 	return true
+
+# Other Sections evaluate their Groups again when they are next entered.
+func reroute(source: Section) -> void:
+	if not playing: return
+	for section in _sections:
+		if section != source: section.reset_routes()
 
 func _section_audio(section: Section) -> AudioSession:
 	if audio_session == null and section.has_audio():
@@ -279,6 +287,7 @@ func _dispatch() -> void:
 				section.set_process(false)
 				_driving = true
 				section.variables = variables
+				section.answers = answers
 				var success := section.seek_segment(command.segment_index, _section_audio(section))
 				_driving = false
 				if generation != _core_playback.generation: return

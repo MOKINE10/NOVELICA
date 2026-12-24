@@ -1,6 +1,7 @@
 @tool
 extends VBoxContainer
 
+const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Timeline = preload("res://addons/novelica_block/AudioTimeline.gd")
 var history: EditorUndoRedoManager
 var timeline: Timeline
@@ -16,6 +17,7 @@ var _stop: Button
 var _reset: Button
 var _input_button: Button
 var _variables: Button
+var _answers: MenuButton
 
 func _current() -> Control:
 	if not is_instance_valid(segment): return null
@@ -27,12 +29,48 @@ func _accept() -> void:
 	var node = _current()
 	if node != null: node.accept_input(node.waiting.get("button", ""))
 
+func _answer(index: int) -> void:
+	var node = _current()
+	if node == null: return
+	var value: Variant = _answers.get_popup().get_item_metadata(index)
+	if value != null: node.submit_input(value)
+	else: _custom_answer(node)
+
+func _custom_answer(node: Control) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Answer"
+	var line := LineEdit.new()
+	line.placeholder_text = 'text, 3, true or "3"'
+	line.custom_minimum_size.x = 320
+	dialog.add_child(line)
+	dialog.register_text_enter(line)
+	dialog.confirmed.connect(func():
+		if is_instance_valid(node): node.submit_input(Rules.literal(line.text)))
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible: dialog.queue_free())
+	add_child(dialog)
+	dialog.popup_centered()
+	line.grab_focus()
+
+# The 2D editor does not deliver input to the UI, so list the options here.
+func _fill_answers() -> void:
+	var popup := _answers.get_popup()
+	popup.clear()
+	var node = _current()
+	var control = node.input_control() if node != null else null
+	if control == null: return
+	for option in control.suggestions():
+		popup.add_item(option.text)
+		popup.set_item_metadata(popup.item_count - 1, option.value)
+	popup.add_item("Custom…")
+
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree() or _input_button == null: return
 	var node = _current()
 	_variables.disabled = not is_instance_valid(segment)
 	var wait: Dictionary = node.waiting if node != null and node.playing else {}
 	_input_button.visible = wait.get("action") in ["Wait Click", "Wait Button"]
+	_answers.visible = wait.get("action") == "Wait Input"
 	if _input_button.visible: _input_button.text = "Press " + wait.button if wait.has("button") else "Click"
 	if not is_instance_valid(segment) or not segment.playing: return
 	var section = segment.get_current_section() if book_mode else (segment if section_mode else null)
@@ -42,7 +80,7 @@ func _process(_delta: float) -> void:
 	if section != null and section.waiting_for_route():
 		_status.text = "Waiting for Route"
 		return
-	var detail: String = wait.get("button", wait.get("expression", ""))
+	var detail: String = wait.get("button", wait.get("input", wait.get("expression", "")))
 	_status.text = "Playing" if wait.is_empty() else wait.action + "  " + detail
 
 func _edit_variables() -> void:
@@ -86,6 +124,13 @@ func _ready() -> void:
 	_variables = _button(toolbar, "Variables", _edit_variables)
 	_input_button = _button(toolbar, "Click", _accept)
 	_input_button.hide()
+	_answers = MenuButton.new()
+	_answers.text = "Answer"
+	_answers.flat = false
+	_answers.about_to_popup.connect(_fill_answers)
+	_answers.get_popup().index_pressed.connect(_answer)
+	toolbar.add_child(_answers)
+	_answers.hide()
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

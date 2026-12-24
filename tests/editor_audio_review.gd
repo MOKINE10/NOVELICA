@@ -71,7 +71,9 @@ func _run() -> void:
 	AudioServer.add_bus_effect(0, capture)
 	panel._play_segment()
 	check(segment.playing, "Play Segment from panel")
-	await settle(42)
+	# The SE starts at 0.5 s. Wait on playback time because headless frames run faster than 60 fps.
+	while segment.playing and segment.elapsed < 0.7:
+		await get_tree().process_frame
 	check(segment.playing and segment.audio_session != null and segment.audio_session.players.has("SE 0"), "Play SE in editor")
 	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
 	if DisplayServer.get_name() != "headless":

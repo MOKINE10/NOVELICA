@@ -6,6 +6,7 @@ const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 const Routes = preload("res://Core/Interaction/Routes.gd")
 var routes := Routes.new()
 var variables := {}
+var answers := {}
 var _authored: Array[Segment] = []
 var pending_jump := {}
 signal game_message(message: String, payload: Dictionary)
@@ -62,6 +63,19 @@ func reset_routes() -> void:
 	routes = Routes.new()
 	routes.build(TreeData.capture(self).events)
 
+# An input was answered differently after a rewind.
+func reroute(segment: Segment) -> void:
+	if not playing: return
+	routes.forget_after(_authored.find(segment))
+	_update_path()
+	if book_managed: get_parent().reroute(self)
+
+func _update_path() -> void:
+	_segments = path_segments()
+	_core_playback.update_path(CoreData.capture(section_id, auto_advance, _segments).segments, routes.frontier >= 0, routes.gaps)
+	_refresh_audio()
+	playback_changed.emit()
+
 func waiting_for_route() -> bool:
 	return _core_playback.waiting_for_route()
 
@@ -91,6 +105,11 @@ func _preview_path(segment: Node) -> Dictionary:
 
 func preview_sequence(segment: Node) -> Array:
 	return _preview_path(segment).segments
+
+# The parent chooses what is shown on load. Saving that selection only adds noise.
+func _validate_property(property: Dictionary) -> void:
+	if property.name in ["visible", "process_mode"] and get_parent() != null and get_parent().has_method("get_current_section"):
+		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 func _ready() -> void:
 	book_managed = get_parent().has_method("get_current_section")
@@ -240,8 +259,10 @@ func play(previous_bg: Texture2D = null, previous_entries: Array = [], session: 
 	stop()
 	if book_managed and get_parent()._driving:
 		variables = get_parent().variables
+		answers = get_parent().answers
 	else:
 		reset_routes()
+		answers = {}
 		variables = variables.duplicate(true)
 	var problem := validate()
 	if not problem.is_empty():
@@ -316,10 +337,7 @@ func _dispatch() -> void:
 				if not routes.open(variables, command.get("at", -1)):
 					_core_playback.wait_for_route()
 					return
-				_segments = path_segments()
-				_core_playback.update_path(CoreData.capture(section_id, auto_advance, _segments).segments, routes.frontier >= 0, routes.gaps)
-				_refresh_audio()
-				playback_changed.emit()
+				_update_path()
 			"start_segment", "finished":
 				var previous: Segment = _segments[command.previous_index] if command.previous_index >= 0 else null
 				if command.kind == "start_segment" and not command.inherit_previous:
@@ -360,6 +378,7 @@ func _dispatch() -> void:
 				segment.set_process(false)
 				_driving = true
 				var plan: Dictionary = _audio_plans[command.index] if not _audio_plans.is_empty() else {}
+				segment.answers = answers
 				var success := segment.play(_bg, _previous_entries, audio_session, plan, variables)
 				textures.clear()
 				_driving = false

@@ -13,9 +13,12 @@ signal game_message(message: String, payload: Dictionary)
 		on_end = value.duplicate(true)
 		if is_node_ready(): _block_edited()
 var variables := {}
+var answers := {}
 var _plan := {}
 var _audio_started := false
 var _button: BaseButton
+var _input_control: Control
+var _input_key := ""
 var waiting: Dictionary:
 	get: return _core_playback.functions.waiting
 var next_segment: Dictionary:
@@ -70,6 +73,11 @@ var _sync_queued := false
 var _renaming := false
 var _names_queued := false
 var _core_playback := CorePlayback.new()
+
+# The parent chooses what is shown on load. Saving that selection only adds noise.
+func _validate_property(property: Dictionary) -> void:
+	if property.name in ["visible", "process_mode"] and TreeData.section_of(self) != null:
+		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 func _ready() -> void:
 	section_managed = TreeData.section_of(self) != null
@@ -208,8 +216,11 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 		_sync_blocks()
 	stop()
 	if state != null: variables = state
-	else: variables = variables.duplicate(true)
+	else:
+		variables = variables.duplicate(true)
+		answers = {}
 	_core_playback.variables = variables
+	_core_playback.answers = answers
 	var data := CoreData.for_segment(self)
 	if session != null:
 		audio_session = session
@@ -247,7 +258,7 @@ func _drain_core() -> void:
 		var command := _core_playback.next_command()
 		_sync_playback_state()
 		if command.is_empty():
-			_bind_button()
+			_bind_waiting()
 			return
 		match command.kind:
 			"message":
@@ -257,9 +268,14 @@ func _drain_core() -> void:
 				if section != null: section.send_message(command.message, command.payload)
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
+			"reroute":
+				var section := TreeData.section_of(self)
+				if section != null: section.reroute(self)
+				if generation != _core_playback.generation: return
+				_core_playback.acknowledge(command.token)
 			"failed":
 				last_error = command.message
-				_bind_button()
+				_bind_waiting()
 				_end_audio()
 				playback_failed.emit(last_error)
 				playback_changed.emit()
@@ -274,7 +290,7 @@ func _drain_core() -> void:
 					previous.playing = false
 					previous.process_mode = Node.PROCESS_MODE_DISABLED
 				if command.kind == "finished":
-					_bind_button()
+					_bind_waiting()
 					# Keep the last display visible, including zero-duration Blocks.
 					_end_audio()
 					segment_finished.emit(command.segment_id)
@@ -328,22 +344,55 @@ func _unhandled_input(event: InputEvent) -> void:
 func _pressed() -> void:
 	if is_instance_valid(_button): accept_input(waiting.get("button", ""))
 
+# Resolve only elements inside the UI layer of the Book which owns this Segment.
+func _ui_element(path: String) -> Node:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("get_ui_layer"): parent = parent.get_parent()
+	if parent == null or parent.get_ui_layer() == null: return null
+	if path.is_empty() or path.begins_with("/") or ".." in path.split("/"): return null
+	return parent.get_ui_layer().ui_root.get_node_or_null(NodePath(path))
+
+func input_control() -> Control:
+	if waiting.get("action") != "Wait Input": return null
+	var control := _ui_element(waiting.input)
+	return control as Control if control != null and control.has_signal("submitted") else null
+
+func submit_input(value: Variant) -> bool:
+	if not playing or not _core_playback.functions.submit(value): return false
+	if is_instance_valid(_input_control): _input_control.close()
+	return true
+
+func _bind_waiting() -> void:
+	_bind_button()
+	var next := input_control()
+	# The same control may serve two consecutive inputs, so compare the step too.
+	var key := _core_playback.functions.input_key() if waiting.get("action") == "Wait Input" else ""
+	if next == _input_control and key == _input_key:
+		if next != null: next.show_time(_core_playback.functions.time_left())
+		return
+	if is_instance_valid(_input_control):
+		if _input_control.submitted.is_connected(submit_input): _input_control.submitted.disconnect(submit_input)
+		_input_control.close()
+	_input_control = next
+	_input_key = key
+	if next != null:
+		next.submitted.connect(submit_input)
+		next.open()
+		next.show_time(_core_playback.functions.time_left())
+	elif not key.is_empty():
+		push_warning("Wait Input cannot find an input under UILayer/Root: " + waiting.input)
+
 func _bind_button() -> void:
 	var next: BaseButton
 	if waiting.get("action") == "Wait Button":
-		var parent := get_parent()
-		while parent != null and not parent.has_method("get_ui_layer"): parent = parent.get_parent()
-		if parent != null and parent.get_ui_layer() != null:
-			var root: Control = parent.get_ui_layer().ui_root
-			var path: String = waiting.button
-			if not path.begins_with("/") and not ".." in path.split("/"):
-				next = root.get_node_or_null(NodePath(path)) as BaseButton
+		next = _ui_element(waiting.button) as BaseButton
 	if next == _button: return
 	if is_instance_valid(_button) and _button.pressed.is_connected(_pressed): _button.pressed.disconnect(_pressed)
 	_button = next
 	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
+	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.current_value()
 	if _core_playback.begin_frame(delta):
 		_drain_core()
 
@@ -355,7 +404,7 @@ func _end_audio() -> void:
 func stop() -> void:
 	_end_audio()
 	_core_playback.stop()
-	_bind_button()
+	_bind_waiting()
 	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block):
@@ -410,7 +459,7 @@ func _exit_tree() -> void:
 	_end_audio()
 	request_ready()
 	_core_playback.stop()
-	_bind_button()
+	_bind_waiting()
 	_sync_playback_state()
 	for block in _blocks:
 		if is_instance_valid(block) and block.renamed.is_connected(_queue_names):

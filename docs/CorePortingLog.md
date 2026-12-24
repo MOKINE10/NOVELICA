@@ -9,11 +9,13 @@
 | [ファイルの配置](#ファイルの配置) | Book.jsonが指定する相対パスから読み、保存時にSection名のTXTへ揃える |
 | [識別子と設定](#識別子と設定) | IDとラベルを使って詳細設定を対応付ける |
 | [素材とUI](#素材とui) | 組み込みの型とシーン参照を解決し、編集時のUI初期値を保存する |
+| [選択状態の保存](#選択状態の保存) | 選択中のSegment、シークバーの位置、UIの一時的なIDを保存結果に含めない |
 | [BlockDemoの表示素材](#blockdemoの表示素材) | Generalオブジェクトの保存済み参照をGodot側で解決する |
 | [Segmentの音声](#segmentの音声) | 操作と同期先をBook.jsonに保存し、継続音と待ち時間を再計算する |
 | [Videoオブジェクト](#videoオブジェクト) | 動画素材から尺を取得し、Blockの進行と音声同期に反映する |
 | [MP4の直接再生](#mp4の直接再生) | VideoでH.264・HEVCとAACを扱い、OGVの短縮記法を維持する |
 | [入力待ちと分岐](#入力待ちと分岐) | Blockの表示を通してクリックを受け取り、確定したRouteに応じてシーク範囲を更新する |
+| [入力部品と再入力](#入力部品と再入力) | Wait Inputの回答を変数に記録し、制限時間、再入力、Routeの選び直しを扱う |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
@@ -30,6 +32,13 @@ Sectionの並べ替えや改名で再生経路は変わりません。Segmentの
 ## 素材とUI
 
 [Values](../Runtime/Godot/Text/Values.gd)はJSONの組み込み型を、[BookText](../Runtime/Godot/Text/BookText.gd)はUIシーンのスクリプト参照を、[GodotAssets](../Runtime/Godot/Text/GodotAssets.gd)は組み込みシーンのパスを解決します。独自スクリプト内のパスは自動修復されません。プレビュー中に保存しても、一時的なUIの表示や不透明度は初期値に反映されません。
+
+## 選択状態の保存
+
+- **保存**　Book内のSection、Segment、Blockの `visible` と `process_mode` はシーンに保存しません。読込時に先頭を選び直すため、以前の値も使われていませんでした。シークバーは値0、最大値1、ツールチップなしで保存します。テキストウィンドウに追従する設定なら、位置は作品内で最初に見つかる対象のウィンドウに合わせます。`UI.tscn` の素材IDは `ext_1`、`sub_2` のような連番です。
+- **既存作品**　schema 1のまま読み込めます。再生も変わりません。対応後の最初の保存で、上の行を整理する差分が一度だけ出ます。再生前の未保存チェックは旧形式との違いを無視します。
+- **移植**　変更はGodotのRuntimeとエディタだけで、Coreにはありません。別のRuntimeでは、保存された表示状態やシークバーの値に頼らず、読込時に先頭のSegmentとBlockを選んでください。
+- **確認**　Godot 4.6.1のコピー上の[エディタテスト](../tests/editor_stable_save_review.gd)で、三つのサンプルの選択を変えて保存し、全ファイルが一致することを確認しました。保存中もプレビューの画面と選択は保たれます。「ハロースウ」を含む三作品は、エディタを起動し直しても一致しました。画面付きのエディタでの目視は未確認です。
 
 ## BlockDemoの表示素材
 
@@ -66,6 +75,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **Core**　[Interaction](../Core/Interaction/)が式の評価、実行済みの位置、待ち時間、条件順、ジャンプの経路、仮の長さを管理します。未確定区間を通常のシークから除外し、選択したRouteだけで後続の演出を計算します。合流で初期状態に戻し、選択と変数は維持します。
 - **移植**　[Godot](../Runtime/Godot/Book/)はツリーを開始・終了の列に変換し、UI入力、メッセージ、描画と音声を接続します。別のRuntimeでも[操作仕様](Interaction.md)の式の範囲、入力の消費、ジャンプ優先と代替先、確定済み経路とシーク区間の対応を揃えます。Inspectorの複製時は新しいIDへ内部の参照を張り替えます。
 - **確認**　[再生](../tests/test_interaction.gd)でクリック、ボタン、条件待ち、通知、入れ子、シーク拒否、ジャンプと代替先、合流時のUI・音声、保存往復を検証しました。[エディタ](../tests/editor_interaction_review.gd)ではGodot 4.6.1のコピー上でGroupの追加、Undo／Redo、入れ子の選択、保存、再読込、入力待ちの解除を確認しました。モバイルのタッチ実機と大規模な分岐の性能は未確認です。
+
+## 入力部品と再入力
+
+- **保存**　schema 1の `on_start`、`on_end` に `{"action":"Wait Input","input":"Choice","variable":"answer","ask_again":false,"time_limit":0.0,"timeout_value":""}` を追加しました。`input` はUILayerのRootからのパスです。後ろの三つは省略でき、上の値になります。部品の内容と配置はUI.tscnの[各ノード](../Runtime/Godot/UI/Kit/)が持ちます。既存作品に追加記述は不要で、再生も変わりません。Wait Inputを使った作品は対応版で開いてください。
+- **サンプル**　「放課後スキップ」の `decided` による待機と手書きの選択ボタンをWait Inputに置き換えました。台本と分岐条件は同じです。巻き戻すと選び直せるようになりました。
+- **Core**　[Functions](../Core/Interaction/Functions.gd)が入力待ち、制限時間、回答の記録と再利用を決めます。記録の鍵はSegment ID、On Start／On End、順番です。回答が変わると `reroute` を返し、[Routes](../Core/Interaction/Routes.gd)がそのSegmentより後ろのGroupを未確定に戻します。[InputRules](../Core/Interaction/InputRules.gd)が書式、値の型、全角数字の変換、複数トグルの変数名を、[Press](../Core/Interaction/Press.gd)が長押しと連打の進み具合を扱います。
+- **移植**　別のRuntimeでは、入力待ちの間だけ部品を表示し、値を `submit` に渡します。受け付けるのは真偽値、数値、文字列と、それらを名前付きでまとめた辞書です。毎フレームの更新前に途中の値を `draft` に入れ、`time_left()` で残り時間を描画します。回答の辞書はBookの再生ごとに一つ用意し、最初から再生するときに空にします。`reroute` を受けたら経路、シーク区間、音声の計画を更新し、ほかのSectionの選択も初期化してから処理を続けます。Godotでは[InputControl](../Runtime/Godot/UI/Kit/InputControl.gd)を継承すると、独自の部品もWait Inputから選べます。
+- **確認**　Godot 4.6.1のコピー上で[選択肢と再入力](../tests/test_choice.gd)、[全部品](../tests/test_input_kit.gd)、[エディタ](../tests/editor_choice_review.gd)での追加、Undo／Redo、保存、プレビューを確認しました。実画面では二つのサンプルを通し、マウスでの選択、ドラッグ、長押し、連打、キー入力、時間切れ、巻き戻しと選び直しを確認しました。MP4とBGM・環境音を再生した状態でも、選び直しの前後でミックス出力が続きました。日本語入力の変換中の操作、タッチ、画面キーボード、ゲームパッドの実機、スピーカーでの聴感は未確認です。
 
 ## Groupの連番
 

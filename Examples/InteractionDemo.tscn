@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="13_lfwwo"]
 [ext_resource type="Script" uid="uid://b01nuld0p35uw" path="res://Examples/InteractionDemo.gd" id="14_n1b6c"]
 [ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Resources/NotoSansCJKjp-Black.otf" id="15_fyrr6"]
+[ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="16_ciuop"]
 
 [sub_resource type="Resource" id="Resource_d3al6"]
 resource_local_to_scene = true
@@ -869,86 +870,6 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xdnny"]
-bg_color = Color(0.34117648, 0.8862745, 0.7921569, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ixvp"]
-bg_color = Color(0.6862745, 1, 0.94509804, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tl6xu"]
-bg_color = Color(0.6862745, 1, 0.94509804, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y5p30"]
-bg_color = Color(0.6862745, 1, 0.94509804, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jo24f"]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yartd"]
-bg_color = Color(1, 0.7372549, 0.39607844, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rqh42"]
-bg_color = Color(1, 0.85490197, 0.6431373, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mmky4"]
-bg_color = Color(1, 0.85490197, 0.6431373, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gii6k"]
-bg_color = Color(1, 0.85490197, 0.6431373, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cclmd"]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
 [node name="InteractionDemo" type="Control" unique_id=1953305260]
 clip_contents = true
 layout_mode = 3
@@ -962,16 +883,16 @@ script = ExtResource("1_mdmqu")
 book_id = "3fee4f8af2b271f8"
 first_section_id = "7583a5335500a950"
 title = "放課後スキップ"
-memo = "Codex作。F6で起動し、クリックで進んで選択。巻き戻しても選択は維持。別ルートは右上の「最初から」。Book Playbackでは分岐待ちでVariablesに {\"decided\":true,\"skip\":true} または {\"decided\":true,\"skip\":false} を適用。"
+memo = "Codex作。F6で起動し、クリックで進んで選択。シークバーで戻ると選び直せる（Wait Input の Ask Again）。Book Playbackでは分岐待ちで Answer から選ぶ。"
 autoplay = true
 text_data_directory = "res://Books/InteractionDemo"
 text_subdirectory = "InteractionDemo"
 text_sync_hashes = {
-"Book.json": "eb2467dd0a268fcce490a0936344dc6cc716d507350e0fe9f2a8fcc5b4b95d91",
+"Book.json": "ef7846f011cc515233ebc22c92ce39d6bfe43011dc447c78e336375874f6997f",
 "Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
 "Database/Windows.json": "e8eceb178a12a32775b31c09679c71c92df15850f743e674e7fc4022461f3157",
 "Direction/Blocks.json": "8d0f24717db2fc94d07747a52409080c50753451033bb3f4e6216814f8a66eff",
-"UI.tscn": "c5c6364402800ac87b7ddd70fcdb0c625ad9fb78bef6493ac84a6ba8cfe1b799",
+"UI.tscn": "de025fbcd569d92a9f07f65cb6f2d1adaf962403cc4ccc6a0717504960d0421b",
 "放課後スキップ.txt": "e4be06383ef591e53c976b32bb7cfed1ac3c4c3b70641160046ba82ce972e732"
 }
 text_window_defaults = {
@@ -1024,8 +945,6 @@ section_id = "7583a5335500a950"
 title = "放課後スキップ"
 
 [node name="Segment1" type="Control" parent="放課後スキップ" unique_id=243157313]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1059,8 +978,6 @@ audio_controls = [{
 segment_id = "ab863108f202d327"
 
 [node name="Block1" type="Control" parent="放課後スキップ/Segment1" unique_id=1820047625]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1074,8 +991,6 @@ bg_duration = 0.2
 wait = 1.5
 
 [node name="Block2" type="Control" parent="放課後スキップ/Segment1" unique_id=359885814]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1089,7 +1004,6 @@ bg_duration = 0.2
 wait = 0.3
 
 [node name="Block3" type="Control" parent="放課後スキップ/Segment1" unique_id=1126128105]
-process_mode = 4
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1113,8 +1027,12 @@ on_end = [{
 "message": "choice",
 "payload": "{\"id\":\"bell\"}"
 }, {
-"action": "Wait Until",
-"expression": "decided"
+"action": "Wait Input",
+"ask_again": true,
+"input": "Choice",
+"time_limit": 0.0,
+"timeout_value": "",
+"variable": "skip"
 }]
 segment_id = "3c04f6c2eac0482e"
 
@@ -1132,8 +1050,6 @@ bg_duration = 0.2
 wait = 2.0
 
 [node name="Block2" type="Control" parent="放課後スキップ/Segment2" unique_id=1077231774]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1147,8 +1063,6 @@ bg_duration = 0.2
 wait = 1.0
 
 [node name="Block3" type="Control" parent="放課後スキップ/Segment2" unique_id=399252882]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1180,8 +1094,6 @@ script = ExtResource("10_mtwp6")
 condition = "skip"
 
 [node name="Segment1" type="Control" parent="放課後スキップ/Group1 Bell/Skip" unique_id=1563624901]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1206,8 +1118,6 @@ audio_controls = [{
 segment_id = "cd4ca101e9e55760"
 
 [node name="Block1" type="Control" parent="放課後スキップ/Group1 Bell/Skip/Segment1" unique_id=1669282916]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1221,8 +1131,6 @@ bg_duration = 0.2
 wait = 0.1
 
 [node name="Block2" type="Control" parent="放課後スキップ/Group1 Bell/Skip/Segment1" unique_id=920188559]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1236,8 +1144,6 @@ bg_duration = 0.2
 wait = 1.3
 
 [node name="Block3" type="Control" parent="放課後スキップ/Group1 Bell/Skip/Segment1" unique_id=44956135]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1251,8 +1157,6 @@ bg_duration = 0.2
 wait = 1.4
 
 [node name="Segment2" type="Control" parent="放課後スキップ/Group1 Bell/Skip" unique_id=654082793]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1261,8 +1165,6 @@ script = ExtResource("3_juyhj")
 segment_id = "15a999d6c04bd8e9"
 
 [node name="Block1" type="Control" parent="放課後スキップ/Group1 Bell/Skip/Segment2" unique_id=859925996]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1276,8 +1178,6 @@ bg_duration = 0.2
 wait = 1.9
 
 [node name="Block2" type="Control" parent="放課後スキップ/Group1 Bell/Skip/Segment2" unique_id=1551134173]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1298,8 +1198,6 @@ mouse_filter = 2
 script = ExtResource("10_mtwp6")
 
 [node name="Segment1" type="Control" parent="放課後スキップ/Group1 Bell/Stay" unique_id=251424964]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1308,8 +1206,6 @@ script = ExtResource("3_juyhj")
 segment_id = "81ae3b0dd9707930"
 
 [node name="Block1" type="Control" parent="放課後スキップ/Group1 Bell/Stay/Segment1" unique_id=1714311453]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1323,8 +1219,6 @@ bg_duration = 0.2
 wait = 2.4
 
 [node name="Block2" type="Control" parent="放課後スキップ/Group1 Bell/Stay/Segment1" unique_id=799605140]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1338,8 +1232,6 @@ bg_duration = 0.2
 wait = 1.8
 
 [node name="Block3" type="Control" parent="放課後スキップ/Group1 Bell/Stay/Segment1" unique_id=1672570665]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1353,8 +1245,6 @@ bg_duration = 0.2
 wait = 0.6
 
 [node name="Segment3" type="Control" parent="放課後スキップ" unique_id=1902672326]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1377,8 +1267,6 @@ audio_controls = [{
 segment_id = "62409077e40b9540"
 
 [node name="Block1" type="Control" parent="放課後スキップ/Segment3" unique_id=1558998276]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1392,8 +1280,6 @@ bg_duration = 0.2
 wait = 1.8
 
 [node name="Block2" type="Control" parent="放課後スキップ/Segment3" unique_id=2019737448]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1407,8 +1293,6 @@ bg_duration = 0.2
 wait = 1.1
 
 [node name="Block3" type="Control" parent="放課後スキップ/Segment3" unique_id=62071133]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1422,8 +1306,6 @@ bg_duration = 0.2
 wait = 1.5
 
 [node name="Block4" type="Control" parent="放課後スキップ/Segment3" unique_id=208440334]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1437,8 +1319,6 @@ bg_duration = 0.2
 wait = 1.3
 
 [node name="Block5" type="Control" parent="放課後スキップ/Segment3" unique_id=2036333534]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1470,12 +1350,10 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-tooltip_text = "Segment 2 / 8"
 theme_override_styles/slider = SubResource("StyleBoxFlat_whotl")
 theme_override_styles/grabber_area = SubResource("StyleBoxFlat_n35j1")
 theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_7tcae")
-max_value = 8.0
-value = 1.0
+max_value = 1.0
 
 [node name="Demo" type="Control" parent="UILayer/Root" unique_id=848033273]
 anchors_preset = 0
@@ -1559,50 +1437,13 @@ theme_override_font_sizes/font_size = 25
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Choices" type="Control" parent="UILayer/Root/Demo" unique_id=2125482639]
-visible = false
+[node name="Choice" type="Control" parent="UILayer/Root" unique_id=2004269049]
 anchors_preset = 0
 offset_left = 500.0
 offset_top = 606.0
 offset_right = 1420.0
 offset_bottom = 712.0
 mouse_filter = 2
-
-[node name="Skip" type="Button" parent="UILayer/Root/Demo/Choices" unique_id=1793229671]
-layout_mode = 0
-offset_right = 444.0
-offset_bottom = 106.0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_focus_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_pressed_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_hover_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_fonts/font = ExtResource("15_fyrr6")
-theme_override_font_sizes/font_size = 34
-theme_override_styles/normal = SubResource("StyleBoxFlat_xdnny")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_4ixvp")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tl6xu")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_y5p30")
-theme_override_styles/focus = SubResource("StyleBoxFlat_jo24f")
-text = "押す"
-
-[node name="Stay" type="Button" parent="UILayer/Root/Demo/Choices" unique_id=1299766616]
-layout_mode = 0
-offset_left = 476.0
-offset_right = 920.0
-offset_bottom = 106.0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_focus_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_pressed_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_hover_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.047058824, 0.09019608, 0.16862746, 1)
-theme_override_fonts/font = ExtResource("15_fyrr6")
-theme_override_font_sizes/font_size = 34
-theme_override_styles/normal = SubResource("StyleBoxFlat_yartd")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_rqh42")
-theme_override_styles/hover = SubResource("StyleBoxFlat_mmky4")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_gii6k")
-theme_override_styles/focus = SubResource("StyleBoxFlat_cclmd")
-text = "押さない"
+script = ExtResource("16_ciuop")
+options = "押す | true
+押さない | false"

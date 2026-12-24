@@ -45,7 +45,14 @@ func snapshot(body: String) -> Dictionary:
 		result.txt = s.write(section)
 		result.bg = [block.bg_duration, block.bg_softness, block.bg_mask_channel]
 		result.order = Array(block.inspector_order)
-		for entry in block.objects: result.objects.append(Values.new().properties(entry))
+		for entry in block.objects:
+			var properties: Dictionary = Values.new().properties(entry)
+			# Pre-video fixtures have no video fields. Only their exact
+			# defaults are ignored; every other value must still match.
+			if properties.get("video") == null and properties.get("video_mute") == false:
+				properties.erase("video")
+				properties.erase("video_mute")
+			result.objects.append(properties)
 	section.free()
 	return result
 
