@@ -1,8 +1,9 @@
 extends SceneTree
-# Goes through a whole game: start, save, leave, continue, load and finish.
+# Goes through a whole game: start, save, leave, continue, load and finish. Its
+# screens are nodes, so it also covers games with screens of their own.
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
-const DEMO := "res://Examples/BookmarkDemo.tscn"
+const DEMO := "res://tests/fixtures/CustomGame.tscn"
 var failures := 0
 var folder := "user://test_game_%d" % OS.get_process_id()
 

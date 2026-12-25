@@ -12,6 +12,7 @@ const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
 const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
 const VoiceCache = preload("res://Runtime/Godot/Audio/VoiceCache.gd")
+const Prefetch = preload("res://Runtime/Godot/Character/Prefetch.gd")
 const UiText = preload("res://Runtime/Godot/UI/UiText.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const Speed = preload("res://Core/Book/PlaybackSpeed.gd")
@@ -33,6 +34,7 @@ var variables: Dictionary:
 var answers := {}
 var _video_suspended := false
 var _voices := VoiceCache.new()
+var _prefetch := Prefetch.new()
 var paused := false
 # BGM and Ambient play on during a pause. Set this to stop them as well, for
 # example under a screen which has its own music.
@@ -846,6 +848,7 @@ func _process(delta: float) -> void:
 		play_trigger = false
 		play()
 		return
+	_prefetch.update(self, _shown_block() if playing else null)
 	# Keep the Section and slider range stable while the user chooses a destination.
 	var seeking: bool = is_instance_valid(_ui_layer) and _ui_layer.is_seeking()
 	if paused or seeking or seeking != _video_suspended or (audio_session != null and audio_session.is_paused()): _apply_halt()
@@ -858,6 +861,7 @@ func _exit_tree() -> void:
 	paused = false
 	_end_audio()
 	_voices.clear()
+	_prefetch.close()
 	request_ready()
 	if settings.language_changed.is_connected(_language_chosen):
 		settings.language_changed.disconnect(_language_chosen)

@@ -1,19 +1,14 @@
 # ゲームの画面とブックマーク
 
-`NovelicaGame` は、一つ以上のBookを、起動画面、タイトル、コンフィグ、ブックマークのあるゲームにまとめるノードです。[Templates/Game.tscn](../Templates/Game.tscn) に一式が入っています。[BookmarkDemo](../Examples/BookmarkDemo.tscn) をF6で再生すると、保存と再開まで試せます。
+`NovelicaGame` は、一つ以上のBookを、起動画面、タイトル、コンフィグ、ブックマークのあるゲームにまとめるノードです。
 
-BookをF6で単独再生する方法はこれまでと変わりません。
+BookをF6で単独再生することもできます。
 
-画面の作り方は二つあります。
+## 画面を作る
 
-| 作り方 | 向いている場合 |
-| --- | --- |
-| [用意された画面から選ぶ](#用意された画面から選ぶ) | ふつうのゲーム。`Assets` に保存され、ほかのランタイムでも使える形になる |
-| [画面を自由に並べる](#自分の作品で使う) | 独自の画面や配置が必要なゲーム。Godotだけで動く |
+画面の種類と移り方は決まっていて、使う画面、文字、背景、曲、デザインを選びます。選んだ内容は `Assets` に保存され、ほかのランタイムでも使える形になります。決まった枠に収まらない画面は、[完全カスタマイズ](#完全カスタマイズ)で足せます。
 
-## 用意された画面から選ぶ
-
-[GameDemo](../Examples/GameDemo.tscn) をF6で再生すると、一通り試せます。画面の種類と移り方は決まっていて、使う画面、文字、背景、曲、デザインを選びます。
+見本の[GameDemo](../Examples/GameDemo.tscn)をF6で再生すると、保存と再開まで一通り試せます。
 
 1. [GameDemo.tscn](../Examples/GameDemo.tscn) を選び、Inspectorの **Edit Screens** を押します。`Designs/GameDemo.tscn` が開きます。
 2. **Book List** に `NovelicaBookEntry` を加え、Bookのシーン、題名、説明、絵を設定します。
@@ -45,44 +40,35 @@ GameDemoでは「消えたお弁当」を最後まで読むと、玄関の項目
 
 長いページは、ホイールのほか、上下のキーと右スティックでも動かせます。
 
-使える画面と項目は[UIの仕様](UiSpec.md#ゲームの画面)にあります。下の「自分の作品で使う」と「画面の部品」は、画面を自由に並べる場合の説明です。
+使える画面と項目は[UIの仕様](UiSpec.md#ゲームの画面)にあります。
 
-## 自分の作品で使う
+### 話を並べる
 
-1. `Templates/Game.tscn` をFileSystemで複製して開きます。
-2. ルートの **Books** に `NovelicaBookEntry` を一つ加え、次の項目を設定します。
-   - **Book Scene**：Bookのシーン
-   - **Title**、**Description**、**Picture**：「話を選ぶ」画面に出す題名、説明、絵
-3. 各画面の絵、文字、配置を作品に合わせて変えます。画面はSceneツリーの目のアイコンで切り替えて編集します。実行時の表示は自動で決まります。
-4. 書き出すゲームでは、Project SettingsのMain Sceneにこのシーンを指定します。
-
-Bookは[一作品をまとめる単位](Book.md)です。第1話、第2話や章は、Bookを分けずに[Section](Section.md)で分けてください。**Books** に二つ以上並べるのは、短編集のように、互いに独立した作品を一つのアプリにまとめる場合です。
+Bookは[一作品をまとめる単位](Book.md)です。第1話、第2話や章は、Bookを分けずに[Section](Section.md)で分けてください。**Book List** に二つ以上並べるのは、短編集のように、互いに独立した作品を一つのアプリにまとめる場合です。
 
 Bookが一つなら、起動画面を出している間に裏で読み込みます。二つ以上なら、選んだBookだけを読み込みます。
 
-Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタンの **Text** を「はじめから」、**Action** を `New Game` に変えると、選ぶ画面を挟まずに始められます。
+Bookが一つだけのゲームでは、**Books** の **Used** をオフにすると、タイトルから選ぶ画面を挟まずに始められます。
 
 ## 画面
 
-ルートの直下に置いた `NovelicaScreen` が一つの画面です。ノード名が画面の名前になります。
-
 | 名前 | 内容 |
 | --- | --- |
-| Startup | `NovelicaSlides` の子を順に表示して、タイトルへ進む。クリックで次に進める |
+| Startup | ページを順に表示して、タイトルへ進む。クリックで次に進める |
 | Title | 話を選ぶ（Booksを開く）、つづきから（Loadを開く）、コンフィグ、終了 |
 | Books | Bookの一覧。押した作品を最初から始める |
 | Menu | 再生中に開く画面。続ける、セーブ、ロード、コンフィグ、タイトルへ。Esc、右クリック、左上の **メニュー** で開く |
 | Config | 音量、文字の速さ、再生の速さ、言語、本文の揺れ、全画面 |
 | Save | 保存だけを行う。枠を押すと保存し、使用中の枠なら上書きを確認する |
 | Load | 読み込みだけを行う。タイトルから開いたときは、**データを削除する** で削除モードに切り替えられる |
-| StoryButtons | **Role** が `Story` の画面。再生中、ほかの画面がない間だけ重ねて表示する |
+| Story Buttons | 再生中、ほかの画面がない間だけ重ねて表示する |
 | Loading | Bookの読み込みが間に合わないときに表示する |
 
 - 再生中に画面を開くと物語が一時停止し、閉じると続きから進みます。BGMとAmbientは流れ続けます。
-- 画面を追加するには、`NovelicaScreen` を作って名前を付け、ボタンの **Screen** に同じ名前を書きます。
 - 画面の **Music** には曲を設定できます。その画面から開いた別の画面でも鳴り続け、物語が始まると消えます。再生中に開く画面にも曲を設定した場合は、その間だけ物語のBGMとAmbientを止めます。
-- 物語が終わると **Ending Screen** の画面へ移ります。スタッフロールなどに変えられます。
-- 最初、タイトル、メニューの画面名と、暗転の長さはルートのInspectorで変えられます。
+- 物語が終わるとタイトルへ移ります。**Game** の **Ending Page** を選ぶと、先にそのページを見せます。
+
+画面の文字は、台詞と同じようにCSVで翻訳します。手順は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。
 
 ### 絵だけを見る
 
@@ -91,7 +77,7 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 - 隠している間は物語が止まり、BGMとAmbientは流れ続けます。先に一時停止していた場合は、戻しても止まったままです。
 - Sub TextとGeneralのシーンは絵の一部として残ります。
 - ShiftやCommandと組み合わせたキーでは戻らないので、画面を撮影できます。
-- 部品は `NovelicaHideButton` です。既存のゲームでは、`StoryButtons` か、BookのUILayerの `Root` 以下に置いてください。
+- 部品は `NovelicaHideButton` です。BookのUILayerの `Root` 以下にも置けます。
 
 ### 条件で選べるようにする
 
@@ -99,27 +85,9 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 
 1. 一つ目のBookに、Boolの変数 `cleared_first` を **Save In** がSharedで追加します。
 2. そのBookの最後のSegmentで、**On End** にUpdate Variableを追加し、`cleared_first` を `true` にします。
-3. ゲームのルートで、二つ目の `NovelicaBookEntry` の **Condition** に `cleared_first` と書きます。
+3. 画面を編集するシーンの **Book List** で、二つ目の `NovelicaBookEntry` の **Condition** に `cleared_first` と書きます。
 
 選べない間の見え方は **While Locked** で決めます。`Disabled` は暗く表示し、`Hidden` は一覧から外します。**Locked Description** に書いた文は、選べない間だけ説明の代わりに出ます。Conditionで使えるのは[Shared](Variables.md#変数の一覧)の変数だけです。値のない変数はfalseとして扱います。条件は一覧から始めるときだけに働き、保存済みのデータの読み込みは妨げません。
-
-### 画面の部品
-
-| ノード | 役割 |
-| --- | --- |
-| `NovelicaMenuButton` | **Action** で動作を選ぶ。New Game、Continue、Open Screen、Back、Title、Delete Mode、Reset Settings、Quit。**Question** を書くと確認してから動く。New Gameは先頭のBookを始める。**Needs Bookmark** をオンにすると、データがない間は押せない |
-| `NovelicaVolumeSlider` | 全体か、種類ごとの音量 |
-| `NovelicaSettingToggle` | 全画面か、[演出の上書き](Settings.md#演出の上書き)のオン／オフ |
-| `NovelicaLanguageButtons` | 言語。1行に `English \| en` のように書く。空欄は元の言語 |
-| `NovelicaBookList` | Bookの一覧。ルートの **Books** の順に並ぶ。**Columns** で列数、**Picture Height** で絵の高さを変える |
-| `NovelicaBookmarkList` | ブックマークの一覧。**Mode** で保存用（Save）か読み込み用（Load）かを選び、**Slots** で数、**Columns** で列数を変える |
-| `NovelicaSlides` | 子を順に見せる |
-
-[文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目と並べ方は[入力部品](UI.md#入力部品uiキット)と同じく[編集用のシーン](UI.md#デザインを編集する)で変えます。確認の窓のデザインは **Dialog Design** で選びます。Themeを使うなら、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
-
-`NovelicaMenuButton` は、BookのUILayerにも置けます。Bookを単独で再生したときは表示されません。
-
-画面の文字は、台詞と同じようにCSVで翻訳します。手順は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。自作の画面の文字には、Godot標準の翻訳（Project SettingsのLocalization）も使えます。
 
 ## ブックマーク
 
@@ -132,7 +100,7 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 - 入力を待っている間に保存した場合も、上の位置に戻ります。自動で進むSegmentでは、その前の台詞から見直します。
 - **複数のBook**：どのBookの場面かも記録し、読み込むとそのBookを開きます。Bookが二つ以上あれば、一覧に題名も出ます。Bookのシーンを移動しても、**Books** に残っていれば見つけます。
 - **自動保存**：SegmentかクリックのBlockが変わるたびに、専用の一枠へ上書きします。この枠は全部のBookで共通です。最初から始めた直後の場面では、前回の自動保存を消しません。物語を最後まで読むと消えます。
-- **つづきから**：一覧から選んで再開します。一覧を開かずに最も新しいデータから始めるには、ボタンの **Action** を `Continue` にします。
+- **つづきから**：一覧から選んで再開します。
 - **削除**：タイトルから開いた一覧だけで行えます。削除モードでは枠が赤くなり、押した枠を確認してから消します。Escか右クリック、または画面を閉じると終わります。物語の途中では削除できません。
 - 場面はIDで探します。台詞を直しても読み込めます。Blockが消えていれば同じ順番のBlock、Segmentが消えていればそのSectionの先頭から始めます。Sectionが消えていると読み込めません。
 - 残らないもの：Blockの途中の位置、Generalのシーンやゲームのスクリプトが持つ状態。
@@ -186,3 +154,29 @@ func _ready() -> void:
 | シグナル `story_ready(book)`、`story_ended`、`screen_changed(名前)` | 開始の直前、最後まで読んだとき、画面が変わったとき |
 
 独自のセーブ画面を作るときは、Bookを直接使えます。`capture_bookmark()` はJSONに保存できる辞書を返し、`restore_bookmark(辞書)` はそこから再生します。読めなければfalseを返し、理由を `last_error` に残して、再生中の物語には触れません。ファイルに書くときは、`JSON.stringify(辞書, "", false, true)` のように、並び順と小数の精度を保ってください。
+
+## 完全カスタマイズ
+
+**推奨しない作り方です。** Godotのノードで、独自の画面を一から作れます。その画面は `Assets` に入らないので、ほかのランタイムでは出ません。ひな形はなく、今後の画面の機能は[画面を作る](#画面を作る)の方法にだけ加えます。まず、用意された画面とデザインの編集で足りないかを確かめてください。
+
+- `NovelicaGame` の直下に `NovelicaScreen` を置くと、一つの画面になります。ノード名が画面の名前です。ボタンの **Screen** に同じ名前を書いて開きます。
+- **Screens File** を設定したゲームでは、同じ名前の画面だけが入れ替わり、残りは用意された画面のままです。
+- **Role** を `Story` にした画面は、再生中、ほかの画面がない間だけ重ねて表示します。
+- **Screens File** を空にすると、すべての画面を自分で作ります。Bookの一覧、最初とタイトルとメニューの画面名、物語の後の **Ending Screen**、暗転の長さは、`NovelicaGame` のInspectorで設定します。
+- 画面の文字には、Godot標準の翻訳（Project SettingsのLocalization）を使います。
+
+### 画面の部品
+
+| ノード | 役割 |
+| --- | --- |
+| `NovelicaMenuButton` | **Action** で動作を選ぶ。New Game、Continue、Open Screen、Back、Title、Delete Mode、Reset Settings、Quit。**Question** を書くと確認してから動く。New Gameは先頭のBookを始める。**Needs Bookmark** をオンにすると、データがない間は押せない |
+| `NovelicaVolumeSlider` | 全体か、種類ごとの音量 |
+| `NovelicaSettingToggle` | 全画面か、[演出の上書き](Settings.md#演出の上書き)のオン／オフ |
+| `NovelicaLanguageButtons` | 言語。1行に `English \| en` のように書く。空欄は元の言語 |
+| `NovelicaBookList` | Bookの一覧。ルートの **Books** の順に並ぶ。**Columns** で列数、**Picture Height** で絵の高さを変える |
+| `NovelicaBookmarkList` | ブックマークの一覧。**Mode** で保存用（Save）か読み込み用（Load）かを選び、**Slots** で数、**Columns** で列数を変える |
+| `NovelicaSlides` | 子を順に見せる |
+
+[文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目と並べ方は[入力部品](UI.md#入力部品uiキット)と同じく[編集用のシーン](UI.md#デザインを編集する)で変えます。確認の窓のデザインは **Dialog Design** で選びます。Themeを使うなら、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
+
+`NovelicaMenuButton` は、BookのUILayerにも置けます。Bookを単独で再生したときは表示されません。

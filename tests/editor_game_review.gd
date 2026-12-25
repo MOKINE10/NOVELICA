@@ -1,6 +1,6 @@
 @tool
 extends EditorPlugin
-# The template and the parts of the screens in the editor.
+# A game with screens of its own and the parts of the screens in the editor.
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var failures := 0
 
@@ -18,10 +18,10 @@ func run() -> void:
 	while EditorInterface.get_resource_filesystem().is_scanning(): await get_tree().process_frame
 	await settle()
 	var buses := AudioServer.bus_count
-	EditorInterface.open_scene_from_path("res://Templates/Game.tscn")
+	EditorInterface.open_scene_from_path("res://tests/fixtures/CustomGame.tscn")
 	await settle()
 	var game := EditorInterface.get_edited_scene_root()
-	check(game != null and game.name == "Game", "Open the template")
+	check(game != null and game.name == "CustomGame", "Open the game")
 	var toggle: Control = game.get_node("Config/Reading/Quake")
 	EditorInterface.edit_node(toggle)
 	await settle()

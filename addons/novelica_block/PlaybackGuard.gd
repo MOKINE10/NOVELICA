@@ -64,23 +64,29 @@ func _ui_normalized(text: String) -> String:
 		lines.append(line)
 	return "\n".join(lines)
 
-func fingerprint(root: Node) -> String:
+# What the Book would save as now. A long Book takes a while, so the checks before
+# playing share one result.
+func _export(book: Node) -> Dictionary:
+	var serializer:=Text.new()
+	var files:=serializer.export_files(book)
+	return {"files":files,"error":serializer.error}
+
+func fingerprint(root: Node, exported := {}) -> String:
 	var book:=owning_book(root)
 	if book!=null:
-		var serializer:=Text.new()
-		var files:=serializer.export_files(book)
-		if not serializer.error.is_empty(): return "Error: " + serializer.error
+		if exported.is_empty(): exported=_export(book)
+		if not exported.error.is_empty(): return "Error: " + exported.error
+		var files: Dictionary=exported.files.duplicate()
 		if files.has("UI.tscn"): files["UI.tscn"]=_ui_normalized(files["UI.tscn"])
 		return JSON.stringify(files).sha256_text()
 	var values:=Values.new()
 	return JSON.stringify({"scene":_snapshot(root,values),"characters":values.encode(Database.for_node(root))}).sha256_text()
 
-func _matches_txt(book: Node, saved: Dictionary) -> bool:
-	var serializer:=Text.new()
-	var current:=serializer.export_files(book)
+func _matches_txt(exported: Dictionary, saved: Dictionary) -> bool:
+	var current: Dictionary=exported.files.duplicate()
 	# Books saved before UI.json play as they are. The next save writes it.
 	if not saved.has(Text.UiFile.PATH): current.erase(Text.UiFile.PATH)
-	if not serializer.error.is_empty() or current.size()!=saved.size(): return false
+	if not exported.error.is_empty() or current.size()!=saved.size(): return false
 	for path in current:
 		if not saved.has(path): return false
 		if str(path).ends_with(".json"):
@@ -122,9 +128,11 @@ func reasons(scope: Node) -> PackedStringArray:
 	var root:=EditorInterface.get_edited_scene_root()
 	if root==null or (scope!=root and not root.is_ancestor_of(scope)):
 		result.append("Open this scene in the editor before playing."); return result
+	var owner_book:=owning_book(root)
+	var exported:=_export(owner_book) if owner_book!=null else {}
 	var baseline: Dictionary=_saved.get(root.get_instance_id(),{})
 	if root.scene_file_path.is_empty() or not FileAccess.file_exists(root.scene_file_path): result.append("The scene has not been saved yet.")
-	elif baseline.is_empty() or baseline.get("version")!=_version(root) or baseline.get("fingerprint")!=fingerprint(root): result.append("The scene has unsaved changes.")
+	elif baseline.is_empty() or baseline.get("version")!=_version(root) or baseline.get("fingerprint")!=fingerprint(root,exported): result.append("The scene has unsaved changes.")
 	var book:=owning_book(scope)
 	if book!=null:
 		var folder:=Paths.directory_for(book)
@@ -136,7 +144,7 @@ func reasons(scope: Node) -> PackedStringArray:
 			var files:=serializer.read_files(folder)
 			if not serializer.error.is_empty(): result.append(serializer.error)
 			elif Text.hashes(files)!=book.text_sync_hashes: result.append("TXT changed outside Godot. Use Reload TXT before playing.")
-			elif not _matches_txt(book,files): result.append("Save the entire Book TXT to match the current settings.")
+			elif not _matches_txt(exported if book==owner_book else _export(book),files): result.append("Save the entire Book TXT to match the current settings.")
 		if not book.text_sync_error.is_empty(): result.append(book.text_sync_error)
 	return result
 

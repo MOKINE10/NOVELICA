@@ -32,7 +32,7 @@ title = "消えたお弁当"
 description = "昼休みに起きた、小さな事件。"
 picture = ExtResource("4_4dmtq")
 
-[node name="BookmarkDemo" type="Control" unique_id=454615700]
+[node name="CustomGame" type="Control" unique_id=454615700]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0

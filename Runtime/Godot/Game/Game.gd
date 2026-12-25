@@ -1,8 +1,8 @@
 class_name NovelicaGame
 extends Control
 ## A whole game around one or more Books: the screens, the settings and the bookmarks.
-## The screens come from Screens.json, or are NovelicaScreen nodes below this one.
-## Templates/Game.tscn has a set of such nodes to start from.
+## The screens come from Screens.json. A game which needs something else entirely
+## can have NovelicaScreen nodes below this one instead, but only in Godot.
 
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
