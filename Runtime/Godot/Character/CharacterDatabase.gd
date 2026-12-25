@@ -3,11 +3,12 @@ extends Resource
 
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Profile = preload("res://Runtime/Godot/Character/CharacterProfile.gd")
-const DEFAULT_PATH := "res://Resources/CharacterSettings.tres"
+const DEFAULT_PATH := "res://Runtime/Godot/Character/CharacterSettings.tres"
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 
-@export_dir var asset_root_path := "res://Resources/Assets/Fg/":
+@export_dir var asset_root_path := "res://Assets/Fg/":
 	set(value):
-		asset_root_path = value.trim_suffix("/") + "/"
+		asset_root_path = GodotAssets.current_path(value).trim_suffix("/") + "/"
 		emit_changed()
 @export var characters: Array[Profile] = []:
 	set(value):
@@ -26,8 +27,9 @@ static func for_node(node: Node) -> Resource:
 		current = current.get_parent()
 	return project_database()
 
+# An exported game does not know the name EditorInterface and would reject the script.
 static func editor_database() -> Resource:
-	return for_node(EditorInterface.get_edited_scene_root()) if Engine.is_editor_hint() else project_database()
+	return for_node(Engine.get_singleton(&"EditorInterface").get_edited_scene_root()) if Engine.is_editor_hint() else project_database()
 
 func _refresh_profiles() -> void:
 	for profile in _connected_profiles:

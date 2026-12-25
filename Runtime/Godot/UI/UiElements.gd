@@ -1,0 +1,398 @@
+@tool
+extends RefCounted
+# Turns the UI tree of Godot into the elements of UI.json and back. What only
+# Godot knows stays in UI.tscn and is named in only_godot.
+const UiFile = preload("res://Core/UI/UiFile.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const KIT := "res://Runtime/Godot/UI/Kit/"
+const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderInput", "Toggle": "ToggleInput", "TextInput": "TextInput", "Gauge": "Gauge",
+	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
+	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
+	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
+	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast"}
+# Settings which came later. They are only written when they have another value,
+# so that the files of older works stay as they are.
+const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
+	"Gauge.reveal_sound": null, "SpeedSlider.icons": [], "SpeedSlider.hide_after": 0.0, "Form.confirm_text": "", "Form.yes_text": "はい", "Form.no_text": "修正する", "Form.sent_text": "", "Form.close_text": "OK",
+	"Form.cancel_text": "", "Form.cancel_question": ""}
+# The same for a setting which every element has.
+const ADDED_TO_ALL := {"press_sound": null}
+# Elements of the kit which hold others.
+const HOLDERS := ["Panel", "InputPanel", "List"]
+const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
+const UiAction = preload("res://Runtime/Godot/UI/Data/UiAction.gd")
+# The entries of a list in the settings.
+const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"), "actions": UiAction}
+const CLASSES := {"Group": "Control", "Row": "HBoxContainer", "Column": "VBoxContainer", "Grid": "GridContainer", "Text": "Label", "Image": "TextureRect", "Box": "ColorRect"}
+const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window_label": "text_window_label", "height": "seek_bar_height", "design": "seek_bar_design", "preview": "seek_preview", "preview_width": "seek_preview_width", "number_place": "seek_number_place", "picture_place": "seek_picture_place", "knob_zoom": "seek_knob_zoom"}
+# The words which such a setting of the seek bar may have.
+const SEEK_WORDS := {"number_place": ["Knob", "Center"], "picture_place": ["Knob", "Top Left"]}
+# Numbers of an enum, written as words.
+const WORDS := {"Press.mode": ["Press", "Hold", "Repeat"], "Gauge.display": ["BarAndValue", "Bar", "Value"]}
+const DO := {"New Game": "NewGame", "Continue": "Continue", "Open Screen": "Open", "Back": "Back", "Title": "Title", "Delete Mode": "DeleteMode", "Reset Settings": "ResetSettings", "Quit": "Quit"}
+# Marks the empty place of a custom part which this project does not have.
+const CUSTOM := &"novelica_custom"
+const SIDES := ["left", "top", "right", "bottom"]
+const ALIGNS := ["start", "center", "end", "stretch"]
+const FITS := {"stretch": TextureRect.STRETCH_SCALE, "tile": TextureRect.STRETCH_TILE, "original": TextureRect.STRETCH_KEEP, "original_centered": TextureRect.STRETCH_KEEP_CENTERED,
+	"contain_start": TextureRect.STRETCH_KEEP_ASPECT, "contain": TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "cover": TextureRect.STRETCH_KEEP_ASPECT_COVERED}
+# Part of the place, or only of interest while editing.
+const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anchor_top", "anchor_right", "anchor_bottom", "offset_left", "offset_top", "offset_right", "offset_bottom",
+	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_"]
+const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color"}
+
+var error := ""
+var only_godot := PackedStringArray()
+
+static func type_of(node: Node) -> String:
+	if node.has_meta(CUSTOM): return "Custom"
+	var script: Script = node.get_script()
+	if script == null:
+		if node.name == UiFile.SEEK_BAR and node is HSlider: return "SeekBar"
+		var found: Variant = CLASSES.find_key(node.get_class())
+		return found if found != null else "Custom"
+	var file := script.resource_path
+	if not file.begins_with(KIT): return "Custom"
+	var type: Variant = SCRIPTS.find_key(file.get_file().get_basename())
+	return type if type != null else "Custom"
+
+static func is_added(type: String, key: String) -> bool: return ADDED_TO_ALL.has(key) or ADDED.has("%s.%s" % [type, key])
+static func usual(type: String, key: String) -> Variant: return ADDED_TO_ALL.get(key, ADDED.get("%s.%s" % [type, key]))
+
+# ui: the UILayer.
+func export_elements(ui: Node) -> Array:
+	error = ""
+	only_godot.clear()
+	for child in ui.get_children():
+		if child.name != "Root": only_godot.append(str(child.name))
+	var root: Node = ui.get_node_or_null("Root")
+	return _children(root, ui, "") if root != null else []
+
+func _children(parent: Node, ui: Node, path: String) -> Array:
+	var result := []
+	for child in parent.get_children():
+		var place := path + str(child.name)
+		if child is Control: result.append(_element(child, ui, place))
+		else: only_godot.append(place)
+	return result
+
+func _element(node: Control, ui: Node, path: String) -> Dictionary:
+	var type := type_of(node)
+	var result := {"name": str(node.name), "type": type}
+	# The seek bar moves with the text window by itself.
+	if not node.get_parent() is Container and not (type == "SeekBar" and ui.follow_text_window):
+		result.place = {"anchor": SIDES.map(func(side): return node.get("anchor_" + side)), "offset": SIDES.map(func(side): return node.get("offset_" + side))}
+	if node.custom_minimum_size != Vector2.ZERO: result.min_size = [node.custom_minimum_size.x, node.custom_minimum_size.y]
+	if not node.visible: result.visible = false
+	if type == "Custom": only_godot.append(path)
+	elif SCRIPTS.has(type): _export_kit(node, type, result, path)
+	else: _export_basic(node, ui, type, result, path)
+	if not SCRIPTS.has(type) or type in HOLDERS:
+		var children := _children(node, ui, path + "/")
+		if not children.is_empty(): result.children = children
+	elif node.get_child_count() > 0: only_godot.append(path + "/" + str(node.get_child(0).name))
+	return result
+
+static func _fields(node: Object) -> Array:
+	return node.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE)
+
+func _export_kit(node: Control, type: String, result: Dictionary, path: String) -> void:
+	var settings := {}
+	for p in _fields(node):
+		if p.name == "condition" and type in UiFile.CONDITIONAL:
+			if not node.condition.is_empty(): result.condition = node.condition
+			continue
+		if type == "Button" and p.name in ["action", "screen", "question", "steps"]: continue
+		if is_added(type, p.name) and usual(type, p.name) == node.get(p.name): continue
+		settings[p.name] = _write(node.get(p.name), "%s.%s" % [type, p.name], path)
+	result.settings = settings
+	if type == "Button" and node.action == "Actions": result.actions = _write(node.steps, "", path)
+	elif type == "Button":
+		var action := {"do": DO[node.action]}
+		if node.action == "Open Screen": action.target = node.screen
+		if not node.question.is_empty(): action.question = node.question
+		result.actions = [action]
+	_extras(node, _fields(node).map(func(p): return p.name), path)
+
+func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, path: String) -> void:
+	var settings := {}
+	var known := []
+	match type:
+		"SeekBar":
+			for key in SEEK_SETTINGS:
+				var value: Variant = ui.get(SEEK_SETTINGS[key])
+				if not is_added("SeekBar", key) or usual("SeekBar", key) != value: settings[key] = value
+			known = ["max_value", "min_value", "step", "value", "editable", "tooltip_text"]
+			if ui._styled: known.append_array(["theme", "theme_type_variation"])
+		"Text":
+			settings.text = node.text
+			settings.align = [ALIGNS[node.horizontal_alignment], ALIGNS[node.vertical_alignment]]
+			settings.wrap = node.autowrap_mode != TextServer.AUTOWRAP_OFF
+			known = ["text", "horizontal_alignment", "vertical_alignment"] + LABEL_OVERRIDES.keys()
+			if node.autowrap_mode in [TextServer.AUTOWRAP_OFF, TextServer.AUTOWRAP_WORD_SMART]: known.append("autowrap_mode")
+			for key in LABEL_OVERRIDES:
+				if node.get(key) != null: settings[LABEL_OVERRIDES[key]] = _write(node.get(key), "", path)
+		"Image":
+			settings.image = _write(node.texture, "", path)
+			settings.fit = FITS.find_key(node.stretch_mode)
+			known = ["texture", "stretch_mode", "expand_mode"]
+		"Box":
+			settings.color = _write(node.color, "", path)
+			known = ["color"]
+		"Row", "Column":
+			settings.gap = node.get_theme_constant("separation")
+			settings.align = ALIGNS[node.alignment]
+			known = ["theme_override_constants/separation", "alignment"]
+		"Grid":
+			settings.columns = node.columns
+			settings.gap = [node.get_theme_constant("h_separation"), node.get_theme_constant("v_separation")]
+			known = ["columns", "theme_override_constants/h_separation", "theme_override_constants/v_separation"]
+	if type != "SeekBar": settings.blocks_clicks = node.mouse_filter == Control.MOUSE_FILTER_STOP
+	result.settings = settings
+	_extras(node, known, path)
+
+# Anything set on the node which UI.json has no word for.
+func _extras(node: Control, known: Array, path: String) -> void:
+	for p in node.get_property_list():
+		if not p.usage & PROPERTY_USAGE_STORAGE or p.name in COMMON or p.name in known: continue
+		var value: Variant = node.get(p.name)
+		if value == null or value == ClassDB.class_get_property_default_value(node.get_class(), p.name): continue
+		only_godot.append("%s (%s)" % [path, p.name])
+
+func _write(value: Variant, key: String, path: String) -> Variant:
+	if WORDS.has(key): return WORDS[key][value]
+	if value is Vector2: return [snappedf(value.x, 0.0001), snappedf(value.y, 0.0001)]
+	# An empty place keeps the others where they are.
+	if value is Array and value.get_typed_class_name() == &"Texture2D": return value.map(func(item): return "" if item == null else _write(item, "", path))
+	if value is Array: return value.filter(func(item): return item != null).map(func(item): return _entry(item, path))
+	if value is Color: return "#" + value.to_html()
+	if value is PackedStringArray: return Array(value)
+	if value is Resource:
+		if value.resource_path.is_empty() or "::" in value.resource_path:
+			only_godot.append("%s (%s)" % [path, value.get_class()])
+			return null
+		return GodotAssets.stored_path(value.resource_path)
+	return value
+
+# One entry of a list, without what nobody has changed.
+func _entry(item: Resource, path: String) -> Dictionary:
+	if item is UiAction:
+		var action: Dictionary = item.entry()
+		for key in ["picture", "sound"]:
+			if action.has(key): action[key] = _write(action[key], "", path)
+		return action
+	var usual: Resource = item.get_script().new()
+	var result := {}
+	for p in _fields(item):
+		var value: Variant = item.get(p.name)
+		if value is Array and value.is_empty() or not value is Array and value == usual.get(p.name): continue
+		result[p.name] = _write(value, "", path)
+	return result
+
+# As the numbers of a file, so that two versions can be compared.
+static func plain(elements: Array) -> Array:
+	return JSON.parse_string(JSON.stringify(elements, "", false))
+
+# Makes the tree agree with UI.json. A tree which already does is not touched.
+func apply(ui: Node, text: String) -> bool:
+	error = ""
+	var file := UiFile.new()
+	var wanted := file.read(text)
+	if not file.error.is_empty(): _fail(file.error)
+	elif plain(export_elements(ui)) != wanted: _arrange(ui.get_node("Root"), wanted, ui, "")
+	return error.is_empty()
+
+func _fail(message: String) -> void:
+	if error.is_empty(): error = message
+
+func _arrange(parent: Node, elements: Array, ui: Node, path: String) -> void:
+	var names := elements.map(func(item): return item.name)
+	for child in parent.get_children():
+		if child is Control and str(child.name) not in names:
+			parent.remove_child(child)
+			child.free()
+	for i in elements.size():
+		var item: Dictionary = elements[i]
+		var place: String = path + item.name
+		var node: Node = parent.get_node_or_null(NodePath(item.name))
+		if node != null and type_of(node) != item.type:
+			parent.remove_child(node)
+			node.free()
+			node = null
+		if node == null:
+			node = _create(item.type)
+			node.name = item.name
+			parent.add_child(node)
+		parent.move_child(node, i)
+		_apply(node, item, ui, place)
+		if not error.is_empty(): return
+		if not SCRIPTS.has(item.type) or item.type in HOLDERS: _arrange(node, item.get("children", []), ui, place + "/")
+
+func _create(type: String) -> Control:
+	if SCRIPTS.has(type): return load(KIT + SCRIPTS[type] + ".gd").new()
+	if type == "SeekBar": return HSlider.new()
+	# The place of a custom part stays, so that UI Controls still find it.
+	var node: Control = ClassDB.instantiate(CLASSES.get(type, "Control"))
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if type == "Custom": node.set_meta(CUSTOM, true)
+	return node
+
+func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
+	var now: Dictionary = plain([_element(node, ui, path)])[0]
+	if item.has("place") and item.place != now.get("place"):
+		for i in 4:
+			if item.place.has("anchor"): node.set("anchor_" + SIDES[i], item.place.anchor[i])
+		for i in 4:
+			if item.place.has("offset"): node.set("offset_" + SIDES[i], item.place.offset[i])
+	if item.get("min_size", [0.0, 0.0]) != now.get("min_size", [0.0, 0.0]):
+		var least: Array = item.get("min_size", [0, 0])
+		node.custom_minimum_size = Vector2(least[0], least[1])
+	if item.get("visible", true) != now.get("visible", true): node.visible = item.get("visible", true)
+	if item.type == "Custom": return
+	var settings: Dictionary = item.get("settings", {})
+	var before: Dictionary = now.get("settings", {})
+	for key in settings:
+		if not before.has(key) and not is_added(item.type, key) and not (item.type == "Text" and key in LABEL_OVERRIDES.values()): _fail("%s: unknown setting %s" % [path, key]); return
+		if settings[key] == before.get(key): continue
+		if SCRIPTS.has(item.type): _set_kit(node, item.type, key, settings[key], path)
+		else: _set_basic(node, ui, item.type, key, settings[key], path)
+	if item.type == "SeekBar":
+		for key in SEEK_SETTINGS:
+			if is_added("SeekBar", key) and not settings.has(key) and ui.get(SEEK_SETTINGS[key]) != usual("SeekBar", key): ui.set(SEEK_SETTINGS[key], usual("SeekBar", key))
+	if not SCRIPTS.has(item.type): return
+	for key in before:
+		if not is_added(item.type, key) or settings.has(key): continue
+		var value: Variant = usual(item.type, key)
+		if value is Array: _set_pictures(node, key, value, path)
+		else: node.set(key, value)
+	if item.type in UiFile.CONDITIONAL: node.condition = item.get("condition", "")
+	if item.type == "Button" and item.get("actions", []) != now.actions:
+		var actions: Array = item.get("actions", [])
+		if actions.size() != 1 or not DO.values().has(actions[0].do) or actions[0].has("condition"):
+			node.action = "Actions"
+			var steps: Array[UiAction] = []
+			steps.assign(_items(actions, "actions", path))
+			node.steps = steps
+			return
+		node.action = DO.find_key(actions[0].do)
+		node.screen = actions[0].get("target", "")
+		node.question = actions[0].get("question", "")
+
+func _set_kit(node: Control, type: String, key: String, value: Variant, path: String) -> void:
+	var property: Dictionary = _fields(node).filter(func(p): return p.name == key)[0]
+	var word := "%s.%s" % [type, key]
+	if WORDS.has(word):
+		if value not in WORDS[word]: _fail("%s: %s must be one of %s" % [path, key, ", ".join(WORDS[word])]); return
+		node.set(key, WORDS[word].find(value))
+		return
+	if property.hint == PROPERTY_HINT_ENUM and property.type == TYPE_STRING and value not in Array(property.hint_string.split(",")):
+		_fail("%s: %s must be one of %s" % [path, key, property.hint_string]); return
+	if property.type == TYPE_ARRAY and LISTS.has(key):
+		var typed: Array = node.get(key).duplicate()
+		typed.assign(_items(value, key, path))
+		if error.is_empty(): node.set(key, typed)
+		return
+	if property.type == TYPE_ARRAY:
+		_set_pictures(node, key, value, path)
+		return
+	var next: Variant = _read(value, property.type, "%s: %s" % [path, key])
+	if error.is_empty() and key == "design" and (next < 1 or next > node.design_count()): _fail("%s: design must be 1 to %d" % [path, node.design_count()])
+	if error.is_empty(): node.set(key, next)
+
+func _set_pictures(node: Control, key: String, value: Variant, path: String) -> void:
+	var where := "%s: %s" % [path, key]
+	if not value is Array: _fail(where + " must be a list"); return
+	var pictures: Array[Texture2D] = []
+	for item in value: pictures.append(_read(item, TYPE_OBJECT, where) as Texture2D if not str(item).is_empty() else null)
+	if error.is_empty(): node.set(key, pictures)
+
+# Entries of a list in the settings, as resources.
+func _items(value: Variant, key: String, path: String) -> Array:
+	var where := "%s: %s" % [path, key]
+	if not value is Array: _fail(where + " must be a list"); return []
+	if key == "actions":
+		var problem := UiFile.Actions.validate(value)
+		if not problem.is_empty(): _fail("%s: %s" % [path, problem]); return []
+		return value.map(func(item): return UiAction.from(item, func(place): return _read(place, TYPE_OBJECT, where)))
+	return range(value.size()).map(func(i):
+		var result: Resource = LISTS[key].new()
+		if not value[i] is Dictionary: _fail(where + ": an entry must be an object"); return result
+		for name in value[i]:
+			var here := "%s/%d/%s" % [where, i, name]
+			var known := _fields(result).filter(func(p): return p.name == name)
+			if known.is_empty(): _fail(here + ": unknown setting"); return result
+			if known[0].hint == PROPERTY_HINT_ENUM and known[0].type == TYPE_STRING and value[i][name] not in Array(known[0].hint_string.split(",")): _fail("%s must be one of %s" % [here, known[0].hint_string]); return result
+			if known[0].type == TYPE_ARRAY:
+				var typed: Array = result.get(name)
+				typed.assign(_items(value[i][name], name, path))
+				result.set(name, typed)
+			else:
+				var read: Variant = _read(value[i][name], known[0].type, here)
+				if error.is_empty(): result.set(name, read)
+		return result)
+
+func _set_basic(node: Control, ui: Node, type: String, key: String, value: Variant, path: String) -> void:
+	var where := "%s: %s" % [path, key]
+	if key == "blocks_clicks":
+		if value is bool: node.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
+		else: _fail(where + " must be true or false")
+		return
+	match type:
+		"SeekBar":
+			var next: Variant = _read(value, typeof(ui.get(SEEK_SETTINGS[key])), where)
+			if error.is_empty() and SEEK_WORDS.has(key) and next not in SEEK_WORDS[key]: _fail(where + " must be one of " + ", ".join(SEEK_WORDS[key]))
+			if error.is_empty(): ui.set(SEEK_SETTINGS[key], next)
+		"Text":
+			match key:
+				"text": node.text = str(value)
+				"wrap": node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if value else TextServer.AUTOWRAP_OFF
+				"align":
+					if not value is Array or value.size() != 2 or value[0] not in ALIGNS or value[1] not in ALIGNS: _fail(where + " needs 2 of " + ", ".join(ALIGNS)); return
+					node.horizontal_alignment = ALIGNS.find(value[0])
+					node.vertical_alignment = ALIGNS.find(value[1])
+				_:
+					var next: Variant = _read(value, {"font": TYPE_OBJECT, "font_size": TYPE_INT, "color": TYPE_COLOR}[key], where)
+					if error.is_empty(): node.set(LABEL_OVERRIDES.find_key(key), next)
+		"Image":
+			if key == "fit":
+				if not FITS.has(value): _fail(where + " must be one of " + ", ".join(FITS.keys())); return
+				node.stretch_mode = FITS[value]
+				node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			else: node.texture = _read(value, TYPE_OBJECT, where)
+		"Box": node.color = _read(value, TYPE_COLOR, where) if value is String else node.color
+		_:
+			if key == "columns" and value is float: node.columns = maxi(1, int(value))
+			elif key == "align" and value in ALIGNS: node.alignment = mini(2, ALIGNS.find(value))
+			elif key == "gap" and value is float and type != "Grid": node.add_theme_constant_override("separation", int(value))
+			elif key == "gap" and value is Array and value.size() == 2 and type == "Grid":
+				node.add_theme_constant_override("h_separation", int(value[0]))
+				node.add_theme_constant_override("v_separation", int(value[1]))
+			else: _fail(where + " is not valid")
+
+func _read(value: Variant, type: int, where: String) -> Variant:
+	match type:
+		TYPE_BOOL:
+			if value is bool: return value
+		TYPE_STRING:
+			if value is String: return value
+		TYPE_INT:
+			if value is float and value == floorf(value): return int(value)
+		TYPE_FLOAT:
+			if value is float or value is int: return float(value)
+		TYPE_VECTOR2:
+			if value is Array and value.size() == 2 and value.all(func(item): return item is float or item is int): return Vector2(value[0], value[1])
+		TYPE_COLOR:
+			if value is String and value.is_valid_html_color(): return Color.html(value)
+			_fail(where + " must be a color such as #ffcc00")
+			return Color.WHITE
+		TYPE_PACKED_STRING_ARRAY:
+			if value is Array and value.all(func(item): return item is String): return PackedStringArray(value)
+		TYPE_OBJECT:
+			if value == null: return null
+			if value is String:
+				var path := GodotAssets.runtime_path(value)
+				if path.begins_with(GodotAssets.ROOT) and ResourceLoader.exists(path): return load(path)
+				_fail("%s: Missing asset: %s" % [where, path])
+				return null
+	_fail(where + " is not valid")
+	return null

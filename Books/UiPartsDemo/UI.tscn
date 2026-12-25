@@ -1,0 +1,660 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="ext_2"]
+[ext_resource type="Texture2D" uid="uid://biokgs5l54udr" path="res://Assets/UI/Speed1.svg" id="ext_3"]
+[ext_resource type="Texture2D" uid="uid://biumo1qnecb2x" path="res://Assets/UI/Speed2.svg" id="ext_4"]
+[ext_resource type="Texture2D" uid="uid://b0lseneblr4qn" path="res://Assets/UI/Speed3.svg" id="ext_5"]
+[ext_resource type="Texture2D" uid="uid://djcslbajj8cmb" path="res://Assets/UI/Speed4.svg" id="ext_6"]
+[ext_resource type="Texture2D" uid="uid://cq3sbqgvejn6n" path="res://Assets/UI/Speed5.svg" id="ext_7"]
+[ext_resource type="Texture2D" uid="uid://dp8pr0prt25j3" path="res://Assets/UI/Speed6.svg" id="ext_8"]
+[ext_resource type="Texture2D" uid="uid://c63jhp4xjq5ct" path="res://Assets/UI/Speed7.svg" id="ext_9"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_10"]
+[ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_11"]
+[ext_resource type="Script" uid="uid://dita781qb5yvh" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="ext_12"]
+[ext_resource type="Script" uid="uid://215jfl1b8qf1" path="res://Runtime/Godot/UI/Data/UiAction.gd" id="ext_13"]
+[ext_resource type="Script" uid="uid://bscey1lq4sr85" path="res://Runtime/Godot/UI/Kit/Toast.gd" id="ext_14"]
+[ext_resource type="Script" uid="uid://uct4gyymxdtr" path="res://Runtime/Godot/UI/Kit/FreeMap.gd" id="ext_15"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="ext_16"]
+[ext_resource type="Script" uid="uid://cc5thchupqljj" path="res://Runtime/Godot/UI/Data/MapSpot.gd" id="ext_17"]
+[ext_resource type="Script" uid="uid://dc4m7a3l7kswi" path="res://Runtime/Godot/UI/Kit/InputPanel.gd" id="ext_18"]
+[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="ext_19"]
+[ext_resource type="Script" uid="uid://ivtqcejxhklf" path="res://Runtime/Godot/UI/Kit/Form.gd" id="ext_20"]
+[ext_resource type="Script" uid="uid://cag7k0dwumxi" path="res://Runtime/Godot/UI/Data/FormPage.gd" id="ext_21"]
+[ext_resource type="Script" uid="uid://b57uxjh6y756h" path="res://Runtime/Godot/UI/Data/FormQuestion.gd" id="ext_22"]
+[ext_resource type="Script" uid="uid://b4aandp6vsak6" path="res://Runtime/Godot/UI/Kit/Panel.gd" id="ext_23"]
+[ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_24"]
+[ext_resource type="AudioStream" uid="uid://dnbe12781ax3i" path="res://Assets/Audio/Chime.wav" id="ext_25"]
+[ext_resource type="Script" uid="uid://c7parlnmtcqf6" path="res://Runtime/Godot/UI/Kit/List.gd" id="ext_26"]
+
+[sub_resource type="Resource" id="sub_27"]
+script = ExtResource("ext_13")
+target = "Phone"
+
+[sub_resource type="Resource" id="sub_28"]
+script = ExtResource("ext_13")
+action = "Set Variable"
+variable = "unread"
+expression = "0"
+
+[sub_resource type="Resource" id="sub_29"]
+script = ExtResource("ext_13")
+action = "Go To Segment"
+segment = "7126443f101ab2e6"
+question = "最後まで進みますか？"
+
+[sub_resource type="Resource" id="sub_30"]
+script = ExtResource("ext_13")
+action = "Open Link"
+link = "https://example.com/?score={score}"
+
+[sub_resource type="Resource" id="sub_31"]
+script = ExtResource("ext_17")
+label = "窓ぎわ"
+position = Vector2(0.2, 0.35)
+
+[sub_resource type="Resource" id="sub_32"]
+script = ExtResource("ext_17")
+label = "黒板の前"
+position = Vector2(0.62, 0.3)
+
+[sub_resource type="Resource" id="sub_33"]
+script = ExtResource("ext_17")
+label = "廊下"
+position = Vector2(0.85, 0.7)
+condition = "place == \"\" and unread < 1"
+
+[sub_resource type="Resource" id="sub_34"]
+script = ExtResource("ext_13")
+action = "Submit"
+
+[sub_resource type="Resource" id="sub_35"]
+script = ExtResource("ext_13")
+action = "Show Toast"
+text = "待っています。"
+
+[sub_resource type="Resource" id="sub_36"]
+script = ExtResource("ext_22")
+name = "q1"
+label = "12 × 12 は？"
+options = "124 | 0
+144 | 1
+122 | 0
+142 | 0"
+
+[sub_resource type="Resource" id="sub_37"]
+script = ExtResource("ext_21")
+title = "第1問"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_36")])
+
+[sub_resource type="Resource" id="sub_38"]
+script = ExtResource("ext_22")
+name = "q2"
+label = "一番小さい素数は？"
+options = "0 | 0
+1 | 0
+2 | 1
+3 | 0"
+
+[sub_resource type="Resource" id="sub_39"]
+script = ExtResource("ext_21")
+title = "第2問"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_38")])
+
+[sub_resource type="Resource" id="sub_40"]
+script = ExtResource("ext_22")
+name = "q3"
+label = "三角形の内角の和は？"
+options = "90度 | 0
+180度 | 1
+270度 | 0
+360度 | 0"
+
+[sub_resource type="Resource" id="sub_41"]
+script = ExtResource("ext_21")
+title = "第3問"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_40")])
+
+[sub_resource type="Resource" id="sub_42"]
+script = ExtResource("ext_22")
+name = "q4"
+label = "2 の 5 乗は？"
+options = "10 | 0
+16 | 0
+25 | 0
+32 | 1"
+
+[sub_resource type="Resource" id="sub_43"]
+script = ExtResource("ext_21")
+title = "第4問"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_42")])
+
+[sub_resource type="Resource" id="sub_44"]
+script = ExtResource("ext_22")
+name = "q5"
+label = "1 から 10 までの和は？"
+options = "45 | 0
+50 | 0
+55 | 1
+60 | 0"
+
+[sub_resource type="Resource" id="sub_45"]
+script = ExtResource("ext_21")
+title = "第5問"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_44")])
+
+[sub_resource type="Resource" id="sub_46"]
+script = ExtResource("ext_22")
+name = "agree"
+label = "内容を読んで、同意しますか？"
+options = "同意する | true
+同意しない | false"
+
+[sub_resource type="Resource" id="sub_47"]
+script = ExtResource("ext_22")
+name = "name"
+type = "Text"
+label = "名前"
+placeholder = "名前"
+max_length = 20
+
+[sub_resource type="Resource" id="sub_48"]
+script = ExtResource("ext_22")
+name = "age"
+type = "Text"
+label = "年齢（なくてもよい）"
+required = false
+numeric = true
+
+[sub_resource type="Resource" id="sub_49"]
+script = ExtResource("ext_22")
+name = "region"
+type = "Dropdown"
+label = "住んでいる地域"
+options = "地域1 | 1
+地域2 | 2
+地域3 | 3
+地域4 | 4
+地域5 | 5
+地域6 | 6
+地域7 | 7
+地域8 | 8
+地域9 | 9
+地域10 | 10
+地域11 | 11
+地域12 | 12
+地域13 | 13
+地域14 | 14
+地域15 | 15
+地域16 | 16
+地域17 | 17
+地域18 | 18
+地域19 | 19
+地域20 | 20
+地域21 | 21
+地域22 | 22
+地域23 | 23
+地域24 | 24
+地域25 | 25
+地域26 | 26
+地域27 | 27
+地域28 | 28
+地域29 | 29
+地域30 | 30
+地域31 | 31
+地域32 | 32
+地域33 | 33
+地域34 | 34
+地域35 | 35
+地域36 | 36
+地域37 | 37
+地域38 | 38
+地域39 | 39
+地域40 | 40
+地域41 | 41
+地域42 | 42
+地域43 | 43
+地域44 | 44
+地域45 | 45
+地域46 | 46
+地域47 | 47"
+placeholder = "選んでください"
+
+[sub_resource type="Resource" id="sub_50"]
+script = ExtResource("ext_21")
+title = "アンケート"
+text = "答えは、この作品の中だけで使います。"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_46"), SubResource("sub_47"), SubResource("sub_48"), SubResource("sub_49")])
+
+[sub_resource type="Resource" id="sub_51"]
+script = ExtResource("ext_22")
+name = "liked"
+type = "Toggle"
+label = "良かったところ（いくつでも）"
+options = "絵 | art
+音 | sound
+話 | story
+問題 | quiz"
+required = false
+
+[sub_resource type="Resource" id="sub_52"]
+script = ExtResource("ext_22")
+name = "level"
+type = "Slider"
+label = "難しさ"
+
+[sub_resource type="Resource" id="sub_53"]
+script = ExtResource("ext_22")
+name = "free"
+type = "Text"
+label = "自由な感想"
+required = false
+placeholder = "思ったことを書いてください"
+lines = 4
+
+[sub_resource type="Resource" id="sub_54"]
+script = ExtResource("ext_21")
+title = "アンケート"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_51"), SubResource("sub_52"), SubResource("sub_53")])
+
+[sub_resource type="Resource" id="sub_55"]
+script = ExtResource("ext_22")
+name = "scene"
+type = "Scene"
+label = "好きな場面はどれですか？（つまみを動かして、下のボタンで選んでください）"
+options = "1位
+2位
+3位"
+required = false
+
+[sub_resource type="Resource" id="sub_56"]
+script = ExtResource("ext_21")
+title = "アンケート"
+questions = Array[ExtResource("ext_22")]([SubResource("sub_55")])
+
+[sub_resource type="Resource" id="sub_57"]
+script = ExtResource("ext_13")
+action = "Close"
+
+[node name="UILayer" type="CanvasLayer" unique_id=2101926103]
+layer = 128
+script = ExtResource("ext_1")
+seek_number_place = "Center"
+seek_picture_place = "Top Left"
+seek_knob_zoom = 2.6
+
+[node name="Root" type="Control" parent="." unique_id=482612771]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="Root" unique_id=1227661180]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+max_value = 7.0
+
+[node name="SpeedSlider" type="Control" parent="Root" unique_id=1892798515]
+anchors_preset = 0
+offset_left = 1000.0
+offset_top = 16.0
+offset_right = 1280.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("ext_2")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+icons = Array[Texture2D]([ExtResource("ext_3"), ExtResource("ext_4"), ExtResource("ext_5"), ExtResource("ext_6"), ExtResource("ext_7"), ExtResource("ext_8"), ExtResource("ext_9")])
+hide_after = 4.0
+
+[node name="PlaybackButtons" type="Control" parent="Root" unique_id=15765481]
+anchors_preset = 0
+offset_left = 1312.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("ext_10")
+
+[node name="ClickMark" type="Control" parent="Root" unique_id=534242530]
+anchors_preset = 0
+offset_left = 1612.0
+offset_top = 992.0
+offset_right = 1644.0
+offset_bottom = 1016.0
+mouse_filter = 2
+script = ExtResource("ext_11")
+
+[node name="OpenPhone" type="Control" parent="Root" unique_id=1110104883]
+anchors_preset = 0
+offset_left = 1600.0
+offset_top = 150.0
+offset_right = 1890.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "メッセージ"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_27"), SubResource("sub_28")])
+
+[node name="Skip" type="Control" parent="Root" unique_id=894442118]
+anchors_preset = 0
+offset_left = 1600.0
+offset_top = 250.0
+offset_right = 1890.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "問題を飛ばす"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_29")])
+condition = "ready"
+design = 4
+
+[node name="Link" type="Control" parent="Root" unique_id=1088695343]
+anchors_preset = 0
+offset_left = 1600.0
+offset_top = 350.0
+offset_right = 1890.0
+offset_bottom = 430.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "感想を送る"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_30")])
+condition = "score > 0 and not show_score"
+design = 2
+
+[node name="Messages" type="Control" parent="Root" unique_id=1513331359]
+anchors_preset = 0
+offset_left = 1340.0
+offset_top = 460.0
+offset_right = 1890.0
+offset_bottom = 760.0
+mouse_filter = 2
+script = ExtResource("ext_14")
+sizing = "Design"
+
+[node name="Map" type="Control" parent="Root" unique_id=145435649]
+anchors_preset = 0
+offset_left = 400.0
+offset_top = 130.0
+offset_right = 1360.0
+offset_bottom = 690.0
+mouse_filter = 2
+script = ExtResource("ext_15")
+background = ExtResource("ext_16")
+spots = Array[ExtResource("ext_17")]([SubResource("sub_31"), SubResource("sub_32"), SubResource("sub_33")])
+while_locked = "Unknown"
+sizing = "Design"
+
+[node name="Ready" type="Control" parent="Root" unique_id=342514157]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 220.0
+offset_right = 1460.0
+offset_bottom = 580.0
+mouse_filter = 2
+script = ExtResource("ext_18")
+motion = "Up"
+
+[node name="Text" type="Label" parent="Root/Ready" unique_id=731645068]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 960.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 44
+text = "準備はいいですか？"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Yes" type="Control" parent="Root/Ready" unique_id=914431817]
+anchors_preset = 0
+offset_left = 100.0
+offset_top = 200.0
+offset_right = 480.0
+offset_bottom = 300.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "はい"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_34")])
+
+[node name="No" type="Control" parent="Root/Ready" unique_id=1112528281]
+anchors_preset = 0
+offset_left = 520.0
+offset_top = 200.0
+offset_right = 900.0
+offset_bottom = 300.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "まだ"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_35")])
+
+[node name="Quiz" type="Control" parent="Root" unique_id=709981832]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 130.0
+offset_right = 1580.0
+offset_bottom = 690.0
+mouse_filter = 2
+script = ExtResource("ext_20")
+pages = Array[ExtResource("ext_21")]([SubResource("sub_37"), SubResource("sub_39"), SubResource("sub_41"), SubResource("sub_43"), SubResource("sub_45")])
+back_text = "前の問題"
+next_text = "次の問題"
+submit_text = "採点する"
+sizing = "Design"
+
+[node name="Score" type="Control" parent="Root" unique_id=1317096495]
+anchors_preset = 0
+offset_left = 560.0
+offset_top = 200.0
+offset_right = 1360.0
+offset_bottom = 620.0
+mouse_filter = 2
+script = ExtResource("ext_23")
+condition = "show_score"
+
+[node name="Title" type="Label" parent="Root/Score" unique_id=290546135]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 760.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 40
+text = "あなたの点数"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Value" type="Control" parent="Root/Score" unique_id=1811280949]
+anchors_preset = 0
+offset_left = 100.0
+offset_top = 150.0
+offset_right = 700.0
+offset_bottom = 350.0
+mouse_filter = 2
+script = ExtResource("ext_24")
+format = "{value}点"
+reveal = "Shuffle"
+reveal_sound = ExtResource("ext_25")
+
+[node name="Survey" type="Control" parent="Root" unique_id=312444372]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 40.0
+offset_right = 1780.0
+offset_bottom = 1040.0
+mouse_filter = 2
+script = ExtResource("ext_20")
+pages = Array[ExtResource("ext_21")]([SubResource("sub_50"), SubResource("sub_54"), SubResource("sub_56")])
+submit_text = "送信"
+confirm_text = "回答を送信します。よろしいですか？"
+sent_text = "送信しました。"
+cancel_text = "答えない"
+sizing = "Design"
+design = 2
+
+[node name="Phone" type="Control" parent="Root" unique_id=2066560292]
+anchors_preset = 0
+offset_left = 1330.0
+offset_top = 130.0
+offset_right = 1890.0
+offset_bottom = 950.0
+mouse_filter = 2
+script = ExtResource("ext_23")
+motion = "Right"
+
+[node name="Title" type="Label" parent="Root/Phone" unique_id=378613834]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = 410.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 36
+text = "メッセージ"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Close" type="Control" parent="Root/Phone" unique_id=1955707837]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 20.0
+offset_right = 540.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("ext_12")
+text = "×"
+action = "Actions"
+steps = Array[ExtResource("ext_13")]([SubResource("sub_57")])
+design = 4
+
+[node name="Talk" type="Container" parent="Root/Phone" unique_id=935116604]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 100.0
+offset_right = 530.0
+offset_bottom = 790.0
+script = ExtResource("ext_26")
+gap = 18.0
+begins_at = "End"
+
+[node name="Line1" type="Label" parent="Root/Phone/Talk" unique_id=548314443]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "エーコ：おはよう"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line2" type="Label" parent="Root/Phone/Talk" unique_id=2064631534]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "スウ：今日の放課後、時間ある？"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line3" type="Label" parent="Root/Phone/Talk" unique_id=1970160364]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "エーコ：あるよ。どうしたの"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line4" type="Label" parent="Root/Phone/Talk" unique_id=711056445]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "スウ：問題を作ったから、解いてほしい"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line5" type="Label" parent="Root/Phone/Talk" unique_id=1002408164]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "エーコ：いいけど、難しい？"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line6" type="Label" parent="Root/Phone/Talk" unique_id=1846256777]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "スウ：五つだけ。かんたんだよ"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line7" type="Label" parent="Root/Phone/Talk" unique_id=99007038]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "エーコ：じゃあ行く"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line8" type="Label" parent="Root/Phone/Talk" unique_id=1688094887]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "スウ：ありがとう。教室で待ってるね"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line9" type="Label" parent="Root/Phone/Talk" unique_id=341785908]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "エーコ：ノートを持っていくね"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line10" type="Label" parent="Root/Phone/Talk" unique_id=1237838941]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ext_19")
+theme_override_font_sizes/font_size = 28
+text = "スウ：うん。よろしく"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3

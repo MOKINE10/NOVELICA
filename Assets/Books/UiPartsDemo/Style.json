@@ -1,0 +1,51 @@
+{
+	"ui_version": 1,
+	"designs": {
+		"Button1": {
+			"button": {"sound": "Audio/Tap.wav"}
+		},
+		"Button2": {
+			"button": {"sound": "Audio/Tap.wav"}
+		},
+		"Button3": {
+			"button": {"sound": "Audio/Tap.wav"}
+		},
+		"Button4": {
+			"button": {"sound": "Audio/Tap.wav"}
+		},
+		"Toggle1": {
+			"option": {"sound": "Audio/Tap.wav"}
+		},
+		"Toggle2": {
+			"option": {"sound": "Audio/Tap.wav"}
+		},
+		"Toggle3": {
+			"option": {"sound": "Audio/Tap.wav"}
+		},
+		"Toggle4": {
+			"option": {"sound": "Audio/Tap.wav"}
+		},
+		"Dropdown1": {
+			"button": {"sound": "Audio/Tap.wav"},
+			"item": {"sound": "Audio/Tap.wav"}
+		},
+		"Dropdown2": {
+			"button": {"sound": "Audio/Tap.wav"},
+			"item": {"sound": "Audio/Tap.wav"}
+		},
+		"Dropdown3": {
+			"button": {"sound": "Audio/Tap.wav"},
+			"item": {"sound": "Audio/Tap.wav"}
+		},
+		"Dropdown4": {
+			"button": {"sound": "Audio/Tap.wav"},
+			"item": {"sound": "Audio/Tap.wav"}
+		},
+		"FreeMap1": {
+			"card": {"sound": "Audio/Tap.wav"}
+		},
+		"FreeMap2": {
+			"card": {"sound": "Audio/Tap.wav"}
+		}
+	}
+}

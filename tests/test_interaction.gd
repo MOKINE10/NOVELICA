@@ -200,7 +200,7 @@ func run() -> void:
 	hide.action = hide.Action.HIDE
 	b.get_blocks()[0].ui_controls.assign([hide])
 	var music := preload("res://Core/Audio/AudioPlan.gd").create("BGM", "Play")
-	music.asset = "res://Resources/Assets/Audio/Chime.wav"
+	music.asset = "res://Assets/Audio/Chime.wav"
 	b.audio_controls = [music]
 	book.play()
 	book.advance(1.1)

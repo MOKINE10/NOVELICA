@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_a304d"]
+
+[node name="BookList1" type="Control" unique_id=2085519050]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_a304d")
+design = "BookList1"
+
+[node name="Card" type="Button" parent="." unique_id=345897876]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+autowrap_mode = 3
+
+[node name="Name" type="Label" parent="." unique_id=1800732397]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "題名"
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="." unique_id=1193548356]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1

@@ -1,10 +1,21 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_fbltn"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="ext_2"]
+[ext_resource type="Texture2D" uid="uid://biokgs5l54udr" path="res://Assets/UI/Speed1.svg" id="ext_3"]
+[ext_resource type="Texture2D" uid="uid://biumo1qnecb2x" path="res://Assets/UI/Speed2.svg" id="ext_4"]
+[ext_resource type="Texture2D" uid="uid://b0lseneblr4qn" path="res://Assets/UI/Speed3.svg" id="ext_5"]
+[ext_resource type="Texture2D" uid="uid://djcslbajj8cmb" path="res://Assets/UI/Speed4.svg" id="ext_6"]
+[ext_resource type="Texture2D" uid="uid://cq3sbqgvejn6n" path="res://Assets/UI/Speed5.svg" id="ext_7"]
+[ext_resource type="Texture2D" uid="uid://dp8pr0prt25j3" path="res://Assets/UI/Speed6.svg" id="ext_8"]
+[ext_resource type="Texture2D" uid="uid://c63jhp4xjq5ct" path="res://Assets/UI/Speed7.svg" id="ext_9"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_10"]
 
 [node name="UILayer" type="CanvasLayer" unique_id=1155496395]
 layer = 128
-script = ExtResource("1_fbltn")
+script = ExtResource("ext_1")
+seek_number_place = "Center"
+seek_knob_zoom = 2.6
 
 [node name="Root" type="Control" parent="." unique_id=587922348]
 layout_mode = 3
@@ -21,5 +32,27 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-tooltip_text = "Segment 1 / 34"
 max_value = 34.0
+
+[node name="SpeedSlider" type="Control" parent="Root" unique_id=1463113802]
+anchors_preset = 0
+offset_left = 1006.0
+offset_top = 28.0
+offset_right = 1286.0
+offset_bottom = 156.0
+mouse_filter = 2
+script = ExtResource("ext_2")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+icons = Array[Texture2D]([ExtResource("ext_3"), ExtResource("ext_4"), ExtResource("ext_5"), ExtResource("ext_6"), ExtResource("ext_7"), ExtResource("ext_8"), ExtResource("ext_9")])
+hide_after = 4.0
+sizing = "Design"
+
+[node name="PlaybackButtons" type="Control" parent="Root" unique_id=401382420]
+anchors_preset = 0
+offset_left = 1318.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("ext_10")
+sizing = "Design"

@@ -8,33 +8,6 @@
 [ext_resource type="Script" uid="uid://dloe8bv8ccj0i" path="res://Runtime/Godot/UI/Kit/PressButton.gd" id="ext_6"]
 [ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_7"]
 
-[sub_resource type="StyleBoxFlat" id="sub_8"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.19607843, 0.25882354, 0.3529412, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="sub_9"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="sub_10"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [node name="UILayer" type="CanvasLayer" unique_id=543807165]
 layer = 128
 script = ExtResource("ext_1")
@@ -54,9 +27,6 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-theme_override_styles/slider = SubResource("sub_8")
-theme_override_styles/grabber_area = SubResource("sub_9")
-theme_override_styles/grabber_area_highlight = SubResource("sub_10")
 max_value = 1.0
 
 [node name="Name" type="Control" parent="Root" unique_id=620555274]

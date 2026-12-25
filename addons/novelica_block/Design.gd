@@ -1,0 +1,538 @@
+@tool
+extends Control
+# A scene in which one design of a UI frame is edited by hand. Saving the scene
+# writes the design to Style.json, and opening it reads it from there.
+#   The nodes below this one are the parts: change their size and their Theme
+#   Overrides. Here are the rules which place them.
+const Data = preload("res://addons/novelica_block/DesignData.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const UiStyle = preload("res://Core/UI/UiStyle.gd")
+const Layout = preload("res://Core/UI/UiLayout.gd")
+const UiSound = preload("res://Runtime/Godot/Audio/UiSound.gd")
+# How the parts of a frame lie in each other. "*" is shown several times, "~" is
+# another one of the same, "+"
+# belongs to the design but has no place in the frame.
+const TREES := {
+	"Button": ["", ["body", "button", "bar"], "timer"],
+	"Toggle": ["", ["options", "option*", "submit"], "timer"],
+	"Slider": ["", ["body", ["control", "value", "slider"], "submit"], "timer"],
+	"TextInput": ["", ["body", "field", "submit"], "timer"],
+	"Gauge": ["body", "name", "bar", "value"],
+	"Choice": ["", ["options", "option*"], "timer"],
+	"PlaybackButtons": ["body", "previous", "restart", "pause", "next"],
+	"SeekBar": ["", ["preview", "picture", "number", "chapter"], "bar", "center_number"],
+	"BookList": ["cards", ["card*", "picture", "name", "text"]],
+	"BookmarkList": ["body", "guide", ["cards", ["card*", ["main", "picture", ["info", "name", "chapter", "time"]], "text"]], "delete_card+"],
+	"Dialog": ["window", "text", ["buttons", "button", "button"]],
+	"Menu": ["page", "title", ["buttons", "button", "button", "button", "button"]],
+	"Screen": ["page", "title", "content", ["buttons", "button", "button"]],
+	"Settings": ["rows", ["row*", "name", "slider"], ["row*", "name", "toggle"]],
+	"Slides": ["page", "text"],
+	"StoryButtons": ["body", "menu", "hide"],
+	"Page": ["body", "text", "picture", "text"],
+	"Gallery": ["cards", ["card*", "picture", "label"]],
+	"Encyclopedia": ["body", ["index", "category", "entry*"], ["page", "title", "picture", "text"]],
+	"Dropdown": ["", ["body", "button", "submit"], ["list", "item*"], "timer"],
+	"Panel": ["", "panel", "timer"],
+	"Form": ["", ["form", "title", ["questions", "text", ["question~", "label~", ["options", "option", "option"]], ["question~", "label~", "dropdown"], ["question~", "label~", "field"], ["question~", "label~", ["control", "value", "slider"]], ["question~", "label~", ["scene", "picture", ["ranks", "rank", "rank", "rank"]]]],
+		"missing", ["buttons", "cancel", "back", "progress", "next"]], "timer"],
+	"FreeMap": ["", ["card*", "label"], "picture", "timer"],
+	"Toast": ["toasts", ["toast*", "text"]],
+}
+const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定", "value": "50", "name": "名前", "field": "入力した文字", "guide": "読み込むデータを選んでください", "previous": "≪", "restart": "Again",
+	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください　▼", "lines": "", "cancel": "同意しない", "rank": "1位"}
+# Frames which take all the room a screen gives them.
+const OWN_SAMPLES := {"Form.next": "次へ", "Dropdown.button": "選んでください　▼"}
+const ROOM := {"Page": Vector2(1800, 900), "Encyclopedia": Vector2(1800, 660), "Panel": Vector2(1000, 600), "Form": Vector2(1640, 1000)}
+const CAPTIONS := {"normal": "通常", "hover": "カーソルを重ねたとき", "pressed": "押したとき", "on": "オン", "on_hover": "オンに重ねたとき", "disabled": "選べないとき"}
+const CLASSES := {"Button": "Button", "Toggle": "Button", "Label": "Label", "Bar": "ProgressBar", "Panel": "Panel", "Field": "LineEdit", "Slider": "HSlider"}
+const START := Vector2(60, 60)
+const RESTING := Vector2(300, 80)
+const DIRECTIONS := ["column", "row", "grid"]
+const BOX_RULES := ["direction", "columns", "gap"]
+const SIDES := ["Start", "Center", "End", "Stretch"]
+const KNOB_FIELDS := ["size", "color", "border", "border_color", "image"]
+const KNOB_NAMES := {"knob": "knob", "knob_hover": "knob_on_hover", "knob_disabled": "knob_disabled"}
+
+@export_storage var design := "Button1"
+
+# {part: {rule: value}}, only of what is set here and not at the nodes.
+var rules := {}
+# {state: values} of the knob of a slider.
+var knobs := {}
+var preview_count := 3
+
+var _loaded := false
+var _nodes := {}
+var _copies := {}
+var _used := {}
+var _captions := []
+var _kept := {}
+var _knobs_drawn := 0
+
+static func node_name(part: String) -> String: return part.to_pascal_case()
+
+# The scene of a design, ready to be saved as a file.
+static func create(name_of_design: String) -> Control:
+	var result: Control = load("res://addons/novelica_block/Design.gd").new()
+	result.name = name_of_design
+	result.design = name_of_design
+	result.size = Vector2(1920, 1080)
+	var kinds: Dictionary = UiStyle.PARTS[UiStyle.frame_of(name_of_design)]
+	# What holds others lies behind them.
+	var order := kinds.keys().filter(func(part): return CLASSES.has(kinds[part]))
+	for part in order:
+		var node: Control = ClassDB.instantiate(CLASSES[kinds[part]])
+		node.name = node_name(part)
+		if node is Label or node is Button or node is LineEdit: node.text = "" if part.ends_with("card") else _sample_of(UiStyle.frame_of(name_of_design), part)
+		if part == "name" and name_of_design.begins_with("Book"): node.text = "題名"
+		if node is Button: node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if node is Label:
+			node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node.mouse_filter = MOUSE_FILTER_IGNORE
+		if node is ProgressBar: node.show_percentage = false
+		if node is Range: node.value = 60.0
+		node.position = START
+		node.size = RESTING
+		result.add_child(node)
+		node.owner = result
+	return result
+
+func frame() -> String: return UiStyle.frame_of(design)
+func folder() -> String: return Data.book_folder(scene_file_path)
+func kind(part: String) -> String: return UiStyle.PARTS[frame()][part]
+func part_node(part: String) -> Control: return _nodes.get(part)
+func _boxes() -> Array: return UiStyle.PARTS[frame()].keys().filter(func(part): return kind(part) == "Box" and part != "content" or kind(part) in ["Button", "Panel"] and _is_box(TREES[frame()], part))
+
+func _is_box(tree: Array, part: String) -> bool:
+	return _name_of(tree[0]) == part or tree.any(func(item): return item is Array and _is_box(item, part))
+
+func _ready() -> void:
+	for part in UiStyle.PARTS[frame()]:
+		if CLASSES.has(kind(part)): _nodes[part] = get_node_or_null(node_name(part))
+	if not _loaded and not _nodes.values().has(null): show_design(Styles.at(folder()))
+
+# Shows a design with values which belong to this scene alone.
+func show_design(styles: Styles) -> void:
+	var source: Dictionary = styles.data.designs[design]
+	for part in _nodes:
+		var node: Control = _nodes[part]
+		var type := Styles.type_of([design, part])
+		var looks: Dictionary = source[part].get("look", {})
+		for item in _items(part):
+			var value: Variant = _shown(item, styles.theme, type)
+			node.set(item, value)
+		var align := Data.ALIGNS.find(looks.get("text_align", "center"))
+		if node is Label: node.horizontal_alignment = align
+		elif node is Button or node is LineEdit: node.alignment = align
+		var size_of: Array = source[part].get("size", source[part].get("min_size", [0, 0]))
+		node.size = Vector2(size_of[0], size_of[1])
+		if kind(part) == "Slider":
+			knobs = {}
+			for state in KNOB_NAMES: knobs[state] = looks.get("knob", {}).merged(looks.get(state, {}), true)
+	rules = {}
+	for part in _boxes():
+		rules[part] = {}
+		for rule in BOX_RULES:
+			if source[part].has(rule): rules[part][rule] = source[part][rule]
+		if not rules[part].has("direction"): rules[part].direction = "column"
+		if part == "page" and source[part].has("align"): rules[part].align = Layout.pair(source[part].get("align", "stretch")).duplicate()
+	for part in UiStyle.PARTS[frame()]:
+		if UiStyle.BORROWED.has(kind(part)): rules[part] = {"design": source[part].get("design", 1), "size": source[part].get("size", [0, 0])}
+		elif kind(part) == "Picture" and frame() != "SeekBar" or kind(part) == "Label" and source[part].has("min_size"): rules[part] = {"min_size": source[part].min_size}
+		elif kind(part) == "Toggle": rules[part] = {"marks": source[part].marks}
+	for part in UiStyle.PARTS[frame()]:
+		if kind(part) in UiStyle.PRESSED: rules.get_or_add(part, {}).sound = source[part].get("sound", "")
+	for part in rules:
+		if rules[part].get("direction") == "grid": preview_count = maxi(2, int(rules[part].columns))
+	_loaded = true
+	notify_property_list_changed()
+
+# The properties of a node which belong to the design.
+func _items(part: String) -> Array:
+	var type := kind(part)
+	var result: Array = Styles.BOXES[type].keys().map(func(item): return "theme_override_styles/" + item)
+	if type in ["Bar", "Slider", "Panel"] or part.ends_with("card"): return result
+	result.append_array(["theme_override_fonts/font", "theme_override_font_sizes/font_size"])
+	var colors: Array = Styles.TEXT_COLORS[type].keys() if Styles.TEXT_COLORS.has(type) else ["font_color"]
+	if type == "Field":
+		colors.append_array(Styles.FIELD_COLORS.keys())
+		result.append("theme_override_constants/caret_width")
+	return result + colors.map(func(item): return "theme_override_colors/" + item)
+
+static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
+	var key := item.get_slice("/", 1)
+	match item.get_slice("/", 0):
+		"theme_override_styles": return theme_of.get_stylebox(key, type).duplicate()
+		"theme_override_fonts": return theme_of.get_font(key, type)
+		"theme_override_font_sizes": return theme_of.get_font_size(key, type)
+		"theme_override_constants": return theme_of.get_constant(key, type)
+	return theme_of.get_color(key, type)
+
+# --- The rules in the Inspector
+
+func _get_property_list() -> Array:
+	var result := []
+	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): result.append({"name": name_of, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_EDITOR})
+	for part in rules:
+		for rule in rules[part]:
+			var path := "%s/%s" % [part, rule]
+			match rule:
+				"direction": add.call(path, TYPE_INT, PROPERTY_HINT_ENUM, "Column,Row,Grid")
+				"columns":
+					if rules[part].direction == "grid": add.call(path, TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
+				"gap", "size", "min_size": add.call(path, TYPE_VECTOR2)
+				"sound": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
+				"design":
+					var other: String = UiStyle.BORROWED[kind(part)][0]
+					add.call(path, TYPE_INT, PROPERTY_HINT_ENUM, ",".join(range(1, UiStyle.DESIGNS[other] + 1).map(func(i): return "%s %d:%d" % [other, i, i])))
+				"align":
+					for side in ["horizontal", "vertical"]: add.call("%s/%s" % [part, side], TYPE_INT, PROPERTY_HINT_ENUM, ",".join(SIDES))
+				"marks":
+					add.call(part + "/mark_off", TYPE_STRING)
+					add.call(part + "/mark_on", TYPE_STRING)
+	for state in knobs:
+		for field in KNOB_FIELDS:
+			var path := "%s/%s" % [KNOB_NAMES[state], field]
+			if field == "image": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
+			elif field.ends_with("color"): add.call(path, TYPE_COLOR)
+			else: add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,0.01,or_greater")
+	if JSON.stringify(TREES[frame()]).contains("*"): add.call("preview/count", TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
+	return result
+
+func _get(property: StringName) -> Variant:
+	var part := property.get_slice("/", 0)
+	var rule := property.get_slice("/", 1)
+	if property == &"preview/count": return preview_count
+	var state: Variant = KNOB_NAMES.find_key(part)
+	if state != null and knobs.has(state):
+		var knob: Dictionary = knobs[state]
+		if rule == "image": return Styles._picture(knob)
+		if rule.ends_with("color"): return Color.html(knob.get(rule, knob.get("color", "#ffffff")))
+		return float(knob.get(rule, 0))
+	if not rules.has(part): return null
+	if rule in ["horizontal", "vertical"] and rules[part].has("align"): return UiStyle.ALIGNS.find(rules[part].align[0 if rule == "horizontal" else 1])
+	if rule.begins_with("mark_"): return rules[part].marks[1 if rule == "mark_on" else 0]
+	var value: Variant = rules[part].get(rule)
+	if rule == "sound": return UiSound.from(value)
+	if rule == "direction": return DIRECTIONS.find(value)
+	if rule in ["gap", "size", "min_size"]:
+		var pair := Layout.pair(value)
+		return Vector2(pair[0], pair[1])
+	return int(value) if value is float else value
+
+func _set(property: StringName, value: Variant) -> bool:
+	var part := property.get_slice("/", 0)
+	var rule := property.get_slice("/", 1)
+	if property == &"preview/count": preview_count = value; return true
+	var state: Variant = KNOB_NAMES.find_key(part)
+	if state != null and knobs.has(state):
+		if rule == "image":
+			knobs[state].erase("image")
+			if value is Texture2D: knobs[state].image = Data.GodotAssets.stored_path(value.resource_path)
+		else: knobs[state][rule] = Data.color(value) if value is Color else Data.number(value)
+		return true
+	if not rules.has(part): return false
+	if rule in ["horizontal", "vertical"]:
+		var align: Array = rules[part].align.duplicate()
+		align[0 if rule == "horizontal" else 1] = UiStyle.ALIGNS[value]
+		rules[part].align = align
+		return true
+	if rule == "sound": rules[part].sound = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
+	elif rule.begins_with("mark_"):
+		var marks: Array = rules[part].marks.duplicate()
+		marks[1 if rule == "mark_on" else 0] = value
+		rules[part].marks = marks
+	elif rule == "direction":
+		rules[part].direction = DIRECTIONS[value]
+		if value == 2 and not rules[part].has("columns"): rules[part].columns = 2
+		notify_property_list_changed()
+	elif value is Vector2: rules[part][rule] = Data.short([Data.number(maxf(0, value.x)), Data.number(maxf(0, value.y))]) if rule == "gap" else [Data.number(maxf(0, value.x)), Data.number(maxf(0, value.y))]
+	else: rules[part][rule] = value
+	return true
+
+# --- The picture of the whole frame
+
+func _process(_delta: float) -> void:
+	if not _loaded or _nodes.values().any(func(node): return not is_instance_valid(node)): return
+	_used.clear()
+	_captions.clear()
+	_draw_knobs()
+	var design_rules: Dictionary = Styles.at(folder()).design(design)
+	for part in rules: design_rules[part].merge(rules[part], true)
+	var tree: Array = TREES[frame()]
+	var least := _least(tree, design_rules).max(ROOM.get(frame(), Vector2.ZERO))
+	if frame() in UiStyle.FULL: _place(tree, Rect2(Vector2.ZERO, size), design_rules, 0)
+	else:
+		_place(tree, Rect2(START, least), design_rules, 0)
+		_show_states(START.y + least.y + 90)
+	for list in _copies:
+		for i in _copies[list].size(): _copies[list][i].visible = i < _used.get(list, 0)
+	queue_redraw()
+
+# The design and the part of it which draws a borrowed part.
+func _source(part: String) -> Array:
+	var source: Array = UiStyle.BORROWED[kind(part)]
+	return ["%s%d" % [source[0], rules[part].design], source[1]]
+
+func _sample(part: String) -> String: return _sample_of(frame(), part)
+static func _sample_of(frame_of: String, part: String) -> String: return OWN_SAMPLES.get(frame_of + "." + part, SAMPLES.get(part, ""))
+
+func _name_of(item: Variant) -> String: return str(item[0] if item is Array else item).trim_suffix("*").trim_suffix("+").trim_suffix("~")
+func _items_of(tree: Array) -> Array:
+	var result := []
+	for item in tree.slice(1):
+		if str(item).ends_with("+") and item is String: continue
+		for i in (preview_count if str(item[0] if item is Array else item).ends_with("*") else 1): result.append(item)
+	return result
+
+func _rules_of(part: String, all: Dictionary) -> Dictionary:
+	if part.is_empty(): return {"direction": "column", "gap": 4}
+	if not kind(part) in ["Button", "Panel"]: return all[part]
+	# Its contents keep the inner distance of its look.
+	return all[part].merged({"padding": range(4).map(func(i): return _nodes[part].get_theme_stylebox(Styles.BOXES[kind(part)].keys()[0]).get_margin(i))}, true)
+
+# The smallest size of a part with everything in it.
+func _least(item: Variant, all: Dictionary) -> Vector2:
+	var part := _name_of(item)
+	var result := Vector2.ZERO
+	if item is Array:
+		var inner := _items_of(item).map(func(child): return _measure(child, all))
+		var size_of := Layout.minimum(_rules_of(part, all), inner)
+		result = Vector2(size_of[0], size_of[1])
+		if part.ends_with("card"): return Vector2(_nodes[part].size.x, maxf(result.y, _nodes[part].size.y))
+		return result
+	match kind(part):
+		# The work fills it.
+		"Box": return Vector2.ZERO
+		"Design", "SliderDesign", "ToggleDesign", "FieldDesign", "DropdownDesign":
+			var wanted: Array = rules[part].size
+			var source := _source(part)
+			if wanted[0] == 0 and wanted[1] == 0: wanted = Styles.at(folder()).data.designs[source[0]][source[1]].size
+			return Vector2(wanted[0], wanted[1])
+		"Picture": return Vector2(320, 180) if frame() == "SeekBar" else Vector2(rules[part].min_size[0], rules[part].min_size[1])
+		"Label":
+			var least: Array = rules.get(part, {}).get("min_size", [0, 0])
+			return _nodes[part].get_combined_minimum_size().max(Vector2(least[0], least[1]))
+		"Slider":
+			# The work decides how long the seek bar is.
+			if frame() == "SeekBar": return Vector2(640, 24)
+		"Bar": return _nodes[part].size if part == "bar" and frame() == "Gauge" else Vector2(0, _nodes[part].size.y)
+	return _nodes[part].size
+
+func _measure(item: Variant, all: Dictionary) -> Dictionary:
+	var least := _least(item, all)
+	var part := _name_of(item)
+	var result := {"min": [least.x, least.y]}
+	var own: Dictionary = all.get(part, {})
+	if own.has("grow"): result.grow = own.grow
+	if own.has("align_self"): result.align_self = own.align_self
+	elif part == "item": result.align_self = ["stretch", "center"]
+	elif own.has("size") and not own.has("align_self"): result.align_self = "center"
+	return result
+
+func _place(item: Variant, area: Rect2, all: Dictionary, count: int) -> void:
+	var part := _name_of(item)
+	if not part.is_empty() and kind(part) != "Box": _show(part, area, count)
+	if part == "content":
+		var note := _copy(part, "Label")
+		note.text = "ここに一覧が入ります"
+		note.position = area.get_center() - Vector2(110, 14)
+	if not item is Array: return
+	var inner := _items_of(item)
+	var places := Layout.arrange(_rules_of(part, all), inner.map(func(child): return _measure(child, all)), [area.size.x, area.size.y])
+	# Of the things shown several times only the first is the one to edit.
+	var repeated := 0
+	# A part which comes only once is the one to edit, wherever it lies.
+	for i in inner.size():
+		var starred: bool = str(inner[i][0] if inner[i] is Array else inner[i]).ends_with("*")
+		_place(inner[i], Rect2(area.position + Vector2(places[i][0], places[i][1]), Vector2(places[i][2], places[i][3])), all, count + repeated if starred or str(inner[i][0] if inner[i] is Array else inner[i]).ends_with("~") else (0 if inner[i] is String and count > 0 and not _repeats(TREES[frame()], part) else count))
+		if starred or str(inner[i][0] if inner[i] is Array else inner[i]).ends_with("~"): repeated += 1
+
+# Whether everything in this part is shown several times.
+func _repeats(tree: Variant, part: String) -> bool:
+	if not tree is Array: return false
+	if _name_of(tree[0]) == part and str(tree[0]).ends_with("*"): return true
+	return tree.any(func(item): return item is Array and _repeats(item, part))
+
+func _show(part: String, area: Rect2, count: int) -> void:
+	match kind(part):
+		"FieldDesign":
+			var field := _copy(part, "LineEdit")
+			Styles.at(folder()).dress(field, _source(part), self)
+			field.position = area.position
+			field.size = area.size
+		"Design", "ToggleDesign", "DropdownDesign":
+			var button := _copy(part, "Button")
+			button.text = _sample(part)
+			Styles.at(folder()).dress(button, _source(part), self)
+			button.position = area.position
+			button.size = area.size
+		"SliderDesign":
+			var slider := _copy(part, "HSlider")
+			slider.value = 60.0
+			Styles.at(folder()).dress(slider, _source(part), self)
+			slider.position = area.position
+			slider.size = area.size
+		"Picture":
+			var picture := _copy(part, "ColorRect")
+			picture.color = Color("#8fa3b8")
+			picture.position = area.position
+			picture.size = area.size
+		_:
+			var node: Control = _nodes[part]
+			if count > 0:
+				node = _copy(part, CLASSES[kind(part)])
+				_dress(node, part, "")
+				node.size = area.size
+			elif kind(part) in ["Label", "Panel"] or frame() == "SeekBar": node.size = area.size
+			elif kind(part) == "Bar" and not (part == "bar" and frame() == "Gauge"): node.size.x = area.size.x
+			node.position = area.position
+			if kind(part) == "Toggle" and count == 0: node.text = rules[part].marks[0] + _sample(part)
+
+func _copy(list: String, type: String) -> Control:
+	var known: Array = _copies.get_or_add(list, [])
+	var index: int = _used.get(list, 0)
+	_used[list] = index + 1
+	if index >= known.size():
+		var node: Control = ClassDB.instantiate(type)
+		node.mouse_filter = MOUSE_FILTER_IGNORE
+		node.focus_mode = FOCUS_NONE
+		if node is Button: node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if node is ProgressBar: node.show_percentage = false
+		add_child(node, false, INTERNAL_MODE_BACK)
+		known.append(node)
+	return known[index]
+
+# A copy looks like the edited part in one of its states. Empty for all of them.
+func _dress(copy: Control, part: String, state: String) -> void:
+	var node: Control = _nodes[part]
+	for property in ["text", "alignment", "horizontal_alignment", "vertical_alignment", "value"]:
+		if node.get(property) != null and copy.get(property) != node.get(property): copy.set(property, node.get(property))
+	for item in _items(part):
+		var value: Variant = node.get(item)
+		if not state.is_empty():
+			var key: String = item.get_slice("/", 1)
+			if item.begins_with("theme_override_styles") and key == "normal": value = node.get_theme_stylebox(Styles.BOXES[kind(part)].find_key(state))
+			elif key == "font_color": value = node.get_theme_color(Styles.TEXT_COLORS[kind(part)].find_key(state))
+		if copy.get(item) != value: copy.set(item, value)
+
+func _show_states(top: float) -> void:
+	for part in _nodes:
+		if kind(part) not in ["Button", "Toggle"]: continue
+		var node: Control = _nodes[part]
+		var x := START.x
+		var shown := Vector2(clampf(node.size.x, 160, 340), minf(node.size.y, 120))
+		# This one has no place in the frame, so that it is edited here.
+		if part + "+" in TREES[frame()]:
+			shown = Vector2(260, 90)
+			node.position = Vector2(x, top)
+			node.size = shown
+			_captions.append([node.position, "削除するとき"])
+			x += shown.x + 24
+		for item in Styles.BOXES[kind(part)]:
+			var state: String = Styles.BOXES[kind(part)][item]
+			if state == "focus": continue
+			var copy := _copy("states_" + part, "Button")
+			_dress(copy, part, state)
+			if kind(part) == "Toggle": copy.text = rules[part].marks[1 if state.begins_with("on") else 0] + _sample(part)
+			copy.position = Vector2(x, top)
+			copy.size = shown
+			_captions.append([copy.position, CAPTIONS[state]])
+			x += maxf(shown.x, 220) + 24
+		top += shown.y + 60
+	for part in _nodes:
+		if kind(part) != "Slider": continue
+		var copy := _copy("states_" + part, "HSlider")
+		copy.value = 60.0
+		copy.position = Vector2(START.x, top)
+		copy.size = Vector2(maxf(_nodes[part].size.x, 300), _nodes[part].size.y)
+		for item in {"slider": "slider", "grabber_area": "grabber_area_highlight"}: copy.add_theme_stylebox_override(item, _nodes[part].get_theme_stylebox({"slider": "slider", "grabber_area": "grabber_area_highlight"}[item]))
+		copy.add_theme_icon_override("grabber", _nodes[part].get_theme_icon("grabber_highlight"))
+		_captions.append([copy.position, CAPTIONS.hover])
+
+func _draw_knobs() -> void:
+	var now := hash(knobs)
+	if knobs.is_empty() or now == _knobs_drawn: return
+	_knobs_drawn = now
+	for part in _nodes:
+		if kind(part) != "Slider": continue
+		for item in Styles.KNOBS:
+			var picture := Styles.knob(knobs[Styles.KNOBS[item]])
+			picture.set_meta("knob", true)
+			_nodes[part].add_theme_icon_override(item, picture)
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#4a6076"))
+	for item in _captions: draw_string(ThemeDB.fallback_font, item[0] - Vector2(0, 12), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+
+# --- Saving
+
+func _notification(what: int) -> void:
+	if not Engine.is_editor_hint(): return
+	if what == NOTIFICATION_EDITOR_PRE_SAVE and _loaded and _kept.is_empty():
+		# The scene keeps only its nodes. On a problem it keeps the design as well.
+		if save_design().is_empty(): _undress()
+	elif what == NOTIFICATION_EDITOR_POST_SAVE and not _kept.is_empty():
+		for node in _kept:
+			for key in _kept[node]: node.set(key, _kept[node][key])
+		_kept.clear()
+		_knobs_drawn = 0
+
+# Writes Style.json. Returns what went wrong, or an empty text.
+func save_design() -> String:
+	var data := Data.new()
+	var result: Dictionary = rules.duplicate(true)
+	for part in _nodes:
+		var node: Control = _nodes[part]
+		if not is_instance_valid(node) or node.get_parent() != self:
+			data.error = "The node %s is missing. Close the scene without saving, or undo." % node_name(part)
+			break
+		var entry: Dictionary = result.get_or_add(part, {})
+		var measure := [Data.number(roundf(node.size.x)), Data.number(roundf(node.size.y))]
+		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
+		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
+		entry.look = data.look(node, kind(part), part, knobs if kind(part) == "Slider" else {})
+	for child in find_children("*", "", true, true):
+		if child not in _nodes.values(): data.unsaved.append("the node " + str(child.name))
+	for part in rules:
+		if UiStyle.BORROWED.has(kind(part)) and rules[part].size[0] == 0 and rules[part].size[1] == 0 and not Styles.at(folder()).data.designs[design][part].has("size"): result[part].erase("size")
+	for part in rules:
+		var sound: String = rules[part].get("sound", "")
+		if sound.contains("://"): data.error = "%s Sound: put the file into the Assets folder first. %s" % [node_name(part), sound]
+	for state in knobs:
+		if str(knobs[state].get("image", "")).contains("://"): data.error = "Knob: put the image into the Assets folder first. " + knobs[state].image
+	data.save(folder(), design, result)
+	if not data.error.is_empty(): _tell("%s was not saved to Style.json. %s" % [name, data.error], true)
+	elif not data.unsaved.is_empty(): _tell("%s: Style.json cannot keep %s." % [name, ", ".join(data.unsaved)], false)
+	return data.error
+
+func _tell(message: String, failed: bool) -> void:
+	if failed: push_error(message)
+	else: push_warning(message)
+	var editor := Engine.get_singleton("EditorInterface") if Engine.is_editor_hint() else null
+	if editor != null: editor.get_editor_toaster().push_toast(message, 2 if failed else 1)
+
+func _undress() -> void:
+	for part in _nodes:
+		var node: Control = _nodes[part]
+		var values := {}
+		# Before the overrides go, which also change the smallest size.
+		var place := [node.position, node.size]
+		for item in _items(part): values[item] = node.get(item)
+		if kind(part) == "Slider":
+			for item in Styles.KNOBS: values["theme_override_icons/" + item] = node.get("theme_override_icons/" + item)
+		var others := ["position", "size"]
+		if node is Label: others.append("horizontal_alignment")
+		elif node is Button or node is LineEdit: others.append("alignment")
+		for item in values: node.set(item, null)
+		for item in others: values[item] = node.get(item)
+		values.position = place[0]
+		values.size = place[1]
+		_kept[node] = values
+		if others.size() > 2: node.set(others[2], HORIZONTAL_ALIGNMENT_LEFT if node is Label or node is LineEdit else HORIZONTAL_ALIGNMENT_CENTER)
+		if kind(part) == "Toggle":
+			values.text = node.text
+			node.text = _sample(part)
+		node.position = START
+		node.size = RESTING

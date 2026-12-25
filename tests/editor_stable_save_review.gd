@@ -21,7 +21,7 @@ func same(before: Dictionary, after: Dictionary, message: String) -> void:
 
 func _run() -> void:
 	var guard = find_panel(EditorInterface.get_base_control().get_tree().root, "res://addons/novelica_block/PlaybackGuard.gd")
-	for data in [["res://Examples/InteractionDemo.tscn", "res://Books/InteractionDemo"], ["res://Examples/BookDemo.tscn", "res://Books/BookDemo"], ["res://Examples/InputKitDemo.tscn", "res://Books/InputKitDemo"]]:
+	for data in [["res://Examples/InteractionDemo.tscn", "res://Assets/Books/InteractionDemo"], ["res://Examples/BookDemo.tscn", "res://Assets/Books/BookDemo"], ["res://Examples/InputKitDemo.tscn", "res://Assets/Books/InputKitDemo"]]:
 		var path: String = data[0]
 		EditorInterface.open_scene_from_path(path)
 		await settle(25)

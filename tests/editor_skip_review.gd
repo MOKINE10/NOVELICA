@@ -35,7 +35,7 @@ func _run() -> void:
 	entry.kind = "video"
 	entry.display_name = "Movie"
 	entry.layer = 40
-	entry.video = load("res://Resources/Assets/Video/Motion.ogv")
+	entry.video = load("res://Assets/Video/Motion.ogv")
 	block.objects = [entry] as Array[Entry]
 	await settle()
 	EditorInterface.edit_node(block)
@@ -54,7 +54,7 @@ func _run() -> void:
 	check(load("res://addons/novelica_block/VariableTable.gd").unlisted(book).has("seen"), "Offer the missing variable")
 	check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + book.text_sync_error)
 	await settle(10)
-	check(FileAccess.get_file_as_string("res://Books/BookDemo/Bell.txt").contains("[Skip]seen"), "Saved")
+	check(FileAccess.get_file_as_string("res://Assets/Books/BookDemo/Bell.txt").contains("[Skip]seen"), "Saved")
 	card._property_changed("skip", "On", "", false)
 	await settle()
 	check(not card.editors.has("skip_condition"), "The condition is gone")

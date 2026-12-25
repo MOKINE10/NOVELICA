@@ -6,8 +6,8 @@ const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Session = preload("res://Runtime/Godot/Audio/AudioSession.gd")
-const TONE := "res://Resources/Assets/Audio/Chime.wav"
-const TAP := "res://Resources/Assets/Audio/Tap.wav"
+const TONE := "res://Assets/Audio/Chime.wav"
+const TAP := "res://Assets/Audio/Tap.wav"
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -34,6 +34,8 @@ func run() -> void:
 		restored.free()
 	sample.free()
 	check(Session.source("res://Resources/../Tap.wav") == null, "Restrict audio folder")
+	# The buses of the kinds stay once they are made.
+	preload("res://Runtime/Godot/Audio/Mixer.gd").bus("SE")
 	var buses := AudioServer.bus_count
 	var book := Book.new()
 	book.autoplay = false
@@ -53,7 +55,7 @@ func run() -> void:
 		var block := Block.new()
 		block.wait = 0.2
 		seg.add_child(block)
-	for asset in [TONE, "res://Resources/Assets/Audio/Riano.ogg", "res://Resources/Assets/Audio/AfterSchool.mp3"]:
+	for asset in [TONE, "res://Assets/Audio/Riano.ogg", "res://Assets/Audio/AfterSchool.mp3"]:
 		var session := Session.new(root)
 		session.start(preload("res://Core/Audio/AudioPlan.gd").build([{"id":"a","hold_start":0.0,"wait":5.0}],
 			[{"track":"BGM","action":"Play","asset":asset,"loop_start":0.25,"loop_end":0.75}], Session.lengths([{"asset":asset}])))

@@ -1,0 +1,48 @@
+{
+	"ui_version": 1,
+	"books": [
+		{"book": "SuKawaii", "title": "スウかわいい", "description": "朝の教室。ノートに夢中なスウに、声をかけてみた。", "picture": "Bg/classroom1.png"},
+		{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn", "title": "放課後の行き先", "description": "図書室と玄関、どちらへ行く？", "picture": "Bg/classroom2.png"},
+		{"book": "BookmarkDemoLunch", "scene": "res://Examples/BookmarkDemoLunch.tscn", "title": "消えたお弁当", "description": "昼休みに起きた、小さな事件。", "picture": "Bg/hirumeshi.png"}
+	],
+	"ending_page": "Staff",
+	"screens": {
+		"Startup": {
+			"slides": [
+				{"text": "NOVELICA"},
+				{"text": "この作品はフィクションです。\n実在の人物や団体とは関係ありません。", "design": 2}
+			]
+		},
+		"Title": {"title": "NOVELICA", "background": "Bg/classroom2.png", "music_volume": 30},
+		"Load": {},
+		"Save": {},
+		"Gallery": {
+			"items": [
+				{"label": "教室", "picture": "Bg/classroom2.png"},
+				{"label": "昼休み", "picture": "Bg/hirumeshi.png"},
+				{"label": "玄関", "picture": "Bg/genkan.png", "condition": "demo_cleared"}
+			]
+		},
+		"Encyclopedia": {
+			"entries": [
+				{"name": "エーコ", "category": "人物", "text": "元気な高校生。思いついたら、すぐに動く。"},
+				{"name": "スウ", "category": "人物", "text": "エーコの友だち。いつも落ち着いている。"},
+				{"name": "教室", "category": "場所", "picture": "Bg/classroom2.png", "text": "二人が毎日過ごす教室。放課後は静かになる。"},
+				{"name": "玄関", "category": "場所", "picture": "Bg/genkan.png", "text": "物語を最後まで読んだ人だけが見られる項目。", "condition": "demo_cleared"}
+			]
+		},
+		"Config": {},
+		"Loading": {}
+	},
+	"pages": [
+		{
+			"name": "HowTo",
+			"title": "遊び方",
+			"text": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
+			"parts": [
+				{"picture": "Bg/classroom2.png", "text": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"}
+			]
+		},
+		{"name": "Staff", "title": "スタッフ", "text": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。", "design": 2, "list_design": 2}
+	]
+}

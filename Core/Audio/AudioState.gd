@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
 
 # Start times and fades use the playback clock. No stream objects here.
 var tracks := {}
@@ -20,6 +21,10 @@ var carried := {}
 static func follows_story(key: String) -> bool:
 	return key.begins_with("Voice ")
 
+# BGM and Ambient belong to the scene, not to the moment, and outlast a pause.
+static func is_music(key: String) -> bool:
+	return key in ["BGM", "Ambient"]
+
 # Leave the current Segment for any other one. Music which is also heard there
 # plays on without a break.
 func carry() -> void:
@@ -29,8 +34,14 @@ func carry() -> void:
 	_events = []
 
 # Keep only the songs which the destination already plays at its head, or starts
-# as the first operation of that track.
-func adopt(plan: Dictionary) -> void:
+# as the first operation of that track. In the middle of a plan, keep the songs
+# which are heard at that time.
+func adopt(plan: Dictionary, time := 0.0) -> void:
+	if time > 0.0:
+		var there := _music_at(plan, time)
+		for key in carried.keys():
+			if not there.has(key) or there[key].asset != carried[key].asset or there[key].loop != carried[key].loop: carried.erase(key)
+		return
 	for key in carried.keys():
 		var planned: Dictionary = plan.initial.get(key, {})
 		if planned.is_empty():
@@ -39,6 +50,12 @@ func adopt(plan: Dictionary) -> void:
 				if event.action == "Play": planned = event
 				break
 		if planned.get("asset", "") != carried[key].asset or planned.loop != carried[key].loop: carried.erase(key)
+
+func _music_at(plan: Dictionary, time: float) -> Dictionary:
+	var other = get_script().new()
+	other.start(plan)
+	other.advance_to(time)
+	return other.persistent_tracks()
 
 func _start_carried(plan: Dictionary) -> void:
 	adopt(plan)
@@ -50,8 +67,10 @@ func _start_carried(plan: Dictionary) -> void:
 		if planned.is_empty():
 			# Its Play will only correct the volume.
 			state.merge({"resuming": true, "stopping": false, "remaining": 0.0, "target": state.volume}, true)
+			_take_curve(state, {})
 		else:
 			state.merge({"stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
+			_take_curve(state, planned)
 			if planned.remaining == 0.0: state.volume = planned.volume
 		tracks[key] = state
 	serial = maxi(serial, plan.serial) if _drifted else plan.serial
@@ -66,6 +85,33 @@ func start(plan: Dictionary) -> void:
 	_duration = plan.duration
 	_next = 0
 	advance_to(0.0)
+
+# Starts in the middle of a plan, at the head of a Block. Music is where it
+# would be by then. Voices and effects of the Blocks before are over, except for
+# those which lead into this one.
+func enter(plan: Dictionary, time: float) -> void:
+	var kept := {}
+	var last := serial
+	if carrying and time > 0.0:
+		adopt(plan, time)
+		kept = carried
+		carried = {}
+		carrying = false
+		_drifted = false
+	start(plan)
+	advance_to(time)
+	for key in tracks.keys():
+		if not tracks[key].persistent and tracks[key].get("head", 0.0) + 1e-6 < time and tracks[key].position > 1e-6: tracks.erase(key)
+	for key in kept:
+		# The planned volume, at the place which is really heard.
+		var planned: Dictionary = tracks[key]
+		var state: Dictionary = kept[key]
+		state.merge({"resuming": false, "stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
+		_take_curve(state, planned)
+		if planned.remaining == 0.0: state.volume = planned.volume
+		tracks[key] = state
+		_drifted = true
+	if not kept.is_empty(): serial = maxi(serial, last)
 
 func _start_next(plan: Dictionary) -> void:
 	var live := tracks
@@ -94,12 +140,19 @@ func _step_track(key: String, state: Dictionary, heard: float, delta: float) -> 
 		state.position = state.loop_start + fposmod(state.position - state.loop_start, end - state.loop_start)
 	if state.remaining > 0.0:
 		var amount := minf(1.0, delta / state.remaining)
+		if state.has("curve"): amount = FadeCurve.step(state.curve, 1.0 - state.remaining / state.span, 1.0 - (state.remaining - delta) / state.span)
 		state.volume = lerpf(state.volume, state.target, amount)
 		state.remaining = maxf(0.0, state.remaining - delta)
 		if state.remaining < 1e-9:
 			state.remaining = 0.0
 			state.volume = state.target
 			if state.stopping: tracks.erase(key)
+
+# A fade which goes on in another plan keeps its curve. Linear ones have none.
+static func _take_curve(state: Dictionary, from: Dictionary) -> void:
+	for key in ["curve", "span"]:
+		if from.has(key): state[key] = from[key]
+		else: state.erase(key)
 
 func _apply(event: Dictionary) -> void:
 	var key: String = event.key
@@ -123,6 +176,8 @@ func _apply(event: Dictionary) -> void:
 	state.stopping = event.action == "Stop"
 	state.target = 0.0 if state.stopping else event.volume
 	state.remaining = fade
+	var curve: String = event.get("fade_curve", FadeCurve.LINEAR)
+	_take_curve(state, {"curve": curve, "span": fade} if curve != FadeCurve.LINEAR and fade > 0.0 else {})
 	if fade == 0.0:
 		state.volume = state.target
 		if state.stopping: tracks.erase(key)
@@ -148,6 +203,13 @@ func advance_to(time: float) -> void:
 func hold(delta: float) -> void:
 	_drifted = true
 	for key in tracks.keys():
+		_step_track(key, tracks[key], delta, delta)
+
+# The story is paused, but its music is not.
+func play_on(delta: float) -> void:
+	for key in tracks.keys():
+		if not is_music(key): continue
+		_drifted = true
 		_step_track(key, tracks[key], delta, delta)
 
 # A click ends the Block before its planned end. Voices stop there, and sounds

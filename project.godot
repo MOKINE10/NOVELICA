@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="NOVELICA"
 config/version="3.0.0-alpha.3"
-run/main_scene="res://Books/SuKawaii.tscn"
+run/main_scene="res://NovelicaProject.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -35,4 +35,8 @@ enabled=PackedStringArray("res://addons/novelica_block/plugin.cfg")
 
 [novelica]
 
-text/script_root="res://Books"
+text/script_root="res://Assets/Books"
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

@@ -64,7 +64,7 @@ func _initialize() -> void:
 	section.free()
 	again.free()
 	var failed := Scenario.new()
-	var result: Array = failed.parse('[Segment s]\n[Block b]\n[O A] [Type]Img [Img]"res://Resources/CharacterSettings.tres"\n', "wrong.txt")
+	var result: Array = failed.parse('[Segment s]\n[Block b]\n[O A] [Type]Img [Img]"res://Assets/Font/mplus-1c-regular.ttf"\n', "wrong.txt")
 	check(result.is_empty() and failed.error == "wrong.txt:3: Wrong asset type for Img", "Host rejects existing assets of the wrong type with source location")
 	check(failed.parse("[Segment later]\n", "later.txt").is_empty(), "A failed import cannot silently resume with a partial document")
 	print("Scenario roundtrip checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])

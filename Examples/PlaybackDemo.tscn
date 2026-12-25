@@ -5,9 +5,9 @@
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_02vg1"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_lweug"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74jme"]
-[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6_jkkux"]
-[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="7_6ggn2"]
-[ext_resource type="VideoStream" uid="uid://cgklykpk1p6s4" path="res://Resources/Assets/Video/Motion.ogv" id="8_6q68l"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_jkkux"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="7_6ggn2"]
+[ext_resource type="VideoStream" uid="uid://cgklykpk1p6s4" path="res://Assets/Video/Motion.ogv" id="8_6q68l"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="9_owf7g"]
 [ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="10_0jobs"]
 [ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="11_ptbk8"]
@@ -351,15 +351,16 @@ first_section_id = "5dbe71b96a7b585a"
 title = "再生速度と操作のサンプル"
 memo = "声の代わりに、自作の合成音を使っています。"
 autoplay = true
-text_data_directory = "res://Books/PlaybackDemo"
+text_data_directory = "res://Assets/Books/PlaybackDemo"
 text_subdirectory = "PlaybackDemo"
 text_sync_hashes = {
-"Book.json": "07364920d34201ee78ceadda1e36a8d2bbdb25bdb690390845aa1e59b25b8c15",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "e8eceb178a12a32775b31c09679c71c92df15850f743e674e7fc4022461f3157",
-"Direction/Blocks.json": "3f511269acc00bff3ff0796049d2ca9958283920291a3cbe6db7095b196d567a",
+"Book.json": "392e4704cadaae97017818bfc17a43427bfef59055c0e95d2d02a2358233c81a",
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
+"Direction/Blocks.json": "310b83e8ad30ec5ce872e7c4b6124824bcf9ce7a1264291b2e09e3405e584f58",
+"UI.json": "e1b46ae590e43fa6d85110eb969aff5cd00f32b49a590962582620792ba62134",
 "UI.tscn": "b2444318451106d612c286b1891beec8d209f2dd3fab60350f644f56dee3c4d8",
-"再生操作.txt": "f1ac2af7a21fc5a932a4e2511657617f379c3037bdeba64e3ce31b1db5df93f1"
+"再生操作.txt": "b8aa687d4e9844fe735492c9b843442b052e6f597239047fd7ea9c2d1c282d51"
 }
 text_window_defaults = {
 "Main": {
@@ -367,7 +368,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -418,7 +419,7 @@ mouse_filter = 2
 script = ExtResource("3_02vg1")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/BGM1.ogg",
+&"asset": "res://Assets/Audio/BGM1.ogg",
 "block_id": "9cacec4e93ca060a",
 "fade_duration": 1.0,
 &"loop": true,
@@ -428,7 +429,7 @@ audio_controls = [{
 "wait_for_completion": false
 }, {
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice1.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice1.wav",
 "block_id": "9cacec4e93ca060a",
 &"channel": 0,
 "fade_duration": 0.0,
@@ -440,7 +441,7 @@ audio_controls = [{
 "wait_for_completion": true
 }, {
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice2.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice2.wav",
 "block_id": "e8fcfbed5f674e77",
 &"channel": 1,
 "fade_duration": 0.0,
@@ -487,7 +488,7 @@ mouse_filter = 2
 script = ExtResource("3_02vg1")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice2.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice2.wav",
 "block_id": "56e0bc65e7ed26db",
 &"channel": 1,
 "fade_duration": 0.0,
@@ -499,7 +500,7 @@ audio_controls = [{
 "wait_for_completion": true
 }, {
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/Chime.wav",
+&"asset": "res://Assets/Audio/Chime.wav",
 "block_id": "b01f4c681fae989a",
 &"channel": 0,
 "fade_duration": 0.0,
@@ -511,7 +512,7 @@ audio_controls = [{
 "wait_for_completion": false
 }, {
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice1.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice1.wav",
 "block_id": "b01f4c681fae989a",
 &"channel": 0,
 "fade_duration": 0.0,
@@ -558,7 +559,7 @@ mouse_filter = 2
 script = ExtResource("3_02vg1")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice1.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice1.wav",
 "block_id": "29dfb83734654e20",
 &"channel": 0,
 "fade_duration": 0.0,
@@ -595,7 +596,7 @@ on_end = [{
 }]
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice2.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice2.wav",
 "block_id": "b7bb898123b0b8f6",
 &"channel": 1,
 "fade_duration": 0.0,
@@ -629,7 +630,7 @@ mouse_filter = 2
 script = ExtResource("3_02vg1")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/PlaceholderVoice1.wav",
+&"asset": "res://Assets/Audio/PlaceholderVoice1.wav",
 "block_id": "bbeb23cb3c4ecbe9",
 &"channel": 0,
 "fade_duration": 0.0,

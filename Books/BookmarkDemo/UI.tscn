@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="ext_2"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_3"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_4"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="ext_5"]
+
+[node name="UILayer" type="CanvasLayer" unique_id=1028705479]
+layer = 128
+script = ExtResource("ext_1")
+
+[node name="Root" type="Control" parent="." unique_id=1963812904]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="Root" unique_id=1345430086]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+max_value = 1.0
+
+[node name="SpeedSlider" type="Control" parent="Root" unique_id=1227598084]
+anchors_preset = 0
+offset_left = 1000.0
+offset_top = 16.0
+offset_right = 1280.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("ext_2")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+
+[node name="PlaybackButtons" type="Control" parent="Root" unique_id=1151900855]
+anchors_preset = 0
+offset_left = 1312.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("ext_3")
+
+[node name="ClickMark" type="Control" parent="Root" unique_id=135887610]
+anchors_preset = 0
+offset_left = 1612.0
+offset_top = 992.0
+offset_right = 1644.0
+offset_bottom = 1016.0
+mouse_filter = 2
+script = ExtResource("ext_4")
+
+[node name="Choice" type="Control" parent="Root" unique_id=1972665452]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 480.0
+offset_right = 1460.0
+offset_bottom = 592.0
+mouse_filter = 2
+script = ExtResource("ext_5")
+options = "図書室 | \"library\"
+玄関 | \"entrance\""

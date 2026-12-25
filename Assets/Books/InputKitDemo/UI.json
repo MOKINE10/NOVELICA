@@ -1,0 +1,180 @@
+{
+	"ui_version": 1,
+	"elements": [
+		{
+			"name": "SeekBar",
+			"type": "SeekBar",
+			"settings": {
+				"follow_text_window": true,
+				"text_window_label": "",
+				"height": 24,
+				"design": 1,
+				"preview": true,
+				"preview_width": 320
+			}
+		},
+		{
+			"name": "Name",
+			"type": "TextInput",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [460, 612, 1460, 724]
+			},
+			"settings": {
+				"placeholder": "名前",
+				"initial_text": "",
+				"max_length": 12,
+				"numeric": false,
+				"allow_empty": false,
+				"submit_text": "決定",
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Season",
+			"type": "Choice",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [360, 602, 1560, 724]
+			},
+			"settings": {
+				"options": "春\n夏\n秋\n冬",
+				"vertical": false,
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Energy",
+			"type": "Slider",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [460, 596, 1460, 724]
+			},
+			"settings": {
+				"min_value": 0,
+				"max_value": 100,
+				"step": 1,
+				"initial_value": 50,
+				"format": "元気 {value}%",
+				"submit_text": "決定",
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Items",
+			"type": "Toggle",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [360, 612, 1560, 724]
+			},
+			"settings": {
+				"toggles": "[x] かさ | umbrella\n本 | book\nおやつ | snack",
+				"vertical": false,
+				"submit_text": "決定",
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Charge",
+			"type": "Press",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [720, 584, 1200, 724]
+			},
+			"settings": {
+				"text": "長押し",
+				"mode": "Hold",
+				"hold_duration": 1.5,
+				"submit_on_release": false,
+				"press_count": 10,
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Taps",
+			"type": "Press",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [720, 584, 1200, 724]
+			},
+			"settings": {
+				"text": "連打！",
+				"mode": "Repeat",
+				"hold_duration": 1,
+				"submit_on_release": false,
+				"press_count": 0,
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "Finish",
+			"type": "Press",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [720, 612, 1200, 724]
+			},
+			"settings": {
+				"text": "おしまい",
+				"mode": "Press",
+				"hold_duration": 1,
+				"submit_on_release": false,
+				"press_count": 10,
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "NameTag",
+			"type": "Gauge",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [66, 36, 426, 96]
+			},
+			"settings": {
+				"variable": "name",
+				"label": "名前",
+				"display": "Value",
+				"min_value": 0,
+				"max_value": 100,
+				"format": "{value}",
+				"smoothing": 0.15,
+				"initial_value": 0,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "EnergyGauge",
+			"type": "Gauge",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1254, 36, 1854, 96]
+			},
+			"settings": {
+				"variable": "energy",
+				"label": "元気",
+				"display": "BarAndValue",
+				"min_value": 0,
+				"max_value": 100,
+				"format": "{value}%",
+				"smoothing": 0.15,
+				"initial_value": 0,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		}
+	]
+}

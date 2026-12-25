@@ -16,6 +16,7 @@ var _token := 0
 var _pending: Dictionary = {}
 var _visited: Dictionary = {}
 var _seek_index := -1
+var _seek_block := 0
 
 func _capture(data: Dictionary) -> void:
 	_data = data.duplicate(true)
@@ -33,7 +34,7 @@ func start(data: Dictionary) -> bool:
 	_phase = "start"
 	return true
 
-func start_seek(data: Dictionary, section_index: int, segment_index: int) -> bool:
+func start_seek(data: Dictionary, section_index: int, segment_index: int, block_index := 0) -> bool:
 	# Invalid seeks leave the current run intact.
 	if section_index < 0 or section_index >= data.sections.size(): return false
 	if segment_index < 0 or segment_index >= data.sections[section_index].segments.size(): return false
@@ -50,6 +51,7 @@ func start_seek(data: Dictionary, section_index: int, segment_index: int) -> boo
 	playing = false
 	elapsed = previous_elapsed
 	_seek_index = segment_index
+	_seek_block = block_index
 	_phase = "seek"
 	return true
 
@@ -88,7 +90,8 @@ func next_command() -> Dictionary:
 		return {"kind": "stopped"}
 	if _phase == "seek":
 		_pending = {"kind": "seek_segment", "token": _token, "index": current_index,
-			"segment_index": _seek_index, "ui_commands": Model.seek_commands(_data.sections[current_index], _seek_index)}
+			"segment_index": _seek_index, "ui_commands": Model.seek_commands(_data.sections[current_index], _seek_index, _seek_block)}
+		if _seek_block > 0: _pending.block_index = _seek_block
 	elif _phase == "start":
 		var previous := current_index
 		var target: String = _data.sections[previous].next_section_id if previous >= 0 else _data.first_section_id

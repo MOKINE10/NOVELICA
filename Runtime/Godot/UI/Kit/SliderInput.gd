@@ -32,13 +32,10 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 var _slider: HSlider
 var _readout: Label
 
+func _element() -> String: return "Slider"
+
 func _build() -> void:
-	_body.vertical = false
-	var column := VBoxContainer.new()
-	column.mouse_filter = MOUSE_FILTER_IGNORE
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = 3.0
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	var column := _box("control")
 	_body.add_child(column)
 	_readout = _label()
 	column.add_child(_readout)
@@ -46,11 +43,10 @@ func _build() -> void:
 	_slider.min_value = min_value
 	_slider.max_value = maxf(min_value, max_value)
 	_slider.step = step
-	_slider.custom_minimum_size.y = 44.0
-	_style(_slider, &"InputSlider")
+	_part(_slider, "slider")
 	_slider.value_changed.connect(_show_value)
 	column.add_child(_slider)
-	var submit := _button(submit_text)
+	var submit := _button(submit_text, "submit")
 	submit.pressed.connect(func(): _send(current_value()))
 	_body.add_child(submit)
 	_reset()

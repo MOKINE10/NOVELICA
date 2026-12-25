@@ -1,0 +1,408 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"autoplay": true,
+		"book_id": "4e6163dc913d7a3c",
+		"clip_contents": true,
+		"first_section_id": "8542cb736c826292",
+		"grow_horizontal": 2,
+		"grow_vertical": 2,
+		"layout_mode": 3,
+		"memo": "題材と問題は、見本のために作ったものです。",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "窓、地図、フォームのサンプル"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "部品",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "8542cb736c826292",
+				"title": "部品"
+			},
+			"scenario": "部品.txt",
+			"segments": {
+				"130922c3b5d71df7": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Click"
+						}
+					],
+					"on_start": [
+						{
+							"action": "Show Toast",
+							"text": "新着メッセージ：{unread}件",
+							"toast": ""
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "130922c3b5d71df7"
+				},
+				"37006dd8f14b979c": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": false,
+							"input": "Map",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "place"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "37006dd8f14b979c"
+				},
+				"5c37778fda004775": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Timer",
+							"seconds": 3.5
+						},
+						{
+							"action": "Wait Click"
+						},
+						{
+							"action": "Update Variable",
+							"expression": "false",
+							"operation": "Set",
+							"run_again": true,
+							"variable": "show_score"
+						}
+					],
+					"on_start": [
+						{
+							"action": "Update Variable",
+							"expression": "(quiz_q1 + quiz_q2 + quiz_q3 + quiz_q4 + quiz_q5) * 20",
+							"operation": "Set",
+							"run_again": true,
+							"variable": "score"
+						},
+						{
+							"action": "Update Variable",
+							"expression": "true",
+							"operation": "Set",
+							"run_again": true,
+							"variable": "show_score"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "5c37778fda004775"
+				},
+				"7126443f101ab2e6": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Click"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "7126443f101ab2e6"
+				},
+				"73ab5c4dc7316eb7": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": false,
+							"input": "Survey",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "survey"
+						},
+						{
+							"action": "Show Toast",
+							"text": "ありがとうございました。",
+							"toast": ""
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "73ab5c4dc7316eb7"
+				},
+				"854f0043dea619ec": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": true,
+							"input": "Quiz",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "quiz"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "854f0043dea619ec"
+				},
+				"9633163d89e7efb2": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": false,
+							"input": "Ready",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "ready"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "9633163d89e7efb2"
+				}
+			}
+		}
+	]
+}

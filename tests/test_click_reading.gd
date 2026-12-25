@@ -11,7 +11,7 @@ const Mark = preload("res://Runtime/Godot/UI/Kit/ClickMark.gd")
 const TextSpeedSlider = preload("res://Runtime/Godot/UI/Kit/TextSpeedSlider.gd")
 const SpeedSlider = preload("res://Runtime/Godot/UI/Kit/SpeedSlider.gd")
 const PressButton = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
-const TONE := "res://Resources/Assets/Audio/Chime.wav"
+const TONE := "res://Assets/Audio/Chime.wav"
 var failures := 0
 var finished := 0
 

@@ -1,7 +1,9 @@
 @tool
 extends RefCounted
 const SETTING := "novelica/text/script_root"
-const DEFAULT_ROOT := "res://Books"
+const DEFAULT_ROOT := "res://Assets/Books"
+const ASSETS := "res://Assets/"
+const UI_FILE := "UI.tscn"
 
 static func register() -> void:
 	if not ProjectSettings.has_setting(SETTING): ProjectSettings.set_setting(SETTING, DEFAULT_ROOT)
@@ -10,6 +12,14 @@ static func register() -> void:
 
 static func root() -> String:
 	return str(ProjectSettings.get_setting(SETTING, DEFAULT_ROOT)).trim_suffix("/")
+
+# UI.tscn is a Godot scene, so it stays outside Assets: Assets/Books/Name has
+# its UI in Books/Name. A Book kept elsewhere has all its files in one folder.
+static func ui_folder(folder: String) -> String:
+	return "res://" + folder.trim_prefix(ASSETS) if folder.begins_with(ASSETS) else folder
+
+static func file_path(folder: String, file: String) -> String:
+	return (ui_folder(folder) if file == UI_FILE else folder).path_join(file)
 
 static func book_name(book: Node) -> String:
 	var folder: String=book.text_subdirectory

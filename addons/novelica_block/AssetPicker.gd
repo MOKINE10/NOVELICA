@@ -2,14 +2,14 @@
 extends EditorProperty
 
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
-const RESOURCES := "res://Resources"
-const BG := RESOURCES + "/Assets/Bg"
-const FG := RESOURCES + "/Assets/Fg"
+const ASSETS := "res://Assets"
+const BG := ASSETS + "/Bg"
+const FG := ASSETS + "/Fg"
 const VIDEO_FORMATS := ["ogv", "mp4"]
-const VIDEOS := RESOURCES + "/Assets/Video"
-const IMAGES := RESOURCES + "/Assets/Image"
+const VIDEOS := ASSETS + "/Video"
+const IMAGES := ASSETS + "/Img"
 
-var root_path := RESOURCES
+var root_path := ASSETS
 var resource_type := "Texture2D"
 var directory_mode := false
 var dialog: FileDialog
@@ -32,6 +32,8 @@ static func create_for(property: String) -> EditorProperty:
 		"font":
 			picker.resource_type = "Font"
 		"scene":
+			# Scenes belong to Godot and stay outside Assets.
+			picker.root_path = "res://"
 			picker.resource_type = "PackedScene"
 		"asset_root_path":
 			picker.root_path = FG

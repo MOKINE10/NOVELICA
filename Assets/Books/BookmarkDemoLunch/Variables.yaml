@@ -1,0 +1,3 @@
+# ゲームのすべてのBookで共有する
+shared:
+  demo_cleared: false

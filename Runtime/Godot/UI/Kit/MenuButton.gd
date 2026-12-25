@@ -1,0 +1,115 @@
+@tool
+class_name NovelicaMenuButton
+extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
+## A button of a screen of NovelicaGame, or below the UILayer of the Book. With
+## Actions it does what is listed there. The others need the game, and are hidden
+## when the Book is played without one.
+const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
+
+@export var text := "はじめから":
+	set(value):
+		text = value
+		_changed()
+## New Game starts the first Book. A Book List offers all of them.
+@export_enum("New Game", "Continue", "Open Screen", "Back", "Title", "Delete Mode", "Reset Settings", "Quit", "Actions") var action := "New Game":
+	set(value):
+		action = value
+		notify_property_list_changed()
+		update_configuration_warnings()
+## From top to bottom. After one which leaves the place the others are not done.
+@export var steps: Array[NovelicaUiAction] = []
+## Shown only while this is true. Empty always shows it.
+@export var condition := ""
+## The node name of the screen to open.
+@export var screen := ""
+## Disabled while there is nothing to load.
+@export var needs_bookmark := false
+## Shown while bookmarks are being deleted. Empty keeps the text.
+@export var active_text := "削除をやめる"
+## Asked before the action. Empty does it at once.
+@export var question := ""
+
+var _button_node: Button
+# Asked before a press does anything, when it is set.
+var allow: Callable
+
+func _validate_property(property: Dictionary) -> void:
+	super(property)
+	if (property.name == "steps") != (action == "Actions") and property.name in ["steps", "question"]: property.usage &= ~PROPERTY_USAGE_EDITOR
+	if (property.name in ["screen", "needs_bookmark"] and action != "Open Screen") or (property.name == "active_text" and action != "Delete Mode"): property.usage &= ~PROPERTY_USAGE_EDITOR
+
+func _element() -> String: return "MenuButton"
+
+# What it does, as actions of UI.json.
+func entries() -> Array:
+	return NovelicaUiAction.entries(steps)
+
+# The answers it can give to an Input Panel.
+func submits() -> Array:
+	return entries().filter(func(item): return item.do == "Submit").map(func(item): return item.value) if action == "Actions" else []
+
+func _build() -> void:
+	_button_node = _button(text)
+	if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_button_node.focus_mode = _screen_focus()
+	_button_node.pressed.connect(press)
+	_body.add_child(_button_node)
+	if Engine.is_editor_hint(): return
+	# A page in a browser, or an app on a phone, is closed from outside.
+	if (action != "Actions" and _find_game() == null and _panel() == null) or (action == "Quit" and (OS.has_feature("web") or OS.has_feature("mobile"))): hide()
+
+# Open Screen also opens a Panel of the same UI.
+func _panel() -> Node:
+	var layer: Node = Actions._layer(self) if action == "Open Screen" and not screen.is_empty() else null
+	var found: Node = layer.ui_root.get_node_or_null(NodePath(screen)) if layer != null else null
+	return found if found != null and found.has_method("open_by_player") else null
+
+func press() -> void:
+	if allow.is_valid() and not allow.call(): return
+	if action == "Actions":
+		Actions.run(entries(), self)
+		return
+	if _panel() != null:
+		Actions.run([{"do": "Open", "target": screen, "question": question}], self)
+		return
+	var game := _find_game()
+	if game != null: game.ask(question, _run.bind(game))
+
+func _run(game: Node) -> void:
+	match action:
+		"New Game": game.new_game()
+		"Continue": game.continue_game()
+		"Open Screen": game.open_screen(screen)
+		"Back": game.back()
+		"Title": game.show_title()
+		"Delete Mode":
+			var list := _list()
+			if list != null: list.deleting = not list.deleting
+		"Reset Settings": game.settings.reset()
+		"Quit": game.quit()
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	if not condition.strip_edges().is_empty(): _outer.visible = Actions.allowed({"condition": condition}, self)
+	var game := _find_game()
+	if game == null: return
+	if action == "Continue" or (action == "Open Screen" and needs_bookmark): _button_node.disabled = not game.can_continue()
+	elif action == "Delete Mode":
+		# The place stays, so that the other buttons do not move.
+		var list := _list()
+		_button_node.visible = list != null and not game.in_story()
+		_button_node.disabled = list == null or not list.can_delete()
+		var next := active_text if list != null and list.deleting and not active_text.is_empty() else text
+		if _button_node.text != next: _button_node.text = next
+
+# The list of bookmarks on the same screen.
+func _list() -> Node:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("is_screen"): parent = parent.get_parent()
+	if parent == null: return null
+	for node in parent.find_children("*", "Control", true, false):
+		if node.has_method("can_delete"): return node
+	return null
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return PackedStringArray(["Enter the name of the Screen to open."]) if action == "Open Screen" and screen.is_empty() else PackedStringArray()

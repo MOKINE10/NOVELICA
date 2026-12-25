@@ -8,8 +8,8 @@ const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const SkipButton = preload("res://Runtime/Godot/UI/Kit/SkipButton.gd")
 const Buttons = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
-const CLIP := "res://Resources/Assets/Video/Motion.ogv"
-const TONE := "res://Resources/Assets/Audio/Chime.wav"
+const CLIP := "res://Assets/Video/Motion.ogv"
+const TONE := "res://Assets/Audio/Chime.wav"
 var failures := 0
 var finished := 0
 

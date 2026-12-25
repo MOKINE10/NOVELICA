@@ -12,6 +12,8 @@ const DEFAULTS := {
 	"Wait Timer": {"seconds": 1.0},
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
+	"Open Screen": {"screen": ""},
+	"Show Toast": {"text": "", "toast": ""},
 	"Update Variable": {"variable": "ready", "operation": "Set", "expression": "true", "run_again": true},
 }
 
@@ -26,10 +28,16 @@ var _formula: Formula
 var _accepted := false
 var _scope := ""
 var _answer: Variant
+# Open Screen: whether the host has been asked, and whether a screen is open.
+var _asked := false
+var _open := false
 # Answers belong to one playback. The host shares and clears this dictionary.
 var answers := {}
 # Types of the listed variables, by name.
 var types := {}
+# {name: true} of the variables of the whole game. What a step has already done
+# to them is not repeated, because they may have changed since then.
+var system := {}
 # What the visible input would answer now. Used when time runs out.
 var draft: Variant
 var waiting := {}
@@ -63,6 +71,8 @@ static func validate(steps: Array) -> String:
 				if not step.get(key, "") is String: return "Invalid Timeout Value."
 			elif key == "fallback":
 				if not step.get(key, "") is String: return "Invalid Fallback."
+			elif key == "toast":
+				if not step.get(key, "") is String: return "Invalid Toast."
 			elif key == "seconds":
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0:
 					return "Invalid Wait Timer."
@@ -89,6 +99,8 @@ func _reset_step() -> void:
 	waiting = {}
 	_accepted = false
 	_answer = null
+	_asked = false
+	_open = false
 	draft = null
 
 func accept(button := "") -> bool:
@@ -97,6 +109,10 @@ func accept(button := "") -> bool:
 	elif waiting.get("action") == "Wait Button" and waiting.button == button:
 		_accepted = true
 	return _accepted
+
+# The host has opened the screen of Open Screen, or has closed it again.
+func hold_screen(open: bool) -> void:
+	_open = open and _asked
 
 # Identifies one input across rewinds. Duplicated Segments have their own IDs.
 func input_key() -> String:
@@ -180,17 +196,28 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						_reset_step()
 						return {"kind": "reroute"}
 				elif known and not op.get("ask_again", false):
-					if not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
+					if system.has(op.variable) and variables.has(op.variable): pass
+					elif not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
 				else:
 					done = false
+			"Open Screen":
+				# A host without that screen does not hold it, and the story goes on.
+				if not _asked:
+					_asked = true
+					return {"kind": "screen", "screen": op.screen}
+				done = not _open
 			"Wait Until":
 				done = _formula.matches(variables)
 			"Update Variable":
 				var key := RESULT + input_key()
 				var once: bool = not op.get("run_again", true)
 				var value: Variant
-				if once and answers.has(key) and not answers[key].repeat:
-					value = answers[key].value
+				var known: bool = once and answers.has(key) and not answers[key].repeat
+				if known and system.has(op.variable):
+					_index += 1
+					_reset_step()
+					continue
+				if known: value = answers[key].value
 				else:
 					value = _formula.evaluate(variables)
 					if value != null: value = Variables.combine(op.get("operation", "Set"), variables.get(op.variable), value)
@@ -198,9 +225,16 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						error = "Cannot evaluate %s %s %s" % [op.get("operation", "Set"), op.variable, op.expression]
 						return {"kind": "failed", "message": error}
 				if not _store(op.variable, value, variables): return {"kind": "failed", "message": error}
-				if once: answers[key] = {"value": value, "repeat": false}
+				if once:
+					answers[key] = {"value": value, "repeat": false}
+					# A bookmark has to know that this has been done.
+					if system.has(op.variable): answers[key].system = true
 			"Set Next Segment":
 				target = op
+			"Show Toast":
+				_index += 1
+				_reset_step()
+				return {"kind": "toast", "text": op.text, "toast": op.get("toast", "")}
 			"Send Message":
 				_index += 1
 				_reset_step()

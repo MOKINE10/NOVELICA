@@ -78,6 +78,8 @@ func fingerprint(root: Node) -> String:
 func _matches_txt(book: Node, saved: Dictionary) -> bool:
 	var serializer:=Text.new()
 	var current:=serializer.export_files(book)
+	# Books saved before UI.json play as they are. The next save writes it.
+	if not saved.has(Text.UiFile.PATH): current.erase(Text.UiFile.PATH)
 	if not serializer.error.is_empty() or current.size()!=saved.size(): return false
 	for path in current:
 		if not saved.has(path): return false

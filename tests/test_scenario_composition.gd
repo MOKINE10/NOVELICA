@@ -104,7 +104,9 @@ func _initialize() -> void:
 		print("Recorded legacy composition cases: ", cases.size())
 	else:
 		check_embedded_assets()
-		var expected: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+		var expected: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE)
+			# Recorded before the Assets folder. Only the places of assets are written in another way.
+			.replace("Missing asset: res://Resources/Assets/", "Missing asset: res://Assets/").replace("res://Resources/Assets/", ""))
 		for i in cases.size():
 			check(JSON.parse_string(JSON.stringify(cases[i])) == expected[i], "Legacy settings and exact TXT match case %d: %s" % [i, cases[i].error])
 		print("Scenario composition checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])

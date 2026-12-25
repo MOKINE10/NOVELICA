@@ -108,6 +108,7 @@ func _preview_rename(value: String) -> void:
 		message+="Create a new folder from this scene. Existing folders will stay in place."
 	else:
 		message+="Move the entire linked folder, including any extra files."
+		if Paths.ui_folder(_rename_source)!=_rename_source: message+=" The UI folder moves with it."
 	rename_preview.text=message+"\nSave the entire Book and scene? Title, Book ID and scene name will stay the same."
 
 func _rename() -> void:
@@ -162,8 +163,12 @@ func _refresh_status() -> void:
 	var changed: bool = Text.hashes(files)!=book.text_sync_hashes
 	if context==book:
 		status.text="External changes — use Reload TXT." if changed else "Entire Book — Linked"
+		if not _only_godot.is_empty(): status.text+="\nNot in UI.json, only in Godot: "+", ".join(_only_godot)
 	else:
 		status.text=("External changes — use Reload TXT.\n" if changed else "Entire Book — ")+folder
+
+# Parts of the UI which the last save could not write to UI.json.
+var _only_godot := PackedStringArray()
 
 func _save() -> void:
 	if not is_instance_valid(book): return
@@ -175,6 +180,7 @@ func save_to(folder: String) -> bool:
 	var text:=Text.new()
 	var success:=text.save_book(book,folder)
 	book.text_sync_error=text.error
+	_only_godot=text.only_godot
 	if success:
 		if Paths.root()!=folder.get_base_dir(): Paths.set_root(folder.get_base_dir())
 		EditorInterface.mark_scene_as_unsaved()
@@ -201,6 +207,9 @@ func prepare_reload(folder: String) -> bool:
 	_discard_pending()
 	var text:=Text.new()
 	_pending=text.load_book(folder)
+	if _pending!=null and book.text_sync_hashes.has(Paths.UI_FILE) and not _pending.text_sync_hashes.has(Paths.UI_FILE) and not _pending.text_sync_hashes.has(Text.UiFile.PATH):
+		text.fail("Missing file: "+Paths.file_path(folder,Paths.UI_FILE)+". Restore it, or the Book would lose its own UI.")
+		_discard_pending()
 	book.text_sync_error=text.error
 	if _pending==null: _refresh_status(); return false
 	var segments:=0

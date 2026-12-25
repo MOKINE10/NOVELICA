@@ -150,7 +150,7 @@ func check_text_baselines() -> void:
 	block.objects.assign([entry, sub])
 	root.add_child(block)
 	block.set_process(false)
-	var regular := preload("res://Resources/mplus-1c-regular.ttf")
+	var regular := preload("res://Assets/Font/mplus-1c-regular.ttf")
 	var samples := ["日本語", "……？ English", "中文 한글", "ไทย", "العربية", "हिन्दी"]
 	var reference: PackedByteArray
 	for sample in samples:
@@ -175,7 +175,7 @@ func check_text_baselines() -> void:
 				reference = column.get_data()
 			else:
 				check(reference == column.get_data(), "Mixed scripts must not shift repeated glyphs: " + sample)
-	entry.font = preload("res://Resources/NotoSansCJKjp-Black.otf")
+	entry.font = preload("res://Assets/Font/NotoSansCJKjp-Black.otf")
 	entry.window_size.x = 160
 	entry.text = "あいうえ"
 	await settle()

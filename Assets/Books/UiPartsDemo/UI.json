@@ -1,0 +1,698 @@
+{
+	"ui_version": 1,
+	"elements": [
+		{
+			"name": "SeekBar",
+			"type": "SeekBar",
+			"settings": {
+				"follow_text_window": true,
+				"text_window_label": "",
+				"height": 24,
+				"design": 1,
+				"preview": true,
+				"preview_width": 320,
+				"number_place": "Center",
+				"picture_place": "Top Left",
+				"knob_zoom": 2.6
+			}
+		},
+		{
+			"name": "SpeedSlider",
+			"type": "SpeedSlider",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1000, 16, 1280, 104]
+			},
+			"settings": {
+				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
+				"icons": ["UI/Speed1.svg", "UI/Speed2.svg", "UI/Speed3.svg", "UI/Speed4.svg", "UI/Speed5.svg", "UI/Speed6.svg", "UI/Speed7.svg"],
+				"hide_after": 4,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "PlaybackButtons",
+			"type": "PlaybackButtons",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1312, 28, 1896, 92]
+			},
+			"settings": {
+				"previous_text": "≪",
+				"restart_text": "Again",
+				"pause_text": "一時停止",
+				"resume_text": "再開",
+				"next_text": "≫",
+				"pause_only": false,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "ClickMark",
+			"type": "ClickMark",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1612, 992, 1644, 1016]
+			},
+			"settings": {
+				"image": null,
+				"color": "#ffffffff",
+				"movement": 8,
+				"period": 1
+			}
+		},
+		{
+			"name": "OpenPhone",
+			"type": "Button",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1600, 150, 1890, 230]
+			},
+			"settings": {
+				"text": "メッセージ",
+				"needs_bookmark": false,
+				"active_text": "削除をやめる",
+				"sizing": "Fit Node",
+				"design": 1
+			},
+			"actions": [
+				{
+					"do": "Open",
+					"target": "Phone"
+				},
+				{
+					"do": "SetVariable",
+					"variable": "unread",
+					"expression": "0"
+				}
+			]
+		},
+		{
+			"name": "Skip",
+			"type": "Button",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1600, 250, 1890, 330]
+			},
+			"condition": "ready",
+			"settings": {
+				"text": "問題を飛ばす",
+				"needs_bookmark": false,
+				"active_text": "削除をやめる",
+				"sizing": "Fit Node",
+				"design": 4
+			},
+			"actions": [
+				{
+					"do": "GoTo",
+					"segment": "7126443f101ab2e6",
+					"question": "最後まで進みますか？"
+				}
+			]
+		},
+		{
+			"name": "Link",
+			"type": "Button",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1600, 350, 1890, 430]
+			},
+			"condition": "score > 0 and not show_score",
+			"settings": {
+				"text": "感想を送る",
+				"needs_bookmark": false,
+				"active_text": "削除をやめる",
+				"sizing": "Fit Node",
+				"design": 2
+			},
+			"actions": [
+				{
+					"do": "OpenLink",
+					"link": "https://example.com/?score={score}"
+				}
+			]
+		},
+		{
+			"name": "Messages",
+			"type": "Toast",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1340, 460, 1890, 760]
+			},
+			"settings": {
+				"seconds": 3,
+				"fade": 0.25,
+				"most": 3,
+				"sizing": "Design",
+				"design": 1
+			}
+		},
+		{
+			"name": "Map",
+			"type": "FreeMap",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [400, 130, 1360, 690]
+			},
+			"settings": {
+				"background": "Bg/classroom1.png",
+				"fit": "Contain",
+				"spots": [
+					{
+						"label": "窓ぎわ",
+						"position": [0.2, 0.35]
+					},
+					{
+						"label": "黒板の前",
+						"position": [0.62, 0.3]
+					},
+					{
+						"label": "廊下",
+						"position": [0.85, 0.7],
+						"condition": "place == \"\" and unread < 1"
+					}
+				],
+				"while_locked": "Unknown",
+				"unknown": "？？？",
+				"always_shown": false,
+				"fade_duration": 0.15,
+				"sizing": "Design",
+				"design": 1
+			}
+		},
+		{
+			"name": "Ready",
+			"type": "InputPanel",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [460, 220, 1460, 580]
+			},
+			"settings": {
+				"design": 1,
+				"background": true,
+				"blocks_clicks": true,
+				"motion": "Up",
+				"duration": 0.2
+			},
+			"children": [
+				{
+					"name": "Text",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [40, 40, 960, 140]
+					},
+					"settings": {
+						"text": "準備はいいですか？",
+						"align": ["center", "center"],
+						"wrap": true,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 44,
+						"color": "#ffffffff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Yes",
+					"type": "Button",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [100, 200, 480, 300]
+					},
+					"settings": {
+						"text": "はい",
+						"needs_bookmark": false,
+						"active_text": "削除をやめる",
+						"sizing": "Fit Node",
+						"design": 1
+					},
+					"actions": [
+						{
+							"do": "Submit",
+							"value": true
+						}
+					]
+				},
+				{
+					"name": "No",
+					"type": "Button",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [520, 200, 900, 300]
+					},
+					"settings": {
+						"text": "まだ",
+						"needs_bookmark": false,
+						"active_text": "削除をやめる",
+						"sizing": "Fit Node",
+						"design": 1
+					},
+					"actions": [
+						{
+							"do": "Toast",
+							"text": "待っています。"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Quiz",
+			"type": "Form",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [140, 130, 1580, 690]
+			},
+			"settings": {
+				"pages": [
+					{
+						"title": "第1問",
+						"questions": [
+							{
+								"name": "q1",
+								"label": "12 × 12 は？",
+								"options": "124 | 0\n144 | 1\n122 | 0\n142 | 0"
+							}
+						]
+					},
+					{
+						"title": "第2問",
+						"questions": [
+							{
+								"name": "q2",
+								"label": "一番小さい素数は？",
+								"options": "0 | 0\n1 | 0\n2 | 1\n3 | 0"
+							}
+						]
+					},
+					{
+						"title": "第3問",
+						"questions": [
+							{
+								"name": "q3",
+								"label": "三角形の内角の和は？",
+								"options": "90度 | 0\n180度 | 1\n270度 | 0\n360度 | 0"
+							}
+						]
+					},
+					{
+						"title": "第4問",
+						"questions": [
+							{
+								"name": "q4",
+								"label": "2 の 5 乗は？",
+								"options": "10 | 0\n16 | 0\n25 | 0\n32 | 1"
+							}
+						]
+					},
+					{
+						"title": "第5問",
+						"questions": [
+							{
+								"name": "q5",
+								"label": "1 から 10 までの和は？",
+								"options": "45 | 0\n50 | 0\n55 | 1\n60 | 0"
+							}
+						]
+					}
+				],
+				"back_text": "前の問題",
+				"next_text": "次の問題",
+				"submit_text": "採点する",
+				"missing_text": "未入力の項目があります。",
+				"number_text": "数字で入力してください。",
+				"show_progress": true,
+				"fade_duration": 0.15,
+				"sizing": "Design",
+				"design": 1
+			}
+		},
+		{
+			"name": "Score",
+			"type": "Panel",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [560, 200, 1360, 620]
+			},
+			"condition": "show_score",
+			"settings": {
+				"design": 1,
+				"background": true,
+				"blocks_clicks": true,
+				"start_open": false,
+				"pauses_story": true,
+				"closable": true,
+				"motion": "Fade",
+				"duration": 0.2
+			},
+			"children": [
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [40, 40, 760, 110]
+					},
+					"settings": {
+						"text": "あなたの点数",
+						"align": ["center", "center"],
+						"wrap": true,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 40,
+						"color": "#ffffffff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Value",
+					"type": "Gauge",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [100, 150, 700, 350]
+					},
+					"settings": {
+						"variable": "score",
+						"label": "",
+						"display": "BarAndValue",
+						"min_value": 0,
+						"max_value": 100,
+						"format": "{value}点",
+						"smoothing": 0.15,
+						"reveal": "Shuffle",
+						"reveal_sound": "Audio/Chime.wav",
+						"initial_value": 0,
+						"sizing": "Fit Node",
+						"design": 1
+					}
+				}
+			]
+		},
+		{
+			"name": "Survey",
+			"type": "Form",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [140, 40, 1780, 1040]
+			},
+			"settings": {
+				"pages": [
+					{
+						"title": "アンケート",
+						"text": "答えは、この作品の中だけで使います。",
+						"questions": [
+							{
+								"name": "agree",
+								"label": "内容を読んで、同意しますか？",
+								"options": "同意する | true\n同意しない | false"
+							},
+							{
+								"name": "name",
+								"type": "Text",
+								"label": "名前",
+								"placeholder": "名前",
+								"max_length": 20
+							},
+							{
+								"name": "age",
+								"type": "Text",
+								"label": "年齢（なくてもよい）",
+								"required": false,
+								"numeric": true
+							},
+							{
+								"name": "region",
+								"type": "Dropdown",
+								"label": "住んでいる地域",
+								"options": "地域1 | 1\n地域2 | 2\n地域3 | 3\n地域4 | 4\n地域5 | 5\n地域6 | 6\n地域7 | 7\n地域8 | 8\n地域9 | 9\n地域10 | 10\n地域11 | 11\n地域12 | 12\n地域13 | 13\n地域14 | 14\n地域15 | 15\n地域16 | 16\n地域17 | 17\n地域18 | 18\n地域19 | 19\n地域20 | 20\n地域21 | 21\n地域22 | 22\n地域23 | 23\n地域24 | 24\n地域25 | 25\n地域26 | 26\n地域27 | 27\n地域28 | 28\n地域29 | 29\n地域30 | 30\n地域31 | 31\n地域32 | 32\n地域33 | 33\n地域34 | 34\n地域35 | 35\n地域36 | 36\n地域37 | 37\n地域38 | 38\n地域39 | 39\n地域40 | 40\n地域41 | 41\n地域42 | 42\n地域43 | 43\n地域44 | 44\n地域45 | 45\n地域46 | 46\n地域47 | 47",
+								"placeholder": "選んでください"
+							}
+						]
+					},
+					{
+						"title": "アンケート",
+						"questions": [
+							{
+								"name": "liked",
+								"type": "Toggle",
+								"label": "良かったところ（いくつでも）",
+								"options": "絵 | art\n音 | sound\n話 | story\n問題 | quiz",
+								"required": false
+							},
+							{
+								"name": "level",
+								"type": "Slider",
+								"label": "難しさ"
+							},
+							{
+								"name": "free",
+								"type": "Text",
+								"label": "自由な感想",
+								"required": false,
+								"placeholder": "思ったことを書いてください",
+								"lines": 4
+							}
+						]
+					},
+					{
+						"title": "アンケート",
+						"questions": [
+							{
+								"name": "scene",
+								"type": "Scene",
+								"label": "好きな場面はどれですか？（つまみを動かして、下のボタンで選んでください）",
+								"options": "1位\n2位\n3位",
+								"required": false
+							}
+						]
+					}
+				],
+				"back_text": "戻る",
+				"next_text": "次へ",
+				"submit_text": "送信",
+				"missing_text": "未入力の項目があります。",
+				"number_text": "数字で入力してください。",
+				"show_progress": true,
+				"confirm_text": "回答を送信します。よろしいですか？",
+				"sent_text": "送信しました。",
+				"cancel_text": "答えない",
+				"fade_duration": 0.15,
+				"sizing": "Design",
+				"design": 2
+			}
+		},
+		{
+			"name": "Phone",
+			"type": "Panel",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1330, 130, 1890, 950]
+			},
+			"settings": {
+				"design": 1,
+				"background": true,
+				"blocks_clicks": true,
+				"start_open": false,
+				"pauses_story": true,
+				"closable": true,
+				"motion": "Right",
+				"duration": 0.2
+			},
+			"children": [
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [30, 20, 410, 80]
+					},
+					"settings": {
+						"text": "メッセージ",
+						"align": ["center", "center"],
+						"wrap": true,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 36,
+						"color": "#ffffffff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Close",
+					"type": "Button",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [460, 20, 540, 80]
+					},
+					"settings": {
+						"text": "×",
+						"needs_bookmark": false,
+						"active_text": "削除をやめる",
+						"sizing": "Fit Node",
+						"design": 4
+					},
+					"actions": [
+						{
+							"do": "Close"
+						}
+					]
+				},
+				{
+					"name": "Talk",
+					"type": "List",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [30, 100, 530, 790]
+					},
+					"settings": {
+						"direction": "Column",
+						"gap": 18,
+						"begins_at": "End"
+					},
+					"children": [
+						{
+							"name": "Line1",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "エーコ：おはよう",
+								"align": ["start", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line2",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "スウ：今日の放課後、時間ある？",
+								"align": ["end", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line3",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "エーコ：あるよ。どうしたの",
+								"align": ["start", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line4",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "スウ：問題を作ったから、解いてほしい",
+								"align": ["end", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line5",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "エーコ：いいけど、難しい？",
+								"align": ["start", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line6",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "スウ：五つだけ。かんたんだよ",
+								"align": ["end", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line7",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "エーコ：じゃあ行く",
+								"align": ["start", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line8",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "スウ：ありがとう。教室で待ってるね",
+								"align": ["end", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line9",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "エーコ：ノートを持っていくね",
+								"align": ["start", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						},
+						{
+							"name": "Line10",
+							"type": "Text",
+							"min_size": [0, 90],
+							"settings": {
+								"text": "スウ：うん。よろしく",
+								"align": ["end", "center"],
+								"wrap": true,
+								"font": "Font/NotoSansCJKjp-Black.otf",
+								"font_size": 28,
+								"color": "#ffffffff",
+								"blocks_clicks": false
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

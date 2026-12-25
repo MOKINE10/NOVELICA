@@ -30,11 +30,15 @@ var _main: Button
 var _progress: ProgressBar
 
 func _validate_property(property: Dictionary) -> void:
+	super(property)
 	if (property.name in ["hold_duration", "submit_on_release"] and mode != Press.Mode.HOLD) or (property.name == "press_count" and mode != Press.Mode.REPEAT):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
+func _element() -> String: return "Press"
+# A hold can end before the button is let go.
+func _sounds_on() -> StringName: return &"pressed" if mode == Press.Mode.PRESS else &"button_down"
+
 func _build() -> void:
-	_body.vertical = true
 	_main = _button(text)
 	if mode == Press.Mode.PRESS:
 		# Answer on a complete click, like the other buttons of the kit.
@@ -44,7 +48,7 @@ func _build() -> void:
 		_main.button_up.connect(_up)
 	_body.add_child(_main)
 	_progress = _bar()
-	_progress.visible = mode == Press.Mode.HOLD or (mode == Press.Mode.REPEAT and press_count > 0)
+	_show_part(_progress, mode == Press.Mode.HOLD or (mode == Press.Mode.REPEAT and press_count > 0))
 	_body.add_child(_progress)
 
 func _reset() -> void:

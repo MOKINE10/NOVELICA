@@ -52,16 +52,36 @@ func check_book(scene_path: String, folder: String) -> void:
 		for record in manifest.sections:
 			var path: String = record.scenario
 			check(exported.has(path) and exported[path] == files[path], "Sample TXT re-exports without changes: " + path)
-		for key in ["Database/Characters.json", "Direction/Blocks.json"]:
-			check(exported.has(key) and not str(exported[key]).contains("res://Runtime/Godot/"), "Stable schema 1 type IDs in " + key)
+		for key in files:
+			if key != "UI.tscn": check(not files[key].contains("res://") and not str(exported.get(key)).contains("res://"), "Nothing of Godot in " + folder.path_join(key))
 		restored.free()
+	# Assets alone are enough. The standard UI takes the place of the one for Godot.
+	files.erase("UI.tscn")
+	var alone = io.import_files(files, folder)
+	check(alone != null and alone.get_node_or_null("UILayer/Root/SeekBar") != null, "Read without UI.tscn " + io.error)
+	if alone != null: alone.free()
+
+# An exported game has no editor classes. One such name keeps the whole script from loading.
+func check_scripts(folder: String) -> void:
+	var names := RegEx.create_from_string("\\b(EditorInterface|Editor(Plugin|Script|Settings|FileDialog|FileSystem|Inspector|InspectorPlugin|Property|Selection|UndoRedoManager|ResourcePicker|ResourcePreview))\\b")
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != "gd": continue
+		var number := 0
+		for line in FileAccess.get_file_as_string(folder.path_join(file)).split("\n"):
+			number += 1
+			if line.strip_edges().begins_with("#"): continue
+			for found in names.search_all(line):
+				check(line.substr(maxi(0, found.get_start() - 2), 2) == "&\"", "Use Engine.get_singleton() for %s in %s:%d" % [found.get_string(), folder.path_join(file), number])
+	for child in DirAccess.get_directories_at(folder): check_scripts(folder.path_join(child))
 
 func _initialize() -> void:
-	check_book("res://Examples/BookDemo.tscn", "res://Books/BookDemo")
-	check_book("res://Examples/InteractionDemo.tscn", "res://Books/InteractionDemo")
-	check_book("res://Examples/InputKitDemo.tscn", "res://Books/InputKitDemo")
-	check_book("res://Examples/PlaybackDemo.tscn", "res://Books/PlaybackDemo")
-	check_book("res://Books/SuKawaii.tscn", "res://Books/SuKawaii")
+	check_scripts("res://Core")
+	check_scripts("res://Runtime")
+	check_book("res://Examples/BookDemo.tscn", "res://Assets/Books/BookDemo")
+	check_book("res://Examples/InteractionDemo.tscn", "res://Assets/Books/InteractionDemo")
+	check_book("res://Examples/InputKitDemo.tscn", "res://Assets/Books/InputKitDemo")
+	check_book("res://Examples/PlaybackDemo.tscn", "res://Assets/Books/PlaybackDemo")
+	check_book("res://Books/SuKawaii.tscn", "res://Assets/Books/SuKawaii")
 	var codec := Values.new()
 	var invalid = codec.decode({"$type": "DataResource", "script": "res://Runtime/Godot/Book/Book.gd"})
 	check(invalid == null and not codec.error.is_empty(), "Reject unlisted scripts")

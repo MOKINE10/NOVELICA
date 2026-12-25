@@ -42,6 +42,15 @@ func database_case(original: Dictionary, change: String) -> String:
 	book.free()
 	return "path=" + path
 
+# The records name the places of that time. The same files are now in Assets.
+func current(record: Variant) -> Variant:
+	if not record is String: return record
+	record = record.replace("Assets/BasicImages/", "Assets/Img/").replace("Assets/Image/", "Assets/Img/")
+	# Scenarios and errors.
+	if record.contains("[Segment s]"): return record.replace("res://Resources/Assets/", "").replace("res://Resources/mplus", "Font/mplus")
+	return (record.replace("res://Resources/Assets/", "res://Assets/").replace("res://Resources/absent.ttf", "res://Assets/Font/absent.ttf")
+		.replace("Asset must be under Resources", "Asset must be under Assets"))
+
 func _initialize() -> void:
 	var results := {}
 	for body in [
@@ -55,7 +64,8 @@ func _initialize() -> void:
 		'[O A] [Type]Text [Font]absent.ttf', '[O A] [Type]Text [Font]Assets/BasicImages/clear',
 		'[O A] [Type]General [Scene]Display/TextureDisplay.tscn',
 		'[O A] [Type]General [Scene]absent', '[O A] [Type]General [Scene]res://Resources/Assets/BasicImages/clear.png']:
-		results[body] = scenario_case(body)
+		# The settings are not an asset any more. A font is as wrong for a picture.
+		results[body] = scenario_case(body.replace("res://Resources/CharacterSettings.tres", "res://Resources/mplus-1c-regular.ttf"))
 	var book = load("res://Examples/BookDemo.tscn").instantiate()
 	var files := Text.new().export_files(book)
 	book.free()
@@ -71,6 +81,7 @@ func _initialize() -> void:
 		quit(0)
 		return
 	var expected: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+	for key in expected: expected[key] = current(expected[key])
 	for key in results:
 		if results[key] != expected.get(key): push_error("%s: %s / expected %s" % [key, results[key], expected.get(key)])
 	print("Asset compatibility checks: ", "PASS" if results == expected else "FAIL")

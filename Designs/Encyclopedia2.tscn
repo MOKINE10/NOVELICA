@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_egfak"]
+
+[node name="Encyclopedia2" type="Control" unique_id=2133454869]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_egfak")
+design = "Encyclopedia2"
+
+[node name="Index" type="Panel" parent="." unique_id=2001666678]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Category" type="Label" parent="." unique_id=1039129895]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "分類"
+vertical_alignment = 1
+
+[node name="Entry" type="Button" parent="." unique_id=863857066]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "項目の名前"
+autowrap_mode = 3
+
+[node name="Page" type="Panel" parent="." unique_id=541132784]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Title" type="Label" parent="." unique_id=934660088]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "題名"
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="." unique_id=810698945]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1

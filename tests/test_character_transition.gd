@@ -168,6 +168,49 @@ func run() -> void:
 	y.advance(0.1)
 	alpha(smile,1.0,0.5)
 	book.free()
+	# The same labels, but the variables choose another picture.
+	book = Book.new()
+	var db: Resource = load("res://Runtime/Godot/Character/CharacterSettings.tres").duplicate(true)
+	var su: Resource = db.find_character("su")
+	var wet: Resource = su.ex[0].duplicate()
+	wet.label_name = "su_defo"
+	wet.condition = "rain"
+	wet.material = su.resolve_material("ex", "su_smile")
+	var dry: String = su.resolve_material("ex", "su_defo")
+	var rows: Array = su.ex.duplicate()
+	rows.push_front(wet)
+	su.ex.assign(rows)
+	book.character_database = db
+	book.variable_definitions = [{"name":"rain","type":"Bool","initial":false,"save_in":"Bookmark"}]
+	var section := Section.new()
+	book.add_child(section)
+	book.first_section_id = section.section_id
+	var p := Segment.new()
+	var q := Segment.new()
+	section.add_child(p)
+	section.add_child(q)
+	q.on_start = [{"action":"Update Variable","variable":"rain","operation":"Set","expression":"true"}] as Array[Dictionary]
+	var before := make_block(p, character("su_defo"))
+	before.wait = 0.5
+	var after := make_block(q, character("su_defo"))
+	after.wait = 0.5
+	var third := make_block(q, character("su_defo"))
+	third.wait = 0.5
+	root.add_child(book)
+	book.set_process(false)
+	for i in 3: await process_frame
+	check(book.play(), "Book with conditions starts " + book.last_error)
+	check(before.character_paths(before._snapshots[0]).ex == dry, "The condition is false")
+	book.set_variable("rain", true)
+	check(before.character_paths(before._snapshots[0]).ex == dry, "The picture stays until the next Block")
+	book.set_variable("rain", false)
+	book.advance(0.55)
+	check(p.completed and after.character_paths(after._snapshots[0]).ex == wet.material, "The condition is true")
+	alpha(after, 1.0, 0.25)
+	check(after.get_node("Objects/Previous_0").find_children("*", "TextureRect", true, false).any(func(node): return node.texture != null and node.texture.resource_path == dry), "The former picture fades out")
+	book.advance(0.75)
+	check(third.playing and third._transitions.is_empty(), "The same picture does not blend")
+	book.free()
 	await process_frame
 	print("Character transition checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL",failures])
 	quit(0 if failures == 0 else 1)

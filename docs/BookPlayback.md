@@ -17,9 +17,9 @@
 
 | 設定場所 | プロパティ | 遷移先 |
 | --- | --- | --- |
-| Book | First Section | [Bell](../Books/BookDemo/Bell.txt) |
-| Bell | Next Section | [Sprint](../Books/BookDemo/Sprint.txt) |
-| Sprint | Next Section | [LastPudding](../Books/BookDemo/LastPudding.txt) |
+| Book | First Section | [Bell](../Assets/Books/BookDemo/Bell.txt) |
+| Bell | Next Section | [Sprint](../Assets/Books/BookDemo/Sprint.txt) |
+| Sprint | Next Section | [LastPudding](../Assets/Books/BookDemo/LastPudding.txt) |
 | LastPudding | Next Section | `[End]` |
 
 SectionはIDで参照します。名前やツリー順を変えても経路は維持されます。参照先を削除した場合は、次の再生前に選び直してください。循環経路も指定できますが、時間が進まない循環はエラーで停止します。
@@ -45,7 +45,7 @@ BookのInspectorではSectionを追加、複製、移動、削除できます。
 - 動画のあるBlockは、声も含めて全体を等速で再生します。
 - Wait Timer、入力の制限時間、Group終了時のフェードアウトは等速です。General内のアニメーションも、それぞれの速さで動きます。
 
-一時停止すると、進行、すべての音、動画、General内のアニメーションが止まり、入力も受け付けません。再開すると続きから進みます。前後のSegmentへの移動、やり直し、シークバーの操作では、移動先から再生を再開します。
+一時停止すると、進行、声、効果音、動画、General内のアニメーションが止まり、入力も受け付けません。BGMとAmbientは流れ続けます。止めたい場合は `book.music_paused = true` を指定すると、停止中だけBGMとAmbientも止まります。再開すると続きから進みます。前後のSegmentへの移動、やり直し、シークバーの操作では、移動先から再生を再開します。
 
 | 操作 | API |
 | --- | --- |
@@ -58,4 +58,4 @@ BookのInspectorではSectionを追加、複製、移動、削除できます。
 
 ## 実行画面で確認する
 
-F5は[ハロースウ](../Books/SuKawaii.tscn)、F6は開いているシーンを実行します。[シークバー](UI.md)では現在のSection内のSegmentに移動できます。ドラッグ中は[行き先の画像と章名](UI.md#シークバーのプレビュー)が出ます。最後のSectionが終わると最終画面が残ります。
+F5は[最初の画面](Game.md#最初に開くゲーム)、F6は開いているシーンを実行します。[シークバー](UI.md)では現在のSection内のSegmentに移動できます。ドラッグ中は[行き先の画像と章名](UI.md#シークバーのプレビュー)が出ます。最後のSectionが終わると最終画面が残ります。

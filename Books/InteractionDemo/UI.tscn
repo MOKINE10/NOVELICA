@@ -2,35 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
 [ext_resource type="Script" uid="uid://b01nuld0p35uw" path="res://Examples/InteractionDemo.gd" id="ext_2"]
-[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Resources/NotoSansCJKjp-Black.otf" id="ext_3"]
+[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="ext_3"]
 [ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="ext_4"]
-
-[sub_resource type="StyleBoxFlat" id="sub_5"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.19607843, 0.25882354, 0.3529412, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="sub_6"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="sub_7"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="sub_8"]
 bg_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
@@ -98,9 +71,6 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-theme_override_styles/slider = SubResource("sub_5")
-theme_override_styles/grabber_area = SubResource("sub_6")
-theme_override_styles/grabber_area_highlight = SubResource("sub_7")
 max_value = 1.0
 
 [node name="Demo" type="Control" parent="Root" unique_id=848033273]

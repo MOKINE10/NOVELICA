@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_dvf0i"]
+
+[node name="TextInput3" type="Control" unique_id=630655033]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_dvf0i")
+design = "TextInput3"
+
+[node name="Field" type="LineEdit" parent="." unique_id=2126729340]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "入力した文字"
+
+[node name="Timer" type="ProgressBar" parent="." unique_id=1845076777]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false

@@ -16,7 +16,7 @@ Book
 
 ## 最初の場面を作る
 
-1. [Templates/Book.tscn](../Templates/Book.tscn) を開き、たとえば `Books/Classroom.tscn` として別名保存します。シーンファイルは、設定や台本を保存する `Books/Classroom/` の隣に置きます。
+1. [Templates/Book.tscn](../Templates/Book.tscn) を開き、たとえば `Books/Classroom.tscn` として別名保存します。設定や台本は `Assets/Books/Classroom/` に保存されます。
 2. BookのInspectorから **Add Section** を押し、Section名を「朝の教室」にします。**First Section** にそのSectionを指定します。
 3. 追加したSectionを展開し、最初から用意されている `Segment1 → Block1` を選びます。
 4. Blockで **Main Text → + Add Object** を使い、**Text** に本文、**Speaker** に話者名を入れます。**Playback → Wait** を2秒にして、末尾に読む時間を取ります。

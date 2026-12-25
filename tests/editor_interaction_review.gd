@@ -79,6 +79,14 @@ func _run() -> void:
 	await settle(10)
 	var controls = find_panel(inspector, "res://addons/novelica_block/Functions.gd")
 	controls._add(Steps.DEFAULTS.keys().find("Wait Click"), "on_start")
+	controls._add(Steps.DEFAULTS.keys().find("Open Screen"), "on_start")
+	await settle()
+	var names := []
+	for menu in controls.find_children("*", "MenuButton", true, false):
+		if menu.text == "▼": names = range(menu.get_popup().item_count).map(func(i): return menu.get_popup().get_item_text(i))
+	check(names == ["Save", "Gallery", "Encyclopedia", "HowTo", "Staff"], "Screens to open: %s" % [names])
+	controls._edit("HowTo", "on_start", 1, "screen")
+	check(intro.on_start[1] == {"action": "Open Screen", "screen": "HowTo"}, "Open Screen")
 	controls._add(Steps.DEFAULTS.keys().find("Set Next Segment"), "on_end")
 	await settle()
 	controls._edit(target.segment_id, "on_end", 0, "segment_id")

@@ -1,0 +1,596 @@
+{
+	"schema_version": 1,
+	"language": "en",
+	"entries": [
+		{
+			"key": "screen:NOVELICA",
+			"source": "NOVELICA",
+			"text": "NOVELICA",
+			"places": [
+				"screens/Startup/slides/1/text"
+			]
+		},
+		{
+			"key": "screen:この作品はフィクションです。\n実在の人物や団体とは関係ありません。",
+			"source": "この作品はフィクションです。\n実在の人物や団体とは関係ありません。",
+			"text": "This is a work of fiction.\nIt has no relation to real people or groups.",
+			"places": [
+				"screens/Startup/slides/2/text"
+			]
+		},
+		{
+			"key": "screen:ゲームの見本",
+			"source": "ゲームの見本",
+			"text": "Sample Game",
+			"places": [
+				"screens/Title/title"
+			]
+		},
+		{
+			"key": "screen:話を選ぶ",
+			"source": "話を選ぶ",
+			"text": "Choose a Story",
+			"places": [
+				"screens/Title/buttons/Start/text",
+				"screens/Books/title"
+			]
+		},
+		{
+			"key": "screen:つづきから",
+			"source": "つづきから",
+			"text": "Continue",
+			"places": [
+				"screens/Title/buttons/Load/text"
+			]
+		},
+		{
+			"key": "screen:ギャラリー",
+			"source": "ギャラリー",
+			"text": "Gallery",
+			"places": [
+				"screens/Title/buttons/Gallery/text",
+				"screens/Gallery/title"
+			]
+		},
+		{
+			"key": "screen:図鑑",
+			"source": "図鑑",
+			"text": "Encyclopedia",
+			"places": [
+				"screens/Title/buttons/Encyclopedia/text",
+				"screens/Encyclopedia/title",
+				"screens/Menu/buttons/Encyclopedia/text"
+			]
+		},
+		{
+			"key": "screen:遊び方",
+			"source": "遊び方",
+			"text": "How to Play",
+			"places": [
+				"screens/Title/buttons/HowTo/text",
+				"screens/HowTo/title"
+			]
+		},
+		{
+			"key": "screen:コンフィグ",
+			"source": "コンフィグ",
+			"text": "Settings",
+			"places": [
+				"screens/Title/buttons/Config/text",
+				"screens/Config/title",
+				"screens/Menu/buttons/Config/text"
+			]
+		},
+		{
+			"key": "screen:終了",
+			"source": "終了",
+			"text": "Quit",
+			"places": [
+				"screens/Title/buttons/Quit/text"
+			]
+		},
+		{
+			"key": "screen:戻る",
+			"source": "戻る",
+			"text": "Back",
+			"places": [
+				"screens/Books/back",
+				"screens/Load/back",
+				"screens/Save/back",
+				"screens/Gallery/back",
+				"screens/Encyclopedia/back",
+				"screens/Config/back",
+				"screens/HowTo/back",
+				"screens/Staff/back"
+			]
+		},
+		{
+			"key": "screen:ロード",
+			"source": "ロード",
+			"text": "Load",
+			"places": [
+				"screens/Load/title",
+				"screens/Menu/buttons/Load/text"
+			]
+		},
+		{
+			"key": "screen:読み込むデータを選んでください",
+			"source": "読み込むデータを選んでください",
+			"text": "Choose the data to load",
+			"places": [
+				"screens/Load/guide"
+			]
+		},
+		{
+			"key": "screen:データを削除する",
+			"source": "データを削除する",
+			"text": "Delete Data",
+			"places": [
+				"screens/Load/delete"
+			]
+		},
+		{
+			"key": "screen:セーブ",
+			"source": "セーブ",
+			"text": "Save",
+			"places": [
+				"screens/Save/title",
+				"screens/Menu/buttons/Save/text"
+			]
+		},
+		{
+			"key": "screen:保存する場所を選んでください",
+			"source": "保存する場所を選んでください",
+			"text": "Choose where to save",
+			"places": [
+				"screens/Save/guide"
+			]
+		},
+		{
+			"key": "screen:教室",
+			"source": "教室",
+			"text": "Classroom",
+			"places": [
+				"screens/Gallery/items/1/label",
+				"screens/Encyclopedia/entries/教室/name"
+			]
+		},
+		{
+			"key": "screen:昼休み",
+			"source": "昼休み",
+			"text": "Lunch Break",
+			"places": [
+				"screens/Gallery/items/2/label"
+			]
+		},
+		{
+			"key": "screen:玄関",
+			"source": "玄関",
+			"text": "Entrance",
+			"places": [
+				"screens/Gallery/items/3/label",
+				"screens/Encyclopedia/entries/玄関/name"
+			]
+		},
+		{
+			"key": "screen:エーコ",
+			"source": "エーコ",
+			"text": "Eiko",
+			"places": [
+				"screens/Encyclopedia/entries/エーコ/name"
+			]
+		},
+		{
+			"key": "screen:人物",
+			"source": "人物",
+			"text": "People",
+			"places": [
+				"screens/Encyclopedia/entries/エーコ/category",
+				"screens/Encyclopedia/entries/スウ/category"
+			]
+		},
+		{
+			"key": "screen:元気な高校生。思いついたら、すぐに動く。",
+			"source": "元気な高校生。思いついたら、すぐに動く。",
+			"text": "A lively high school student who acts on every idea at once.",
+			"places": [
+				"screens/Encyclopedia/entries/エーコ/text"
+			]
+		},
+		{
+			"key": "screen:スウ",
+			"source": "スウ",
+			"text": "Suu",
+			"places": [
+				"screens/Encyclopedia/entries/スウ/name"
+			]
+		},
+		{
+			"key": "screen:エーコの友だち。いつも落ち着いている。",
+			"source": "エーコの友だち。いつも落ち着いている。",
+			"text": "Eiko's friend. Always calm.",
+			"places": [
+				"screens/Encyclopedia/entries/スウ/text"
+			]
+		},
+		{
+			"key": "screen:場所",
+			"source": "場所",
+			"text": "Places",
+			"places": [
+				"screens/Encyclopedia/entries/教室/category",
+				"screens/Encyclopedia/entries/玄関/category"
+			]
+		},
+		{
+			"key": "screen:二人が毎日過ごす教室。放課後は静かになる。",
+			"source": "二人が毎日過ごす教室。放課後は静かになる。",
+			"text": "The classroom where the two spend their days. It falls quiet after school.",
+			"places": [
+				"screens/Encyclopedia/entries/教室/text"
+			]
+		},
+		{
+			"key": "screen:物語を最後まで読んだ人だけが見られる項目。",
+			"source": "物語を最後まで読んだ人だけが見られる項目。",
+			"text": "Only those who have read the story to its end can see this.",
+			"places": [
+				"screens/Encyclopedia/entries/玄関/text"
+			]
+		},
+		{
+			"key": "screen:全体",
+			"source": "全体",
+			"text": "Overall",
+			"places": [
+				"screens/Config/items/Master/text"
+			]
+		},
+		{
+			"key": "screen:BGM",
+			"source": "BGM",
+			"text": "Music",
+			"places": [
+				"screens/Config/items/BGM/text"
+			]
+		},
+		{
+			"key": "screen:環境音",
+			"source": "環境音",
+			"text": "Ambience",
+			"places": [
+				"screens/Config/items/Ambient/text"
+			]
+		},
+		{
+			"key": "screen:声",
+			"source": "声",
+			"text": "Voice",
+			"places": [
+				"screens/Config/items/Voice/text"
+			]
+		},
+		{
+			"key": "screen:効果音",
+			"source": "効果音",
+			"text": "Sound Effects",
+			"places": [
+				"screens/Config/items/SE/text"
+			]
+		},
+		{
+			"key": "screen:動画",
+			"source": "動画",
+			"text": "Video",
+			"places": [
+				"screens/Config/items/Video/text"
+			]
+		},
+		{
+			"key": "screen:文字の速さ",
+			"source": "文字の速さ",
+			"text": "Text Speed",
+			"places": [
+				"screens/Config/items/TextSpeed/text"
+			]
+		},
+		{
+			"key": "screen:再生の速さ",
+			"source": "再生の速さ",
+			"text": "Playback Speed",
+			"places": [
+				"screens/Config/items/Speed/text"
+			]
+		},
+		{
+			"key": "screen:言語",
+			"source": "言語",
+			"text": "Language",
+			"places": [
+				"screens/Config/items/Language/text"
+			]
+		},
+		{
+			"key": "screen:本文の揺れ",
+			"source": "本文の揺れ",
+			"text": "Shaking Text",
+			"places": [
+				"screens/Config/items/Quake/text"
+			]
+		},
+		{
+			"key": "screen:全画面",
+			"source": "全画面",
+			"text": "Full Screen",
+			"places": [
+				"screens/Config/items/Fullscreen/text"
+			]
+		},
+		{
+			"key": "screen:初期設定に戻す",
+			"source": "初期設定に戻す",
+			"text": "Reset to Defaults",
+			"places": [
+				"screens/Config/items/Reset/text"
+			]
+		},
+		{
+			"key": "screen:続ける",
+			"source": "続ける",
+			"text": "Resume",
+			"places": [
+				"screens/Menu/buttons/Back/text"
+			]
+		},
+		{
+			"key": "screen:タイトルへ",
+			"source": "タイトルへ",
+			"text": "To Title",
+			"places": [
+				"screens/Menu/buttons/Title/text"
+			]
+		},
+		{
+			"key": "screen:タイトルに戻りますか？",
+			"source": "タイトルに戻りますか？",
+			"text": "Return to the title screen?",
+			"places": [
+				"screens/Menu/buttons/Title/question"
+			]
+		},
+		{
+			"key": "screen:読み込み中",
+			"source": "読み込み中",
+			"text": "Loading",
+			"places": [
+				"screens/Loading/text"
+			]
+		},
+		{
+			"key": "screen:画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
+			"source": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
+			"text": "Press the screen to move the story on.\nOpen the Menu at the top left to save, load or change the settings.",
+			"places": [
+				"screens/HowTo/text"
+			]
+		},
+		{
+			"key": "screen:「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。",
+			"source": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。",
+			"text": "Press Hide to remove the text and buttons and see only the picture. Press again to bring them back.",
+			"places": [
+				"screens/HowTo/parts/1/text"
+			]
+		},
+		{
+			"key": "screen:スタッフ",
+			"source": "スタッフ",
+			"text": "Staff",
+			"places": [
+				"screens/Staff/title"
+			]
+		},
+		{
+			"key": "screen:物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。",
+			"source": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。",
+			"text": "Story  NOVELICA\n\nArt  NOVELICA\n\nMusic  NOVELICA\n\n\nThank you for reading.",
+			"places": [
+				"screens/Staff/text"
+			]
+		},
+		{
+			"key": "screen:放課後の行き先",
+			"source": "放課後の行き先",
+			"text": "Where to Go After School",
+			"places": [
+				"books/BookmarkDemo/title"
+			]
+		},
+		{
+			"key": "screen:図書室と玄関、どちらへ行く？",
+			"source": "図書室と玄関、どちらへ行く？",
+			"text": "The library or the entrance?",
+			"places": [
+				"books/BookmarkDemo/description"
+			]
+		},
+		{
+			"key": "screen:消えたお弁当",
+			"source": "消えたお弁当",
+			"text": "The Missing Lunch",
+			"places": [
+				"books/BookmarkDemoLunch/title"
+			]
+		},
+		{
+			"key": "screen:昼休みに起きた、小さな事件。",
+			"source": "昼休みに起きた、小さな事件。",
+			"text": "A small incident at lunch break.",
+			"places": [
+				"books/BookmarkDemoLunch/description"
+			]
+		},
+		{
+			"key": "screen:メニュー",
+			"source": "メニュー",
+			"text": "Menu",
+			"places": [
+				"story_buttons/buttons/Menu/text"
+			]
+		},
+		{
+			"key": "screen:隠す",
+			"source": "隠す",
+			"text": "Hide",
+			"places": [
+				"story_buttons/buttons/Hide/text"
+			]
+		},
+		{
+			"key": "screen:はい",
+			"source": "はい",
+			"text": "Yes",
+			"places": [
+				"dialog/yes"
+			]
+		},
+		{
+			"key": "screen:いいえ",
+			"source": "いいえ",
+			"text": "No",
+			"places": [
+				"dialog/no"
+			]
+		},
+		{
+			"key": "screen:閉じる",
+			"source": "閉じる",
+			"text": "Close",
+			"places": [
+				"dialog/close"
+			]
+		},
+		{
+			"key": "screen:この場面を開けませんでした。",
+			"source": "この場面を開けませんでした。",
+			"text": "This scene could not be opened.",
+			"places": [
+				"dialog/failed"
+			]
+		},
+		{
+			"key": "screen:自動",
+			"source": "自動",
+			"text": "Auto",
+			"places": []
+		},
+		{
+			"key": "screen:まだありません",
+			"source": "まだありません",
+			"text": "Empty",
+			"places": []
+		},
+		{
+			"key": "screen:今の場面を離れて読み込みますか？",
+			"source": "今の場面を離れて読み込みますか？",
+			"text": "Leave this scene and load?",
+			"places": []
+		},
+		{
+			"key": "screen:上書きしますか？",
+			"source": "上書きしますか？",
+			"text": "Overwrite this data?",
+			"places": []
+		},
+		{
+			"key": "screen:削除するデータを選んでください",
+			"source": "削除するデータを選んでください",
+			"text": "Choose the data to delete",
+			"places": []
+		},
+		{
+			"key": "screen:このデータを削除しますか？\n元には戻せません。",
+			"source": "このデータを削除しますか？\n元には戻せません。",
+			"text": "Delete this data?\nThis cannot be undone.",
+			"places": []
+		},
+		{
+			"key": "screen:削除をやめる",
+			"source": "削除をやめる",
+			"text": "Stop Deleting",
+			"places": []
+		},
+		{
+			"key": "screen:{value} 文字/秒",
+			"source": "{value} 文字/秒",
+			"text": "{value} chars/s",
+			"places": []
+		},
+		{
+			"key": "screen:一度に表示",
+			"source": "一度に表示",
+			"text": "All at once",
+			"places": []
+		},
+		{
+			"key": "screen:鬼おそ",
+			"source": "鬼おそ",
+			"text": "Slowest",
+			"places": []
+		},
+		{
+			"key": "screen:おそい",
+			"source": "おそい",
+			"text": "Slow",
+			"places": []
+		},
+		{
+			"key": "screen:おそめ",
+			"source": "おそめ",
+			"text": "A Bit Slow",
+			"places": []
+		},
+		{
+			"key": "screen:ふつう",
+			"source": "ふつう",
+			"text": "Normal",
+			"places": []
+		},
+		{
+			"key": "screen:はやめ",
+			"source": "はやめ",
+			"text": "A Bit Fast",
+			"places": []
+		},
+		{
+			"key": "screen:はやい",
+			"source": "はやい",
+			"text": "Fast",
+			"places": []
+		},
+		{
+			"key": "screen:鬼はや",
+			"source": "鬼はや",
+			"text": "Fastest",
+			"places": []
+		},
+		{
+			"key": "screen:オン",
+			"source": "オン",
+			"text": "On",
+			"places": []
+		},
+		{
+			"key": "screen:オフ",
+			"source": "オフ",
+			"text": "Off",
+			"places": []
+		},
+		{
+			"key": "screen:すべての設定を初めの状態に戻しますか？",
+			"source": "すべての設定を初めの状態に戻しますか？",
+			"text": "Return all settings to their defaults?",
+			"places": []
+		}
+	]
+}

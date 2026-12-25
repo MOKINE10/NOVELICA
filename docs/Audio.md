@@ -5,11 +5,11 @@
 ## 最初の音を鳴らす
 
 1. シーンツリーでSegmentを選び、Inspectorの **+ Add Audio Control → SE Play** を選びます。
-2. **Choose Audio…** から `Resources/Assets/Audio/Chime.wav` を選びます。長さは1秒です。
+2. **Choose Audio…** から `Assets/Audio/Chime.wav` を選びます。長さは1秒です。
 3. **Sync Block Head** をオンにし、**Block** で鳴らす位置を選びます。最後まで鳴らしてから次のBlockに進む場合は **Wait for Completion** もオンにします。
 4. **Segment Playback → Play Segment** で確認します。未保存のときは **Save and Play** で保存できます。
 
-同じフォルダに0.25秒の `Tap.wav` もあります。速度の確認に使う `PlaceholderVoice1.wav` と `PlaceholderVoice2.wav` は、母音に似せた合成音です。いずれも確認用に作った音で、NOVELICAの[MIT License](../LICENSE)で利用できます。素材は `res://Resources/` 以下のWAV、Ogg Vorbis、MP3を指定できます。ファイルの移動や改名後は選び直してください。
+同じフォルダに0.25秒の `Tap.wav` もあります。速度の確認に使う `PlaceholderVoice1.wav` と `PlaceholderVoice2.wav` は、母音に似せた合成音です。いずれも確認用に作った音で、NOVELICAの[MIT License](../LICENSE)で利用できます。素材は `Assets/` 以下のWAV、Ogg Vorbis、MP3を指定できます。ファイルの移動や改名後は選び直してください。
 
 ## トラックとチャンネル
 
@@ -26,7 +26,7 @@
 
 ## 操作とフェード
 
-4種類のトラックにそれぞれ **Play**、**Stop**、**Volume** があります。**Fade Duration** は秒数です。0なら即時、正の値なら音量を線形に変えます。
+4種類のトラックにそれぞれ **Play**、**Stop**、**Volume** があります。**Fade Duration** は秒数です。0なら即時、正の値なら、その時間をかけて音量を変えます。変え方は **Fade Curve** で選びます。
 
 | 操作 | 動作 |
 | --- | --- |
@@ -39,6 +39,7 @@
 - 曲の途中だけを繰り返すには、Loopの下の **Loop Range** を開き、**Loop Start** と **Loop End** をファイル先頭からの秒数（0.001秒刻み）で指定します。最初は先頭からLoop Endまで鳴らし、以後はLoop StartからLoop Endを繰り返します。前奏を1回だけ鳴らす曲に使えます。Loop Endが0ならファイルの末尾です。どちらも0なら全体を繰り返します。
 - Loop Rangeは曲を鳴らし始めたPlayの設定が、その曲が止まるまで続きます。音源を選び直すと0に戻ります。範囲がファイルの長さを超えると再生を開始できません。
 - 別の曲をPlayすると、その時点で前の曲を止めます。クロスフェードはありません。たとえば1.0秒で **BGM Stop** を開始して0.5秒かけて消し、1.5秒で次の **BGM Play** を開始して0.3秒かけて出します。
+- **Fade Curve** は、Fade Durationが0より大きいときに出ます。はじめは一定の速さで変わる `Linear` です。`Log 1` と `Log 3` は最初に速く、`Exp 1` と `Exp 3` は最後に速く変わります（3の方が極端です）。`S Curve` は両端が、`Inverse S Curve` は中ほどがゆるやかです。`Sine` は `Log`、`Sine Recip` は `Exp` に近い形です。Wwiseと同じ名前ですが、途中の値まで同じとは限りません。
 - 停止中のトラックへのStopとVolumeは無効です。フェード中に新しいVolumeやStopを入れると、その時点の音量から新しい指示に切り替わります。
 
 ## Group終了時のフェードアウト
@@ -72,6 +73,8 @@ Route末尾のOn Endが完了してGroupを抜けるとき、最後の画面を�
 
 - Bookでは実際に通ったSectionの状態を次に引き継ぎます。Section内では各Segmentの先頭で鳴っているBGMとAmbientのファイル、曲中位置、ループ、音量、進行中のフェードを計算して記録します。操作がないSegmentでも継続します。
 - Bookの再生中にシーク、前後の移動、やり直し、作者指定のジャンプをしても、移動先で同じ曲を使うなら、BGMとAmbientは途切れず流れ続けます。頭には戻らず、曲中位置もそのままです。音量は移動先の設定に合わせます。
+- 一時停止中と、シークバーをつかんでいる間も、BGMとAmbientは流れ続けます。VoiceとSEは止まり、再開すると続きから鳴ります。
+- [ブックマーク](Game.md#ブックマーク)を読み込んだときも、同じBookの同じ曲なら途切れません。Segmentの途中から始める場合は、その時点で鳴る曲と比べます。
 - 「同じ曲を使う」とは、移動先の先頭で同じファイルが鳴っているか、移動先のSegmentでそのトラックの最初の操作が同じファイルのPlayである場合です。Playの時刻が先頭より後でも、それまで止めずに流します。先にStopがあれば止まり、Playで頭から始まります。
 - 移動先が別の曲や無音なら、移動前の曲を止めて移動先の先頭状態を復元し、そのSegmentの0秒の指示を適用します。VoiceとSEは常に止め、飛ばした場面の分は鳴らしません。
 - Segment単体のプレビューでも、同じSectionの先行Segmentを計算します。別のSectionからの流入は、BookでそのSectionに入ったときの記録があれば使います。Section単体のPlayは無音から始まります。Block単体のPlayは画面演出のみです。

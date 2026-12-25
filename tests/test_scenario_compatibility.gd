@@ -66,7 +66,9 @@ func _initialize() -> void:
 		FileAccess.open(FIXTURE, FileAccess.WRITE).store_string(JSON.stringify(cases, "\t") + "\n")
 		print("Recorded legacy Scenario cases: ", cases.size())
 	else:
-		var expected: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+		var expected: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE)
+			# Recorded before the Assets folder. Only the places of assets are written in another way.
+			.replace("Missing asset: res://Resources/Assets/", "Missing asset: res://Assets/").replace("Assets/Image/", "Assets/Img/").replace("res://Resources/Assets/", ""))
 		for i in cases.size():
 			# JSON normalizes numeric types and serialized resources to values.
 			if JSON.parse_string(JSON.stringify(cases[i])) != expected[i]:

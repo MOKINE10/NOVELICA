@@ -55,6 +55,10 @@ var _queued := false
 var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 var _held: Segment
+# The Block which was shown before this Section, by its ID.
+var entry_block := ""
+var _from_block := 0
+var _continuing := false
 
 func send_message(message: String, payload: Dictionary) -> void:
 	game_message.emit(message, payload)
@@ -291,7 +295,22 @@ func play(previous_bg: Texture2D = null, previous_entries: Array = [], session: 
 	_entry_serial = session.clock.serial if session != null else 0
 	return _start_core(0, true, session)
 
+func capture_entry() -> Dictionary:
+	return {"block": entry_block, "audio": _entry_audio, "serial": _entry_serial}
+
+# source: the Block of capture_entry(), or null when it is gone.
+func restore_entry(entry: Dictionary, source: Node) -> void:
+	clear_entry()
+	_entry_audio = entry.audio
+	_entry_serial = entry.serial
+	if source == null: return
+	entry_block = source.block_id
+	_entry_poses = source.objects
+	_continuing = true
+	_initial_bg = source.bg_image
+
 func clear_entry() -> void:
+	entry_block = ""
 	_entry_audio = {}
 	_entry_serial = 0
 	_entry_poses = []
@@ -399,7 +418,10 @@ func _dispatch() -> void:
 				_driving = true
 				var plan: Dictionary = _audio_plans[command.index] if not _audio_plans.is_empty() else {}
 				segment.answers = answers
-				var success := segment.play(_bg, _previous_entries, audio_session, plan, variables)
+				var from_block := _from_block
+				_from_block = 0
+				if book_managed and (get_parent().playing or get_parent()._driving): get_parent().checkpoint(segment, from_block)
+				var success := segment.play(_bg, _previous_entries, audio_session, plan, variables, from_block)
 				textures.clear()
 				_driving = false
 				if generation != _core_playback.generation: return
@@ -448,6 +470,7 @@ func _fail(reason: String) -> void:
 
 func stop() -> void:
 	pending_jump = {}
+	_from_block = 0
 	_core_playback.stop()
 	_sync_playback_state()
 	_stop_children()
@@ -520,7 +543,7 @@ func get_bg_image() -> Texture2D:
 	var current := get_current_segment()
 	return current.get_bg_image() if current != null else _initial_bg
 
-func seek_segment(index: int, session: AudioSession = null) -> bool:
+func seek_segment(index: int, session: AudioSession = null, block := 0) -> bool:
 	if not book_managed or not get_parent()._driving: index = routes.at_position(index)
 	if not routes.can_seek(index): return false
 	_claim_parent()
@@ -528,5 +551,7 @@ func seek_segment(index: int, session: AudioSession = null) -> bool:
 	if not routes.can_seek(index): return false
 	stop()
 	if not book_managed or not get_parent()._driving: Steps.repeat_results(answers, false)
-	_previous_entries = _entry_poses if session != null or has_audio() else []
+	_previous_entries = _entry_poses if session != null or has_audio() or _continuing else []
+	_continuing = false
+	_from_block = block
 	return _start_core(index, false, session)

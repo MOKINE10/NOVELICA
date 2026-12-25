@@ -3,13 +3,15 @@ extends RefCounted
 
 const State = preload("res://Core/Audio/AudioState.gd")
 const VoiceCache = preload("res://Runtime/Godot/Audio/VoiceCache.gd")
-const ROOT := "res://Resources/"
+const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 # Reuse measured durations without retaining the project's audio streams.
 static var _measurements := {}
 var clock := State.new()
 var players := {}
 var _host: Node
 var _paused := false
+var _music_paused := false
 var changing_players := false
 # Voices prepared for other speeds. Needed whenever the rate is not 1.
 var voices: VoiceCache
@@ -17,8 +19,12 @@ var voices: VoiceCache
 var _awaited := {}
 var _holding := false
 
+static func _allowed(path: String) -> bool:
+	return GodotAssets._allowed("Audio", path) and not path.contains("::")
+
 static func source(path: String) -> AudioStream:
-	if not path.simplify_path().begins_with(ROOT) or path.contains("::"): return null
+	path = GodotAssets.current_path(path)
+	if not _allowed(path): return null
 	if path.get_extension().to_lower() not in ["wav", "ogg", "mp3"]: return null
 	if not ResourceLoader.exists(path, "AudioStream"): return null
 	return load(path) as AudioStream
@@ -28,7 +34,7 @@ static func lengths(operations: Array) -> Dictionary:
 	for op in operations:
 		if not op is Dictionary or not op.get("asset") is String or result.has(op.asset): continue
 		var path: String = op.asset
-		if not path.simplify_path().begins_with(ROOT) or path.contains("::"):
+		if not _allowed(path):
 			result[path] = 0.0
 			continue
 		var modified := FileAccess.get_modified_time(path) if Engine.is_editor_hint() and FileAccess.file_exists(path) else 0
@@ -58,15 +64,20 @@ func is_carrying() -> bool:
 	return clock.carrying
 
 # Release music which does not belong to the destination, before any wait there.
-func adopt(plan: Dictionary) -> void:
+func adopt(plan: Dictionary, time := 0.0) -> void:
 	if not clock.carrying: return
-	clock.adopt(plan)
+	clock.adopt(plan, time)
 	for key in players.keys():
 		if not clock.carried.has(key): _release(key)
 
 func start(plan: Dictionary) -> void:
 	adopt(plan)
 	clock.start(plan)
+	_sync()
+
+func enter(plan: Dictionary, time: float) -> void:
+	adopt(plan, time)
+	clock.enter(plan, time)
 	_sync()
 
 func begin_exit(durations: Dictionary) -> float:
@@ -89,10 +100,19 @@ func skip_to(t: float, cut_from := -1.0) -> void:
 	clock.skip_to(t, cut_from)
 	_sync()
 
-func pause(value: bool) -> void:
-	if value == _paused: return
+# Stops the sounds of the moment. The music goes on unless it is asked to stop.
+func pause(value: bool, music := false) -> void:
+	music = music and value
+	if value == _paused and music == _music_paused: return
 	_paused = value
+	_music_paused = music
 	_apply_pause()
+
+# Every frame of a pause, so that loops, ends and fades of the music are kept.
+func play_on(delta: float) -> void:
+	if not _paused or _music_paused: return
+	clock.play_on(delta)
+	_sync()
 
 # Ask before advancing the story. While it waits, music and effects go on, but
 # other voices stop so that they stay in step with it.
@@ -108,7 +128,7 @@ func _apply_pause() -> void:
 	for key in players: players[key].node.stream_paused = _is_silent(key)
 
 func _is_silent(key: String) -> bool:
-	return _paused or (_holding and State.follows_story(key))
+	return (_paused and (_music_paused or not State.is_music(key))) or (_holding and State.follows_story(key))
 
 func is_paused() -> bool:
 	return _paused
@@ -164,11 +184,13 @@ func _spawn(key: String, state: Dictionary) -> void:
 	player.pitch_scale = pitch
 	player.volume_linear = state.volume
 	var bus := ""
+	player.bus = Mixer.bus(key.get_slice(" ", 0))
 	if state.pan != 0.0:
 		bus = "NOVELICA_%d" % player.get_instance_id()
 		AudioServer.add_bus()
 		var index := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(index, bus)
+		AudioServer.set_bus_send(index, player.bus)
 		var effect := AudioEffectPanner.new()
 		effect.pan = state.pan
 		AudioServer.add_bus_effect(index, effect)

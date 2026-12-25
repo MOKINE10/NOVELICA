@@ -73,15 +73,16 @@ func _edit(value: Variant, i: int, field: String) -> void:
 		ops[i].loop_start = 0.0
 		ops[i].loop_end = 0.0
 	ops[i][field] = value
+	if Plan.ADDED.get(field) == value: ops[i].erase(field)
 	if ops != segment.audio_controls: commit(segment, history, ops, "Edit Audio Control")
 
 func _file(i: int, path: String) -> void:
 	var picker := FileDialog.new()
 	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	picker.access = FileDialog.ACCESS_RESOURCES
-	picker.root_subfolder = Session.ROOT
+	picker.root_subfolder = "res://Assets"
 	picker.filters = PackedStringArray(["*.wav, *.ogg, *.mp3 ; Audio"])
-	picker.current_dir = path.get_base_dir() if not path.is_empty() else "res://Resources/Assets/Audio"
+	picker.current_dir = path.get_base_dir() if not path.is_empty() else "res://Assets/Audio"
 	picker.file_selected.connect(_edit.bind(i, "asset"))
 	picker.visibility_changed.connect(func():
 		if not picker.visible: picker.queue_free())
@@ -176,6 +177,13 @@ func _card(i: int, raw: Dictionary) -> void:
 			_number(body, "Pan", i, op, "pan", 0.01, -1, 1)
 	if op.has("volume"): _number(body, "Volume", i, op, "volume", 0.1, 0, 100, "%")
 	_number(body, "Fade Duration", i, op, "fade_duration", 0.1, 0, 10, "s")
+	if op.fade_duration > 0.0:
+		var curve := OptionButton.new()
+		for name_of in Plan.FadeCurve.NAMES: curve.add_item(name_of)
+		curve.select(Plan.FadeCurve.NAMES.find(op.get("fade_curve", Plan.FadeCurve.LINEAR)))
+		curve.tooltip_text = "Log changes fast at first, Exp at the end."
+		curve.item_selected.connect(func(j): _edit(Plan.FadeCurve.NAMES[j], i, "fade_curve"))
+		_row(body, "Fade Curve", curve)
 	body.add_child(HSeparator.new())
 	var blocks: Array = segment.get_blocks()
 	var synced: bool = not op.block_id.is_empty()

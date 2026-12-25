@@ -9,6 +9,7 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 	set(value):
 		toggles = value
 		_changed()
+## Only for Fit Node. Otherwise the design says how the toggles are placed.
 @export var vertical := false:
 	set(value):
 		vertical = value
@@ -20,16 +21,23 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 
 var _items: Array[Button] = []
 
+func _element() -> String: return "Toggle"
+
+func _body_part() -> String: return "options"
+func _fit_settings() -> Array: return ["vertical"]
+
+func _adjust(rules: Dictionary) -> void: rules.options.direction = "column" if vertical else "row"
+
 func _build() -> void:
-	_body.vertical = vertical
 	_items.clear()
+	var marks: Array = _frame.option.marks
 	for item in Rules.toggles(toggles):
-		var button := _button("", &"InputToggle")
+		var button := _button("", "option")
 		button.toggle_mode = true
-		button.toggled.connect(func(on: bool): button.text = ("●  " if on else "○  ") + item.text)
+		button.toggled.connect(func(on: bool): button.text = marks[1 if on else 0] + item.text)
 		_body.add_child(button)
 		_items.append(button)
-	var submit := _button(submit_text)
+	var submit := _button(submit_text, "submit")
 	submit.pressed.connect(func(): _send(current_value()))
 	_body.add_child(submit)
 	_reset()

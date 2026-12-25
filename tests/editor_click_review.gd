@@ -86,7 +86,7 @@ func _run() -> void:
 	check(segment.audio_timeline().blocks.any(func(bar): return bar.get("click", false)), "Mark in the audio timeline")
 	check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + book.text_sync_error)
 	await settle(10)
-	check(FileAccess.get_file_as_string("res://Books/BookDemo/Book.json").contains('"advance_mode": "Click"'), "Saved")
+	check(FileAccess.get_file_as_string("res://Assets/Books/BookDemo/Book.json").contains('"advance_mode": "Click"'), "Saved")
 	check(segment.play(), "Play in the editor " + segment.last_error)
 	await settle(3)
 	check(segment.playing and segment.reads_by_click() and panel._input_button.visible, "Click button")

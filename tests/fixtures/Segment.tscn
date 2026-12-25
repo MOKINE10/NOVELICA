@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="1"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="2"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="3"]
-[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="4"]
-[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Resources/Assets/Bg/genkan.png" id="5"]
-[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Resources/Assets/Bg/classroom1.png" id="6"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="4"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Assets/Bg/genkan.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="6"]
 
 [sub_resource type="Resource" id="Text1"]
 resource_local_to_scene = true

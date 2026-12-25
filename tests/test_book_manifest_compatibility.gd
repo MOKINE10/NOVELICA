@@ -64,7 +64,7 @@ func snapshot(change: String) -> Dictionary:
 				text_then = text_then.replace(indent + '"autoplay"', indent + '"auto_advance": true,' + indent + '"autoplay"')
 			result[file] = text_then.sha256_text()
 		elif file == "Direction/Blocks.json":
-			result[file] = saved[file].sha256_text()
+			result[file] = saved[file].replace('"asset_root_path": "Fg/"', '"asset_root_path": "res://Resources/Assets/Fg/"').sha256_text()
 	book.free()
 	return result
 

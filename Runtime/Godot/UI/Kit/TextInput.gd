@@ -20,6 +20,7 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 @export var numeric := false:
 	set(value):
 		numeric = value
+		notify_property_list_changed()
 		_changed()
 @export var allow_empty := false:
 	set(value):
@@ -30,25 +31,35 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 		submit_text = value
 		_changed()
 
-var _field: LineEdit
+## More than one gives a larger field, in which Enter begins a new line.
+@export_range(1, 12) var lines := 1:
+	set(value):
+		lines = value
+		notify_property_list_changed()
+		_changed()
+
+var _field: Control
 var _submit: Button
+var _known := ""
+
+# The height of one line in a larger field.
+const LINE := 50.0
+
+func _validate_property(property: Dictionary) -> void:
+	super(property)
+	if property.name == "lines" and numeric: property.usage &= ~PROPERTY_USAGE_EDITOR
+
+func _element() -> String: return "TextInput"
 
 func _build() -> void:
-	_body.vertical = false
-	_field = LineEdit.new()
-	_field.placeholder_text = placeholder
-	_field.max_length = max_length
-	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_field.size_flags_horizontal = SIZE_EXPAND_FILL
-	_field.size_flags_vertical = SIZE_EXPAND_FILL
-	_field.size_flags_stretch_ratio = 3.0
-	if numeric: _field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
-	_field.keep_editing_on_text_submit = true
-	_style(_field, &"InputField")
-	_field.text_changed.connect(func(_text): _refresh())
-	_field.text_submitted.connect(func(_text): _send(current_value()))
+	_field = _text_field(placeholder, 1 if numeric else lines, max_length, numeric, "field")
+	if _field is LineEdit:
+		_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_field.text_submitted.connect(func(_text): _send(current_value()))
+	else: _field.custom_minimum_size.y = maxf(_field.custom_minimum_size.y, LINE * lines + 28.0)
+	_field.text_changed.connect(func(_text = ""): _refresh())
 	_body.add_child(_field)
-	_submit = _button(submit_text)
+	_submit = _button(submit_text, "submit")
 	_submit.pressed.connect(func(): _send(current_value()))
 	_body.add_child(_submit)
 	_reset()
@@ -57,12 +68,17 @@ func _reset() -> void:
 	_field.text = initial_text
 	_refresh()
 
+func _tick(_delta: float) -> void: _notice_text(_field, _known)
+
 func _refresh() -> void:
+	_known = _field.text
 	_submit.disabled = current_value() == null
 	# Clicking a disabled button must not take the keyboard away from the field.
 	_submit.focus_mode = FOCUS_NONE if _submit.disabled else FOCUS_ALL
 
-func _opened() -> void: _field.edit()
+func _opened() -> void:
+	if _field is LineEdit: _field.edit()
+	else: _field.grab_focus()
 func current_value() -> Variant: return Rules.text_answer(_field.text, numeric, allow_empty)
 func suggestions() -> Array: return []
 func _focus_target() -> Control: return _field

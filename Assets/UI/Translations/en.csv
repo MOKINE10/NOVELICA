@@ -1,0 +1,108 @@
+﻿Key,Status,Speaker,Source,Text,Note,Check
+screen:NOVELICA,翻訳済み,,NOVELICA,NOVELICA,,v1-d9117239-2-e3b0c442
+"screen:この作品はフィクションです。
+実在の人物や団体とは関係ありません。",翻訳済み,,"この作品はフィクションです。
+実在の人物や団体とは関係ありません。","This is a work of fiction.
+It has no relation to real people or groups.",,v1-f89d14a3-2-e3b0c442
+screen:話を選ぶ,翻訳済み,,話を選ぶ,Choose a Story,,v1-239d4d01-2-e3b0c442
+screen:つづきから,翻訳済み,,つづきから,Continue,,v1-31fbef16-2-e3b0c442
+screen:ギャラリー,翻訳済み,,ギャラリー,Gallery,,v1-352cfc74-2-e3b0c442
+screen:図鑑,翻訳済み,,図鑑,Encyclopedia,,v1-66609440-2-e3b0c442
+screen:遊び方,翻訳済み,,遊び方,How to Play,,v1-3bd5547e-2-e3b0c442
+screen:コンフィグ,翻訳済み,,コンフィグ,Settings,,v1-74a883a0-2-e3b0c442
+screen:終了,翻訳済み,,終了,Quit,,v1-b3eb37ac-2-e3b0c442
+screen:戻る,翻訳済み,,戻る,Back,,v1-76900f1b-2-e3b0c442
+screen:ロード,翻訳済み,,ロード,Load,,v1-8a6bdb6b-2-e3b0c442
+screen:読み込むデータを選んでください,翻訳済み,,読み込むデータを選んでください,Choose the data to load,,v1-9e9398a8-2-e3b0c442
+screen:データを削除する,翻訳済み,,データを削除する,Delete Data,,v1-101fce64-2-e3b0c442
+screen:セーブ,翻訳済み,,セーブ,Save,,v1-1509f561-2-e3b0c442
+screen:保存する場所を選んでください,翻訳済み,,保存する場所を選んでください,Choose where to save,,v1-8829ab33-2-e3b0c442
+screen:教室,翻訳済み,,教室,Classroom,,v1-5b547053-2-e3b0c442
+screen:昼休み,翻訳済み,,昼休み,Lunch Break,,v1-673e8503-2-e3b0c442
+screen:玄関,翻訳済み,,玄関,Entrance,,v1-de7b4d0c-2-e3b0c442
+screen:エーコ,翻訳済み,,エーコ,Eiko,,v1-a73ef801-2-e3b0c442
+screen:人物,翻訳済み,,人物,People,,v1-7db20897-2-e3b0c442
+screen:元気な高校生。思いついたら、すぐに動く。,翻訳済み,,元気な高校生。思いついたら、すぐに動く。,A lively high school student who acts on every idea at once.,,v1-5f619a0c-2-e3b0c442
+screen:スウ,翻訳済み,,スウ,Suu,,v1-233ab3f2-2-e3b0c442
+screen:エーコの友だち。いつも落ち着いている。,翻訳済み,,エーコの友だち。いつも落ち着いている。,Eiko's friend. Always calm.,,v1-39ad688d-2-e3b0c442
+screen:場所,翻訳済み,,場所,Places,,v1-eb5cfb73-2-e3b0c442
+screen:二人が毎日過ごす教室。放課後は静かになる。,翻訳済み,,二人が毎日過ごす教室。放課後は静かになる。,The classroom where the two spend their days. It falls quiet after school.,,v1-6494f829-2-e3b0c442
+screen:物語を最後まで読んだ人だけが見られる項目。,翻訳済み,,物語を最後まで読んだ人だけが見られる項目。,Only those who have read the story to its end can see this.,,v1-2937865e-2-e3b0c442
+screen:全体,翻訳済み,,全体,Overall,,v1-715b1458-2-e3b0c442
+screen:BGM,翻訳済み,,BGM,Music,,v1-6eb00b4b-2-e3b0c442
+screen:環境音,翻訳済み,,環境音,Ambience,,v1-2d0ba556-2-e3b0c442
+screen:声,翻訳済み,,声,Voice,,v1-87bf2bc0-2-e3b0c442
+screen:効果音,翻訳済み,,効果音,Sound Effects,,v1-de7b57b5-2-e3b0c442
+screen:動画,翻訳済み,,動画,Video,,v1-d534be82-2-e3b0c442
+screen:文字の速さ,翻訳済み,,文字の速さ,Text Speed,,v1-faaa194f-2-e3b0c442
+screen:再生の速さ,翻訳済み,,再生の速さ,Playback Speed,,v1-4b2f5df8-2-e3b0c442
+screen:言語,翻訳済み,,言語,Language,,v1-a4fe6526-2-e3b0c442
+screen:本文の揺れ,翻訳済み,,本文の揺れ,Shaking Text,,v1-71104449-2-e3b0c442
+screen:全画面,翻訳済み,,全画面,Full Screen,,v1-f024d237-2-e3b0c442
+screen:初期設定に戻す,翻訳済み,,初期設定に戻す,Reset to Defaults,,v1-0953e0d5-2-e3b0c442
+screen:続ける,翻訳済み,,続ける,Resume,,v1-d640c742-2-e3b0c442
+screen:タイトルへ,翻訳済み,,タイトルへ,To Title,,v1-fef706cb-2-e3b0c442
+screen:タイトルに戻りますか？,翻訳済み,,タイトルに戻りますか？,Return to the title screen?,,v1-242cedcc-2-e3b0c442
+screen:読み込み中,翻訳済み,,読み込み中,Loading,,v1-dc380888-2-e3b0c442
+"screen:画面を押すと、物語が進みます。
+左上の「メニュー」から、セーブとロード、設定の変更ができます。",翻訳済み,,"画面を押すと、物語が進みます。
+左上の「メニュー」から、セーブとロード、設定の変更ができます。","Press the screen to move the story on.
+Open the Menu at the top left to save, load or change the settings.",,v1-8f3a0a2f-2-e3b0c442
+screen:「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。,翻訳済み,,「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。,Press Hide to remove the text and buttons and see only the picture. Press again to bring them back.,,v1-66c9c9df-2-e3b0c442
+screen:スタッフ,翻訳済み,,スタッフ,Staff,,v1-681927e3-2-e3b0c442
+"screen:物語　　NOVELICA
+
+絵　　　NOVELICA
+
+音楽　　NOVELICA
+
+
+お読みいただき、ありがとうございました。",翻訳済み,,"物語　　NOVELICA
+
+絵　　　NOVELICA
+
+音楽　　NOVELICA
+
+
+お読みいただき、ありがとうございました。","Story  NOVELICA
+
+Art  NOVELICA
+
+Music  NOVELICA
+
+
+Thank you for reading.",,v1-0dcdd587-2-e3b0c442
+screen:スウかわいい,翻訳済み,,スウかわいい,Suu Is So Cute,,v1-e37f4ef2-2-e3b0c442
+screen:朝の教室。ノートに夢中なスウに、声をかけてみた。,翻訳済み,,朝の教室。ノートに夢中なスウに、声をかけてみた。,"Morning in the classroom. Suu is lost in her notebook, so I say hello.",,v1-48ec7053-2-e3b0c442
+screen:放課後の行き先,翻訳済み,,放課後の行き先,Where to Go After School,,v1-86996aed-2-e3b0c442
+screen:図書室と玄関、どちらへ行く？,翻訳済み,,図書室と玄関、どちらへ行く？,The library or the entrance?,,v1-63925540-2-e3b0c442
+screen:消えたお弁当,翻訳済み,,消えたお弁当,The Missing Lunch,,v1-9606fe4c-2-e3b0c442
+screen:昼休みに起きた、小さな事件。,翻訳済み,,昼休みに起きた、小さな事件。,A small incident at lunch break.,,v1-13d7e26c-2-e3b0c442
+screen:メニュー,翻訳済み,,メニュー,Menu,,v1-99af6606-2-e3b0c442
+screen:隠す,翻訳済み,,隠す,Hide,,v1-ac20a57b-2-e3b0c442
+screen:はい,翻訳済み,,はい,Yes,,v1-85a39ab3-2-e3b0c442
+screen:いいえ,翻訳済み,,いいえ,No,,v1-1ea442a1-2-e3b0c442
+screen:閉じる,翻訳済み,,閉じる,Close,,v1-7d9eb7ac-2-e3b0c442
+screen:この場面を開けませんでした。,翻訳済み,,この場面を開けませんでした。,This scene could not be opened.,,v1-0e8c0496-2-e3b0c442
+screen:自動,翻訳済み,,自動,Auto,,v1-02862497-2-e3b0c442
+screen:まだありません,翻訳済み,,まだありません,Empty,,v1-c6c094bc-2-e3b0c442
+screen:今の場面を離れて読み込みますか？,翻訳済み,,今の場面を離れて読み込みますか？,Leave this scene and load?,,v1-5c6cb284-2-e3b0c442
+screen:上書きしますか？,翻訳済み,,上書きしますか？,Overwrite this data?,,v1-56644807-2-e3b0c442
+screen:削除するデータを選んでください,翻訳済み,,削除するデータを選んでください,Choose the data to delete,,v1-86187a1c-2-e3b0c442
+"screen:このデータを削除しますか？
+元には戻せません。",翻訳済み,,"このデータを削除しますか？
+元には戻せません。","Delete this data?
+This cannot be undone.",,v1-4efc5320-2-e3b0c442
+screen:削除をやめる,翻訳済み,,削除をやめる,Stop Deleting,,v1-cab712c6-2-e3b0c442
+screen:{value} 文字/秒,翻訳済み,,{value} 文字/秒,{value} chars/s,,v1-dae545ed-2-e3b0c442
+screen:一度に表示,翻訳済み,,一度に表示,All at once,,v1-f9068371-2-e3b0c442
+screen:鬼おそ,翻訳済み,,鬼おそ,Slowest,,v1-730a7c50-2-e3b0c442
+screen:おそい,翻訳済み,,おそい,Slow,,v1-4b2bebbf-2-e3b0c442
+screen:おそめ,翻訳済み,,おそめ,A Bit Slow,,v1-8107363c-2-e3b0c442
+screen:ふつう,翻訳済み,,ふつう,Normal,,v1-a7248eeb-2-e3b0c442
+screen:はやめ,翻訳済み,,はやめ,A Bit Fast,,v1-2bac4067-2-e3b0c442
+screen:はやい,翻訳済み,,はやい,Fast,,v1-6c582b62-2-e3b0c442
+screen:鬼はや,翻訳済み,,鬼はや,Fastest,,v1-7ef7a92e-2-e3b0c442
+screen:オン,翻訳済み,,オン,On,,v1-13001175-2-e3b0c442
+screen:オフ,翻訳済み,,オフ,Off,,v1-ca7981b4-2-e3b0c442
+screen:すべての設定を初めの状態に戻しますか？,翻訳済み,,すべての設定を初めの状態に戻しますか？,Return all settings to their defaults?,,v1-cdf33d60-2-e3b0c442

@@ -7,8 +7,8 @@ const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Buttons = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
 const SpeedSlider = preload("res://Runtime/Godot/UI/Kit/SpeedSlider.gd")
-const VOICE := "res://Resources/Assets/Audio/PlaceholderVoice1.wav"
-const TONE := "res://Resources/Assets/Audio/Chime.wav"
+const VOICE := "res://Assets/Audio/PlaceholderVoice1.wav"
+const TONE := "res://Assets/Audio/Chime.wav"
 var failures := 0
 var finished := 0
 
@@ -62,6 +62,8 @@ func click(at: Vector2) -> void:
 		await process_frame
 
 func check_speed() -> void:
+	# The buses of the kinds stay once they are made.
+	preload("res://Runtime/Godot/Audio/Mixer.gd").bus("SE")
 	var buses := AudioServer.bus_count
 	var book := fixture()
 	await add(book)
@@ -86,7 +88,7 @@ func check_speed() -> void:
 	check(second.elapsed == 0.0 and book.playing, "The story waits for its voice")
 	check(not book.audio_session.players.BGM.node.stream_paused, "Music goes on while waiting")
 	book.pause()
-	check(book.audio_session.players.BGM.node.stream_paused, "Pause while waiting")
+	check(not book.audio_session.players.BGM.node.stream_paused, "Music goes on in a pause while waiting")
 	book.resume()
 	check(not book.audio_session.players.BGM.node.stream_paused and second.elapsed == 0.0, "Continue waiting")
 	await voices_ready(book)
@@ -178,8 +180,17 @@ func check_pause() -> void:
 	var at := section.get_child(0).elapsed as float
 	var spun := spin.current_animation_position
 	var player: AudioStreamPlayer = book.audio_session.players["Voice 0"].node
-	check(player.stream_paused and book.audio_session.players.BGM.node.stream_paused, "All sounds pause")
+	var music: AudioStreamPlayer = book.audio_session.players.BGM.node
+	var heard: float = book.audio_session.clock.tracks.BGM.position
+	check(player.stream_paused and not music.stream_paused, "Voices pause, music goes on")
 	for i in 10: await process_frame
+	check(book.audio_session.clock.tracks.BGM.position > heard, "Its position is kept")
+	book.music_paused = true
+	heard = book.audio_session.clock.tracks.BGM.position
+	for i in 3: await process_frame
+	check(music.stream_paused and book.audio_session.clock.tracks.BGM.position == heard, "Music stops when asked")
+	book.music_paused = false
+	check(not music.stream_paused and player.stream_paused, "Only the music starts again")
 	book.advance(1.0)
 	check(section.get_child(0).elapsed == at and spin.current_animation_position == spun, "Time and animations stand still")
 	await click(buttons._pause.get_global_rect().get_center())
@@ -187,6 +198,16 @@ func check_pause() -> void:
 	for i in 3: await process_frame
 	check(section.get_child(0).elapsed > at and section.get_child(0).elapsed < at + 1.0 and spin.current_animation_position > spun, "From the same place")
 	check(book.audio_session.players["Voice 0"].node == player, "With the same voice")
+	check(book.audio_session.players.BGM.node == music, "With the same music")
+	var bar: Range = book.get_ui_layer().seek_bar
+	bar.drag_started.emit()
+	await process_frame
+	await process_frame
+	check(book.get_ui_layer().is_seeking() and player.stream_paused and not music.stream_paused, "Music goes on while the seek bar is held")
+	bar.drag_ended.emit(false)
+	await process_frame
+	await process_frame
+	check(not book.paused and book.audio_session.players.BGM.node == music and not music.stream_paused, "The same music after letting go")
 
 	book.pause()
 	await process_frame

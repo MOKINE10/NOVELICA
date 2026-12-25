@@ -15,10 +15,10 @@ func long_book() -> Book:
 		segment.add_child(block)
 		section.add_child(segment)
 	section.get_child(1).chapter = "速さのはなし"
-	section.get_child(1).get_child(0).bg_image = load("res://Resources/Assets/Bg/genkan.png")
+	section.get_child(1).get_child(0).bg_image = load("res://Assets/Bg/genkan.png")
 	section.get_child(1).get_child(0).objects = section.get_child(4).get_child(0).objects
 	section.get_child(10).seek_preview = "Image"
-	section.get_child(10).seek_image = load("res://Resources/Assets/BasicImages/aka.png")
+	section.get_child(10).seek_image = load("res://Assets/Img/aka.png")
 	section.get_child(COUNT - 1).chapter = "エンディング"
 	section.get_child(COUNT - 1).seek_label = "Song"
 	section.get_child(COUNT - 1).seek_preview = "None"
@@ -36,7 +36,7 @@ func check_storage() -> void:
 	check(records[ids[10]].seek_preview == "Image" and records[ids[10]].has("seek_image"), "Store the picture")
 	var items := Translations.items(book).filter(func(item): return item.key.begins_with("seek:")).map(func(item): return item.source)
 	check(items == ["速さのはなし", "エンディング", "Song"], "Chapters and labels can be translated %s" % [items])
-	check(Translations.items(book).any(func(item): return item.key == "asset:res://Resources/Assets/BasicImages/aka.png"), "The picture can be translated")
+	check(Translations.items(book).any(func(item): return item.key == "asset:Img/aka.png"), "The picture can be translated")
 	book.free()
 
 func labels(preview: Node) -> Array:
@@ -67,7 +67,7 @@ func check_preview() -> void:
 	check(labels(preview) == ["Song", "エンディング"] and not preview._picture.visible, "A label without a picture")
 	bar.value = 10
 	await frames(2)
-	check(preview._picture.texture == load("res://Resources/Assets/BasicImages/aka.png"), "The chosen picture")
+	check(preview._picture.texture == load("res://Assets/Img/aka.png"), "The chosen picture")
 	var language := {}
 	for source in ["速さのはなし", "Song"]: language["seek:" + source] = {"text": "Speed" if source != "Song" else "Lied", "source": source}
 	book.translations = {"en": language}
@@ -92,7 +92,7 @@ func check_preview() -> void:
 		print("picture after %d ms" % (Time.get_ticks_msec() - wait))
 		var image: Image = preview._picture.texture.get_image()
 		check(image.get_size() == Vector2i(320, 180), "Size %s" % image.get_size())
-		var source: Image = load("res://Resources/Assets/Bg/genkan.png").get_image()
+		var source: Image = load("res://Assets/Bg/genkan.png").get_image()
 		source.decompress()
 		check(image.get_pixel(20, 20).is_equal_approx(source.get_pixel(20, 20)) or image.get_pixel(20, 20).get_luminance() > 0.05, "The background is drawn")
 		await frames(40)
@@ -102,19 +102,18 @@ func check_preview() -> void:
 	bar.drag_ended.emit(true)
 	await frames(3)
 	check(not preview.visible and book.get_sections()[0].current_index == 5, "Move when released")
-	var motion := InputEventMouseMotion.new()
-	motion.position = Vector2(bar.size.x * 0.5, 5)
-	layer._point(motion)
-	await frames(2)
-	check(preview.visible and labels(preview)[0] == "42", "Pointing shows the destination %s" % [labels(preview)])
-	bar.mouse_exited.emit()
-	await frames(2)
-	check(not preview.visible, "Leaving hides it")
+	check(preview.tag.visible and preview._tag_text.text == "6", "The number stays for a moment")
+	await create_timer(0.6).timeout
+	# A window without a screen passes no motion on, so the bar is told directly.
+	var hover := func(x: float) -> void:
+		var motion := InputEventMouseMotion.new()
+		motion.position = Vector2(x, bar.size.y * 0.5)
+		bar.mouse_entered.emit()
+		bar.gui_input.emit(motion)
 	for x in [3, 100, 377, 720, 1111, 1400, 1438]:
-		motion.position.x = x
-		layer._point(motion)
+		hover.call(x)
 		await frames(2)
-		var promised: String = labels(preview)[0]
+		check(not preview.is_shown(), "Only pointing at the bar shows nothing")
 		var click := InputEventMouseButton.new()
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = true
@@ -122,18 +121,13 @@ func check_preview() -> void:
 		click.global_position = click.position
 		root.push_input(click, true)
 		var pressed := clampi(roundi(bar.value), 0, COUNT - 1)
-		check(promised == ("Song" if pressed == COUNT - 1 else str(pressed + 1)), "Pointing at %d promises %s, pressing chooses %d" % [x, promised, pressed + 1])
 		click = click.duplicate()
 		click.pressed = false
 		root.push_input(click, true)
 		await frames(3)
 		check(book.get_sections()[0].current_index == pressed, "A click moves there")
-	bar.mouse_exited.emit()
-	await frames(2)
-	motion.device = InputEvent.DEVICE_ID_EMULATION
-	layer._point(motion)
-	await frames(2)
-	check(not preview.visible, "A lifted finger does not point")
+		check(preview.tag.visible and preview._tag_text.text == ("Song" if pressed == COUNT - 1 else str(pressed + 1)) and not preview.visible, "And tells where")
+		layer._moved = 1.0
 	layer.seek_preview = false
 	bar.drag_started.emit()
 	await frames(2)
@@ -143,8 +137,97 @@ func check_preview() -> void:
 	book.free()
 	await frames(2)
 
+# A large number in the middle while dragging, and the picture in the corner.
+func check_places() -> void:
+	root.size = Vector2i(1920, 1080)
+	var book := long_book()
+	root.add_child(book)
+	await frames(3)
+	check(book.play(), "Play")
+	await frames(3)
+	var layer = book.get_ui_layer()
+	var bar: HSlider = layer.seek_bar
+	layer.seek_number_place = "Center"
+	bar.drag_started.emit()
+	bar.value = 5
+	await frames(3)
+	var preview = layer._preview
+	var big: Label = preview.center_number
+	var area: Vector2 = layer.ui_root.size
+	check(big.visible and big.text == "6" and big.get_rect() == Rect2(Vector2.ZERO, area) and big.get_theme_font_size("font_size") == 450, "In the middle %s %s" % [big.get_rect(), big.get_theme_font_size("font_size")])
+	check(preview.visible and not preview._text.visible and preview._chapter.visible and preview.position.y > 100, "The chapter stays at the knob")
+	layer.seek_picture_place = "Top Left"
+	await frames(2)
+	var corner: Vector2 = preview.position
+	bar.value = 40
+	await frames(2)
+	check(corner == Vector2(48, 48) and preview.position == corner and big.text == "41" and big.position == Vector2.ZERO, "Neither moves with the knob")
+	book.get_sections()[0].get_child(COUNT - 1).seek_label = "とても長いエンディングの歌"
+	bar.value = 81
+	await frames(2)
+	var letters := big.get_theme_font_size("font_size")
+	check(letters < 450 and big.get_theme_font("font").get_string_size(big.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x <= area.x * 0.9, "A long label fits: %d" % letters)
+	bar.value = 3
+	await frames(2)
+	check(big.get_theme_font_size("font_size") == 450, "And the next number is large again")
+	layer.seek_bar_design = 2
+	await frames(2)
+	check(big.text == "4" and big.get_theme_color("font_color").is_equal_approx(Color("#57e3c9b3")), "The other design")
+	bar.drag_ended.emit(true)
+	await frames(3)
+	check(big.visible and big.text == "4" and not preview.visible and not preview.tag.visible, "The number stays for a moment")
+	await create_timer(0.6).timeout
+	check(not big.visible and not preview.visible and layer._moved < 0.0, "Then it is gone")
+	# The buttons of the player tell where they lead to.
+	var place := func() -> int: return book.get_sections()[0].current_index
+	var from: int = place.call()
+	check(book.next_segment(), "Next")
+	await frames(2)
+	check(big.visible and big.text == str(from + 2) and not preview.visible, "Next in the middle: " + big.text)
+	layer._moved = 0.25
+	await frames(1)
+	check(big.modulate.a < 0.6 and big.modulate.a > 0.0, "It fades: %s" % big.modulate.a)
+	await create_timer(0.3).timeout
+	layer.seek_number_place = "Knob"
+	from = place.call()
+	check(book.previous_segment(), "Previous")
+	await frames(2)
+	var there: float = preview.tag.get_rect().get_center().x
+	check(not big.visible and preview.tag.visible and preview._tag_text.text == str(from) and not preview.visible and absf(there - bar.position.x - bar.size.x * (from - 1.0) / COUNT) < 16.0 and preview.tag.get_rect().end.y <= bar.position.y, "Previous at the knob: %s" % preview.tag.get_rect())
+	await create_timer(0.6).timeout
+	check(not preview.tag.visible, "Gone there as well")
+	from = place.call()
+	check(book.restart_segment(), "Again")
+	await frames(2)
+	check(preview.tag.visible and preview._tag_text.text == str(from + 1), "Again")
+	await create_timer(0.6).timeout
+	book.seek_segment(8)
+	await frames(2)
+	check(not preview.tag.visible, "Only when the player moves")
+	bar.drag_started.emit()
+	bar.value = 20
+	await frames(2)
+	check(preview.tag.visible and preview._tag_text.text == "21" and not preview._text.visible and preview.position == corner, "The number at the knob, the picture in the corner")
+	bar.drag_ended.emit(false)
+	await create_timer(0.6).timeout
+	layer.seek_number_place = "Center"
+	# Nothing beside the number.
+	for segment in book.get_sections()[0].get_segments():
+		segment.chapter = ""
+		segment.seek_preview = "None"
+	bar.drag_started.emit()
+	bar.value = 7
+	await frames(2)
+	check(big.visible and not preview.visible, "No empty frame")
+	layer.seek_preview = false
+	await frames(2)
+	check(not big.visible, "Switched off as well")
+	book.free()
+	await frames(2)
+
 func run() -> void:
 	check_storage()
 	await check_preview()
+	await check_places()
 	print("Seek preview: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(mini(failures, 1))

@@ -8,64 +8,73 @@
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_4ubm5"]
 [ext_resource type="Script" uid="uid://c214kqq5fxwia" path="res://Runtime/Godot/Character/CharacterDatabase.gd" id="4_t3ije"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74kfi"]
-[ext_resource type="Texture2D" uid="uid://d2oow114wrjja" path="res://Resources/Assets/Bg/aka_black.png" id="9_wjnxy"]
-[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="12_weni7"]
-[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Resources/Assets/Bg/classroom1.png" id="13_hac2i"]
-[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="14_eeq3p"]
-[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Resources/Assets/Bg/hirumeshi.png" id="15_nhntk"]
+[ext_resource type="Texture2D" uid="uid://d2oow114wrjja" path="res://Assets/Bg/aka_black.png" id="9_wjnxy"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="12_weni7"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="13_hac2i"]
+[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Assets/Bg/classroom3.png" id="14_eeq3p"]
+[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Assets/Bg/hirumeshi.png" id="15_nhntk"]
 [ext_resource type="Script" uid="uid://ct2wv5nvdorn1" path="res://Runtime/Godot/UI/UiControl.gd" id="ui_command"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="6_jhwnf"]
+[ext_resource type="Texture2D" uid="uid://biokgs5l54udr" path="res://Assets/UI/Speed1.svg" id="7_jxslu"]
+[ext_resource type="Texture2D" uid="uid://biumo1qnecb2x" path="res://Assets/UI/Speed2.svg" id="8_fa610"]
+[ext_resource type="Texture2D" uid="uid://b0lseneblr4qn" path="res://Assets/UI/Speed3.svg" id="9_47vug"]
+[ext_resource type="Texture2D" uid="uid://djcslbajj8cmb" path="res://Assets/UI/Speed4.svg" id="10_3d0cj"]
+[ext_resource type="Texture2D" uid="uid://cq3sbqgvejn6n" path="res://Assets/UI/Speed5.svg" id="11_ofjsb"]
+[ext_resource type="Texture2D" uid="uid://dp8pr0prt25j3" path="res://Assets/UI/Speed6.svg" id="12_rudjp"]
+[ext_resource type="Texture2D" uid="uid://c63jhp4xjq5ct" path="res://Assets/UI/Speed7.svg" id="13_gh608"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="14_320wf"]
 
 [sub_resource type="Resource" id="Resource_ryxp5"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_ac1"
-material = "res://Resources/Assets/Fg/chika/ac/chika_ac1.png"
+material = "res://Assets/Fg/chika/ac/chika_ac1.png"
 
 [sub_resource type="Resource" id="Resource_w5ity"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_ac2"
-material = "res://Resources/Assets/Fg/chika/ac/chika_ac2.png"
+material = "res://Assets/Fg/chika/ac/chika_ac2.png"
 
 [sub_resource type="Resource" id="Resource_mq8bx"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_ac3"
-material = "res://Resources/Assets/Fg/chika/ac/chika_ac3.png"
+material = "res://Assets/Fg/chika/ac/chika_ac3.png"
 
 [sub_resource type="Resource" id="Resource_77nym"]
 script = ExtResource("3_yqeyj")
 label_name = "chika"
-material = "res://Resources/Assets/Fg/chika/base/chika.png"
+material = "res://Assets/Fg/chika/base/chika.png"
 
 [sub_resource type="Resource" id="Resource_8au5x"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_defo"
-material = "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
+material = "res://Assets/Fg/chika/ex/chika_defo.png"
 
 [sub_resource type="Resource" id="Resource_8bf1o"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_fushime"
-material = "res://Resources/Assets/Fg/chika/ex/chika_fushime.png"
+material = "res://Assets/Fg/chika/ex/chika_fushime.png"
 
 [sub_resource type="Resource" id="Resource_nkobx"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_ira1"
-material = "res://Resources/Assets/Fg/chika/ex/chika_ira1.png"
+material = "res://Assets/Fg/chika/ex/chika_ira1.png"
 
 [sub_resource type="Resource" id="Resource_sttev"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_ira2"
-material = "res://Resources/Assets/Fg/chika/ex/chika_ira2.png"
+material = "res://Assets/Fg/chika/ex/chika_ira2.png"
 
 [sub_resource type="Resource" id="Resource_6iadh"]
 script = ExtResource("3_yqeyj")
 label_name = "chika_yokome"
-material = "res://Resources/Assets/Fg/chika/ex/chika_yokome.png"
+material = "res://Assets/Fg/chika/ex/chika_yokome.png"
 
 [sub_resource type="Resource" id="Resource_kmul4"]
 script = ExtResource("2_2ab33")
 character_id = "chika"
 character_name = "chika"
-asset_folder = "res://Resources/Assets/Fg/chika"
+asset_folder = "res://Assets/Fg/chika"
 obj_scale = 0.75
 obj_pos_y = 233.0
 base_name = "chika"
@@ -77,98 +86,98 @@ ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_ryxp5"), SubResource("
 [sub_resource type="Resource" id="Resource_vvhdr"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac1"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac1.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac1.png"
 
 [sub_resource type="Resource" id="Resource_rejbb"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac2"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac2.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac2.png"
 
 [sub_resource type="Resource" id="Resource_wfgxx"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac3"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac3.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac3.png"
 
 [sub_resource type="Resource" id="Resource_ovate"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac4"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac4.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac4.png"
 
 [sub_resource type="Resource" id="Resource_3xevw"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac5"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac5.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac5.png"
 
 [sub_resource type="Resource" id="Resource_hx1nt"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac6"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac6.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac6.png"
 
 [sub_resource type="Resource" id="Resource_ol3gu"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_ac7"
-material = "res://Resources/Assets/Fg/chiriko/ac/chiriko_ac7.png"
+material = "res://Assets/Fg/chiriko/ac/chiriko_ac7.png"
 
 [sub_resource type="Resource" id="Resource_r8ok3"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko"
-material = "res://Resources/Assets/Fg/chiriko/base/chiriko.png"
+material = "res://Assets/Fg/chiriko/base/chiriko.png"
 
 [sub_resource type="Resource" id="Resource_wkkt3"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_defo"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_defo.png"
 
 [sub_resource type="Resource" id="Resource_0067p"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_defo_c"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_defo_c.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_defo_c.png"
 
 [sub_resource type="Resource" id="Resource_av8te"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_e1"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e1.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_e1.png"
 
 [sub_resource type="Resource" id="Resource_6cim1"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_e2"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e2.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_e2.png"
 
 [sub_resource type="Resource" id="Resource_p4c77"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_e3"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_e3.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_e3.png"
 
 [sub_resource type="Resource" id="Resource_bhak8"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_hawawa"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_hawawa.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_hawawa.png"
 
 [sub_resource type="Resource" id="Resource_wwtbe"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_kyoton"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_kyoton.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_kyoton.png"
 
 [sub_resource type="Resource" id="Resource_jkt1k"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_Nsmile_c"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_c.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_Nsmile_c.png"
 
 [sub_resource type="Resource" id="Resource_b7pub"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_Nsmile_o"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_Nsmile_o.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_Nsmile_o.png"
 
 [sub_resource type="Resource" id="Resource_ops3m"]
 script = ExtResource("3_yqeyj")
 label_name = "chiriko_sad"
-material = "res://Resources/Assets/Fg/chiriko/ex/chiriko_sad.png"
+material = "res://Assets/Fg/chiriko/ex/chiriko_sad.png"
 
 [sub_resource type="Resource" id="Resource_cd6rc"]
 script = ExtResource("2_2ab33")
 character_id = "chiriko"
 character_name = "chiriko"
-asset_folder = "res://Resources/Assets/Fg/chiriko"
+asset_folder = "res://Assets/Fg/chiriko"
 obj_scale = 0.75
 base_name = "chiriko"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_r8ok3")])
@@ -178,113 +187,113 @@ ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_vvhdr"), SubResource("
 [sub_resource type="Resource" id="Resource_nkfuh"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac1"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac1.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac1.png"
 
 [sub_resource type="Resource" id="Resource_dcgqv"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac2"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac2.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac2.png"
 
 [sub_resource type="Resource" id="Resource_rw345"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac3"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac3.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac3.png"
 
 [sub_resource type="Resource" id="Resource_1hp68"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac4"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac4.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac4.png"
 
 [sub_resource type="Resource" id="Resource_m2f15"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac5"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac5.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac5.png"
 
 [sub_resource type="Resource" id="Resource_l427a"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac6"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac6.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac6.png"
 
 [sub_resource type="Resource" id="Resource_1sl46"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_ac7"
-material = "res://Resources/Assets/Fg/eiko/ac/eiko_ac7.png"
+material = "res://Assets/Fg/eiko/ac/eiko_ac7.png"
 
 [sub_resource type="Resource" id="Resource_dl8hx"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko"
-material = "res://Resources/Assets/Fg/eiko/base/eiko.png"
+material = "res://Assets/Fg/eiko/base/eiko.png"
 
 [sub_resource type="Resource" id="Resource_cvw8g"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_defo"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_defo.png"
+material = "res://Assets/Fg/eiko/ex/eiko_defo.png"
 
 [sub_resource type="Resource" id="Resource_d0r6j"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_kyaha1"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha1.png"
+material = "res://Assets/Fg/eiko/ex/eiko_kyaha1.png"
 
 [sub_resource type="Resource" id="Resource_jrgi3"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_kyaha2"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_kyaha2.png"
+material = "res://Assets/Fg/eiko/ex/eiko_kyaha2.png"
 
 [sub_resource type="Resource" id="Resource_pxdvo"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_magao"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_magao.png"
+material = "res://Assets/Fg/eiko/ex/eiko_magao.png"
 
 [sub_resource type="Resource" id="Resource_slvcc"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_Nsmile"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile.png"
+material = "res://Assets/Fg/eiko/ex/eiko_Nsmile.png"
 
 [sub_resource type="Resource" id="Resource_osxk8"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_Nsmile_o"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_Nsmile_o.png"
+material = "res://Assets/Fg/eiko/ex/eiko_Nsmile_o.png"
 
 [sub_resource type="Resource" id="Resource_a1qnj"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_sad"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_sad.png"
+material = "res://Assets/Fg/eiko/ex/eiko_sad.png"
 
 [sub_resource type="Resource" id="Resource_o0vta"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_smile"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_smile.png"
+material = "res://Assets/Fg/eiko/ex/eiko_smile.png"
 
 [sub_resource type="Resource" id="Resource_8pouh"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai1"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai1.png"
+material = "res://Assets/Fg/eiko/ex/eiko_yabai1.png"
 
 [sub_resource type="Resource" id="Resource_cxt3c"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai2"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai2.png"
+material = "res://Assets/Fg/eiko/ex/eiko_yabai2.png"
 
 [sub_resource type="Resource" id="Resource_gtfrc"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai3"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai3.png"
+material = "res://Assets/Fg/eiko/ex/eiko_yabai3.png"
 
 [sub_resource type="Resource" id="Resource_v5tu7"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_yabai4"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_yabai4.png"
+material = "res://Assets/Fg/eiko/ex/eiko_yabai4.png"
 
 [sub_resource type="Resource" id="Resource_gepbw"]
 script = ExtResource("3_yqeyj")
 label_name = "eiko_yeah"
-material = "res://Resources/Assets/Fg/eiko/ex/eiko_yeah.png"
+material = "res://Assets/Fg/eiko/ex/eiko_yeah.png"
 
 [sub_resource type="Resource" id="Resource_7ljrn"]
 script = ExtResource("2_2ab33")
 character_id = "eiko"
 character_name = "eiko"
-asset_folder = "res://Resources/Assets/Fg/eiko"
+asset_folder = "res://Assets/Fg/eiko"
 obj_scale = 0.75
 base_name = "eiko"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_dl8hx")])
@@ -294,33 +303,33 @@ ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_nkfuh"), SubResource("
 [sub_resource type="Resource" id="Resource_tpnph"]
 script = ExtResource("3_yqeyj")
 label_name = "kokko"
-material = "res://Resources/Assets/Fg/kokko/base/kokko.png"
+material = "res://Assets/Fg/kokko/base/kokko.png"
 
 [sub_resource type="Resource" id="Resource_i0tqy"]
 script = ExtResource("3_yqeyj")
 label_name = "kokko_defo"
-material = "res://Resources/Assets/Fg/kokko/ex/kokko_defo.png"
+material = "res://Assets/Fg/kokko/ex/kokko_defo.png"
 
 [sub_resource type="Resource" id="Resource_lae3q"]
 script = ExtResource("3_yqeyj")
 label_name = "kokko_fushime1"
-material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime1.png"
+material = "res://Assets/Fg/kokko/ex/kokko_fushime1.png"
 
 [sub_resource type="Resource" id="Resource_0l006"]
 script = ExtResource("3_yqeyj")
 label_name = "kokko_fushime2"
-material = "res://Resources/Assets/Fg/kokko/ex/kokko_fushime2.png"
+material = "res://Assets/Fg/kokko/ex/kokko_fushime2.png"
 
 [sub_resource type="Resource" id="Resource_06cx3"]
 script = ExtResource("3_yqeyj")
 label_name = "kokko_niya"
-material = "res://Resources/Assets/Fg/kokko/ex/kokko_niya.png"
+material = "res://Assets/Fg/kokko/ex/kokko_niya.png"
 
 [sub_resource type="Resource" id="Resource_q6ghd"]
 script = ExtResource("2_2ab33")
 character_id = "kokko"
 character_name = "kokko"
-asset_folder = "res://Resources/Assets/Fg/kokko"
+asset_folder = "res://Assets/Fg/kokko"
 obj_scale = 0.75
 base_name = "kokko"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_tpnph")])
@@ -329,18 +338,18 @@ ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_i0tqy"), SubResource("
 [sub_resource type="Resource" id="Resource_cwowo"]
 script = ExtResource("3_yqeyj")
 label_name = "shikine"
-material = "res://Resources/Assets/Fg/shikine/base/shikine.png"
+material = "res://Assets/Fg/shikine/base/shikine.png"
 
 [sub_resource type="Resource" id="Resource_63te3"]
 script = ExtResource("3_yqeyj")
 label_name = "shikine_defo"
-material = "res://Resources/Assets/Fg/shikine/ex/shikine_defo.png"
+material = "res://Assets/Fg/shikine/ex/shikine_defo.png"
 
 [sub_resource type="Resource" id="Resource_2en7b"]
 script = ExtResource("2_2ab33")
 character_id = "shikine"
 character_name = "shikine"
-asset_folder = "res://Resources/Assets/Fg/shikine"
+asset_folder = "res://Assets/Fg/shikine"
 obj_scale = 0.75
 base_name = "shikine"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_cwowo")])
@@ -349,88 +358,88 @@ ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_63te3")])
 [sub_resource type="Resource" id="Resource_erlkr"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac1"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac1.png"
+material = "res://Assets/Fg/shio/ac/shio_ac1.png"
 
 [sub_resource type="Resource" id="Resource_32qfa"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac2"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac2.png"
+material = "res://Assets/Fg/shio/ac/shio_ac2.png"
 
 [sub_resource type="Resource" id="Resource_3ntch"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac3"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac3.png"
+material = "res://Assets/Fg/shio/ac/shio_ac3.png"
 
 [sub_resource type="Resource" id="Resource_xgb6l"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac4"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac4.png"
+material = "res://Assets/Fg/shio/ac/shio_ac4.png"
 
 [sub_resource type="Resource" id="Resource_wyx3q"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac5"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac5.png"
+material = "res://Assets/Fg/shio/ac/shio_ac5.png"
 
 [sub_resource type="Resource" id="Resource_e1ikk"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac6"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac6.png"
+material = "res://Assets/Fg/shio/ac/shio_ac6.png"
 
 [sub_resource type="Resource" id="Resource_85ln8"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_ac7"
-material = "res://Resources/Assets/Fg/shio/ac/shio_ac7.png"
+material = "res://Assets/Fg/shio/ac/shio_ac7.png"
 
 [sub_resource type="Resource" id="Resource_mai01"]
 script = ExtResource("3_yqeyj")
 label_name = "shio"
-material = "res://Resources/Assets/Fg/shio/base/shio.png"
+material = "res://Assets/Fg/shio/base/shio.png"
 
 [sub_resource type="Resource" id="Resource_v1fsl"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_defo"
-material = "res://Resources/Assets/Fg/shio/ex/shio_defo.png"
+material = "res://Assets/Fg/shio/ex/shio_defo.png"
 
 [sub_resource type="Resource" id="Resource_edkb4"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_konwaku"
-material = "res://Resources/Assets/Fg/shio/ex/shio_konwaku.png"
+material = "res://Assets/Fg/shio/ex/shio_konwaku.png"
 
 [sub_resource type="Resource" id="Resource_30rpi"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_kyoton"
-material = "res://Resources/Assets/Fg/shio/ex/shio_kyoton.png"
+material = "res://Assets/Fg/shio/ex/shio_kyoton.png"
 
 [sub_resource type="Resource" id="Resource_q7kun"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_Nsmile"
-material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile.png"
+material = "res://Assets/Fg/shio/ex/shio_Nsmile.png"
 
 [sub_resource type="Resource" id="Resource_r6dq7"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_Nsmile_o"
-material = "res://Resources/Assets/Fg/shio/ex/shio_Nsmile_o.png"
+material = "res://Assets/Fg/shio/ex/shio_Nsmile_o.png"
 
 [sub_resource type="Resource" id="Resource_p3qaw"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_smile"
-material = "res://Resources/Assets/Fg/shio/ex/shio_smile.png"
+material = "res://Assets/Fg/shio/ex/shio_smile.png"
 
 [sub_resource type="Resource" id="Resource_32e5u"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_yabai1"
-material = "res://Resources/Assets/Fg/shio/ex/shio_yabai1.png"
+material = "res://Assets/Fg/shio/ex/shio_yabai1.png"
 
 [sub_resource type="Resource" id="Resource_i3yuf"]
 script = ExtResource("3_yqeyj")
 label_name = "shio_yabai2"
-material = "res://Resources/Assets/Fg/shio/ex/shio_yabai2.png"
+material = "res://Assets/Fg/shio/ex/shio_yabai2.png"
 
 [sub_resource type="Resource" id="Resource_d6ae0"]
 script = ExtResource("2_2ab33")
 character_id = "shio"
 character_name = "shio"
-asset_folder = "res://Resources/Assets/Fg/shio"
+asset_folder = "res://Assets/Fg/shio"
 obj_scale = 0.75
 base_name = "shio"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_mai01")])
@@ -440,18 +449,18 @@ ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_erlkr"), SubResource("
 [sub_resource type="Resource" id="Resource_t5nr8"]
 script = ExtResource("3_yqeyj")
 label_name = "shiraishi"
-material = "res://Resources/Assets/Fg/shiraishi/base/shiraishi.png"
+material = "res://Assets/Fg/shiraishi/base/shiraishi.png"
 
 [sub_resource type="Resource" id="Resource_xix13"]
 script = ExtResource("3_yqeyj")
 label_name = "shiraishi_defo"
-material = "res://Resources/Assets/Fg/shiraishi/ex/shiraishi_defo.png"
+material = "res://Assets/Fg/shiraishi/ex/shiraishi_defo.png"
 
 [sub_resource type="Resource" id="Resource_3ltik"]
 script = ExtResource("2_2ab33")
 character_id = "shiraishi"
 character_name = "shiraishi"
-asset_folder = "res://Resources/Assets/Fg/shiraishi"
+asset_folder = "res://Assets/Fg/shiraishi"
 obj_scale = 0.75
 base_name = "shiraishi"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_t5nr8")])
@@ -460,143 +469,143 @@ ex = Array[ExtResource("3_yqeyj")]([SubResource("Resource_xix13")])
 [sub_resource type="Resource" id="Resource_3lgsw"]
 script = ExtResource("3_yqeyj")
 label_name = "su_ac1"
-material = "res://Resources/Assets/Fg/su/ac/su_ac1.png"
+material = "res://Assets/Fg/su/ac/su_ac1.png"
 
 [sub_resource type="Resource" id="Resource_wo5o6"]
 script = ExtResource("3_yqeyj")
 label_name = "su_ac2"
-material = "res://Resources/Assets/Fg/su/ac/su_ac2.png"
+material = "res://Assets/Fg/su/ac/su_ac2.png"
 
 [sub_resource type="Resource" id="Resource_10mo4"]
 script = ExtResource("3_yqeyj")
 label_name = "su_ac3"
-material = "res://Resources/Assets/Fg/su/ac/su_ac3.png"
+material = "res://Assets/Fg/su/ac/su_ac3.png"
 
 [sub_resource type="Resource" id="Resource_8qapb"]
 script = ExtResource("3_yqeyj")
 label_name = "su"
-material = "res://Resources/Assets/Fg/su/base/su.png"
+material = "res://Assets/Fg/su/base/su.png"
 
 [sub_resource type="Resource" id="Resource_pivuc"]
 script = ExtResource("3_yqeyj")
 label_name = "su_akire"
-material = "res://Resources/Assets/Fg/su/ex/su_akire.png"
+material = "res://Assets/Fg/su/ex/su_akire.png"
 
 [sub_resource type="Resource" id="Resource_bga5c"]
 script = ExtResource("3_yqeyj")
 label_name = "su_awate"
-material = "res://Resources/Assets/Fg/su/ex/su_awate.png"
+material = "res://Assets/Fg/su/ex/su_awate.png"
 
 [sub_resource type="Resource" id="Resource_yeth3"]
 script = ExtResource("3_yqeyj")
 label_name = "su_defo"
-material = "res://Resources/Assets/Fg/su/ex/su_defo.png"
+material = "res://Assets/Fg/su/ex/su_defo.png"
 
 [sub_resource type="Resource" id="Resource_n51n0"]
 script = ExtResource("3_yqeyj")
 label_name = "su_ehhen"
-material = "res://Resources/Assets/Fg/su/ex/su_ehhen.png"
+material = "res://Assets/Fg/su/ex/su_ehhen.png"
 
 [sub_resource type="Resource" id="Resource_75ppf"]
 script = ExtResource("3_yqeyj")
 label_name = "su_fushime2"
-material = "res://Resources/Assets/Fg/su/ex/su_fushime2.png"
+material = "res://Assets/Fg/su/ex/su_fushime2.png"
 
 [sub_resource type="Resource" id="Resource_s7qoc"]
 script = ExtResource("3_yqeyj")
 label_name = "su_fushime"
-material = "res://Resources/Assets/Fg/su/ex/su_fushime.png"
+material = "res://Assets/Fg/su/ex/su_fushime.png"
 
 [sub_resource type="Resource" id="Resource_sh1ah"]
 script = ExtResource("3_yqeyj")
 label_name = "su_ha"
-material = "res://Resources/Assets/Fg/su/ex/su_ha.png"
+material = "res://Assets/Fg/su/ex/su_ha.png"
 
 [sub_resource type="Resource" id="Resource_your1"]
 script = ExtResource("3_yqeyj")
 label_name = "su_iyashi"
-material = "res://Resources/Assets/Fg/su/ex/su_iyashi.png"
+material = "res://Assets/Fg/su/ex/su_iyashi.png"
 
 [sub_resource type="Resource" id="Resource_b8epx"]
 script = ExtResource("3_yqeyj")
 label_name = "su_jito"
-material = "res://Resources/Assets/Fg/su/ex/su_jito.png"
+material = "res://Assets/Fg/su/ex/su_jito.png"
 
 [sub_resource type="Resource" id="Resource_4k4df"]
 script = ExtResource("3_yqeyj")
 label_name = "su_keno"
-material = "res://Resources/Assets/Fg/su/ex/su_keno.png"
+material = "res://Assets/Fg/su/ex/su_keno.png"
 
 [sub_resource type="Resource" id="Resource_vxyob"]
 script = ExtResource("3_yqeyj")
 label_name = "su_konwaku"
-material = "res://Resources/Assets/Fg/su/ex/su_konwaku.png"
+material = "res://Assets/Fg/su/ex/su_konwaku.png"
 
 [sub_resource type="Resource" id="Resource_xj0y5"]
 script = ExtResource("3_yqeyj")
 label_name = "su_kyogaku"
-material = "res://Resources/Assets/Fg/su/ex/su_kyogaku.png"
+material = "res://Assets/Fg/su/ex/su_kyogaku.png"
 
 [sub_resource type="Resource" id="Resource_e47lx"]
 script = ExtResource("3_yqeyj")
 label_name = "su_kyoton"
-material = "res://Resources/Assets/Fg/su/ex/su_kyoton.png"
+material = "res://Assets/Fg/su/ex/su_kyoton.png"
 
 [sub_resource type="Resource" id="Resource_nghfd"]
 script = ExtResource("3_yqeyj")
 label_name = "su_moo1"
-material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+material = "res://Assets/Fg/su/ex/su_moo1.png"
 
 [sub_resource type="Resource" id="Resource_akou1"]
 script = ExtResource("3_yqeyj")
 label_name = "su_moo2"
-material = "res://Resources/Assets/Fg/su/ex/su_moo2.png"
+material = "res://Assets/Fg/su/ex/su_moo2.png"
 
 [sub_resource type="Resource" id="Resource_2q6mg"]
 script = ExtResource("3_yqeyj")
 label_name = "su_Nsmile"
-material = "res://Resources/Assets/Fg/su/ex/su_Nsmile.png"
+material = "res://Assets/Fg/su/ex/su_Nsmile.png"
 
 [sub_resource type="Resource" id="Resource_nsbdy"]
 script = ExtResource("3_yqeyj")
 label_name = "su_Nsmile_o"
-material = "res://Resources/Assets/Fg/su/ex/su_Nsmile_o.png"
+material = "res://Assets/Fg/su/ex/su_Nsmile_o.png"
 
 [sub_resource type="Resource" id="Resource_8rkx4"]
 script = ExtResource("3_yqeyj")
 label_name = "su_smile"
-material = "res://Resources/Assets/Fg/su/ex/su_smile.png"
+material = "res://Assets/Fg/su/ex/su_smile.png"
 
 [sub_resource type="Resource" id="Resource_diond"]
 script = ExtResource("3_yqeyj")
 label_name = "su_smile_o"
-material = "res://Resources/Assets/Fg/su/ex/su_smile_o.png"
+material = "res://Assets/Fg/su/ex/su_smile_o.png"
 
 [sub_resource type="Resource" id="Resource_73cqv"]
 script = ExtResource("3_yqeyj")
 label_name = "su_tired"
-material = "res://Resources/Assets/Fg/su/ex/su_tired.png"
+material = "res://Assets/Fg/su/ex/su_tired.png"
 
 [sub_resource type="Resource" id="Resource_4lmxu"]
 script = ExtResource("3_yqeyj")
 label_name = "su_uun"
-material = "res://Resources/Assets/Fg/su/ex/su_uun.png"
+material = "res://Assets/Fg/su/ex/su_uun.png"
 
 [sub_resource type="Resource" id="Resource_fky7k"]
 script = ExtResource("3_yqeyj")
 label_name = "su_yabai"
-material = "res://Resources/Assets/Fg/su/ex/su_yabai.png"
+material = "res://Assets/Fg/su/ex/su_yabai.png"
 
 [sub_resource type="Resource" id="Resource_6fliq"]
 script = ExtResource("3_yqeyj")
 label_name = "su_zetsubo"
-material = "res://Resources/Assets/Fg/su/ex/su_zetsubo.png"
+material = "res://Assets/Fg/su/ex/su_zetsubo.png"
 
 [sub_resource type="Resource" id="Resource_2p7e5"]
 script = ExtResource("2_2ab33")
 character_id = "su"
 character_name = "su"
-asset_folder = "res://Resources/Assets/Fg/su"
+asset_folder = "res://Assets/Fg/su"
 obj_scale = 0.75
 base_name = "su"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_8qapb")])
@@ -606,18 +615,18 @@ ac = Array[ExtResource("3_yqeyj")]([SubResource("Resource_3lgsw"), SubResource("
 [sub_resource type="Resource" id="Resource_0yksj"]
 script = ExtResource("3_yqeyj")
 label_name = "syunji"
-material = "res://Resources/Assets/Fg/syunji/base/syunji.png"
+material = "res://Assets/Fg/syunji/base/syunji.png"
 
 [sub_resource type="Resource" id="Resource_qs5uw"]
 script = ExtResource("3_yqeyj")
 label_name = "syunji_defo"
-material = "res://Resources/Assets/Fg/syunji/ex/syunji_defo.png"
+material = "res://Assets/Fg/syunji/ex/syunji_defo.png"
 
 [sub_resource type="Resource" id="Resource_x8uvs"]
 script = ExtResource("2_2ab33")
 character_id = "syunji"
 character_name = "syunji"
-asset_folder = "res://Resources/Assets/Fg/syunji"
+asset_folder = "res://Assets/Fg/syunji"
 obj_scale = 0.75
 base_name = "syunji"
 base = Array[ExtResource("3_yqeyj")]([SubResource("Resource_0yksj")])
@@ -3315,15 +3324,16 @@ book_id = "0cdd3948fcac59e9"
 first_section_id = "18973d539ac347eb"
 title = "ハロースウ"
 autoplay = true
-text_data_directory = "res://Books/SuKawaii"
+text_data_directory = "res://Assets/Books/SuKawaii"
 text_subdirectory = "SuKawaii"
 text_sync_hashes = {
-"Book.json": "2a9fa9ba6ace9550b6f9da4dcbf0700edd2a1e407401902a7139db4cec5755d5",
-"Database/Characters.json": "242d4d3a660c1f0ba8b5193d56a973790596e611f741db957caedf321ce0845c",
-"Database/Windows.json": "f3f4cb7ef96591ee9e7b1b822512b9a421ae67034805026737197a8eb5c3e3fa",
-"Direction/Blocks.json": "050747cca7c0847b1e35ca079eb6974e95e841d050086cd87dc7e2a1c5813f0d",
-"HelloSu.txt": "8222d4b058250c935cbea1458d25221913b87b9a63aec4a07c25c1bc270770eb",
-"UI.tscn": "5846e20c1b266042dcb8635005487c795a3f887355db4b7cdfa5a20420bede4d"
+"Book.json": "4ed889971ca0f94140683a78233abaf2283bdcc345372b19fc865fbafc8f18f1",
+"Database/Characters.json": "a04a3ac63222a332088208b64526cfc06ab111c696bf47dfce511ed6cd1a7405",
+"Database/Windows.json": "eb20851090197235bcb7d85e6edb5f973735de2a6b0867d7d6b1cde08a972d0a",
+"Direction/Blocks.json": "65338bcd9e60ecff88338ec87fbdc9178ebc5c24178c3fa7f2e59756692547cb",
+"HelloSu.txt": "d8d97b64c8789a5e71a4683d576b1d94d6c7ca591b940c2250eb9461cfdb7094",
+"UI.json": "60f3fe1e483f807957f504191728cc6bc3d6350421815337f66f9a70b78822eb",
+"UI.tscn": "ea0f365fee535e791251efbde2245bfaff5a1d400d9a5550fb421f3bf211ee13"
 }
 text_window_defaults = {
 "Main": {
@@ -3331,7 +3341,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -3403,6 +3413,8 @@ character_database = SubResource("Resource_crneb")
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1155496395]
 layer = 128
 script = ExtResource("ui_layer")
+seek_number_place = "Center"
+seek_knob_zoom = 2.6
 
 [node name="Root" type="Control" parent="UILayer" unique_id=587922348]
 layout_mode = 3
@@ -3419,8 +3431,30 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-tooltip_text = "Segment 1 / 34"
 max_value = 34.0
+
+[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1463113802]
+anchors_preset = 0
+offset_left = 1006.0
+offset_top = 28.0
+offset_right = 1286.0
+offset_bottom = 156.0
+mouse_filter = 2
+script = ExtResource("6_jhwnf")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+icons = Array[Texture2D]([ExtResource("7_jxslu"), ExtResource("8_fa610"), ExtResource("9_47vug"), ExtResource("10_3d0cj"), ExtResource("11_ofjsb"), ExtResource("12_rudjp"), ExtResource("13_gh608")])
+hide_after = 4.0
+sizing = "Design"
+
+[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=401382420]
+anchors_preset = 0
+offset_left = 1318.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("14_320wf")
+sizing = "Design"
 
 [node name="HelloSu" type="Control" parent="." unique_id=1895314352]
 anchors_preset = 0
@@ -3439,7 +3473,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/BGM1.ogg",
+&"asset": "res://Assets/Audio/BGM1.ogg",
 "block_id": "",
 "fade_duration": 0.0,
 &"loop": true,
@@ -3502,7 +3536,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/Chime.wav",
+&"asset": "res://Assets/Audio/Chime.wav",
 "block_id": "8510acd5e76024fa",
 &"channel": 0,
 "fade_duration": 0.0,
@@ -3572,7 +3606,7 @@ mouse_filter = 2
 script = ExtResource("3_wqnvi")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/Chime.wav",
+&"asset": "res://Assets/Audio/Chime.wav",
 "block_id": "",
 &"channel": 0,
 "fade_duration": 0.0,

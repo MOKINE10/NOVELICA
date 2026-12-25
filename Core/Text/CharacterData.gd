@@ -2,9 +2,10 @@
 extends RefCounted
 
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
-const DATABASE := "res://Character/CharacterDatabase.gd"
-const PROFILE := "res://Character/CharacterProfile.gd"
-const ROW := "res://Character/CharacterMaterial.gd"
+# The name of each type, and the one in older works.
+const DATABASE := ["CharacterDatabase", "res://Character/CharacterDatabase.gd"]
+const PROFILE := ["CharacterProfile", "res://Character/CharacterProfile.gd"]
+const ROW := ["CharacterMaterial", "res://Character/CharacterMaterial.gd"]
 
 # Read schema 1 data records as values. External .tres references require a
 # host snapshot instead. Never instantiate a script named in the document.
@@ -40,7 +41,7 @@ static func parse(data: Variant) -> Dictionary:
 static func _external(record: Variant) -> bool:
 	return record is Dictionary and record.get("$type") == "Asset"
 
-static func _properties(record: Variant, path: String) -> Variant:
-	if not record is Dictionary or record.get("$type") != "DataResource" or record.get("script") != path: return null
+static func _properties(record: Variant, names: Array) -> Variant:
+	if not record is Dictionary or record.get("$type") != "DataResource" or record.get("script") not in names: return null
 	var fields: Variant = record.get("properties", {})
 	return fields if fields is Dictionary else null

@@ -22,7 +22,7 @@ func _run() -> void:
 	var actions=find_panel(EditorInterface.get_inspector(),ACTIONS)
 	check(actions!=null and actions.book_name_field!=null,"Book inspector shows named folder")
 	if actions==null: get_tree().quit(1); return
-	var folder: String="res://Books/Review"+Crypto.new().generate_random_bytes(4).hex_encode()
+	var folder: String="res://Assets/Books/Review"+Crypto.new().generate_random_bytes(4).hex_encode()
 	Paths.set_root(folder)
 	var fresh=load("res://Templates/Book.tscn").instantiate()
 	check(Paths.book_name(fresh)=="Book","Use a readable initial scene name before first save")
@@ -67,6 +67,7 @@ func _run() -> void:
 	check(actions.rename_preview.text.contains("Move the entire linked folder"),"Confirm moving existing folder")
 	actions.rename_dialog.get_ok_button().pressed.emit()
 	await wait_for_rename_save()
+	check(FileAccess.file_exists(Paths.file_path(second,"UI.tscn")) and not FileAccess.file_exists(second.path_join("UI.tscn")) and not DirAccess.dir_exists_absolute(Paths.ui_folder(first)),"The UI scene moves along, outside Assets")
 	check(not DirAccess.dir_exists_absolute(first) and FileAccess.get_file_as_string(second.path_join("notes.txt"))=="untouched","Folder move includes extra files")
 	check(Paths.root()==folder and book.book_id==identity and book.name==node_name and book.title=="作品タイトル","Root, identity, node and title remain independent")
 	var saved=ResourceLoader.load(book.scene_file_path,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE).instantiate()
@@ -75,7 +76,7 @@ func _run() -> void:
 	var text:=Text.new()
 	var first_section: String=book.first_section_id
 	book.first_section_id="missing-section"
-	check(not text.rename_book(book,"Broken") and Paths.directory_for(book)==second and not DirAccess.dir_exists_absolute(folder.path_join("Broken")) and FileAccess.file_exists(second.path_join("Book.json")),"Invalid content rolls back folder and link")
+	check(not text.rename_book(book,"Broken") and Paths.directory_for(book)==second and not DirAccess.dir_exists_absolute(folder.path_join("Broken")) and not DirAccess.dir_exists_absolute(Paths.ui_folder(folder.path_join("Broken"))) and FileAccess.file_exists(Paths.file_path(second,"UI.tscn")) and FileAccess.file_exists(second.path_join("Book.json")),"Invalid content rolls back folder and link")
 	book.first_section_id=first_section
 	check(text.rename_book(book,"sukawaii") and text.rename_book(book,"SuKawaii"),"Case-only changes are safe on the current filesystem: "+text.error)
 	var restored=text.load_book(second)
@@ -85,6 +86,8 @@ func _run() -> void:
 	check(guard.reasons(book).is_empty(),"Rename leaves Book ready for playback: "+str(guard.reasons(book)))
 	DirAccess.make_dir_recursive_absolute(folder.path_join("Taken"))
 	check(not text.rename_book(book,"Taken") and Paths.directory_for(book)==second,"Do not merge into an existing directory")
+	DirAccess.make_dir_recursive_absolute(Paths.ui_folder(folder.path_join("TakenUi")))
+	check(not text.rename_book(book,"TakenUi") and Paths.directory_for(book)==second and not DirAccess.dir_exists_absolute(folder.path_join("TakenUi")),"Do not merge into the UI of another Book")
 	var section_file: String=JSON.parse_string(FileAccess.get_file_as_string(second.path_join("Book.json"))).sections[0].scenario
 	var external:=FileAccess.open(second.path_join(section_file),FileAccess.WRITE)
 	external.store_string("external edit"); external.close()

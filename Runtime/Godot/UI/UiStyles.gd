@@ -1,0 +1,245 @@
+@tool
+extends RefCounted
+# Style.json as Godot uses it: a Theme with one type for every part of a design.
+# The standard style is in Assets/UI, a Book can add its own beside its scripts.
+const UiStyle = preload("res://Core/UI/UiStyle.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const STANDARD := "res://Assets/UI/Style.json"
+# Without the standard file the UI looks like this.
+const BUILT_IN_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
+# The types which Themes of existing works use for the parts. Such a Theme
+# stands above Style.json.
+const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Button.timer": &"InputTimer", "Toggle.option": &"InputToggle", "Toggle.timer": &"InputTimer",
+	"Slider.value": &"InputLabel", "Slider.slider": &"InputSlider", "Slider.timer": &"InputTimer", "TextInput.field": &"InputField", "TextInput.timer": &"InputTimer",
+	"Gauge.name": &"InputLabel", "Gauge.bar": &"InputBar", "Gauge.value": &"InputLabel", "Choice.option": &"InputButton", "Choice.timer": &"InputTimer",
+	"SeekBar.bar": &"SeekBar", "SeekBar.preview": &"SeekPreview", "SeekBar.number": &"SeekPreviewLabel", "SeekBar.chapter": &"SeekPreviewLabel", "SeekBar.center_number": &"SeekCenterNumber",
+	"BookList.card": &"BookmarkCard", "BookList.name": &"BookTitle", "BookList.text": &"BookmarkLabel", "BookmarkList.guide": &"InputLabel",
+	"BookmarkList.card": &"BookmarkCard", "BookmarkList.delete_card": &"BookmarkDeleteCard", "BookmarkList.name": &"BookmarkLabel", "BookmarkList.chapter": &"BookmarkLabel",
+	"BookmarkList.time": &"BookmarkLabel", "BookmarkList.text": &"BookmarkLabel", "Dialog.window": &"GameDialog", "Dialog.text": &"InputLabel",
+	"Menu.page": &"MenuPage", "Menu.title": &"MenuTitle", "Screen.page": &"ScreenPage", "Screen.title": &"ScreenTitle", "Settings.name": &"SettingName", "Slides.page": &"SlidePage", "Slides.text": &"SlideText",
+	"Page.text": &"PageText", "Gallery.card": &"GalleryCard", "Gallery.label": &"GalleryLabel", "Encyclopedia.index": &"EncyclopediaIndex", "Encyclopedia.category": &"EncyclopediaCategory",
+	"Encyclopedia.entry": &"EncyclopediaEntry", "Encyclopedia.page": &"EncyclopediaPage", "Encyclopedia.title": &"EncyclopediaTitle", "Encyclopedia.text": &"PageText",
+	"Dropdown.button": &"DropdownButton", "Dropdown.list": &"DropdownList", "Dropdown.item": &"DropdownItem", "Dropdown.timer": &"InputTimer", "Panel.panel": &"UiPanel", "Panel.timer": &"InputTimer",
+	"Form.form": &"FormPage", "Form.title": &"FormTitle", "Form.text": &"FormText", "Form.label": &"FormLabel", "Form.value": &"FormLabel", "Form.missing": &"FormMissing", "Form.progress": &"FormLabel", "Form.timer": &"InputTimer",
+	"FreeMap.card": &"MapSpot", "FreeMap.label": &"MapSpotLabel", "FreeMap.timer": &"InputTimer", "Toast.toast": &"Toast", "Toast.text": &"ToastText"}
+const CLASSES := {"Button": &"Button", "Toggle": &"Button", "Label": &"Label", "Bar": &"ProgressBar", "Panel": &"PanelContainer", "Field": &"LineEdit", "Slider": &"HSlider"}
+# What tells whether a Theme draws such a control at all.
+const PROBES := {"Button": "normal", "Toggle": "normal", "Field": "normal", "Slider": "slider", "Bar": "background", "Panel": "panel"}
+# The items of a Theme and the states of a look they show.
+const BOXES := {"Button": {"normal": "normal", "hover": "hover", "pressed": "pressed", "focus": "focus", "disabled": "disabled"},
+	"Toggle": {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on_hover", "focus": "focus", "disabled": "disabled"},
+	"Label": {"normal": "normal"}, "Panel": {"panel": "normal"}, "Field": {"normal": "normal", "focus": "focus"}, "Bar": {"background": "track", "fill": "fill"},
+	"Slider": {"slider": "track", "grabber_area": "fill", "grabber_area_highlight": "fill_hover"}}
+const TEXT_COLORS := {"Button": {"font_color": "normal", "font_hover_color": "hover", "font_pressed_color": "pressed", "font_focus_color": "focus", "font_disabled_color": "disabled"},
+	"Toggle": {"font_color": "normal", "font_hover_color": "hover", "font_pressed_color": "on", "font_hover_pressed_color": "on_hover", "font_focus_color": "focus", "font_disabled_color": "disabled"}}
+const FIELD_COLORS := {"font_placeholder_color": "placeholder_color", "caret_color": "caret_color", "selection_color": "selection_color"}
+const KNOBS := {"grabber": "knob", "grabber_highlight": "knob_hover", "grabber_disabled": "knob_disabled"}
+
+# What has been read. The SceneTree keeps it, so that it goes when the game ends.
+class Store extends RefCounted:
+	# A file has changed. The parts on screen build themselves again.
+	signal changed
+	var cache := {}
+	# {folder of a Book: the file used for it}
+	var folders := {}
+
+var data := {}
+var theme: Theme
+
+static func store() -> Store:
+	var tree := Engine.get_main_loop()
+	if not tree.has_meta(&"novelica_styles"): tree.set_meta(&"novelica_styles", Store.new())
+	return tree.get_meta(&"novelica_styles")
+
+static func standard() -> RefCounted: return at("")
+
+# folder: of a Book, or empty for the screens of the whole game.
+static func at(folder: String) -> RefCounted:
+	var path := _file(folder)
+	var known := store()
+	known.folders[folder] = path
+	if not known.cache.has(path):
+		known.cache[path] = new()
+		known.cache[path]._load(path)
+	return known.cache[path]
+
+static func _file(folder: String) -> String:
+	var path := folder.path_join(UiStyle.PATH)
+	return path if not folder.is_empty() and FileAccess.file_exists(path) else STANDARD
+
+# The style of the Book around a node, or the standard one.
+static func of(node: Node) -> RefCounted:
+	while node != null and not "text_data_directory" in node: node = node.get_parent()
+	return at(node.text_data_directory if node != null else "")
+
+# Reads the files again if one has changed. For the editor.
+static func refresh() -> void:
+	var known := store()
+	var same := func(folder):
+		var entry: RefCounted = known.cache.get(_file(folder))
+		return entry != null and entry._time == FileAccess.get_modified_time(known.folders[folder]) and entry._below == FileAccess.get_modified_time(STANDARD)
+	if not known.folders.keys().all(same): renew()
+
+static func renew() -> void:
+	var known := store()
+	known.cache.clear()
+	known.folders.clear()
+	known.changed.emit()
+
+var _time := 0
+var _below := 0
+# Whether the Theme comes from Style.json and not from BUILT_IN_THEME.
+var _built := false
+
+func _load(path: String) -> void:
+	_time = FileAccess.get_modified_time(path)
+	_below = FileAccess.get_modified_time(STANDARD)
+	data = UiStyle.standard() if path == STANDARD else standard().data
+	theme = BUILT_IN_THEME if path == STANDARD else standard().theme
+	_built = path != STANDARD and standard()._built
+	if not FileAccess.file_exists(path): return
+	var reader := UiStyle.new()
+	var read := reader.read(FileAccess.get_file_as_string(path), data)
+	if not reader.error.is_empty():
+		push_error("%s: %s" % [path, reader.error])
+		return
+	data = read
+	theme = _build(path)
+	_built = true
+
+# The rules of all parts of a design. "drawn" names the design and the part
+# which draws a part: a button inside another frame is one of Button1 to 4.
+func design(name: String) -> Dictionary:
+	var result: Dictionary = data.designs[name].duplicate(true)
+	var kinds: Dictionary = UiStyle.PARTS[UiStyle.frame_of(name)]
+	for part in kinds:
+		if not result.has(part): result[part] = {}
+		var rules: Dictionary = result[part]
+		rules.erase("look")
+		if UiStyle.BORROWED.has(kinds[part]):
+			var source: Array = UiStyle.BORROWED[kinds[part]]
+			var other := "%s%d" % [source[0], rules.get("design", 1)]
+			rules.drawn = [other, source[1]]
+			if rules.get("sound", "").is_empty(): rules.sound = data.designs[other][source[1]].get("sound", "")
+			if rules.get("size", [0, 0]) in [[0, 0], [0.0, 0.0]]: rules.size = data.designs[other][source[1]].size
+		elif UiStyle.STATES.has(kinds[part]): rules.drawn = [name, part]
+	return result
+
+func look(name: String, part: String) -> Dictionary: return data.designs[name].get(part, {}).get("look", {})
+
+static func kind_of(drawn: Array) -> String: return UiStyle.PARTS[UiStyle.frame_of(drawn[0])][drawn[1]]
+static func type_of(drawn: Array) -> StringName: return StringName("Look" + drawn[0] + drawn[1].to_pascal_case())
+static func former_type(drawn: Array) -> StringName: return FORMER["%s.%s" % [UiStyle.frame_of(drawn[0]), drawn[1]]]
+
+# Whether the Themes around a control already draw this part.
+static func is_themed(around: Control, drawn: Array) -> bool:
+	var kind := kind_of(drawn)
+	if kind == "Label": return around.has_theme_color("font_color", former_type(drawn))
+	return around.has_theme_stylebox(PROBES[kind], former_type(drawn))
+
+# Draws a control as a part of a design. around: whose Themes count.
+func dress(control: Control, drawn: Array, around: Control) -> void:
+	var themed := is_themed(around, drawn)
+	control.theme_type_variation = former_type(drawn) if themed or not _built else type_of(drawn)
+	var next: Theme = null if themed else theme
+	if control.theme != next: control.theme = next
+	var align: Variant = look(drawn[0], drawn[1]).get("text_align")
+	if themed or align == null: return
+	if control is Label: control.horizontal_alignment = ALIGNS.find(align)
+	elif control is Button or control is LineEdit: control.alignment = ALIGNS.find(align)
+
+const ALIGNS := ["start", "center", "end"]
+
+func _build(path: String) -> Theme:
+	var result := Theme.new()
+	for name in data.designs:
+		for part in data.designs[name]:
+			var look: Dictionary = data.designs[name][part].get("look", {})
+			if look.is_empty(): continue
+			var kind := kind_of([name, part])
+			var type := type_of([name, part])
+			result.set_type_variation(type, CLASSES[kind])
+			if look.has("font"):
+				var font_path := GodotAssets.runtime_path(look.font)
+				if ResourceLoader.exists(font_path): result.set_font("font", type, load(font_path))
+				else: push_error("%s: Missing font for %s: %s" % [path, name, font_path])
+			if look.has("font_size"): result.set_font_size("font_size", type, int(look.font_size))
+			for item in BOXES[kind]: result.set_stylebox(item, type, _box(_state(look, BOXES[kind][item]), look))
+			for item in TEXT_COLORS.get(kind, {}): result.set_color(item, type, _color(_state(look, TEXT_COLORS[kind][item]), "text_color", _color(look, "text_color", Color.WHITE)))
+			match kind:
+				"Button":
+					result.set_stylebox("hover_pressed", type, result.get_stylebox("pressed", type))
+					result.set_color("font_hover_pressed_color", type, result.get_color("font_pressed_color", type))
+				"Label": result.set_color("font_color", type, _color(look, "text_color", Color.WHITE))
+				"Field":
+					result.set_color("font_color", type, _color(_state(look, "normal"), "text_color", Color.WHITE))
+					for item in FIELD_COLORS: result.set_color(item, type, _color(look, FIELD_COLORS[item], Color(1, 1, 1, 0.5)))
+					result.set_constant("caret_width", type, int(look.get("caret_width", 1)))
+				"Slider":
+					for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item])))
+	return result
+
+# What a state does not say is as in the state it belongs to.
+static func _state(look: Dictionary, name: String) -> Dictionary:
+	var first: String = {"track": "track", "fill": "fill", "fill_hover": "fill", "knob": "knob", "knob_hover": "knob", "knob_disabled": "knob"}.get(name, "normal")
+	if name == "on_hover": return UiStyle.merged(_state(look, "on"), look.get(name, {}))
+	return UiStyle.merged(look.get(first, {}), look.get(name, {}))
+
+static func _color(entry: Dictionary, key: String, otherwise: Color) -> Color:
+	return Color.html(entry[key]) if entry.has(key) else otherwise
+
+static func _sides(value: Variant) -> Array:
+	return value if value is Array else [value, value, value, value]
+
+static func _picture(entry: Dictionary) -> Texture2D:
+	if not entry.has("image"): return null
+	var path := GodotAssets.runtime_path(entry.image)
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if texture == null: push_error("Style.json: Missing image: " + path)
+	return texture
+
+static func _box(entry: Dictionary, look: Dictionary) -> StyleBox:
+	var texture := _picture(entry)
+	var box: StyleBox
+	if texture != null:
+		box = StyleBoxTexture.new()
+		box.texture = texture
+		box.modulate_color = _color(entry, "tint", Color.WHITE)
+		var slice := _sides(entry.get("slice", 0))
+		for i in 4: box.set_texture_margin(i, slice[i])
+	else:
+		box = StyleBoxFlat.new()
+		box.bg_color = _color(entry, "color", Color.TRANSPARENT)
+		box.border_color = _color(entry, "border_color", Color.TRANSPARENT)
+		var border := _sides(entry.get("border", 0))
+		for i in 4: box.set_border_width(i, int(border[i]))
+		var radius := _sides(entry.get("radius", 0))
+		for i in 4: box.set_corner_radius(i, int(radius[i]))
+	var padding := _sides(look.get("padding", 0))
+	for i in 4: box.set_content_margin(i, padding[i])
+	return box
+
+# A round knob with a soft edge, or a picture.
+static func knob(entry: Dictionary) -> Texture2D:
+	var texture := _picture(entry)
+	if texture != null: return texture
+	var size := maxi(1, int(entry.get("size", 44)))
+	var color := _color(entry, "color", Color.WHITE)
+	var ring := _color(entry, "border_color", color)
+	# The edge lies about one pixel inside and is soft over one to two pixels.
+	var pixel := 2.0 / size
+	var edge := 1.0 - (0.79 + 0.01205 * size) * pixel
+	var soft := (0.28 + 0.013636 * size) * pixel
+	var ring_soft := minf(soft, 0.66 * pixel)
+	var inner := clampf(edge - float(entry.get("border", 0)) * pixel, 0.06, edge - soft - ring_soft)
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, inner - ring_soft, inner + ring_soft, edge - soft, edge + soft])
+	gradient.colors = PackedColorArray([color, color, ring, ring, Color(ring, 0.0)])
+	var result := GradientTexture2D.new()
+	result.gradient = gradient
+	result.width = size
+	result.height = size
+	result.fill = GradientTexture2D.FILL_RADIAL
+	result.fill_from = Vector2(0.5, 0.5)
+	result.fill_to = Vector2(1, 0.5)
+	return result

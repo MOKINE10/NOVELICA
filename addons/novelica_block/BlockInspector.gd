@@ -1,10 +1,16 @@
 @tool
 extends EditorInspectorPlugin
 
+const Design = preload("res://addons/novelica_block/Design.gd")
+const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
+const Game = preload("res://Runtime/Godot/Game/Game.gd")
+const GameScreen = preload("res://Runtime/Godot/Game/Screen.gd")
+const Screens = preload("res://addons/novelica_block/Screens.gd")
 const BookTextActions = preload("res://addons/novelica_block/BookTextActions.gd")
 const UiControl = preload("res://Runtime/Godot/UI/UiControl.gd")
 const UiTargetPicker = preload("res://addons/novelica_block/UiTargetPicker.gd")
+const ActionTarget = preload("res://addons/novelica_block/ActionTarget.gd")
 const TextWindowPicker = preload("res://addons/novelica_block/TextWindowPicker.gd")
 const WindowDefaults = preload("res://addons/novelica_block/WindowDefaults.gd")
 const FadeDirection = preload("res://addons/novelica_block/FadeDirection.gd")
@@ -12,6 +18,7 @@ const SectionLink = preload("res://addons/novelica_block/SectionLink.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Group = preload("res://Runtime/Godot/Book/Group.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
+const ScreenTranslationTools = preload("res://addons/novelica_block/ScreenTranslationTools.gd")
 const TranslationTools = preload("res://addons/novelica_block/TranslationTools.gd")
 const TextNames = preload("res://addons/novelica_block/TextNames.gd")
 const VariableTable = preload("res://addons/novelica_block/VariableTable.gd")
@@ -34,9 +41,35 @@ var _current: WeakRef
 var _creating_duration_editor := false
 
 func _can_handle(object: Object) -> bool:
-	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is NovelicaUiAction or object is Design or object is Screens or _is_kit(object) or _is_game(object)
+
+func _is_game(object: Object) -> bool:
+	return object is Control and object.get_script() == Game and not str(object.get("screens_file")).is_empty()
+
+func _is_kit(object: Object) -> bool:
+	return object is Control and object.has_method("design_name") and not object.design_name().is_empty()
 
 func _parse_begin(object: Object) -> void:
+	if object is Screens or _is_game(object):
+		var links := DesignLinks.new()
+		var editing := object is Screens
+		var own := PackedStringArray(object.get_children().filter(func(child): return child.get_script() == GameScreen).map(func(child): return str(child.name)))
+		links.setup_game(object.file if editing else object.get("screens_file"), own, editing)
+		add_custom_control(links)
+		if editing:
+			var translations := ScreenTranslationTools.new()
+			translations.screens = object
+			add_custom_control(translations)
+	if object is Design or object is Book or _is_kit(object):
+		var links := DesignLinks.new()
+		links.history = history
+		if object is Design: links.setup_design(object)
+		else:
+			var book: Node = object
+			while book != null and not book is Book: book = book.get_parent()
+			var folder: String = book.text_data_directory if book != null else ""
+			links.setup(DesignLinks.Data.UiStyle.names() if object is Book else [object.design_name()], folder)
+		add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
 		windows.setup(null, object, history)
@@ -102,6 +135,10 @@ func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: P
 			add_property_editor(name, UiTargetPicker.new(), false, "UI Element")
 			return true
 		return false
+	if object is NovelicaUiAction:
+		if name not in ["target", "segment"]: return false
+		add_property_editor(name, ActionTarget.new(), false, name.capitalize())
+		return true
 	if name in ["first_section_id", "next_section_id"] and (object is Book or object is Section):
 		add_property_editor(name,SectionLink.new(),false,"First Section" if name=="first_section_id" else "Next Section")
 		return true

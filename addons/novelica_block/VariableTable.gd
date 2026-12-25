@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
 var book: Control
@@ -36,7 +37,7 @@ func _refresh() -> void:
 		var table := GridContainer.new()
 		table.columns = 5
 		add_child(table)
-		for title in ["Name", "Type", "Initial Value", "Reset", ""]:
+		for title in ["Name", "Type", "Initial Value", "Save In", ""]:
 			var label := Label.new()
 			label.text = title
 			table.add_child(label)
@@ -92,11 +93,12 @@ func _row(table: Control, i: int) -> void:
 			# Whole numbers stay integers, as everywhere else.
 			spin.value_changed.connect(func(value): _edit(i, "initial", Variables.Rules.number(value)))
 			_expand(table, spin)
-	var reset := CheckBox.new()
-	reset.button_pressed = item.reset
-	reset.tooltip_text = "Return to the Initial Value at every start. Turn it off for values that should stay, such as a name set by the game."
-	reset.toggled.connect(func(value): _edit(i, "reset", value))
-	table.add_child(reset)
+	var place := OptionButton.new()
+	for key in Variables.PLACES: place.add_item(key)
+	place.select(Variables.PLACES.find(item.save_in))
+	place.tooltip_text = "Bookmark: starts with the Initial Value, and every bookmark keeps its own. System: one value for the whole game, such as a video which has been seen. Shared: as System, but every Book of the game which lists the name has the same value."
+	place.item_selected.connect(func(index): _edit(i, "save_in", Variables.PLACES[index]))
+	table.add_child(place)
 	var remove := Button.new()
 	remove.text = "×"
 	remove.tooltip_text = "Delete Variable"
@@ -134,7 +136,7 @@ func _add_missing() -> void:
 func _set_type(i: int, type: String) -> void:
 	var items: Array = book.variable_definitions.duplicate(true)
 	if items[i].type == type: return
-	items[i] = Variables.define(items[i].name, type).merged({"reset": items[i].reset}, true)
+	items[i] = Variables.define(items[i].name, type).merged({"save_in": items[i].save_in}, true)
 	_commit(items, "Edit Variable")
 
 func _edit(i: int, field: String, value: Variant) -> void:
@@ -155,6 +157,7 @@ static func unlisted(target: Node) -> Array:
 	var read := {}
 	var known := Variables.types(target.variable_definitions)
 	var prefixes := []
+	var characters := []
 	for section in target.get_sections():
 		for route in section.find_children("*", "", true, false):
 			if route is Route and not route.condition.strip_edges().is_empty(): _expression(route.condition, read)
@@ -167,10 +170,35 @@ static func unlisted(target: Node) -> Array:
 			for block in segment.get_blocks():
 				for entry in block.objects:
 					if entry != null and entry.kind == "video" and entry.skip == "Condition": _expression(entry.skip_condition, read)
+					if entry != null and entry.kind == "character": characters.append(entry)
 					if entry == null or entry.kind not in ["main_text", "sub_text"]: continue
 					var texts := [entry.text, entry.speaker] if entry.kind == "main_text" else [entry.text]
 					for text in texts:
 						for name in Inline.names(text): read[name] = true
+	var layer: Node = target.get_ui_layer()
+	if layer != null:
+		for node in layer.ui_root.find_children("*", "Control", true, false):
+			var actions: Array = node.entries() if node.has_method("submits") and node.has_method("entries") else []
+			var conditions: Array = [node.condition] if "condition" in node and node.condition is String else []
+			if "spots" in node:
+				for spot in node.spots.filter(func(item): return item != null):
+					conditions.append(spot.condition)
+					actions.append_array(NovelicaUiAction.entries(spot.actions))
+			for action in actions:
+				conditions.append(action.get("condition", ""))
+				if action.do == "SetVariable":
+					_expression(action.expression, read)
+					known[action.variable] = true
+				for text in [action.get("text", ""), action.get("link", "")]:
+					for name in Inline.names(text): read[name] = true
+			for condition in conditions:
+				if not condition.strip_edges().is_empty(): _expression(condition, read)
+		read.erase("story_paused")
+	var database: Resource = target.get_character_database()
+	for entry in characters:
+		var profile: Resource = database.find_character(entry.character_id) if database != null else null
+		if profile == null: continue
+		for name in Catalog.names(profile.core_data(), {"base_name": entry.base_name, "expression_name": entry.expression_name, "accessory_name": entry.accessory_name}): read[name] = true
 	return read.keys().filter(func(name): return not known.has(name) and not prefixes.any(func(prefix): return name.begins_with(prefix)))
 
 static func _expression(source: String, read: Dictionary) -> void:

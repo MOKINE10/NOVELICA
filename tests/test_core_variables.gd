@@ -12,7 +12,7 @@ func check(ok: bool, message: String) -> void:
 
 func check_store() -> void:
 	var store := Variables.new()
-	store.definitions = [{"name":"Result","type":"Number","initial":0,"reset":true}, {"name":"player","type":"Text","initial":"スウ","reset":false}, {"name":"seen","type":"Bool","initial":false,"reset":true}]
+	store.definitions = [{"name":"Result","type":"Number","initial":0,"save_in":"Bookmark"}, {"name":"player","type":"Text","initial":"スウ","save_in":"System"}, {"name":"seen","type":"Bool","initial":false,"save_in":"Bookmark"}]
 	check(Variables.validate(store.definitions).is_empty(), "Valid list")
 	for bad in [[{"name":"1a","type":"Number","initial":0}], [{"name":"a","type":"Number","initial":""}], [{"name":"a","type":"Date","initial":0}], [{"name":"a","type":"Bool"}], [Variables.define("a"), Variables.define("a")], [3]]:
 		check(not Variables.validate(bad).is_empty(), "Reject %s" % [bad])
@@ -115,7 +115,25 @@ func check_steps() -> void:
 	run_steps(functions, [after], variables, "c")
 	check(variables.before == 10 and variables.score == 5, "Calculate again behind the new answer")
 
+func check_shared() -> void:
+	var items := []
+	for place in ["Shared", "System", "Bookmark"]: items.append(Variables.define(place.to_lower()).merged({"save_in": place}, true))
+	items = Variables.normalized(items)
+	check(items.map(func(item): return item.save_in) == Variables.PLACES and Variables.validate(items).is_empty(), "Order of the places")
+	check(Variables.system(items) == {"system": true, "shared": true} and Variables.shared(items) == {"shared": true}, "Both outlive a run")
+	var store := Variables.new()
+	store.definitions = items
+	store.begin()
+	for name in ["shared", "system", "bookmark"]: store.set_value(name, 5)
+	store.begin(true)
+	check(store.values == {"shared": 5, "system": 5, "bookmark": 0}, "A new run keeps them %s" % store.values)
+	var everyone := {"clears": 1}
+	var values := {"clears": 2, "name": "スウ", "own": 3}
+	check(Variables.share(everyone, values, {"clears": true, "name": true, "missing": true}).is_empty() and everyone == {"clears": 2, "name": "スウ"} and values == {"own": 3}, "Hand over to all Books")
+	check(Variables.share(everyone, {"clears": "two"}, {"clears": true}) == ["clears"] and everyone.clears == 2, "Never change the type for the others")
+
 func _init() -> void:
+	check_shared()
 	check_store()
 	check_formula()
 	check_inline()

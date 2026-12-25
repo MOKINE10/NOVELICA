@@ -124,7 +124,7 @@ func _run() -> void:
 	other.obj_type = "texture"
 	await settle()
 	var texture_display = other.get_node("VP/DrawRoot").get_child(0)
-	texture_display.texture = load("res://Resources/Assets/Bg/genkan.png")
+	texture_display.texture = load("res://Assets/Bg/genkan.png")
 	await settle()
 	check(other.obj_texture_size == texture_display.texture.get_size(), "Texture edits must resize the composite")
 	other._create_obj_child()

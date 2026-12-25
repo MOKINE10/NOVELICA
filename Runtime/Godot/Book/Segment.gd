@@ -3,6 +3,7 @@ class_name NovelicaSegment
 extends Control
 
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Inline = preload("res://Core/Text/InlineText.gd")
 signal game_message(message: String, payload: Dictionary)
 @export_storage var on_start: Array = []:
 	set(value):
@@ -229,7 +230,7 @@ func audio_timeline() -> Dictionary:
 	return AudioSchedule.capture(self, null, [], {}, 0)
 
 func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
-		session: AudioSession = null, plan: Dictionary = {}, state: Variant = null) -> bool:
+		session: AudioSession = null, plan: Dictionary = {}, state: Variant = null, from_block := 0) -> bool:
 	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return false
 	_claim_parent()
 	_initial_bg = previous_bg
@@ -248,6 +249,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	keep_variables_once = false
 	_core_playback.variables = variables
 	_core_playback.variable_types = Variables.types(definitions)
+	_core_playback.system_variables = Variables.system(definitions)
 	_core_playback.answers = answers
 	var data := CoreData.for_segment(self)
 	if session != null:
@@ -261,8 +263,9 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	if audio_session != null:
 		if plan.is_empty(): plan = AudioSchedule.capture(self, _initial_bg, _initial_entries, {}, 0)
 		data.audio_plan = plan
-		audio_session.adopt(plan)
-	var success := _core_playback.start(data)
+		# In the middle, the time of the Block decides which music may stay.
+		if from_block == 0: audio_session.adopt(plan)
+	var success := _core_playback.start(data, from_block)
 	last_error = _core_playback.last_error
 	_sync_playback_state()
 	if not success:
@@ -334,6 +337,16 @@ func _drain_core() -> void:
 				if section != null: section.send_message(command.message, command.payload)
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
+			"screen":
+				var opener: Variant = book.get("screen_opener") if book != null and (book.playing or book._driving) else null
+				if opener is Callable and opener.is_valid():
+					var opened: bool = opener.call(command.screen)
+					if generation != _core_playback.generation: return
+					_core_playback.functions.hold_screen(opened)
+				_core_playback.acknowledge(command.token)
+			"toast":
+				if book != null and book.get_ui_layer() != null: book.get_ui_layer().show_toast(Inline.plain(book.localized_message(command.text), variables, book.text_names()), command.toast)
+				_core_playback.acknowledge(command.token)
 			"reroute":
 				var section := TreeData.section_of(self)
 				if section != null: section.reroute(self)
@@ -352,7 +365,8 @@ func _drain_core() -> void:
 					# A voice starting exactly here must not begin at the previous speed.
 					if _audio_started: audio_session.advance_to(elapsed)
 				if not _audio_started and audio_session != null:
-					audio_session.start(_plan)
+					if command.kind == "start_block" and command.index > 0: audio_session.enter(_plan, elapsed)
+					else: audio_session.start(_plan)
 					_audio_started = true
 				var previous: Block = _blocks[command.previous_index] if command.previous_index >= 0 else null
 				var previous_bg: Texture2D = previous.get_bg_image() if previous != null else _initial_bg
@@ -367,6 +381,9 @@ func _drain_core() -> void:
 					playback_changed.emit()
 					return
 				var entries := previous.playback_entries() if previous != null else _initial_entries
+				# A bookmark starts here without the Block before.
+				if previous != null and entries.is_empty(): entries = previous.objects
+				if command.index > 0 and advance_mode == "Click" and book != null and (book.playing or book._driving): book.checkpoint(self, command.index)
 				var textures: Array = previous.character_textures() if previous != null else []
 				if previous != null: previous.hide()
 				var block := get_current_block()
@@ -403,6 +420,8 @@ func _drain_core() -> void:
 					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0))
 					else: audio_session.advance_to(elapsed)
 					if command.get("held", 0.0) > 0.0: audio_session.hold(command.held)
+
+func close_screen() -> void: _core_playback.functions.hold_screen(false)
 
 func accept_input(button := "") -> bool:
 	return playing and not _halted() and _core_playback.functions.accept(button)

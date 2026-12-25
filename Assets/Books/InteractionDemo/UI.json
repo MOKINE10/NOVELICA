@@ -1,0 +1,121 @@
+{
+	"ui_version": 1,
+	"elements": [
+		{
+			"name": "SeekBar",
+			"type": "SeekBar",
+			"settings": {
+				"follow_text_window": true,
+				"text_window_label": "",
+				"height": 24,
+				"design": 1,
+				"preview": true,
+				"preview_width": 320
+			}
+		},
+		{
+			"name": "Demo",
+			"type": "Custom",
+			"place": {
+				"anchor": [0, 0, 1, 1],
+				"offset": [0, 0, 0, 0]
+			},
+			"children": [
+				{
+					"name": "Badge",
+					"type": "Custom",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [44, 36, 558, 104]
+					}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [68, 36, 304, 104]
+					},
+					"settings": {
+						"text": "放課後スキップ",
+						"align": ["start", "center"],
+						"wrap": false,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 27,
+						"color": "#ffffffff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Divider",
+					"type": "Box",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [294, 54, 297, 86]
+					},
+					"settings": {
+						"color": "#50e6ceff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Progress",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [318, 36, 553, 104]
+					},
+					"settings": {
+						"text": "SEGMENT   01  /  08",
+						"align": ["start", "center"],
+						"wrap": false,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 23,
+						"color": "#63efdaff",
+						"blocks_clicks": false
+					}
+				},
+				{
+					"name": "Restart",
+					"type": "Custom",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [1702, 36, 1876, 104]
+					}
+				},
+				{
+					"name": "Prompt",
+					"type": "Text",
+					"place": {
+						"anchor": [0, 0, 0, 0],
+						"offset": [276, 943, 1644, 1005]
+					},
+					"settings": {
+						"text": "",
+						"align": ["end", "center"],
+						"wrap": false,
+						"font": "Font/NotoSansCJKjp-Black.otf",
+						"font_size": 25,
+						"color": "#68e8d2ff",
+						"blocks_clicks": false
+					}
+				}
+			]
+		},
+		{
+			"name": "Choice",
+			"type": "Choice",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [500, 606, 1420, 712]
+			},
+			"settings": {
+				"options": "押す | true\n押さない | false",
+				"vertical": false,
+				"fade_duration": 0.15,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		}
+	]
+}

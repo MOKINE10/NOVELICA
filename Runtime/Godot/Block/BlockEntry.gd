@@ -5,6 +5,7 @@ extends Resource
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const Style = preload("res://Core/Text/ScenarioParser.gd")
 const Effects = preload("res://Core/Effects/ObjectEffects.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 
 @export var display_name: String = "Object":
 	set(value):
@@ -221,9 +222,9 @@ const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 		accessory_name = value
 		emit_changed()
 
-@export_dir var asset_root_path: String = "res://Resources/Assets/Fg/":
+@export_dir var asset_root_path: String = "res://Assets/Fg/":
 	set(value):
-		asset_root_path = value
+		asset_root_path = GodotAssets.current_path(value)
 		emit_changed()
 
 @export_group("Transform")

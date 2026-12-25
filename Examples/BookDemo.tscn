@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_wqnvi"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_4ubm5"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_74kfi"]
-[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6_5pjns"]
-[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Resources/Assets/Bg/genkan.png" id="7_onjgc"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_5pjns"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Assets/Bg/genkan.png" id="7_onjgc"]
 [ext_resource type="Script" uid="uid://ct2wv5nvdorn1" path="res://Runtime/Godot/UI/UiControl.gd" id="ui_command"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
 
@@ -659,16 +659,17 @@ book_id = "342a1ead7dd516d4"
 first_section_id = "8942e69c9cc7e81e"
 title = "プリン争奪戦"
 autoplay = true
-text_data_directory = "res://Books/BookDemo"
+text_data_directory = "res://Assets/Books/BookDemo"
 text_subdirectory = "BookDemo"
 text_sync_hashes = {
-"Bell.txt": "3d6afb9501b23690d7f021f029241b4c277a70679b5b8abfd9b8d247ef41fb56",
+"Bell.txt": "1ad3d381d018f2a3dd4c454c8f9245c662bcaeadb22182a12cd6a0212fcebfe1",
 "Book.json": "ade2f53614e575c38a6fd239134fc12b531eaf8247f0a7096dba3411a07bd71b",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "99ed5193cb0bcdb710b6d7c3444292d11a935e4085b3587b1d92b22fca9853d1",
-"Direction/Blocks.json": "94f0c047e3515018f4626944a78705b6628879db414b6a2153df0e2cfc1768e8",
-"LastPudding.txt": "f9429554affc6500f64df7a655e3c1e548e5ddc92d1a4b192d77c1824bbd5bcf",
-"Sprint.txt": "bbb3fd9ca8078620b23492ce61e76c872d885fbb22708afb056b05f32513e31e",
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "c30063fceba97d8fcf3694fe33e8dad7dea1b3a2e4ab222bb8baeb3977358e32",
+"Direction/Blocks.json": "18114e4485d28da8b934fac59de235e77cb7a293a4f9df84d0992892616407bc",
+"LastPudding.txt": "d6926dd139eace41e472bf6d1a45e8f21841b9483e3fb41f3be1136b4038d6cb",
+"Sprint.txt": "e474ba1588b9f4d36e46a9fcd5b2ccb32ddfb966ba830a13632da2ef04a42ae6",
+"UI.json": "810601388c11a22bd865d1bbc2529f0147116e221b30fae6e57a81b3519b1560",
 "UI.tscn": "5cdabc7e9090149e747bb965511910fcd965c97d5b5cfd209dc500a333925e92"
 }
 text_window_defaults = {
@@ -677,7 +678,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",

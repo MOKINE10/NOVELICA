@@ -22,6 +22,7 @@ const Localization = preload("res://Core/Text/Localization.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Typing = preload("res://Core/Text/Typing.gd")
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
+const Overrides = preload("res://Core/Block/Overrides.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 
@@ -129,6 +130,8 @@ var _bg: ColorRect
 var _object_root: Control
 var _instances: Array[Control] = []
 var _snapshots: Array[Entry] = []
+# {index: entry} of the objects which the settings show differently.
+var _looks := {}
 var _character_database: Resource
 var _transitions := {}
 # {index: schedule} of the shown texts which are typed.
@@ -251,6 +254,7 @@ func _release_display() -> void:
 	_read_by_clicks.clear()
 	_instances.clear()
 	_snapshots.clear()
+	_looks.clear()
 	_core_playback = null
 	_ui_tokens.clear()
 	_ui_layer = null
@@ -283,14 +287,18 @@ func _build_display() -> void:
 		# Shallow copy preserves asset resources but isolates every animated property.
 		var snapshot := entry.duplicate() as Entry
 		_snapshots.append(snapshot)
+		# The pictures stay the same until the next Block, also as its previous pose.
+		if entry.kind == "character" and _character_database != null: snapshot.set_meta(Transition.PICTURES, character_paths(entry))
 		var obj = MainTextObj.new() if entry.kind == "main_text" else ObjScene.instantiate()
 		obj.name = "Obj_%d" % _instances.size()
 		obj.transient_display = true
 		obj.block_managed = true
 		_object_root.add_child(obj)
 		_instances.append(obj)
-		_configure_content(obj, snapshot)
-		snapshot.apply_to(obj)
+		var look := _look(snapshot)
+		if look != snapshot: _looks[_instances.size() - 1] = look
+		_configure_content(obj, look)
+		look.apply_to(obj)
 		var preview_visible: bool = snapshot.editor_visible if Engine.is_editor_hint() else true
 		if obj is MainTextObj:
 			obj.set_editor_visibility(preview_visible)
@@ -298,6 +306,17 @@ func _build_display() -> void:
 			obj.visible = preview_visible
 	_sort_layers()
 	_resize_objects()
+
+# The entry as the player wants to see it. Timing uses the authored one.
+static func _look(entry: Entry) -> Entry:
+	if Engine.is_editor_hint(): return entry
+	var overrides := Settings.shared().overrides
+	if overrides.is_empty(): return entry
+	var values := Overrides.values(overrides, entry.kind, {"fade_in": entry.fade_in, "window_fade_in": entry.window_fade_in})
+	if values.is_empty(): return entry
+	var result := entry.duplicate() as Entry
+	for property in values: result.set(property, Color(values[property]) if values[property] is String else values[property])
+	return result
 
 func _variables() -> Dictionary:
 	var parent := get_parent()
@@ -485,12 +504,13 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 
 # {part: path} of the pictures which make up a character.
 func character_paths(entry: Entry) -> Dictionary:
+	if entry.has_meta(Transition.PICTURES): return entry.get_meta(Transition.PICTURES)
 	var paths := {}
 	if _character_database == null: return paths
 	var profile: Resource = _character_database.find_character(entry.character_id)
 	var rows: Dictionary = profile.core_data() if profile != null else {}
 	var indices := Catalog.layers(rows, {"base_name": entry.base_name,
-		"expression_name": entry.expression_name, "accessory_name": entry.accessory_name})
+		"expression_name": entry.expression_name, "accessory_name": entry.accessory_name}, _variables())
 	for part in Catalog.PARTS:
 		paths[part] = profile.material_at(part, indices[part]) if profile != null else ""
 	return paths
@@ -538,8 +558,8 @@ func _begin_transitions(changes: Dictionary, entries: Array) -> void:
 		_object_root.add_child(old)
 		_object_root.move_child(old, current.get_index())
 		old.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_configure_content(old, previous)
-		previous.apply_to(old)
+		_configure_content(old, _look(previous))
+		_look(previous).apply_to(old)
 		_transitions[i] = old
 		current.get_node("Output").modulate.a = 0.0
 
@@ -557,10 +577,10 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 	_bg.configure(_localized_asset(previous_bg), _localized_asset(bg_image), bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
 	_ui_layer = _find_ui_layer()
 	if previous_entries == null: previous_entries = _preview_previous_entries()
-	var changes := Transition.changes(_snapshots, previous_entries, _character_database)
+	var changes := Transition.changes(_snapshots, previous_entries, _character_database, _variables())
 	var commands: Array = ui_controls if _ui_layer != null else []
 	_core_playback = CorePlayback.new()
-	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots)))
+	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots), _looks))
 	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, playback_wait(), changes, _core_playback)
 	_begin_transitions(changes, previous_entries)
 	for obj in _instances:
@@ -577,7 +597,7 @@ func get_playback_duration() -> float:
 	return _timing.duration if _timing != null else 0.0
 
 func sequence_timing(previous_bg: Texture2D, previous: Array) -> Timing:
-	var changes := Transition.changes(objects, previous, _character_database)
+	var changes := Transition.changes(objects, previous, _character_database, _variables())
 	return Timing.new(objects, bg_duration if bg_image != previous_bg else 0.0,
 		ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(objects))
 
@@ -589,7 +609,7 @@ func timeline_timing(drag_index := -1, drag_offset := 0.0) -> Timing:
 		entries = objects.duplicate()
 		entries[drag_index] = objects[drag_index].duplicate()
 		entries[drag_index].offset = drag_offset
-	var changes := Transition.changes(entries, _preview_previous_entries(), _character_database)
+	var changes := Transition.changes(entries, _preview_previous_entries(), _character_database, _variables())
 	return Timing.new(entries, bg_duration if bg_image != null else 0.0, ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(entries))
 
 func get_bg_image() -> Texture2D:
@@ -635,6 +655,9 @@ func advance(delta: float) -> void:
 	for event in frame.started:
 		object_started.emit(event.index, event.offset)
 	# Deliberately no Block finished event, auto-hide or next-Block logic.
+
+func main_texts() -> Array:
+	return _instances.filter(func(obj): return is_instance_valid(obj) and obj is MainTextObj)
 
 func get_object(index: int) -> Control:
 	return _instances[index] if index >= 0 and index < _instances.size() else null

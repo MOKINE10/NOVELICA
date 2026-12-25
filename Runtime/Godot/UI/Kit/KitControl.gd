@@ -4,35 +4,100 @@ extends Control
 # child, which is neither saved nor offered as a UI Control target.
 
 const Rules = preload("res://Core/Interaction/InputRules.gd")
-const DEFAULT_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
-const PROBES := {
-	&"InputButton": "normal", &"InputToggle": "normal", &"InputField": "normal",
-	&"InputSlider": "slider", &"InputBar": "background", &"InputTimer": "background",
-}
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const UiStyle = preload("res://Core/UI/UiStyle.gd")
+const PartBox = preload("res://Runtime/Godot/UI/Kit/PartBox.gd")
+const UiTexts = preload("res://Core/UI/UiTexts.gd")
+const UiSound = preload("res://Runtime/Godot/Audio/UiSound.gd")
 
-var _outer: VBoxContainer
-var _body: BoxContainer
+const FIT := "Fit Node"
+const DESIGN := "Design"
+
+## Design takes the size from the design, and the node only says where the
+## middle is. Fit Node fills the node, as in works made before the designs.
+@export_enum("Design", "Fit Node") var sizing := FIT:
+	set(value):
+		_sizing_known = true
+		sizing = value
+		notify_property_list_changed()
+		_changed()
+## Which of the designs is used. They are edited in the scenes of the Designs folder.
+@export_range(1, 4) var design := 1:
+	set(value):
+		design = maxi(value, 1)
+		_changed()
+
+## Played when a button of this element is pressed, instead of the sound of its design.
+@export var press_sound: AudioStream
+
+var _sizing_known := false
+var _outer: PartBox
+var _body: PartBox
+var _styles: Styles
+var _frame := {}
+# {control: [design, part]}
 var _styled := {}
+# {part: [w, h]} where another frame decides the size of this one.
+var sized := {}
+# The sound which the frame around this one gives it, as a place in Assets.
+var given_sound := ""
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if _outer == null:
-		_outer = VBoxContainer.new()
-		_outer.mouse_filter = MOUSE_FILTER_IGNORE
+		_outer = PartBox.new()
+		_outer.rules = {"direction": "column", "gap": 4}
 		add_child(_outer, false, INTERNAL_MODE_BACK)
-		_outer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		_outer.minimum_size_changed.connect(update_minimum_size)
-		_body = BoxContainer.new()
-		_body.mouse_filter = MOUSE_FILTER_IGNORE
-		_body.size_flags_vertical = SIZE_EXPAND_FILL
+		_outer.minimum_size_changed.connect(_place)
+		_body = PartBox.new()
+		_body.set_meta(PartBox.RULES, {"grow": 1})
 		_outer.add_child(_body)
+		Styles.store().changed.connect(_changed)
 	_rebuild()
+
+# The name of this element in UiStyle.ELEMENTS.
+func _element() -> String: return ""
+func design_count() -> int: return UiStyle.DESIGNS.get(UiStyle.ELEMENTS.get(_element(), ""), 0)
+func design_name() -> String: return UiStyle.ELEMENTS[_element()] + str(mini(design, design_count())) if design_count() > 0 else ""
+func _designed() -> bool: return design_count() > 0 and sizing == DESIGN
+# A list shows its cards within the node, however many there are.
+func _scrolls() -> bool: return false
+# Settings of the node which count only while it fills its place.
+func _fit_settings() -> Array: return []
+
+# Whether it has something to press.
+func _has_buttons() -> bool:
+	return design_count() > 0 and UiStyle.PARTS[UiStyle.ELEMENTS[_element()]].values().any(func(kind): return kind in UiStyle.PRESSED)
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "press_sound" and not _has_buttons(): property.usage = PROPERTY_USAGE_NONE
+	elif property.name in ["sizing", "design"] and design_count() == 0: property.usage = PROPERTY_USAGE_NONE
+	elif property.name == "design": property.hint_string = "1,%d" % design_count()
+	elif property.name in _fit_settings() and _designed(): property.usage &= ~PROPERTY_USAGE_EDITOR
+
+# In the middle of the node, or over all of it.
+func _place() -> void:
+	update_minimum_size()
+	if _designed() and not _scrolls():
+		_outer.set_anchors_and_offsets_preset(PRESET_CENTER)
+		_outer.grow_horizontal = GROW_DIRECTION_BOTH
+		_outer.grow_vertical = GROW_DIRECTION_BOTH
+	else: _outer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+# Settings of the node which stand above the rules, while it fills its place.
+func _adjust(_rules: Dictionary) -> void: pass
+# The part which holds the others.
+func _body_part() -> String: return "body"
 
 func _get_minimum_size() -> Vector2:
 	return _outer.get_combined_minimum_size() if _outer != null else Vector2.ZERO
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and _outer != null: _update_theme()
+	# A node which the author has just added. Loaded ones already have an owner.
+	elif what == NOTIFICATION_ENTER_TREE:
+		if Engine.is_editor_hint() and not _sizing_known and design_count() > 0 and owner == null: sizing = DESIGN
+		_sizing_known = true
 
 func _changed() -> void:
 	update_configuration_warnings()
@@ -43,54 +108,209 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 		_styled.erase(child)
-		for nested in child.get_children(): _styled.erase(nested)
+		for nested in child.find_children("*", "", true, false): _styled.erase(nested)
+	_styles = Styles.of(self)
+	_frame = {}
+	if design_count() > 0:
+		var parts := _styles.design(design_name())
+		for part in sized: parts[part].size = sized[part]
+		_frame = UiStyle.placed(parts, _designed(), _styles.data.fit_node.get(_element(), {}))
+		if not _designed(): _adjust(_frame)
+	_body.rules = _frame.get(_body_part(), {})
 	_build()
 	_update_theme()
+	_place()
 
 func _build() -> void: pass
 
-func _style(control: Control, type: StringName) -> Control:
-	control.theme_type_variation = type
-	_styled[control] = type
+# Gives a control the rules and the look of a part of the frame.
+func _part(control: Control, part: String) -> Control:
+	var rules: Dictionary = _frame.get(part, {})
+	control.set_meta(PartBox.RULES, rules)
+	if rules.has("min_size"): control.custom_minimum_size = Vector2(rules.min_size[0], rules.min_size[1])
+	if rules.has("drawn"): _look(control, rules.drawn)
+	if rules.get("hidden", false): control.hide()
+	if control is BaseButton and not control.has_meta(&"sounds"):
+		control.set_meta(&"sounds", true)
+		control.connect(_sounds_on(), func(): _sound(part))
 	return control
 
-# Prefer an inherited Theme which styles this part, otherwise use the default.
-func _update_theme() -> void:
-	for control in _styled:
-		var type: StringName = _styled[control]
-		var themed := has_theme_color("font_color", type) if type == &"InputLabel" else has_theme_stylebox(PROBES[type], type)
-		var next: Theme = null if themed else DEFAULT_THEME
-		if control.theme != next: control.theme = next
-	_body.add_theme_constant_override("separation", get_theme_constant("separation", &"InputList") if has_theme_constant("separation", &"InputList") else DEFAULT_THEME.get_constant("separation", &"InputList"))
+# The signal of a button at which it sounds.
+func _sounds_on() -> StringName: return &"pressed"
 
-func _button(text: String, type: StringName = &"InputButton") -> Button:
+func _sound(part: String) -> void:
+	if Engine.is_editor_hint() or not is_inside_tree(): return
+	var place: String = given_sound if not given_sound.is_empty() else _frame.get(part, {}).get("sound", "")
+	UiSound.play(press_sound if press_sound != null else UiSound.from(place), get_tree())
+
+func _box(part: String) -> PartBox:
+	var box := PartBox.new()
+	box.rules = _frame.get(part, {})
+	_part(box, part)
+	return box
+
+# The contents of a card keep the inner distance of its look.
+func _card_rules() -> Dictionary:
+	return _frame.card.merged({"padding": _styles.look(design_name(), "card").get("padding", 0)})
+
+# All columns of cards side by side, or no limit while the node is filled.
+func _cards_width() -> float:
+	if not _designed(): return INF
+	var gap: Array = PartBox.Layout.pair(_frame.cards.get("gap", 0))
+	return _frame.cards.columns * (_frame.card.size[0] + gap[0]) - gap[0]
+
+# Style.json can leave out a part which would be shown now.
+func _show_part(control: Control, shown: bool) -> void:
+	control.visible = shown and not control.get_meta(PartBox.RULES, {}).get("hidden", false)
+
+func _look(control: Control, drawn: Array) -> void: _styled[control] = drawn
+
+# Prefer an inherited Theme which styles this part, otherwise use Style.json.
+func _update_theme() -> void:
+	if _styles == null: return
+	for control in _styled: _styles.dress(control, _styled[control], self)
+	# Themes made before Style.json also set the distance of the parts.
+	if has_theme_constant("separation", &"InputList"):
+		_body.rules = _body.rules.merged({"gap": get_theme_constant("separation", &"InputList")}, true)
+
+func _button(text: String, part := "button") -> Button:
 	var button := Button.new()
 	button.text = text
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.size_flags_vertical = SIZE_EXPAND_FILL
-	_style(button, type)
+	_part(button, part)
 	return button
 
-func _label(text := "") -> Label:
+func _label(text := "", part := "value") -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_style(label, &"InputLabel")
+	_part(label, part)
 	return label
 
-func _bar(type: StringName = &"InputBar", height := 14.0) -> ProgressBar:
+func _bar(part := "bar") -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.max_value = 1.0
 	bar.step = 0.0
-	bar.custom_minimum_size.y = height
 	bar.mouse_filter = MOUSE_FILTER_IGNORE
-	bar.size_flags_horizontal = SIZE_EXPAND_FILL
-	_style(bar, type)
+	_part(bar, part)
 	return bar
+
+# A picture which is shown whole.
+func _picture(texture: Texture2D, part := "picture") -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	_part(picture, part)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = MOUSE_FILTER_IGNORE
+	return picture
+
+func _long_text(text: String, part := "text") -> Label:
+	var label := _label(text, part)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+# The box of a part inside a scroll area which takes all the room.
+func _scrolled(scroll: ScrollContainer, part: String) -> PartBox:
+	scroll.set_meta(PartBox.RULES, {"grow": 1})
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	var box := PartBox.new()
+	box.rules = _frame.get(part, {})
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	return box
+
+# A button which offers a list. part gives its size, drawn_by its design.
+func _dropdown(texts: Array, placeholder: String, part: String, drawn_by: String) -> Button:
+	var result: Button = load("res://Runtime/Godot/UI/Kit/DropdownBox.gd").new()
+	result.styles = _styles
+	result.design_of = drawn_by
+	result.around = self
+	result.placeholder = placeholder
+	result.texts = texts
+	result.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_part(result, part)
+	return result
+
+# A field with one line, or a larger one with several.
+func _text_field(placeholder: String, lines: int, max_length: int, numeric: bool, part: String) -> Control:
+	var result: Control
+	if lines <= 1:
+		result = LineEdit.new()
+		result.max_length = max_length
+		result.keep_editing_on_text_submit = true
+		if numeric: result.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
+	else:
+		result = TextEdit.new()
+		result.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		if max_length > 0: result.text_changed.connect(func():
+			if result.text.length() <= max_length or result.has_ime_text(): return
+			var caret := [result.get_caret_line(), result.get_caret_column()]
+			result.text = result.text.left(max_length)
+			result.set_caret_line(caret[0])
+			result.set_caret_column(caret[1]))
+	result.placeholder_text = placeholder
+	_part(result, part)
+	return result
+
+# Godot puts a composed text into the field without text_changed when the player
+# clicks elsewhere before confirming it. Tells about a text which is not known.
+static func _notice_text(field: Control, known: String) -> void:
+	if field.text == known or field.has_ime_text(): return
+	if field is LineEdit: field.text_changed.emit(field.text)
+	else: field.text_changed.emit()
+
+# A text which is put together with others. The game knows its translation, a Book
+# has already written its own into the element.
+func _said(text: String) -> String: return tr(text) if not Engine.is_editor_hint() and not text.is_empty() else text
+
+# Lists of the settings as plain data, with their texts in the shown language.
+static func _localized(place: String, data: Array, texts: Dictionary) -> Array:
+	return UiTexts.replaced(place, data, texts) if not texts.is_empty() else data
+
+# The NovelicaGame around this part, or null.
+func _find_game() -> Node:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("open_screen"): parent = parent.get_parent()
+	return parent
+
+# The box in which a frame over the whole screen keeps its parts.
+func _page(blocks_clicks := true) -> PartBox:
+	var panel := PanelContainer.new()
+	panel.set_meta(PartBox.RULES, {"grow": 1})
+	panel.mouse_filter = MOUSE_FILTER_STOP if blocks_clicks else MOUSE_FILTER_IGNORE
+	_look(panel, _frame.page.drawn)
+	_body.add_child(panel)
+	var page := PartBox.new()
+	page.rules = _frame.page
+	panel.add_child(page)
+	return page
+
+# A control of the kit inside this one, with the size and the design of a part.
+func _insert(control: Control, part: String, own_part: String) -> Control:
+	var rules: Dictionary = _frame[part]
+	control.sizing = DESIGN
+	control.design = int(rules.get("design", 1))
+	control.sized = {own_part: rules.size}
+	control.given_sound = rules.get("sound", "")
+	control.set_meta(PartBox.RULES, {"align_self": "center"})
+	control.visible = not rules.get("hidden", false)
+	return control
+
+# During the story the confirm key must read on instead of pressing a button.
+func _screen_focus() -> FocusMode:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("is_screen"):
+		# An open Panel stands above the story.
+		if parent.has_method("takes_focus"): return FOCUS_ALL
+		parent = parent.get_parent()
+	return FOCUS_ALL if parent != null and parent.role == "Screen" else FOCUS_NONE
 
 func _find_book() -> Node:
 	var layer := get_parent()
