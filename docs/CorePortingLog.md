@@ -16,6 +16,16 @@
 | [MP4の直接再生](#mp4の直接再生) | VideoでH.264・HEVCとAACを扱い、OGVの短縮記法を維持する |
 | [入力待ちと分岐](#入力待ちと分岐) | Blockの表示を通してクリックを受け取り、確定したRouteに応じてシーク範囲を更新する |
 | [入力部品と再入力](#入力部品と再入力) | Wait Inputの回答を変数に記録し、制限時間、再入力、Routeの選び直しを扱う |
+| [再生速度と一時停止](#再生速度と一時停止) | 速度をBlock単位で反映し、声は高さを保って伸縮する。速度と停止の状態は保存しない |
+| [移動時のBGM](#移動時のbgm) | シークやジャンプの先でも同じ曲なら、BGMとAmbientを途切れさせない |
+| [ループ範囲](#ループ範囲) | BGMとAmbientの途中だけを繰り返す |
+| [変数と本文の記法](#変数と本文の記法) | 変数の型と初期値を保存し、本文の `{名前}` と `^{ }` を表示時に解釈する |
+| [シークバーのプレビュー](#シークバーのプレビュー) | 行き先の画像、番号、章名を表示する。総数は表示しない |
+| [文字の装飾](#文字の装飾) | 本文のタグとInspectorの設定で文字を装飾し、使った行だけ高さを広げる |
+| [クリックで読み進めるモード](#クリックで読み進めるモード) | 文字送りとクリック待ちを扱い、続きの文を同じウィンドウに書き足す |
+| [動画のスキップ](#動画のスキップ) | 動画ごとの設定か条件に従い、Blockを途中で終えて次へ進む |
+| [プレイヤーの設定](#プレイヤーの設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
+| [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
@@ -83,6 +93,86 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **Core**　[Functions](../Core/Interaction/Functions.gd)が入力待ち、制限時間、回答の記録と再利用を決めます。記録の鍵はSegment ID、On Start／On End、順番です。回答が変わると `reroute` を返し、[Routes](../Core/Interaction/Routes.gd)がそのSegmentより後ろのGroupを未確定に戻します。[InputRules](../Core/Interaction/InputRules.gd)が書式、値の型、全角数字の変換、複数トグルの変数名を、[Press](../Core/Interaction/Press.gd)が長押しと連打の進み具合を扱います。
 - **移植**　別のRuntimeでは、入力待ちの間だけ部品を表示し、値を `submit` に渡します。受け付けるのは真偽値、数値、文字列と、それらを名前付きでまとめた辞書です。毎フレームの更新前に途中の値を `draft` に入れ、`time_left()` で残り時間を描画します。回答の辞書はBookの再生ごとに一つ用意し、最初から再生するときに空にします。`reroute` を受けたら経路、シーク区間、音声の計画を更新し、ほかのSectionの選択も初期化してから処理を続けます。Godotでは[InputControl](../Runtime/Godot/UI/Kit/InputControl.gd)を継承すると、独自の部品もWait Inputから選べます。
 - **確認**　Godot 4.6.1のコピー上で[選択肢と再入力](../tests/test_choice.gd)、[全部品](../tests/test_input_kit.gd)、[エディタ](../tests/editor_choice_review.gd)での追加、Undo／Redo、保存、プレビューを確認しました。実画面では二つのサンプルを通し、マウスでの選択、ドラッグ、長押し、連打、キー入力、時間切れ、巻き戻しと選び直しを確認しました。MP4とBGM・環境音を再生した状態でも、選び直しの前後でミックス出力が続きました。日本語入力の変換中の操作、タッチ、画面キーボード、ゲームパッドの実機、スピーカーでの聴感は未確認です。
+
+## 再生速度と一時停止
+
+- **保存**　形式の変更はありません。速度は[プレイヤーの設定](#プレイヤーの設定)が持ち、速度と一時停止は再生中だけの状態で、作品には保存しません。操作部品の内容と配置はUI.tscnの各ノードが持ちます。部品を置いた作品は対応版で開いてください。
+- **既存作品**　「ふつう」の速度では、時間配分、音の位置、停止の時期は以前と同じです。操作部品は[テンプレート](../Templates/Book.tscn)にだけ追加し、既存の作品には加えていません。
+- **Core**　[PlaybackSpeed](../Core/Book/PlaybackSpeed.gd)が7段階を、[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が作品の時間と現実の時間の変換を、[AudioState](../Core/Audio/AudioState.gd)がトラックごとの進み方を決めます。[TimeStretch](../Core/Audio/TimeStretch.gd)が声を伸縮し、[Routes](../Core/Interaction/Routes.gd)の `following` が次に来る可能性のあるSegmentを返します。詳細は[Segmentの時間配分](core/CoreSegment.md#再生速度)を参照してください。
+- **移植**　別のRuntimeでは、Blockを開始する前に `next_rate` を渡し、動画を含むBlockに `fixed_speed` を付けます。声は音源を数値の配列に展開して `TimeStretch` に渡し、結果を普通の音声として等速で鳴らします。計算は描画と別のスレッドで先に済ませてください。Godotでは[VoiceCache](../Runtime/Godot/Audio/VoiceCache.gd)が担います。声を鳴らす時刻に間に合わなければ、できるまで作品の時間を止めてください。一時停止では、時間を進めず、音、動画、素材側のアニメーション、入力をまとめて止めます。
+- **確認**　Godot 4.6.1のコピー上で[速度の計算と声の伸縮](../tests/test_core_speed.gd)、[再生と一時停止](../tests/test_playback_controls.gd)を確認しました。実画面ではPlaybackDemoを3段階の速度で通し、尺が設定どおりで動画のBlockだけ等速になること、録音した声の高さのずれが中央値で最大2セントであることを測りました。声の用意がない状態からの開始では、進行が待ってから同じ音で始まりました。一時停止中は画面が変わらず無音で、OGVとMP4のどちらも同じ位置から再開しました。macOS以外のOS、スマートフォン、Webでの動作と計算時間、タッチとゲームパッド、実際の収録音声を作品に入れたときの聴感は未確認です。
+
+## 移動時のBGM
+
+- **保存**　形式の変更はありません。
+- **既存作品**　Book再生中のシークとジャンプの動作が変わります。以前は音をすべて止め、移動先の計画上の曲中位置から鳴らし直していました。今は同じ曲が続くため、移動後の曲中位置は通しで再生した場合と一致しません。移動しない再生と、別の曲や無音への移動は変わりません。Section単体の再生での移動は、以前どおり鳴らし直します。
+- **移植**　規則は[AudioState](../Core/Audio/AudioState.gd)の `carry` と `adopt` にあります。別のRuntimeでは、移動の前に `carry` を呼んでVoiceとSEだけを止め、移動先の計画が決まったら `adopt` で外れた曲を止めます。識別番号が同じトラックの再生は作り直さないでください。詳細は[音声の仕様](Audio.md#再生と頭出し)を参照してください。
+- **確認**　Godot 4.6.1のコピー上で[Core](../tests/test_core_audio.gd)と[再生](../tests/test_audio.gd)のテストを更新しました。PlaybackDemoでやり直し、前後の移動、シーク、速度変更を続けて行ったBGMの録音が、移動しない再生の録音と完全に一致しました。スピーカーでの聴感は未確認です。
+
+## ループ範囲
+
+- **保存**　BGMとAmbientのPlayに `loop_start` と `loop_end`（秒、0は末尾）を追加しました。`schema_version` は1のままで、値のない既存作品は開いて保存しても変わりません。この版で追加または音源を選び直したPlayは値を保存するため、v3.0.0-alpha.3以前では未知の項目として読み込めません。
+- **既存作品**　影響はありません。Loopは以前から標準でオンで、範囲がなければファイル全体を繰り返します。
+- **移植**　位置の計算は[AudioState](../Core/Audio/AudioState.gd)が担います。別のRuntimeでは、先頭からループ終点まで鳴らし、始点へ戻る設定を再生機能に渡してください。GodotのOggとMP3には終点の設定がないため、1拍の長さを終点に合わせた `bpm` と `beat_count` で代用しています。
+- **確認**　Godot 4.6.1のコピー上でWAV、Ogg、MP3を録音し、1.2秒から3.456秒の範囲が2.256秒周期で繰り返すことを測りました。Inspectorの編集、Undo、Book.jsonの往復も確認しました。実際の楽曲でのつなぎ目の聴感は未確認です。
+
+## 変数と本文の記法
+
+- **保存**　変数の一覧を保存する `Variables.yaml` と、Update Variableの `operation` と `run_again` を追加しました。`schema_version` は1のままです。一覧が空ならファイルを作らず、Update Variableに項目がなければSetと、毎回の計算として扱います。どちらかを使った作品は対応版で開いてください。Update Variableは、v3.0.0-alpha.3までのSet Variableを改名したものです。以前の `"action": "Set Variable"` も同じ動作で読み込み、その項目を編集するまで保存内容を変えません。別のRuntimeでも両方の名前を受け付けてください。変数の値と計算の記録は作品に保存しません。v3.0.0-alpha.3以前は `Variables.yaml` を読まずに作品を開くため、一覧がない状態になります。
+- **既存作品**　再生結果と保存内容は変わりません。例外は、本文、話者名、Sub Textに `^{…}` か、値のある変数と同じ名前の `{…}` を文字として書いていた場合です。先頭に `\` を付けると元の表示に戻ります。式では、`min(` のように[関数名](Variables.md#条件と計算式)の直後に括弧がある場合だけ関数になります。
+- **Core**　[Variables](../Core/Interaction/Variables.gd)が型、初期値、四則の更新、変更の検出、保存用の辞書を、[InlineText](../Core/Text/InlineText.gd)が本文の解釈を、[VariableFile](../Core/Text/VariableFile.gd)が `Variables.yaml` の読み書きを担います。[Functions](../Core/Interaction/Functions.gd)は計算結果を回答と同じ辞書に `result:` で始まる鍵で記録します。
+- **移植**　別のRuntimeでは、本文を翻訳した後に `InlineText.parse` へ渡し、返された `{"text","sup"}` の並びを描画します。上付きの大きさと高さは[TextLayout](../Core/Layout/TextLayout.gd)の値を使い、行の基準線は動かさないでください。最初からの再生では `begin(true)` でResetの変数を戻し、シークでは `begin()` で足りない値だけを補います。`VariableFile.write` には前回のファイルの内容も渡すと、コメントと空行を保てます。作品側のジャンプでは `Functions.repeat_results(answers, true)`、利用者による移動では `false` を渡すと、繰り返しと巻き戻しを区別できます。
+- **確認**　Godot 4.6.1のコピー上で[計算と記法](../tests/test_core_variables.gd)、[再生、保存、ゲームとの連携](../tests/test_variables.gd)、[Variables.yaml](../tests/test_core_variable_file.gd)、[Inspectorと外部編集の読み込み](../tests/editor_variables_review.gd)を確認しました。変更前の版と、4作品の再生の記録と保存内容、台詞の出た画面121枚の画素が一致しました。実際のエディタ画面では、一覧、Update Variableの項目、本文の表示を確認しました。macOS以外の環境、M+以外のフォントでの上付き文字の見え方は未確認です。
+
+## シークバーのプレビュー
+
+- **保存**　Segmentの `chapter`、`seek_label`、`seek_preview`、`seek_image` は、初期値と違うときだけBook.jsonのSegmentの設定に入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。使わない作品の保存内容は、シークバーのツールチップを除いて変わりません。
+- **既存作品**　シークバーの操作中とマウスを乗せたときに、プレビューが出るようになります。総数の入ったツールチップ（`Segment 3 / 10`）は廃止しました。古いシーンに残った文字も、実行時に消します。再生の進行、演出、音は変わりません。
+- **Core**　[SeekPreview](../Core/UI/SeekPreview.gd)が、行き先の番号、文字、章名、画像の種類、ポインタの位置に当たる区間、表示位置を決めます。画像はSegmentの番号で示します。
+- **移植**　別のRuntimeでは、行き先のSegmentの最初のBlockを、再生せずに小さく描いて表示します。Godotの[SeekPictures](../Runtime/Godot/UI/SeekPictures.gd)は、別の描画領域に1枚ずつ描き、結果を128枚まで覚えます。言語、変数、装飾の登録が変わると描き直します。動画と独自シーンは動き出すため除きます。立ち絵は別スレッドで読み込みます。
+- **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_seek_preview.gd)、[表示、操作、保存](../tests/test_seek_preview.gd)、[Inspector](../tests/editor_seek_preview_review.gd)を確認しました。M1のMacの実画面では、81 Segmentを毎フレーム動かしたときの最長フレームが約9ミリ秒でした。ハロースウでは画像が出るまで約0.1〜0.3秒、描画中の最長フレームが約28ミリ秒でした。変更前の版とは、4作品の再生の記録が一致しました。タッチ端末の実機、macOS以外の環境は未確認です。
+
+## 文字の装飾
+
+- **保存**　装飾のタグは本文の一部としてTXTに入ります。文章全体の設定（`bold`、`italic`、`edge`、`edge_color`、`edge_size`、`shadow`、`shadow_color`、`shadow_offset`、`line_spacing`、`letter_spacing`、`ruby_size`）は、初期値と違う項目だけBlocks.jsonまたはWindows.jsonに入ります。Bookの `text_colors`、`text_fonts`、`text_images` は、登録があるときだけBook.jsonに入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。
+- **既存作品**　使わない作品の再生、保存内容、表示は変わりません。例外は、本文に `[b]…[/b]` や `[red]…[/red]`、`_{2}` のような、新しい記法と同じ文字列がある場合です。これまではそのまま表示していましたが、装飾になります。閉じていないタグや一覧にない名前は、これまでどおり文字として表示します。
+- **短い書き方**　行の先頭がタグの台詞も本文として読みます。これまではエラーになった行です。
+- **Core**　[InlineText](../Core/Text/InlineText.gd)が本文を、文字と装飾の組に分けます。色、フォント、画像は名前のまま返します。行の高さ、ルビの字間、改行したときの読みの分け方は[TextLayout](../Core/Layout/TextLayout.gd)が決めます。
+- **移植**　別のRuntimeでは、Coreの組を順に組版し、`line_room` の分だけ行の上下を広げます。描く順は、影、縁取り、文字です。Godotでは[DialogueText](../Runtime/Godot/Display/DialogueText.gd)が担い、装飾のない文は以前と同じ経路で描きます。Godotの縁取りの値は、見た目の太さの4倍です。
+- **確認**　Godot 4.6.1のコピー上で[記法と配置](../tests/test_core_decoration.gd)、[表示と保存](../tests/test_decoration.gd)、[Inspector](../tests/editor_decoration_review.gd)を確認しました。変更前の版とは、4作品の再生の記録、保存内容、台詞の出た画面121枚の画素が一致しました。すべての装飾を実際のゲーム画面で、ボタンと一覧を実際のエディタで確認しました。macOS以外の環境、同梱のM+以外のフォント、右から左に書く文字は未確認です。
+
+## クリックで読み進めるモード
+
+- **保存**　Segmentの `advance_mode` は、`Click` のときだけBook.jsonに入ります。Main Textの `typewriter` と `text_speed` は、初期値と違うときだけBlocks.jsonまたはWindows.jsonに、`append` はTXTの `[Append]` に入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。
+- **既存作品**　使わない作品の再生と表示は変わりません。例外は、本文に `[speed=50%]…[/speed]`、`[nowait]…[/nowait]`、`[click]` と同じ文字列がある場合です。タグとして扱うため表示されなくなります。
+- **Core**　[Typing](../Core/Text/Typing.gd)が各文字の出る時刻を、[Reading](../Core/Text/Reading.gd)がクリックで進む段階を決めます。[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が待ち時間を、[AudioState](../Core/Audio/AudioState.gd)が待つ間と進んだ後の音を扱います。詳細は[Segmentの時間配分](core/CoreSegment.md#クリックで読み進める)を参照してください。
+- **移植**　別のRuntimeでは、全文を先に組版し、出ていない文字を描かずに場所だけ空けてください。文字数は、画像と改行を1つと数えます。続きの文は、前の文と合わせて一つの文として組みます。尺は、元の文、変数の初期値、作者の文字速度から計算し、訳文は同じ時間に収めます。Godotでは[DialogueText](../Runtime/Godot/Display/DialogueText.gd)が描画を担います。タッチがマウスの操作としても届く環境では、1回のタップを二重に数えないでください。
+- **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_reading.gd)、[再生と保存](../tests/test_click_reading.gd)、[エディタ](../tests/editor_click_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と、台詞の画面121枚の画素が一致しました。実際のゲーム画面で、装飾のある文の文字送り、クリック待ち、追記を、実際のエディタでTimelineとClickボタンを確認しました。声を付けた作品での聴感、タッチ端末の実機、macOS以外の環境、右から左に書く文字は未確認です。
+
+## 動画のスキップ
+
+- **保存**　動画の `skip` と `skip_condition` は、TXTの `[Skip]` に入ります。Offなら何も書きません。使った作品は、v3.0.0-alpha.3以前では未知のタグとして読み込みに失敗します。
+- **既存作品**　初期値はOffで、再生、保存内容、表示は変わりません。
+- **Core**　[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が飛ばせるかの判定とBlockの切り上げを、[AudioState](../Core/Audio/AudioState.gd)が止める音を決めます。詳細は[Segmentの時間配分](core/CoreSegment.md#動画を飛ばす)を参照してください。
+- **移植**　別のRuntimeでは、UIが使わなかったクリックで `skip()` を呼び、`cut_from` を音声に渡します。動画の映像と音声は、Blockを終えるときに解放して止めます。Godotでは[Segment](../Runtime/Godot/Book/Segment.gd)が入力を受け取ります。
+- **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_skip.gd)、[再生と保存](../tests/test_video_skip.gd)、[エディタ](../tests/editor_skip_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。実際のゲーム画面で音声付きMP4とOGVを途中で飛ばし、エディタでInspectorとSkipボタンを確認しました。1分を超える動画、飛ばした瞬間の聴感、タッチ端末の実機、macOS以外の環境は未確認です。
+
+## プレイヤーの設定
+
+- **保存**　BookとSectionの `auto_advance` を廃止しました。旧作品のBook.jsonに残る行は読み飛ばし、次に保存したときに消えます。行が残っていても保存し直す必要はありません。この版で保存した作品をv3.0.0-alpha.3以前で開くと、以前の初期値のオンになります。設定の初期値はproject.godotの `novelica/settings/` に入ります。
+- **既存作品**　Auto Advanceがオンの作品の再生は変わりません。オフにしていた作品は自動で進むようになります。待たせる場面は、Segmentの `Click` かOn Endの `Wait Click` で指定してください。
+- **スクリプト**　`book.language`、`book.speed_level` とそのシグナルは `NovelicaSettings.shared()` に移りました。`Book.next_section()`、`Section.next_segment()`、`next_trigger` はなくなりました。移動ボタンが使う `Book.next_segment()` は残ります。
+- **移植**　別のRuntimeでも、設定は作品全体で一つにし、Bookのない画面から変えられるようにします。文字速度の範囲は[TextSpeed](../Core/Text/TextSpeed.gd)が決めます。Godotでは[PlayerSettings](../Runtime/Godot/Settings/PlayerSettings.gd)が担います。
+- **確認**　上のモードと同じテストで、初期値、変更の反映、Bookのない画面のスライダー、旧形式の読み込みを確認しました。設定の保存は未実装です。
+
+## 翻訳
+
+- **保存**　言語ごとに `Translations/<言語>.json` を追加しました。`{"schema_version":1,"language":"en","entries":[{"key","source","text"}]}` の形で、必要な項目にだけ `note`、`other`（採用しなかった訳）、`review` が付きます。Book.jsonとTXTは変わりません。翻訳のない作品にはファイルを作りません。v3.0.0-alpha.3以前は訳を読まずに作品を開きます。
+- **キー**　台詞は `<Block ID>/<Main TextまたはSub TextのName>`、話者名は `speaker:<名前>`、UIは `ui:<Rootからのパス>:<項目>`、選択肢とトグルはその後ろに値かキー、画像と動画は `asset:<パス>` です。
+- **既存作品**　再生、保存内容、表示は変わりません。
+- **Core**　[Localization](../Core/Text/Localization.gd)が訳の検索、状態の判定、CSVとの突き合わせを、[CsvText](../Core/Text/CsvText.gd)が表の読み書きを担います。CSVのCheck列には、書き出した時点の訳、状態、メモの短いハッシュを入れ、翻訳者の変更と古い表を見分けます。
+- **移植**　別のRuntimeでは、表示する直前に `Localization.text(entries, key, source)` で文字を置き換え、その後で変数と上付き文字を解釈します。演出、尺、キャラクターの切り替えの判定には元の設定を使ってください。Godotでは[Translations](../Runtime/Godot/Text/Translations.gd)が台詞の収集とファイル操作を、[UiText](../Runtime/Godot/UI/UiText.gd)がUIの差し替えを担います。
+- **確認**　Godot 4.6.1のコピー上で[突き合わせ](../tests/test_core_localization.gd)、[表示と保存](../tests/test_translations.gd)、[Inspector](../tests/editor_translations_review.gd)を確認しました。元の言語と英語で、Segmentの切り替わる時刻が一致しました。変更前の版とは、4作品の再生の記録、保存内容、台詞の出た画面121枚の画素が一致しました。実際のエディタとゲームの画面で英語の表示を確認しました。Excelなど表計算ソフトでの往復、macOS以外の環境、書き出したゲーム、日本語と英語以外の文字の見え方は未確認です。
 
 ## Groupの連番
 

@@ -10,11 +10,11 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func model(count: int, automatic := true) -> Dictionary:
+func model(count: int) -> Dictionary:
 	var segments: Array = []
 	for i in count:
 		segments.append({"segment_id": "segment-%d" % i, "blocks": [{"block_id": "block-%d" % i, "objects": [{"label": "Main", "layer": 20}]}]})
-	return {"section_id": "section", "auto_advance": automatic, "segments": segments}
+	return {"section_id": "section", "segments": segments}
 
 func values_only(value: Variant) -> bool:
 	if value is Object: return false
@@ -51,7 +51,6 @@ func _initialize() -> void:
 	data.segments[0].segment_id = "edited"
 	var commands := drain(core, [0.5, 0.0, 1.0])
 	check(commands[0].segment_id == "segment-0", "Identity snapshot must be isolated from authoring edits")
-	check(not core.request_next(false), "Next before completion does nothing")
 	for delta in [-1.0, INF, NAN]: check(not core.begin_frame(delta) and core.elapsed == 0.0, "Invalid delta leaves clock unchanged")
 	core.begin_frame(0.75)
 	commands = drain(core, [0.5, 0.0, 1.0])
@@ -62,22 +61,6 @@ func _initialize() -> void:
 	check(commands[-1].kind == "finished" and core.next_command().is_empty(), "Completion is emitted once")
 	core.stop()
 	check(not core.completed and core.elapsed == 1.5, "Stop clears completion but freezes time")
-
-	core.start(model(3, false))
-	drain(core, [0.5, 0.0, 1.0])
-	core.begin_frame(100.0)
-	drain(core, [0.5, 0.0, 1.0])
-	check(core.playing and not core.completed and core.current_index == 0 and core.elapsed == 0.5, "Manual progression waits at completed Segment")
-	core.begin_frame(10.0)
-	drain(core, [0.5, 0.0, 1.0])
-	check(core.elapsed == 0.5 and core.current_index == 0, "Waiting never accumulates wall-clock time")
-	check(core.request_next(true), "Explicit Next releases the manual wait")
-	drain(core, [0.5, 0.0, 1.0])
-	check(core.current_index == 1 and core.playing, "One Next stops even at an empty Segment")
-	core.auto_advance = true
-	core.begin_frame(0.0)
-	drain(core, [0.5, 0.0, 1.0])
-	check(core.current_index == 2 and child_elapsed == 0.0, "Live automatic mode resumes from the waiting Segment")
 
 	data = model(4)
 	data.segments[1].blocks.clear()
@@ -99,16 +82,8 @@ func _initialize() -> void:
 	check(not core.acknowledge_advance(step.token, NAN, true, false), "Reject nonfinite consumed time")
 	core.stop()
 	check(not core.acknowledge_advance(step.token, 0.4, true, false) and core.elapsed == 0.0, "Stop prevents stale time consumption")
-	core.start(model(2, false))
-	drain(core, [0.5, 1.0])
-	core.begin_frame(10.0)
-	step = core.next_command()
-	check(not core.request_next(true), "Completion callback queues Next until its step is acknowledged")
-	core.acknowledge_advance(step.token, 0.5, false, true)
-	commands = drain(core, [0.5, 1.0])
-	check(core.current_index == 1 and child_elapsed == 0.0 and core.elapsed == 0.5, "Queued Next consumes the completed step and discards old overshoot")
 	core.select_preview(1, 2, false)
-	check(core.current_index == 1 and core.elapsed == 0.5 and not core.playing, "Child playback claim preserves Section elapsed time")
+	check(core.current_index == 1 and core.elapsed == 0.0 and not core.playing, "Child playback claim preserves Section elapsed time")
 	core.select_preview(0, 2)
 	check(core.elapsed == 0.0, "Layout preview resets Section elapsed time")
 	core.start(model(1))

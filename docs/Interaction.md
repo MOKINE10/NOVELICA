@@ -26,7 +26,7 @@
 
 1. 分岐直前のSegmentを選び、**+ Add Function · On End → Wait Input** を追加します。
 2. **New** から部品の種類を選ぶと、`UILayer/Root` に作られて入力先に設定されます。**Edit** で内容、位置、大きさを編集します。
-3. **Variable** に変数名を入れ、Routeの **Condition** で使います。
+3. **Variable** に変数名を入れ、Routeの **Condition** で使います。点数の計算や本文への表示は[変数の使い方](Variables.md)を参照してください。
 
 部品はWait Inputで待つ間だけ現れ、答えると消えます。エディタの再生パネルでは **Answer** から代表的な回答を選ぶか、**Custom…** で値を入力します。
 
@@ -95,14 +95,12 @@ Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だ�
 | Wait Timer | Secondsの秒数を待つ |
 | Wait Until | Expressionが真になるまで再評価する |
 | Send Message | MessageとPayload（JSONオブジェクト）を一度送る。応答を待つには続けてWait Untilを置く |
-| Set Variable | Expressionの値をVariableの名前で記録する |
+| Update Variable | Expressionの値で変数を[更新](Variables.md#変数を更新する)する |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |
 
 再生パネルの **Click** または **Press …** で入力を代行できます。**Variables** は再生スコープの変数をJSONで置き換えます。SceneやTXTに保存されません。Segment単独再生はそのSegmentまで、Section単独再生は同じSection内のジャンプまでを確認できます。別SectionへのジャンプはBook再生で確認します。
 
-### 条件とゲーム連携
-
-ConditionとExpressionでは英数字とアンダースコアの変数名、数値、真偽値、ダブルクォートの文字列、丸括弧、四則演算、比較、`and`、`or`、`not` が使えます。例は `score >= 3 and answer == "正解"` です。変数名の先頭には数字を使えません。未定義変数はfalseです。条件は真偽値のtrueで成立します。メソッド呼び出し、プロパティ参照、添字アクセスには対応しません。
+### ゲーム連携
 
 ゲーム側でBookの変数とシグナルを使う例です。On EndにSend Message（Messageは `question`、Payloadは `{"id": 1}`）、続けてWait Until（`answered`）を置きます。RouteAのConditionを `choice` にします。
 
@@ -125,7 +123,7 @@ func choose(yes: bool) -> void:
 	$Choices.hide()
 ```
 
-この例ではAutoplayをオフにし、ゲームの選択ボタンから `choose(true)` または `choose(false)` を呼びます。再生中は同じ辞書のキーを更新してください。変数は同じBookインスタンスで保持されます。初期化する場合はPlay前に `book.variables.clear()` を呼びます。
+この例ではAutoplayをオフにし、ゲームの選択ボタンから `choose(true)` または `choose(false)` を呼びます。再生中は同じ辞書のキーを更新してください。変数は同じBookインスタンスで保持されます。初期値に戻す方法やほかの窓口は[変数の使い方](Variables.md#ゲームから使う)を参照してください。
 
 ## GroupとRoute
 

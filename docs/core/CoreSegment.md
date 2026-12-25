@@ -37,7 +37,40 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 
 `audio_controls` と `audio_lengths` があれば操作と素材長を検証する。Godot側の `AudioSchedule` が、継承した背景、キャラクターの状態、UIの有無を反映したBlockの演出時間とWaitを取得する。`Core/Audio/AudioPlan.gd` はこれを使い、同期先、開始時刻、完了待ちを解決する。`audio_plan` があるときは `acknowledge` がこの計算済みのBlock尺を採用する。
 
-`AudioState` がSegmentの経過時間に沿って各トラックの状態を更新する。先行Segmentの終了時のBGMとAmbientを次の初期値とし、同じ再生を識別する番号も渡す。`AudioSession` は番号が変わったトラックだけを作り直す。シークはセッションを作り直して曲中位置から開始する。[音声操作の仕様](../Audio.md)を参照。
+`AudioState` がSegmentの経過時間に沿って各トラックの状態を更新する。先行Segmentの終了時のBGMとAmbientを次の初期値とし、同じ再生を識別する番号も渡す。`AudioSession` は番号が変わったトラックだけを作り直す。シークでは同じ曲だけを残し、ほかは曲中位置から開始する。[音声操作の仕様](../Audio.md)を参照。
+
+## 再生速度
+
+`next_rate` は現実の1秒あたりに進む作品の時間で、[PlaybackSpeed](../../Core/Book/PlaybackSpeed.gd)が段階から求める。`start_block` を返す時点の値をそのBlockの `rate` とし、途中では変えない。`fixed_speed` がtrueのBlock（動画を含むもの）は常に1とする。
+
+`begin_frame` に渡すのは現実の時間、`advance_block` の `delta` と `elapsed` は作品の時間。`on_start` と `on_end` の待ちは現実の時間で進む。`total_elapsed` は使った現実の時間で、親のSectionが余りを次へ回すために使う。
+
+`AudioState` も `rate` を持つ。Voiceの位置は作品の時間、BGM、Ambient、SEの位置は現実の時間で進み、開始時刻と音量のフェードは作品の時間に従う。1以外の速度を使った後は、BGMの位置が事前の計画とずれるため、次のSegmentでは計画の初期値ではなく実際の位置を引き継ぐ。
+
+別のSegmentへ移動するときは、`carry()` でBGMとAmbientを預かり、`adopt(plan)` で移動先が使わない曲を外す。残った曲は次の `start(plan)` で位置と識別番号を保ち、音量だけを計画に合わせる。以後は上と同じく実際の位置を引き継ぐ。
+
+ループする曲は `loop_start` と `loop_end`（秒）を持つ。先頭から `loop_end` まで進んだあと、`loop_start` へ戻る。`AudioPlan` が省略時の0をファイル末尾に直すので、`AudioState` では常に実際の秒数になる。
+
+声の伸縮は[TimeStretch](../../Core/Audio/TimeStretch.gd)が担う。約0.03秒の断片を重ねて並べ直し、前後0.008秒の範囲から波形が最もよくつながる位置を探す（WSOLA）。入出力はチャンネルごとの数値配列で、全チャンネルを同じ位置で切る。
+
+## クリックで読み進める
+
+`click` がtrueのBlockは `rate` を1とする。Adapterは `acknowledge(token, duration, texts)` で、各本文の `start`（Block先頭からの秒数）と `plan` を渡す。`plan` は[Typing](../../Core/Text/Typing.gd)が作る、各文字が出る時刻と `[click]` の位置である。[Reading](../../Core/Text/Reading.gd)が、出した文字数と、クリックで何が起きるかを決める。
+
+- Blockの時計は終わりの直前で止まり、その後の時間は `wait_elapsed` に入る。`advance_block` の `held` がその時間で、Adapterは `AudioState.hold(held)` でBGMとフェードを進める。
+- `click()` は、文を出し切る、`[click]` の続きを出す、Blockを出る、のどれかを行う。出るときは `skipped` 付きの `advance_block` で残りを一度に進める。`total_elapsed` は増えない。Adapterは `AudioState.skip_to(elapsed)` で声を止め、鳴る前のSEを除く。
+- `AudioPlan` は、`click` のBlockより後のBlockに付いた音を、そのBlockが終わる前には鳴らさない。
+
+自動で進むBlockの文字送りは[BlockPlayback](../../Core/Block/BlockPlayback.gd)が扱う。`typing` に開始時刻と長さを渡すと、Blockの尺に含め、`typed` に0〜1の進み具合を返す。
+
+## 動画を飛ばす
+
+各オブジェクトの `skip` は条件の式で、動画だけが持つ。飛ばせない動画は空文字、いつでも飛ばせる動画は `"true"`。Coreは動画を知らず、`skip` を持つオブジェクトがすべて成り立つBlockを「飛ばせる」とみなす。
+
+- `can_skip()` は、Block開始から0.5秒が過ぎ、クリックを待つ本文がなく、条件が今の変数で成り立つときにtrueを返す。
+- `skip()` の後の最初のフレームで、`skipped` 付きの `advance_block` が残りを一度に進める。`total_elapsed` は増えない。
+- この指示にはBlock開始時刻の `cut_from` が付く。Adapterは `AudioState.skip_to(elapsed, cut_from)` で、声と、その時刻以降に始まったSEを止める。次のBlockに先行して鳴る声は残す。
+- `skip_to` は、飛ばした時間の分だけ音量のフェードを進め、BGMの再生位置は進めない。聞こえている曲は途切れないため。
 
 ## Block 開始時に継続時間を確定する理由
 

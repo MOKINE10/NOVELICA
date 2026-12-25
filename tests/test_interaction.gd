@@ -78,7 +78,7 @@ func run() -> void:
 	text.kind = "main_text"
 	text.text = "Click to continue"
 	intro.get_blocks()[0].objects = [text]
-	intro.on_start = [{"action":"Send Message","message":"start","payload":'{"id":3}'}, {"action":"Wait Timer","seconds":0.5}, {"action":"Set Variable","variable":"score","expression":"1 + 1"}]
+	intro.on_start = [{"action":"Send Message","message":"start","payload":'{"id":3}'}, {"action":"Wait Timer","seconds":0.5}, {"action":"Update Variable","variable":"score","expression":"1 + 1"}]
 	intro.on_end = [Steps.create("Wait Click"), {"action":"Wait Until","expression":"chosen"}]
 	var messages := []
 	book.game_message.connect(func(key, data): messages.append([key, data.id]))
@@ -217,7 +217,7 @@ func run() -> void:
 	book = fixture()
 	section = book.get_sections()[0]
 	intro = section.get_segments()[0]
-	intro.on_start = [Steps.create("Send Message"), Steps.create("Set Variable")]
+	intro.on_start = [Steps.create("Send Message"), Steps.create("Update Variable")]
 	book.game_message.connect(func(_key, _payload): book.stop())
 	book.play()
 	check(not book.playing and not book.variables.has("ready"), "Stop on game message cancels stale functions")
@@ -290,8 +290,6 @@ func check_group_exit(music: Dictionary) -> void:
 	check(section.fading_out() and sound.players.size() == 2 and is_equal_approx(sound.players.BGM.node.volume_linear, 0.5), "Parallel exit volumes")
 	book.advance(0.5)
 	check(not sound.players.has("BGM") and is_equal_approx(sound.players.Ambient.node.volume_linear, 0.5), "Shorter track stops first")
-	section.next_segment()
-	check(section.get_current_segment() == b and section.fading_out(), "Next does not restart the fade")
 	book.advance(1.0)
 	check(section.get_current_segment().segment_id == "join" and is_equal_approx(section.get_current_segment().elapsed, 0.25), "Carry leftover time into join")
 	book.seek_segment(1)

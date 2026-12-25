@@ -7,6 +7,7 @@ var segment: Control
 var history: EditorUndoRedoManager
 var _cards := VBoxContainer.new()
 var _collapsed := {}
+var _loop_open := {}
 var _queued := false
 
 static func commit(target: Control, undo: EditorUndoRedoManager, ops: Array, title: String) -> void:
@@ -47,6 +48,7 @@ func _refresh() -> void:
 func _add(id: int) -> void:
 	var ops: Array = segment.audio_controls.duplicate(true)
 	_collapsed.erase(ops.size())
+	_loop_open.erase(ops.size())
 	ops.append(Plan.create(Plan.TRACKS[floori(id / 3.0)], Plan.ACTIONS[id % 3]))
 	commit(segment, history, ops, "Add Audio Control")
 
@@ -55,6 +57,7 @@ func _move(i: int, direction: int) -> void:
 	var item: Dictionary = ops.pop_at(i)
 	if direction: ops.insert(i + direction, item)
 	_collapsed.clear()
+	_loop_open.clear()
 	commit(segment, history, ops, "Move Audio Control" if direction else "Delete Audio Control")
 
 func _edit(value: Variant, i: int, field: String) -> void:
@@ -65,6 +68,10 @@ func _edit(value: Variant, i: int, field: String) -> void:
 	if field == "block_id" and value == "":
 		ops[i].wait_for_completion = false
 		ops[i].offset = maxf(0.0, ops[i].get("offset", 0.0))
+	# Loop points belong to one file.
+	if field == "asset" and value != ops[i].get("asset", "") and Plan.persistent(ops[i].track):
+		ops[i].loop_start = 0.0
+		ops[i].loop_end = 0.0
 	ops[i][field] = value
 	if ops != segment.audio_controls: commit(segment, history, ops, "Edit Audio Control")
 
@@ -118,6 +125,23 @@ func _check(parent: Node, title: String, enabled: bool, action: Callable) -> Che
 	parent.add_child(check)
 	return check
 
+func _loop_range(body: Node, i: int, op: Dictionary, length: float) -> void:
+	var details := VBoxContainer.new()
+	details.visible = _loop_open.get(i, op.loop_start > 0.0 or op.loop_end > 0.0)
+	var title := func() -> String: return ("▾ " if details.visible else "▸ ") + "Loop Range"
+	var fold := _button(body, title.call(), func(): pass)
+	fold.flat = true
+	fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	fold.pressed.connect(func():
+		details.visible = not details.visible
+		_loop_open[i] = details.visible
+		fold.text = title.call())
+	body.add_child(details)
+	_number(details, "Loop Start", i, op, "loop_start", 0.001, 0, maxf(length, 0.001), "s")
+	_number(details, "Loop End", i, op, "loop_end", 0.001, 0, maxf(length, 0.001), "s")
+	var tip := "Plays from the head of the file to Loop End, then repeats from Loop Start. A Loop End of 0 is the end of the file."
+	for row in details.get_children(): row.tooltip_text = tip
+
 func _card(i: int, raw: Dictionary) -> void:
 	var op := Plan.create(raw.track, raw.action).merged(raw, true)
 	var panel := PanelContainer.new()
@@ -144,7 +168,9 @@ func _card(i: int, raw: Dictionary) -> void:
 		var file := _button(body, "Choose Audio…" if stream == null else "%s   ·   %.2f s" % [op.asset.get_file(), stream.get_length()], _file.bind(i, op.asset))
 		file.clip_text = true
 		file.tooltip_text = op.asset
-		if op.has("loop"): _check(body, "Loop", op.loop, _edit.bind(i, "loop"))
+		if op.has("loop"):
+			_check(body, "Loop", op.loop, _edit.bind(i, "loop"))
+			if op.loop: _loop_range(body, i, op, stream.get_length() if stream != null else 0.0)
 		else:
 			_number(body, "Pitch", i, op, "pitch", 0.01, 0.01, 2)
 			_number(body, "Pan", i, op, "pan", 0.01, -1, 1)

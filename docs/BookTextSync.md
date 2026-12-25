@@ -44,6 +44,8 @@ F6／F5のビルド前にも同じ確認を行う。Godot標準の実行前自�
 ```text
 Book.json                   Book設定、Section名・経路、Section/Segment設定、音声操作
 <Section名>.txt             Segment、Block、本文、話者、Bg、基本演出
+Variables.yaml              変数の一覧（変数がある作品だけ）
+Translations/<言語>.json    取り込んだ訳（翻訳がある作品だけ）
 Direction/Blocks.json        Block詳細、obj詳細、UI Controls、Inspector表示順
 Database/Windows.json       ウィンドウ名別の静的デフォルト
 Database/Characters.json    キャラ名・素材一覧・条件・現行デフォルト
@@ -51,6 +53,10 @@ UI.tscn                     GodotのUIツリーを保持するテキストシー
 ```
 
 本文TXTだけでは全設定を復元できないので、フォルダ一式を管理する。[音声](Audio.md)・画像・フォント・一般objの表示シーン等の外部アセットはコピーせず、`res://`パスで参照する。同じアセット配置とNOVELICAランタイムを持つプロジェクトで復元する。UIはGodotのノード構成自体がアセットに相当するため、Godotのテキストシーンとして保持する。
+
+`Translations/<言語>.csv` は[翻訳](Translation.md)の作業用で、Save TXTでは読み書きしない。
+
+[Variables.yaml](Variables.md#variablesyaml)は手でも編集できる。TXTと同じく、外で変更した後はReload TXTで読み込む。最後の変数を消して保存すると、コメントのないファイルは削除する。
 
 更新対象を全て検証・一時ファイルへ書き出してから置き換える。書き込み失敗時は置き換え済みファイルを元へ戻す。改名・削除・旧形式からの移行で不要になった管理対象のTXTは、変更されていないことを確認して保存時に削除する。無関係なファイルは削除・上書きしない。失敗時は削除した旧TXTも復元する。
 
@@ -117,7 +123,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 - `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。既存IDの重複はエラー。
 - `W`と`O`のラベル、解決後のLayerはBlock内で一意。改名は安定IDで追跡せず、「Block ID＋ラベル」で詳細設定と対応させる。外部でラベルを変えても元のラベルの詳細は引き継がれない。Main Textの新しいラベルはWindows.jsonにも登録する。
 - 話者指定は、同じBlock内の後続Wへ適用する。Wの`[Speaker]`で個別指定も可能。次のBlockでは空の話者へ戻る。
-- W本文の改行・空行・先頭末尾の空白を保持する。本文中で行頭に`[/W]`を書きたい場合は`\[/W]`、行頭のバックスラッシュは`\\`とする。本文中の他のタグ風文字列はそのまま書ける。
+- W本文の改行・空行・先頭末尾の空白を保持する。本文中で行頭に`[/W]`を書きたい場合は`\[/W]`、行頭のバックスラッシュは`\\`とする。本文中の他のタグ風文字列はそのまま書ける。[変数と上付き文字](Block.md#変数と上付き文字)も書いたまま保存する。行頭で`\{score}`と書くときだけ`\\{score}`とする。
 - ラベル・パス・値に空白、括弧、引用符、改行を含む場合はJSON文字列形式で引用する。たとえば`[O "画像 [A]"]`、`[Text]"一行目\n二行目"`。
 - 保存時は先頭を含む各Segmentと各Blockの直前に、`*` 40個の区切り線を1行ずつ出力する。読み込み時は区切り線を省略できる。W本文外の空行と区切り線は無視する。未知のプロパティタグ、閉じ忘れ、不正な数値、欠落アセットはエラーとしてファイル名・行番号を表示する。
 
@@ -153,6 +159,8 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 ## Wait
 
+前のBlockの文に[続けて表示](Block.md#文字送りと追記)するには、ウィンドウの行に `[W Main] [Append]SameLine` または `[Append]NewLine` と書く。省略すると続けない。
+
 Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.1秒単位。省略時は0で、0なら書き出さない。
 
 Block内の間は各objの `[T]` で開始時刻を指定する。オレンジの帯は開始時刻と演出時間から自動計算する。
@@ -171,13 +179,15 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 | Window Fade | W開始行に `WI` 表示または `WO` 非表示の所要秒数、`WT` 補間 |
 | Character | `CID` キャラクターID、`Base` 立ち絵、`Ex` 表情、`Ac` 追加パーツ |
 | Image・Sub Text | `Img` 画像、`Text` 文字列、`Font` フォント、`FS` サイズ、`FC` 色 |
-| [Video](Block.md#video) | `Video` 動画、`Mute` 動画の消音（省略時はfalse） |
+| [Video](Block.md#video) | `Video` 動画、`Mute` 動画の消音（省略時はfalse）、`Skip` [飛ばせるか](Block.md#動画を飛ばす)を `true` か条件の式で指定（省略時は飛ばせない） |
 | General | `Scene` 表示するシーン、`CW`・`CH` 描画範囲の幅と高さ |
 | 背景 | `Bg` 画像、`BM` マスク、`BMC` チャンネル、`BD` 秒数、`BS` 境界のぼかし |
 
 FT／ST／WTは`Linear`、`EaseIn`、`EaseOut`、`EaseInOut`。Boolは`true`／`false`。FCはHTML色または引用したRGBA配列。書き出しでは色精度を保持するためRGBA配列を使用する。
 
 `[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Resources/Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
+
+条件で飛ばせる動画は `[Skip]song_seen` や `[Skip]"count > 0"` と書きます。
 
 外部アセットは完全な`res://`パスで書き出す。Bgの短い名前は`Resources/Assets/Bg`、Imgは`Resources/Assets/Image`を基準とし、拡張子を省略した画像名には`.png`を補う。シーン内に埋め込んだ画像Resource等は`@detail`として、JSON側のデータを参照する。
 

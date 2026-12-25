@@ -10,7 +10,8 @@ static func capture(segment: Node, bg: Texture2D, entries: Array, initial: Dicti
 	var blocks := []
 	for block in segment.get_blocks():
 		var timing = block.sequence_timing(bg, entries)
-		blocks.append({"id": block.block_id, "hold_start": timing.hold_start, "wait": block.wait})
+		blocks.append({"id": block.block_id, "hold_start": timing.hold_start, "wait": block.playback_wait()})
+		if block.waits_for_click(): blocks.back().click = true
 		bg = block.bg_image
 		entries = block.objects
 	return Plan.build(blocks, segment.audio_controls, Session.lengths(segment.audio_controls), initial, serial)

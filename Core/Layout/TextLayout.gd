@@ -6,6 +6,43 @@ const INSET_X := 28.0
 const SPEAKER_Y := 14.0
 const BODY_Y := 68.0
 const BOTTOM := 20.0
+# Superscript, as shares of the font size and of its own height.
+const SUPERSCRIPT_SIZE := 0.62
+const SUPERSCRIPT_RAISE := 0.3
+const SUBSCRIPT_DROP := 0.2
+# Where full-width characters begin above the baseline, as a share of their size.
+const EM_TOP := 0.88
+const RUBY_GAP := 0.04
+const DOT_ROOM := 0.24
+const DOT_RADIUS := 0.07
+
+# How far a decorated line reaches above and below an undecorated one. A part
+# has the "ascent", "descent" and "size" of its characters and may have the
+# size of its "ruby" and a "dot". Line Spacing already leaves "spare" room.
+static func line_room(ascent: float, descent: float, parts: Array, spare := 0.0) -> Array:
+	var above := 0.0
+	var below := 0.0
+	for part in parts:
+		above = maxf(above, part.ascent - ascent)
+		below = maxf(below, part.descent - descent)
+		var top := reading_bottom(part.size, part.get("dot", false))
+		if part.get("ruby", 0.0) > 0.0: above = maxf(above, top + part.ruby - ascent)
+		elif part.get("dot", false): above = maxf(above, top - ascent)
+	return [maxf(0.0, above - spare), below]
+
+# The height above the baseline where a reading may start.
+static func reading_bottom(size: float, dotted: bool) -> float:
+	return size * (EM_TOP + RUBY_GAP + (DOT_ROOM if dotted else 0.0))
+
+# A reading wider than its characters spreads them evenly.
+static func ruby_spread(width: float, ruby_width: float, count: int) -> int:
+	return maxi(0, ceili((ruby_width - width) / maxi(1, count)))
+
+# The part of a reading which belongs to some of its characters, should a line
+# end between them.
+static func ruby_part(ruby: String, from: int, to: int, count: int) -> String:
+	var first := roundi(ruby.length() * float(from) / count)
+	return ruby.substr(first, roundi(ruby.length() * float(to) / count) - first)
 
 static func regions(window: Array, font_size: int) -> Dictionary:
 	var width := maxf(1.0, window[0] - 2.0 * INSET_X)

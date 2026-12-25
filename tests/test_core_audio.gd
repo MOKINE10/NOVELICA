@@ -9,6 +9,68 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func check_loop_range(lengths: Dictionary) -> void:
+	var blocks := [{"id":"long","hold_start":0.0,"wait":5.0}]
+	check(Plan.create("BGM", "Play").loop and Plan.create("Ambient", "Play").loop and not Plan.create("Voice", "Play").has("loop"), "Music loops unless told otherwise")
+	var play := {"track":"BGM","action":"Play","asset":"tone"}
+	var state := State.new()
+	state.start(Plan.build(blocks, [play], lengths))
+	state.advance_to(1.25)
+	check(is_equal_approx(state.tracks.BGM.position, 0.25), "Whole file without a range")
+	state = State.new()
+	var plan := Plan.build(blocks, [play.merged({"loop_start":0.4,"loop_end":0.9})], lengths)
+	state.start(plan)
+	state.advance_to(0.8)
+	check(is_equal_approx(state.tracks.BGM.position, 0.8), "The intro plays first")
+	state.advance_to(1.0)
+	check(is_equal_approx(state.tracks.BGM.position, 0.5), "Return to Loop Start")
+	state.advance_to(1.5)
+	check(is_equal_approx(state.tracks.BGM.position, 0.5), "Repeat only the range")
+	check(state.persistent_tracks().BGM.loop_start == 0.4, "Hand the range to the next Segment")
+	state = State.new()
+	state.start(Plan.build(blocks, [play.merged({"loop_start":0.4})], lengths))
+	state.advance_to(1.1)
+	check(is_equal_approx(state.tracks.BGM.position, 0.5), "An end of 0 is the end of the file")
+	for bad in [{"loop_start":-1.0}, {"loop_start":0.5,"loop_end":0.5}, {"loop_start":0.5,"loop_end":0.2}]:
+		check(not Plan.validate(play.merged(bad), {}).is_empty(), "Reject range %s" % bad)
+	check(Plan.validate(play.merged({"loop":false,"loop_start":0.5,"loop_end":0.2}), {}).is_empty(), "A range is unused without Loop")
+	check(Plan.build(blocks, [play.merged({"loop_start":1.0})], lengths).errors.size() == 1 and Plan.build(blocks, [play.merged({"loop_end":1.5})], lengths).errors.size() == 1, "Reject a range beyond the file")
+
+# Moving to another Segment while music plays.
+func check_carry(blocks: Array, lengths: Dictionary) -> void:
+	var play := {"track":"BGM","action":"Play","asset":"music","volume":0.5,"fade_duration":0.5}
+	var first := Plan.build(blocks, [play], lengths)
+	var state := State.new()
+	state.start(first)
+	state.advance_to(1.0)
+	var serial: int = state.tracks.BGM.serial
+	state.carry()
+	check(state.tracks.is_empty() and state.carrying, "Hold the music")
+	state.start(first)
+	check(not state.carrying and state.tracks.BGM.serial == serial and is_equal_approx(state.tracks.BGM.position, 1.0), "Back to its own Play without a restart")
+	state.advance_to(0.4)
+	check(is_equal_approx(state.tracks.BGM.volume, 0.5) and is_equal_approx(state.tracks.BGM.position, 1.4), "No second fade in")
+	state.advance_to(first.duration)
+	state.start(Plan.build(blocks, [], lengths, {"BGM":state.tracks.BGM.merged({"position":0.7,"serial":1}, true)}, 1))
+	check(state.tracks.BGM.serial == serial, "The next Segment continues it as well")
+	state.tracks.BGM.volume = 0.1
+	state.tracks.BGM.target = 0.1
+	state.carry()
+	state.start(Plan.build(blocks, [play.merged({"offset":0.3})], lengths))
+	check(state.tracks.BGM.volume == 0.1, "Plays on before a later Play")
+	state.advance_to(0.9)
+	check(state.tracks.BGM.serial == serial and is_equal_approx(state.tracks.BGM.volume, 0.5), "Which restores the volume")
+	state.carry()
+	state.start(Plan.build(blocks, [play.merged({"asset":"other"}, true)], lengths))
+	check(state.tracks.BGM.asset == "other" and state.tracks.BGM.position == 0.0, "Another song starts from its head")
+	state.carry()
+	state.start(Plan.build(blocks, [], lengths))
+	check(state.tracks.is_empty(), "Silence at a destination without music")
+	state.start(first)
+	state.carry()
+	state.start(Plan.build(blocks, [{"track":"BGM","action":"Stop"}, play], lengths))
+	check(is_zero_approx(state.tracks.BGM.position), "An authored Stop restarts it")
+
 func _initialize() -> void:
 	var blocks := [{"id":"a", "hold_start":0.4, "wait":0.2}, {"id":"b", "hold_start":0.5, "wait":0.0}]
 	var ops := [
@@ -63,5 +125,7 @@ func _initialize() -> void:
 	tail.start(Plan.build(blocks, [{"track":"BGM","action":"Play","loop":false,"asset":"tone"}], lengths))
 	tail.advance_to(0.75)
 	check(tail.begin_exit({"BGM":2.0}) == 0.25, "Non-looping track ends before exit duration")
+	check_carry(blocks, lengths.merged({"other":3.0}))
+	check_loop_range(lengths)
 	print("Core audio ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

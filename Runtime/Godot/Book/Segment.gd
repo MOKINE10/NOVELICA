@@ -13,19 +13,23 @@ signal game_message(message: String, payload: Dictionary)
 		on_end = value.duplicate(true)
 		if is_node_ready(): _block_edited()
 var variables := {}
+var keep_variables_once := false
 var answers := {}
 var _plan := {}
 var _audio_started := false
 var _button: BaseButton
 var _input_control: Control
 var _input_key := ""
+var _input_mode := Node.PROCESS_MODE_INHERIT
+var _input_halted := false
 var waiting: Dictionary:
 	get: return _core_playback.functions.waiting
 var next_segment: Dictionary:
 	get: return _core_playback.functions.target
 var total_elapsed: float:
-	get: return elapsed + _core_playback.wait_elapsed
+	get: return _core_playback.total_elapsed
 
+const Variables = preload("res://Core/Interaction/Variables.gd")
 const CorePlayback = preload("res://Core/Segment/SegmentPlayback.gd")
 const SectionModel = preload("res://Core/Section/SectionModel.gd")
 const CoreModel = preload("res://Core/Segment/SegmentModel.gd")
@@ -55,9 +59,28 @@ signal segment_finished(segment_id: String)
 signal playback_failed(message: String)
 
 @export_storage var segment_id: String = Crypto.new().generate_random_bytes(8).hex_encode()
+## Auto goes on by itself. Click types each Main Text and waits for the reader.
+@export_enum("Auto", "Click") var advance_mode := "Auto":
+	set(value):
+		advance_mode = value
+		if not is_node_ready(): return
+		# The shown Block may be typed now, or not any more.
+		_block_edited()
 @export var autoplay := false
 @export var play_trigger := false
 @export var reset_trigger := false
+
+@export_group("Seek Bar")
+## Starts a chapter here. It lasts until the next Segment with a Chapter.
+@export var chapter := ""
+## Shown on the seek bar instead of the number.
+@export var seek_label := ""
+## Auto draws the first Block. Videos and General scenes need an Image.
+@export_enum("Auto", "Image", "None") var seek_preview := "Auto":
+	set(value):
+		seek_preview = value
+		notify_property_list_changed()
+@export var seek_image: Texture2D
 
 var section_managed := false
 var completed := false
@@ -78,6 +101,7 @@ var _core_playback := CorePlayback.new()
 func _validate_property(property: Dictionary) -> void:
 	if property.name in ["visible", "process_mode"] and TreeData.section_of(self) != null:
 		property.usage &= ~PROPERTY_USAGE_STORAGE
+	if property.name == "seek_image" and seek_preview != "Image": property.usage &= ~PROPERTY_USAGE_EDITOR
 
 func _ready() -> void:
 	section_managed = TreeData.section_of(self) != null
@@ -219,7 +243,11 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	else:
 		variables = variables.duplicate(true)
 		answers = {}
+	var definitions := _definitions()
+	Variables.start(variables, definitions, state == null and not keep_variables_once)
+	keep_variables_once = false
 	_core_playback.variables = variables
+	_core_playback.variable_types = Variables.types(definitions)
 	_core_playback.answers = answers
 	var data := CoreData.for_segment(self)
 	if session != null:
@@ -233,6 +261,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	if audio_session != null:
 		if plan.is_empty(): plan = AudioSchedule.capture(self, _initial_bg, _initial_entries, {}, 0)
 		data.audio_plan = plan
+		audio_session.adopt(plan)
 	var success := _core_playback.start(data)
 	last_error = _core_playback.last_error
 	_sync_playback_state()
@@ -252,9 +281,46 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	playback_changed.emit()
 	return last_error.is_empty()
 
+# Also lists the variables for a Section or Segment played on its own.
+func _definitions() -> Array:
+	var book := _book()
+	return book.variable_definitions if book != null and "variable_definitions" in book else []
+
+# What the text of a Block shows. An edited or stopped Book shows initial values.
+func shown_variables() -> Dictionary:
+	if playing: return variables
+	var book := _book()
+	return Variables.initial(_definitions()).merged(book.variables if book != null and "variables" in book else {}, true)
+
+func initial_variables() -> Dictionary: return Variables.initial(_definitions())
+
+# The texts which an entry continues, the earliest first.
+func continued_texts(block: Block, entry: Resource) -> Array:
+	var result := []
+	var blocks := get_blocks()
+	var index := blocks.find(block) - 1
+	while index >= 0 and entry.append != "Off":
+		for item in blocks[index].objects:
+			if item == null or item.kind != "main_text" or item.display_name != entry.display_name: continue
+			result.push_front({"block": blocks[index], "entry": item})
+			entry = item
+			break
+		index -= 1
+	return result
+
+func owning_book() -> Node: return _book()
+
+func _book() -> Node:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("playback_rate"): parent = parent.get_parent()
+	return parent
+
 func _drain_core() -> void:
 	var generation := _core_playback.generation
+	var book := _book()
 	while generation == _core_playback.generation:
+		# Only the Book prepares voices, so smaller previews keep the authored speed.
+		_core_playback.next_rate = book.playback_rate() if book != null and (book.playing or book._driving) else 1.0
 		var command := _core_playback.next_command()
 		_sync_playback_state()
 		if command.is_empty():
@@ -281,6 +347,10 @@ func _drain_core() -> void:
 				playback_changed.emit()
 				return
 			"start_block", "finished":
+				if audio_session != null and audio_session.clock.rate != _core_playback.rate:
+					audio_session.set_rate(_core_playback.rate)
+					# A voice starting exactly here must not begin at the previous speed.
+					if _audio_started: audio_session.advance_to(elapsed)
 				if not _audio_started and audio_session != null:
 					audio_session.start(_plan)
 					_audio_started = true
@@ -311,9 +381,11 @@ func _drain_core() -> void:
 				textures.clear()
 				_updating = false
 				if generation != _core_playback.generation: return
-				if not _core_playback.acknowledge(command.token, block.get_playback_duration()):
+				var texts := block.begin_reading() if block.waits_for_click() else []
+				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
 					stop()
 					return
+				_show_reading()
 				block_started.emit(command.index, command.block_id)
 				if generation != _core_playback.generation: return
 				playback_changed.emit()
@@ -326,10 +398,52 @@ func _drain_core() -> void:
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
 				_sync_playback_state()
-				if audio_session != null and _audio_started: audio_session.advance_to(elapsed)
+				_show_reading()
+				if audio_session != null and _audio_started:
+					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0))
+					else: audio_session.advance_to(elapsed)
+					if command.get("held", 0.0) > 0.0: audio_session.hold(command.held)
 
 func accept_input(button := "") -> bool:
-	return playing and _core_playback.functions.accept(button)
+	return playing and not _halted() and _core_playback.functions.accept(button)
+
+# Shows the rest of the text, or goes on when everything has been read.
+func click() -> bool:
+	if _halted() or not _core_playback.click(): return false
+	_show_reading()
+	return true
+
+# Whether a click ends the videos of the current Block now.
+func can_skip_video() -> bool:
+	return not _halted() and _core_playback.can_skip()
+
+func skip_video() -> bool:
+	return not _halted() and _core_playback.skip()
+
+func waiting_for_click() -> bool:
+	return _core_playback.waiting_for_click()
+
+# Whether the current Block goes on by clicks.
+func reads_by_click() -> bool:
+	return playing and _core_playback.reading.active()
+
+func _show_reading() -> void:
+	var block := get_current_block()
+	if block == null or not reads_by_click(): return
+	for i in _core_playback.reading.count(): block.show_reading(i, _core_playback.reading.shown(i))
+
+# The current text changed its language.
+func update_reading() -> void:
+	if not reads_by_click(): return
+	_core_playback.reading.replace(get_current_block().reading_texts())
+	_show_reading()
+
+func current_rate() -> float:
+	return _core_playback.rate if playing else 1.0
+
+func _halted() -> bool:
+	var book := _book()
+	return book != null and book.paused
 
 func _input(event: InputEvent) -> void:
 	if not playing or waiting.is_empty() or Engine.is_editor_hint(): return
@@ -337,9 +451,21 @@ func _input(event: InputEvent) -> void:
 		accept_input(waiting.button)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not playing or waiting.get("action") != "Wait Click" or Engine.is_editor_hint(): return
-	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
-		accept_input()
+	if not playing or Engine.is_editor_hint(): return
+	if reads_by_click():
+		if _is_click(event) and click(): get_viewport().set_input_as_handled()
+		return
+	if _is_click(event) and skip_video():
+		get_viewport().set_input_as_handled()
+		return
+	if waiting.get("action") != "Wait Click": return
+	if not event.is_action("ui_accept") and _is_click(event): accept_input()
+
+# Touches also arrive as mouse events unless the project turns that off.
+func _is_click(event: InputEvent) -> bool:
+	if event is InputEventMouseButton: return event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if event is InputEventScreenTouch: return event.pressed and not Input.emulate_mouse_from_touch
+	return InputMap.has_action("ui_accept") and event.is_action_pressed("ui_accept")
 
 func _pressed() -> void:
 	if is_instance_valid(_button): accept_input(waiting.get("button", ""))
@@ -358,9 +484,17 @@ func input_control() -> Control:
 	return control as Control if control != null and control.has_signal("submitted") else null
 
 func submit_input(value: Variant) -> bool:
-	if not playing or not _core_playback.functions.submit(value): return false
+	if not playing or _halted() or not _core_playback.functions.submit(value): return false
 	if is_instance_valid(_input_control): _input_control.close()
 	return true
+
+# Also stops hold buttons and fades of the input while the Book is paused.
+func halt_input(value: bool) -> void:
+	if value == _input_halted: return
+	_input_halted = value
+	if not is_instance_valid(_input_control): return
+	if value: _input_mode = _input_control.process_mode
+	_input_control.process_mode = Node.PROCESS_MODE_DISABLED if value else _input_mode
 
 func _bind_waiting() -> void:
 	_bind_button()
@@ -371,6 +505,7 @@ func _bind_waiting() -> void:
 		if next != null: next.show_time(_core_playback.functions.time_left())
 		return
 	if is_instance_valid(_input_control):
+		halt_input(false)
 		if _input_control.submitted.is_connected(submit_input): _input_control.submitted.disconnect(submit_input)
 		_input_control.close()
 	_input_control = next
@@ -404,6 +539,7 @@ func _end_audio() -> void:
 func stop() -> void:
 	_end_audio()
 	_core_playback.stop()
+	halt_input(false)
 	_bind_waiting()
 	_sync_playback_state()
 	for block in _blocks:

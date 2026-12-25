@@ -148,6 +148,23 @@ func exit_fades(index: int, jumping := false, destination := -1) -> Dictionary:
 		if following >= events.size() or events[following].kind != "/route": return {}
 	return events[group].get("fade_out", {"BGM": 2.0, "Ambient": 2.0})
 
+# Segments which can follow this one: the next in order, and the first of every
+# Route when a Group comes next. Jumps are not considered.
+func following(index: int) -> Array:
+	var at: int = _segment_events.get(index, events.size()) + 1
+	while at < events.size() and events[at].kind == "/route": at = _ends[events[at].parent] + 1
+	return _first_segments(at)
+
+func _first_segments(at: int) -> Array:
+	if at >= events.size(): return []
+	match events[at].kind:
+		"segment": return [events[at].index]
+		"group":
+			var result := []
+			for route in _routes[at]: result.append_array(_first_segments(route + 1))
+			return result
+	return []
+
 func reveal(index: int, priority := true, check_only := false) -> int:
 	var stack := []
 	for i in events.size():

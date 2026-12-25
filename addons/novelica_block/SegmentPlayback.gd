@@ -27,7 +27,10 @@ func _current() -> Control:
 
 func _accept() -> void:
 	var node = _current()
-	if node != null: node.accept_input(node.waiting.get("button", ""))
+	if node == null: return
+	if node.reads_by_click(): node.click()
+	elif node.can_skip_video(): node.skip_video()
+	else: node.accept_input(node.waiting.get("button", ""))
 
 func _answer(index: int) -> void:
 	var node = _current()
@@ -69,9 +72,11 @@ func _process(_delta: float) -> void:
 	var node = _current()
 	_variables.disabled = not is_instance_valid(segment)
 	var wait: Dictionary = node.waiting if node != null and node.playing else {}
-	_input_button.visible = wait.get("action") in ["Wait Click", "Wait Button"]
+	var reading: bool = node != null and node.reads_by_click()
+	var skipping: bool = node != null and node.can_skip_video()
+	_input_button.visible = reading or skipping or wait.get("action") in ["Wait Click", "Wait Button"]
 	_answers.visible = wait.get("action") == "Wait Input"
-	if _input_button.visible: _input_button.text = "Press " + wait.button if wait.has("button") else "Click"
+	if _input_button.visible: _input_button.text = "Skip" if skipping else ("Press " + wait.button if wait.has("button") else "Click")
 	if not is_instance_valid(segment) or not segment.playing: return
 	var section = segment.get_current_section() if book_mode else (segment if section_mode else null)
 	if section != null and section.fading_out():
@@ -81,7 +86,8 @@ func _process(_delta: float) -> void:
 		_status.text = "Waiting for Route"
 		return
 	var detail: String = wait.get("button", wait.get("input", wait.get("expression", "")))
-	_status.text = "Playing" if wait.is_empty() else wait.action + "  " + detail
+	if reading: _status.text = "Waiting for Click" if node.waiting_for_click() else "Playing"
+	else: _status.text = "Playing" if wait.is_empty() else wait.action + "  " + detail
 
 func _edit_variables() -> void:
 	if not is_instance_valid(segment): return
@@ -91,7 +97,10 @@ func _edit_variables() -> void:
 	var body := VBoxContainer.new()
 	var editor := TextEdit.new()
 	editor.custom_minimum_size = Vector2(420, 180)
-	editor.text = JSON.stringify(target.variables, "  ")
+	var shown: Dictionary = target.variables
+	if target.has_method("shown_variables") and not target.playing: shown = target.shown_variables().merged(shown, true)
+	elif "variable_definitions" in target: shown = target.Variables.initial(target.variable_definitions).merged(shown, true)
+	editor.text = JSON.stringify(shown, "  ")
 	var hint := Label.new()
 	hint.text = 'JSON object, e.g. {"choice": true, "score": 2}'
 	body.add_child(hint)
@@ -107,6 +116,7 @@ func _edit_variables() -> void:
 		if is_instance_valid(target):
 			target.variables.clear()
 			target.variables.merge(data)
+			target.keep_variables_once = not target.playing
 		dialog.hide())
 	dialog.visibility_changed.connect(func():
 		if not dialog.visible: dialog.queue_free())

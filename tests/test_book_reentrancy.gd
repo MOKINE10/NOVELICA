@@ -59,14 +59,6 @@ func run() -> void:
 	book.free()
 
 	book = await fixture()
-	book.auto_advance = false
-	book.get_sections()[0].section_finished.connect(func(_id: String): book.next_section())
-	book.play()
-	book.advance(10.0)
-	check(book.current_index == 1 and book.playing and book.elapsed == 0.5 and book.get_current_section().elapsed == 0.0, "Next in completion consumes current time without carrying old overshoot")
-	book.free()
-
-	book = await fixture()
 	once = [false]
 	book.section_started.connect(func(index: int, _id: String):
 		if index == 1 and not once[0]:
@@ -98,22 +90,6 @@ func run() -> void:
 	check(errors.size() == 1 and not book.playing and not book.completed and book.elapsed == 0.5, "Late child validation failure stops Book and reports error")
 	book.free()
 
-	book = await fixture(true)
-	book.auto_advance = false
-	book.get_sections()[2].next_section_id = book.first_section_id
-	book.section_started.connect(func(_index: int, _id: String): book.next_section())
-	book.play()
-	check(not book.playing and book.last_error == "Section cycle without elapsed time.", "Next from zero-time section_started stays inside cycle detection")
-	book.free()
-
-	book = await fixture(true)
-	book.auto_advance = false
-	book.get_sections()[2].next_section_id = book.first_section_id
-	for section in book.get_sections():
-		section.section_finished.connect(func(_id: String): book.next_section())
-	book.play()
-	check(not book.playing and book.last_error == "Section cycle without elapsed time.", "Next from zero-time child completion stays inside cycle detection")
-	book.free()
 	await process_frame
 	print("Book reentrancy checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

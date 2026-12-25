@@ -8,6 +8,7 @@ const CharacterDefaultsButton = preload("res://addons/novelica_block/CharacterDe
 const WindowDefaults = preload("res://addons/novelica_block/WindowDefaults.gd")
 const SlidePreview = preload("res://addons/novelica_block/SlidePreview.gd")
 const EffectActions = preload("res://addons/novelica_block/EffectActions.gd")
+const TextTools = preload("res://addons/novelica_block/TextTools.gd")
 const FadeDirection = preload("res://addons/novelica_block/FadeDirection.gd")
 const KIND_LABELS := {"general": "General", "image": "Image", "sub_text": "Sub Text", "main_text": "Main Text", "character": "Character", "video": "Video"}
 # Shared NodeObj/NodeObjFg properties keep their original Inspector names via capitalize().
@@ -16,8 +17,10 @@ const PROPERTY_LABELS := {
 	"display_name": "Name", "kind": "Type", "layer": "Layer", "offset": "Start Offset",
 	"editor_visible": "Editor Visible",
 	"scene": "Scene", "capture_size": "Capture Size", "image": "Image",
-	"video": "Video", "video_duration": "Duration", "video_mute": "Mute",
+	"video": "Video", "video_duration": "Duration", "video_mute": "Mute", "skip": "Skip", "skip_condition": "Condition",
 	"text": "Text", "speaker": "Speaker", "font": "Font", "font_size": "Font Size", "font_color": "Font Color",
+	"bold": "Bold", "italic": "Italic", "edge": "Edge", "shadow": "Shadow", "line_spacing": "Line Spacing", "letter_spacing": "Letter Spacing", "ruby_size": "Ruby Size",
+	"typewriter": "Typewriter", "text_speed": "Text Speed", "append": "Append",
 	"horizontal_alignment": "Horizontal Alignment", "speaker_align_to_text": "Align to Text Start",
 	"speaker_offset_x": "Offset X", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
 	"window_rect_visible": "Rect Visible",
@@ -45,6 +48,8 @@ var _kind := ""
 var _decay_enabled := true
 var _editing_property := ""
 var _rebuild_queued := false
+var _overflow: Label
+var _skip := ""
 
 func _ready() -> void:
 	var box := VBoxContainer.new()
@@ -82,6 +87,7 @@ func _ready() -> void:
 		entry.changed.connect(_entry_changed)
 		_kind = entry.kind
 		_decay_enabled = entry.q_decay_enabled
+		_skip = entry.skip
 		_build_fields()
 	_header.set_pressed_no_signal(state.get("expanded", false))
 	_body.visible = _header.button_pressed
@@ -185,7 +191,18 @@ func _build_fields() -> void:
 			preview.block = block
 			preview.index = index
 			destination.add_child(preview)
+		if property.name == "text":
+			var tools := TextTools.new()
+			tools.editor = editor
+			tools.block = block
+			destination.add_child(tools)
 		destination.add_child(editor)
+		if property.name == "append":
+			_overflow = Label.new()
+			_overflow.text = "The text does not fit into its window with the text it continues."
+			_overflow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_overflow.add_theme_color_override("font_color", Color.SANDY_BROWN)
+			destination.add_child(_overflow)
 		if String(property.name).begins_with("slide_from_"):
 			preview.watch(editor)
 		editor.update_property()
@@ -206,6 +223,7 @@ func _build_fields() -> void:
 			defaults.entry = entry
 			defaults.history = history
 			destination.add_child(defaults)
+	_show_details()
 	for container in footers:
 		container.add_child(footers[container])
 
@@ -242,9 +260,21 @@ func _property_changed(property: StringName, value: Variant, _field: StringName,
 	if entry.get(property) != value and editors.has(property):
 		editors[property].update_property()
 
+# Only shown while something uses them, also a tag inside the text. The fields
+# stay, so that typing such a tag does not take the caret away.
+func _show_details() -> void:
+	for switch in ["edge", "shadow"]:
+		var used: bool = entry.get(switch) or entry.text.contains("[" + switch)
+		for key in editors:
+			if String(key).begins_with(switch + "_"): editors[key].visible = used
+	if editors.has("append") and is_instance_valid(_overflow):
+		_overflow.visible = entry.append != "Off" and is_instance_valid(block) and not block.text_fits(entry)
+
 func _entry_changed() -> void:
 	_update_title()
-	if entry.kind != _kind or entry.q_decay_enabled != _decay_enabled:
+	_show_details()
+	if entry.kind != _kind or entry.q_decay_enabled != _decay_enabled or entry.skip != _skip:
+		_skip = entry.skip
 		_kind = entry.kind
 		_decay_enabled = entry.q_decay_enabled
 		if not _rebuild_queued:

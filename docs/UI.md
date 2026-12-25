@@ -20,6 +20,26 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - UILayerの`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
 - 高さは`Seek Bar Height`で変更できる。
 
+## シークバーのプレビュー
+
+シークバーをドラッグするかマウスを乗せると、行き先の縮小画像、番号、章名をつまみの上に表示します。全体の長さが分からないよう、総数は表示しません。
+
+内容はSegmentのInspectorの **Seek Bar** で設定します。何も設定しなくても、画像と番号が出ます。
+
+| 項目 | 内容 |
+| --- | --- |
+| Chapter | ここから始まる章の名前。次にChapterを書いたSegmentまで続く。Sectionが変わると引き継がない |
+| Seek Label | 番号の代わりに出す文字。歌の区間なら `Song` など |
+| Seek Preview | **Auto** は画像を自動で作る。**Image** は指定した画像を使う。**None** は画像を出さない |
+| Seek Image | Imageのときに使う画像 |
+
+- Autoでは、Segmentの最初のBlockを、Inspectorで見たままの配置で描きます。動画とGeneralは描かないので、それが中心の区間には画像を指定してください。
+- まだ見ていない区間も表示します。先を見せたくない区間はNoneにします。
+- 未確定の分岐の中には移動できないため、番号だけを表示します。
+- ChapterとSeek Labelは[翻訳](Translation.md)できます。
+
+UILayerの **Seek Preview** をオフにすると、プレビューを出しません。**Seek Preview Width** で画像の幅を変えられます。枠と文字の見た目は、Themeの `SeekPreview` と `SeekPreviewLabel` で変えます。
+
 ## 入力部品（UIキット）
 
 `UILayer/Root` 以下に置きます。使い方と変数に入る値は[インタラクション](Interaction.md#選択肢で入力を受け取る)を参照してください。
@@ -47,6 +67,20 @@ UI Controlsで親や部品を非表示にすると、答えられないまま待
 | `InputSlider`・`InputField` | スライダー・入力欄 |
 | `InputBar`・`InputTimer` | ゲージと進み具合・残り時間 |
 | `InputLabel`・`InputList` | 文字・部品の間隔 |
+
+## 再生の操作部品
+
+プレイヤーが使う部品です。`UILayer/Root` 以下に置くと、スクリプトなしで動きます。2つのスライダーは、Bookのない画面に置いても動きます。文字速度のスライダーとスキップボタンを除き、新しいBookのテンプレートには最初から入っています。既存の作品には自動で追加しません。
+
+| ノード | 役割 |
+| --- | --- |
+| `NovelicaPlaybackButtons` | 前のSegment、やり直し、一時停止と再開、次のSegment。使えないボタンは無効になる。**Pause Only** で一時停止だけにできる |
+| `NovelicaSpeedSlider` | [再生速度](BookPlayback.md#再生速度と一時停止)を7段階から選ぶ。**Names** で各段階の名前を変えられる |
+| `NovelicaTextSpeedSlider` | [文字速度](Settings.md)を選ぶ。右端は一度に表示。**Slowest** と **Fastest** で範囲を変えられる |
+| `NovelicaClickMark` | [クリックを待っている](Segment.md#クリックで読み進める)間だけ▼を出す。**Image** で画像に、**Movement** で動く幅を変えられる |
+| `NovelicaSkipButton` | [動画を飛ばせる](Block.md#動画を飛ばす)間だけ現れ、押すと次へ進む。置かなくても画面のクリックで飛ばせる |
+
+ボタンの文字はInspectorで変えられます。見た目には入力部品と同じTheme（`InputButton`、`InputSlider`、`InputLabel`）を使います。決定キーで誤って押さないよう、キーボードでは選択できません。表示の切り替えにはUI Controlsを使います。
 
 ## BlockのUI Controls
 

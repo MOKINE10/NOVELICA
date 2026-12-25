@@ -1,0 +1,81 @@
+****************************************
+[Segment 0f593600628a2646]
+****************************************
+[Block 9cacec4e93ca060a]
+[エーコ]
+[W Main]
+右上のスライダーで、再生の速さを変えられます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Block e8fcfbed5f674e77]
+[スウ]
+[W Main]
+速さが変わるのは、次のブロックからです。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 2642ebd9911652bc]
+****************************************
+[Block 56e0bc65e7ed26db]
+[スウ]
+[W Main]
+絵の動きも、声と一緒に速くなります。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]" [SL]1.5 [ST]Linear [SX]-400.0 [SY]222.0 [SS]0.65 [SR]0.0
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Block b01f4c681fae989a]
+[エーコ]
+[W Main]
+BGMと効果音の高さと速さは、変わりません。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]" [QX]1.5 [QY]0.0 [QGX]24.0 [QGY]10.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Wait]0.4
+****************************************
+[Segment f668c4fdb094df92]
+****************************************
+[Block 29dfb83734654e20]
+[エーコ]
+[W Main]
+動画のあるブロックは、ふつうの速さで流れます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[O Movie] [Type]Video [L]10 [Y]-120.0 [S]0.5 [Video]res://Resources/Assets/Video/Motion.ogv
+[Wait]0.4
+****************************************
+[Segment eabf4e0fccd861e9]
+****************************************
+[Block b7bb898123b0b8f6]
+[スウ]
+[W Main]
+一時停止すると、音も絵も止まります。クリックで先へ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 62307e84266804ac]
+****************************************
+[Block bbeb23cb3c4ecbe9]
+[エーコ]
+[W Main]
+≪、Again、≫で、場面を移れます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]" [QX]1.5 [QY]0.0 [QGX]24.0 [QGY]10.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Wait]0.4

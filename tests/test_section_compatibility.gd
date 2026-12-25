@@ -9,10 +9,9 @@ var failures := 0
 
 func _initialize() -> void: call_deferred("run")
 
-func capture(actions: Array, automatic: bool, same_initial: bool) -> Array:
+func capture(actions: Array, same_initial: bool) -> Array:
 	var section := Section.new()
 	section.section_id = "section-fixture"
-	section.auto_advance = automatic
 	var texture := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
 	for i in 4:
 		var segment := Segment.new()
@@ -47,9 +46,7 @@ func capture(actions: Array, automatic: bool, same_initial: bool) -> Array:
 		var accepted := true
 		match action[0]:
 			"advance": section.advance(action[1])
-			"next": section.next_segment()
 			"seek": accepted = section.seek_segment(action[1])
-			"auto": section.auto_advance = action[1]
 		var children: Array = []
 		for segment in section.get_segments():
 			var block = segment.get_current_block()
@@ -85,10 +82,8 @@ func compare(a: Variant, b: Variant, at: String) -> void:
 func run() -> void:
 	var states: Array = []
 	for same in [false, true]:
-		states.append(await capture([["advance", 0.0], ["advance", 0.1], ["advance", 0.3], ["advance", 0.2], ["advance", 0.3], ["advance", 10.0]], true, same))
-		states.append(await capture([["advance", 10.0], ["next", 0], ["advance", 1.0], ["next", 0], ["advance", 10.0], ["next", 0], ["next", 0], ["advance", 10.0]], false, same))
-		states.append(await capture([["advance", 0.1], ["seek", 2], ["advance", 0.2], ["seek", 0], ["advance", 0.1], ["seek", 1], ["advance", 0.2], ["seek", -1], ["seek", 4], ["seek", 3], ["advance", 10.0]], true, same))
-	states.append(await capture([["advance", 10.0], ["auto", true], ["advance", 0.0], ["auto", false], ["advance", 10.0], ["next", 0], ["next", 0]], false, false))
+		states.append(await capture([["advance", 0.0], ["advance", 0.1], ["advance", 0.3], ["advance", 0.2], ["advance", 0.3], ["advance", 10.0]], same))
+		states.append(await capture([["advance", 0.1], ["seek", 2], ["advance", 0.2], ["seek", 0], ["advance", 0.1], ["seek", 1], ["advance", 0.2], ["seek", -1], ["seek", 4], ["seek", 3], ["advance", 10.0]], same))
 	if "--record" in OS.get_cmdline_user_args():
 		if FileAccess.file_exists("res://Core/Section/SectionPlayback.gd"):
 			push_error("Record only in the pre-Section-Core baseline")
@@ -98,6 +93,9 @@ func run() -> void:
 		file.store_string(JSON.stringify(states, "\t") + "\n")
 		print("Recorded pre-extraction Section states")
 	else:
-		compare(states, JSON.parse_string(FileAccess.get_file_as_string(FIXTURE)), "Section")
+		var recorded: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+		# Recorded without Auto Advance, which has been removed since.
+		for index in [6, 4, 1]: recorded.remove_at(index)
+		compare(states, recorded, "Section")
 		print("Section compatibility checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

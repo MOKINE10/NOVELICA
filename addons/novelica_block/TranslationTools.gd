@@ -1,0 +1,130 @@
+@tool
+extends VBoxContainer
+const Text = preload("res://Runtime/Godot/Text/BookText.gd")
+const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
+const Localization = preload("res://Core/Text/Localization.gd")
+const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
+const LISTS := {"conflicts": "Two different translations — the other one is in Note", "notation": "Variables differ from the original",
+	"overflow": "Longer than the text window", "missing": "File not found"}
+var book: Control
+var history: EditorUndoRedoManager
+var _rows: VBoxContainer
+var _message: Label
+var _shown := []
+
+func _ready() -> void:
+	add_child(HSeparator.new())
+	var row := HBoxContainer.new()
+	add_child(row)
+	var code := LineEdit.new()
+	code.placeholder_text = "en"
+	code.tooltip_text = "Language code, such as en, ko or zh_TW"
+	code.custom_minimum_size.x = 80
+	var add := Button.new()
+	add.text = "+ Add Language"
+	add.tooltip_text = "Write Translations/<language>.csv with every text of this Book."
+	add.size_flags_horizontal = SIZE_EXPAND_FILL
+	add.pressed.connect(func(): update(code.text.strip_edges()))
+	code.text_submitted.connect(func(_value): add.pressed.emit())
+	row.add_child(code)
+	row.add_child(add)
+	_rows = VBoxContainer.new()
+	add_child(_rows)
+	_message = Label.new()
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_message)
+	_message.hide()
+	_refresh()
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(book) and _shown != book.translations.keys(): _refresh()
+
+func _refresh() -> void:
+	for child in _rows.get_children():
+		_rows.remove_child(child)
+		child.queue_free()
+	_shown = book.translations.keys()
+	if _shown.is_empty(): return
+	var preview := HBoxContainer.new()
+	_rows.add_child(preview)
+	var caption := Label.new()
+	caption.text = "Preview"
+	preview.add_child(caption)
+	var options := OptionButton.new()
+	options.tooltip_text = "Show dialogue in this language in the editor. Not saved. Elements of UILayer change only in the game."
+	options.size_flags_horizontal = SIZE_EXPAND_FILL
+	options.add_item("Original")
+	for language in _shown: options.add_item(language)
+	options.select(_shown.find(book.settings.language) + 1)
+	options.item_selected.connect(func(index): book.settings.language = "" if index == 0 else _shown[index - 1])
+	preview.add_child(options)
+	var items := Translations.items(book)
+	for language in _shown:
+		var row := HBoxContainer.new()
+		_rows.add_child(row)
+		var label := Label.new()
+		var counts := [0, 0, 0, 0, 0]
+		for item in items: counts[Localization.status(item, book.translations[language].get(item.key, {}))] += 1
+		label.text = "%s   %d / %d" % [language, counts[Localization.DONE], counts[0] + counts[1] + counts[2]]
+		if counts[Localization.REVIEW] > 0: label.text += "  ·  %d to review" % counts[Localization.REVIEW]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(label)
+		_button(row, "Update", "Take the translations from %s.csv, then write new and changed lines into it. Saves the Book." % language, update.bind(language))
+		_button(row, "Open", "Open %s.csv in its default program." % language, _open.bind(language))
+		_button(row, "×", "Remove this language from the Book. The CSV file stays.", _remove.bind(language))
+
+func _button(row: Control, text: String, tooltip: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.tooltip_text = tooltip
+	button.pressed.connect(action)
+	row.add_child(button)
+
+func _say(text: String, problem := false) -> void:
+	_message.text = text
+	_message.visible = not text.is_empty()
+	_message.add_theme_color_override("font_color", Color.SANDY_BROWN if problem else Color.LIGHT_GREEN)
+
+func update(language: String) -> bool:
+	_say("")
+	if Text.linked_folder(book).is_empty():
+		_say("Use Save TXT once before translating this Book.", true)
+		return false
+	var tools := Translations.new()
+	var report := tools.update(book, language, func() -> String:
+		var text := Text.new()
+		text.save_book(book, book.text_data_directory)
+		return text.error)
+	if not tools.error.is_empty():
+		_say(tools.error, true)
+		_refresh()
+		return false
+	EditorInterface.mark_scene_as_unsaved()
+	PlaybackGuard.save_linked_scene.call_deferred(book)
+	_refresh()
+	_say(summary(language, report), ["conflicts", "notation", "overflow", "missing"].any(func(name): return not report[name].is_empty()))
+	return true
+
+static func summary(language: String, report: Dictionary) -> String:
+	var lines := ["Updated %s.csv: %d translated, %d to review, %d untranslated, %d removed." % [language, report.translated, report.review, report.untranslated, report.removed]]
+	for name in LISTS:
+		if not report.get(name) is Array or report[name].is_empty(): continue
+		lines.append("\n%s (%d)" % [LISTS[name], report[name].size()])
+		for key in report[name].slice(0, 20): lines.append("・" + report.places.get(key, key))
+		if report[name].size() > 20: lines.append("…")
+	return "\n".join(lines)
+
+func _open(language: String) -> void:
+	var path := Translations.table_path(book.text_data_directory, language)
+	if not FileAccess.file_exists(path): _say("Use Update to write %s.csv first." % language, true)
+	else: OS.shell_open(ProjectSettings.globalize_path(path))
+
+func _remove(language: String) -> void:
+	var next: Dictionary = book.translations.duplicate()
+	next.erase(language)
+	history.create_action("Remove Language", UndoRedo.MERGE_DISABLE, book)
+	history.add_do_property(book, "translations", next)
+	history.add_undo_property(book, "translations", book.translations)
+	history.commit_action()
+	if book.settings.language == language: book.settings.language = ""
+	_say("")

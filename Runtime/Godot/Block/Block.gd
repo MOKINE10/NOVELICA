@@ -18,6 +18,10 @@ const CharacterScene = preload("res://Runtime/Godot/Obj/NodeObjFg.tscn")
 const MainText = preload("res://Runtime/Godot/Display/MainTextDisplay.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const MainTextObj = preload("res://Runtime/Godot/Block/MainTextObj.gd")
+const Localization = preload("res://Core/Text/Localization.gd")
+const Inline = preload("res://Core/Text/InlineText.gd")
+const Typing = preload("res://Core/Text/Typing.gd")
+const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 
@@ -127,6 +131,12 @@ var _instances: Array[Control] = []
 var _snapshots: Array[Entry] = []
 var _character_database: Resource
 var _transitions := {}
+# {index: schedule} of the shown texts which are typed.
+var _plans := {}
+# While the Segment is read by clicks, it decides how much of a text is shown.
+var _read_by_clicks: Array = []
+# Shown in timelines as the place where a Block waits for the click.
+const CLICK_WAIT := 0.1
 
 func _set(property: StringName, value: Variant) -> bool:
 	# Read old saved scenes without exporting or re-saving the retired properties.
@@ -237,6 +247,8 @@ func _release_display() -> void:
 		if is_instance_valid(obj):
 			obj.stop_effects()
 	_transitions.clear()
+	_plans.clear()
+	_read_by_clicks.clear()
 	_instances.clear()
 	_snapshots.clear()
 	_core_playback = null
@@ -256,7 +268,7 @@ func _build_display() -> void:
 	add_child(_bg)
 	move_child(_bg, 0)
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_bg.configure(null, bg_image, bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
+	_bg.configure(null, _localized_asset(bg_image), bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
 	_object_root = Control.new()
 	_object_root.name = "Objects"
 	_object_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -287,6 +299,148 @@ func _build_display() -> void:
 	_sort_layers()
 	_resize_objects()
 
+func _variables() -> Dictionary:
+	var parent := get_parent()
+	return parent.shown_variables() if parent != null and parent.has_method("shown_variables") else {}
+
+func _owning_book() -> Node:
+	var parent := get_parent()
+	return parent.owning_book() if parent != null and parent.has_method("owning_book") else null
+
+func _text_names() -> Dictionary:
+	var book := _owning_book()
+	return book.text_names() if book != null and book.has_method("text_names") else {}
+
+# Another palette, or other fonts and pictures, for the texts already shown.
+func update_text_names() -> void:
+	if not playing:
+		if is_instance_valid(_object_root): rebuild_preview(false)
+		return
+	for i in _snapshots.size():
+		if _snapshots[i] == null: continue
+		var content = _instances[i]._obj_child
+		if _snapshots[i].kind == "sub_text": content.set_names(_text_names())
+		elif _snapshots[i].kind == "main_text":
+			content.body.set_names(_text_names())
+			content.speaker.set_names(_text_names())
+
+func _localizing_book() -> Node:
+	var book := _owning_book()
+	return book if book != null and "settings" in book and not book.settings.language.is_empty() else null
+
+func _localized_asset(asset: Resource) -> Resource:
+	var book := _localizing_book()
+	return asset if book == null or asset == null else book.localized_asset(asset)
+
+func _localized_text(entry: Entry) -> String:
+	var book := _localizing_book()
+	return entry.text if book == null else Localization.text(book.translation_entries(), Localization.dialogue_key(block_id, entry.display_name), entry.text)
+
+func _localized_speaker(entry: Entry) -> String:
+	var speaker := _speaker(entry)
+	var book := _localizing_book()
+	return speaker if book == null else Localization.text(book.translation_entries(), "speaker:" + speaker, speaker)
+
+# Earlier texts of the same window which an entry continues, as {"block", "entry"}.
+func _continued(entry: Entry) -> Array:
+	var parent := get_parent()
+	if entry.kind != "main_text" or entry.append == "Off" or parent == null or not parent.has_method("continued_texts"): return []
+	return parent.continued_texts(self, entry)
+
+# Whoever is speaking goes on if a continued text names nobody.
+func _speaker(entry: Entry) -> String:
+	var speaker: String = entry.speaker
+	if speaker.is_empty():
+		for part in _continued(entry):
+			if not part.entry.speaker.is_empty(): speaker = part.entry.speaker
+	return speaker
+
+static func _joint(entry: Entry) -> String:
+	return "\n" if entry.append == "New Line" else ""
+
+func _continued_texts(entry: Entry) -> Array:
+	return _continued(entry).map(func(part): return [_joint(part.entry), part.block._localized_text(part.entry)])
+
+# False when the text, together with what it continues, is larger than its window.
+func text_fits(entry: Entry) -> bool:
+	var display := MainText.new()
+	display.configure(entry, _variables(), _text_names(), _continued_texts(entry), _joint(entry))
+	var fits: bool = display.body.get_text_height() <= display.body.size.y + 1.0
+	display.free()
+	return fits
+
+func _by_click() -> bool:
+	var parent := get_parent()
+	return parent != null and "advance_mode" in parent and parent.advance_mode == "Click"
+
+static func _readable(entry: Entry) -> bool:
+	return entry != null and entry.kind == "main_text" and not entry.text.strip_edges().is_empty()
+
+# Blocks without a text go on by themselves, so that no empty screen waits.
+func waits_for_click() -> bool:
+	return _by_click() and objects.any(_readable)
+
+func _types(entry: Entry) -> bool:
+	return _readable(entry) and (entry.typewriter == "On" or (entry.typewriter == "Default" and _by_click()))
+
+func playback_wait() -> float:
+	return CLICK_WAIT if waits_for_click() else wait
+
+static func _typing_start(entry: Entry) -> float:
+	return entry.window_fade_duration if entry.window_fade_enabled and entry.window_fade_in else 0.0
+
+func _schedule(entry: Entry, text: String, values: Dictionary, speed: float) -> Dictionary:
+	return Typing.schedule(Inline.parse(text, values, _text_names()), speed, entry.text_speed / 100.0)
+
+# The length is that of the original text with the initial variables. Another
+# language or value is typed in the same time, so nothing after it moves.
+func _typing(entries: Array) -> Dictionary:
+	var result := {}
+	for i in entries.size():
+		if entries[i] == null or not _types(entries[i]): continue
+		var parent := get_parent()
+		var values: Dictionary = parent.initial_variables() if parent != null and parent.has_method("initial_variables") else {}
+		result[i] = {"start": _typing_start(entries[i]),
+			"duration": Typing.duration(_schedule(entries[i], entries[i].text, values, Settings.authored_text_speed()))}
+	return result
+
+func _show_typed(index: int, share: float) -> void:
+	if not _plans.has(index): _plans[index] = _schedule(_snapshots[index], _localized_text(_snapshots[index]), _variables(), Settings.authored_text_speed())
+	var plan: Dictionary = _plans[index]
+	_instances[index]._obj_child.body.reveal(Typing.shown(plan, share * Typing.duration(plan)) if share < 1.0 else -1)
+
+# Hands the texts over to the reader. See Core/Text/Reading.gd.
+func begin_reading() -> Array:
+	_read_by_clicks = range(_snapshots.size()).filter(func(i): return _readable(_snapshots[i]))
+	for i in _read_by_clicks: _instances[i]._obj_child.body.reveal(0)
+	return reading_texts()
+
+func reading_texts() -> Array:
+	return _read_by_clicks.map(func(i):
+		var entry: Entry = _snapshots[i]
+		return {"start": entry.offset + _typing_start(entry),
+			"plan": _schedule(entry, _localized_text(entry), _variables(), Settings.shared().text_speed if _types(entry) else 0.0)})
+
+func show_reading(position: int, count: int) -> void:
+	_instances[_read_by_clicks[position]]._obj_child.body.reveal(count)
+
+# Texts change at once. Pictures and videos follow with the next Block, so
+# that nothing on the screen starts again.
+func update_language() -> void:
+	if not playing:
+		if is_instance_valid(_object_root): rebuild_preview(false)
+		return
+	for i in _snapshots.size():
+		if _snapshots[i] == null: continue
+		var content = _instances[i]._obj_child
+		if _snapshots[i].kind == "sub_text": content.set_source(_localized_text(_snapshots[i]))
+		elif _snapshots[i].kind == "main_text":
+			_plans.erase(i)
+			content.body.set_source(_localized_text(_snapshots[i]))
+			content.body.continue_from(_continued_texts(_snapshots[i]), _joint(_snapshots[i]))
+			content.speaker.set_source(_localized_speaker(_snapshots[i]))
+
+# Only the display differs. Timing and transitions use the authored entry.
 func _configure_content(obj: Control, entry: Entry) -> void:
 	match entry.kind:
 		"general":
@@ -295,19 +449,29 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 		"video":
 			var content := VideoDisplay.new()
 			obj.replace_content(content, LayoutData.block_capture(size))
-			content.configure(entry.video, entry.video_mute)
+			content.configure(_localized_asset(entry.video), entry.video_mute)
 		"image":
 			var content = TextureScene.instantiate()
-			content.texture = entry.image
-			obj.replace_content(content, entry.image.get_size() if entry.image != null else Vector2.ONE)
+			content.texture = _localized_asset(entry.image)
+			obj.replace_content(content, content.texture.get_size() if content.texture != null else Vector2.ONE)
 		"sub_text":
 			var content := DialogueText.new()
-			content.configure(entry.text, entry, entry.font_size)
+			content.configure(_localized_text(entry), entry, entry.font_size, false, _variables(), _text_names(), true)
 			content.layout_changed.connect(func(): obj.notify_texture_size(content.get_combined_minimum_size()))
 			obj.replace_content(content, content.get_combined_minimum_size())
 		"main_text":
 			var content = MainText.new()
-			content.configure(entry)
+			var shown := entry
+			if _localizing_book() == null and _speaker(entry) != entry.speaker:
+				shown = entry.duplicate()
+				shown.speaker = _speaker(entry)
+			if _localizing_book() != null:
+				shown = entry.duplicate()
+				shown.text = _localized_text(entry)
+				shown.speaker = _localized_speaker(entry)
+				shown.speaker_image = _localized_asset(entry.speaker_image)
+				shown.window_image = _localized_asset(entry.window_image)
+			content.configure(shown, _variables(), _text_names(), _continued_texts(entry), _joint(entry))
 			obj.replace_content(content, LayoutData.block_capture(size), true)
 		"character":
 			var content = CharacterScene.instantiate()
@@ -316,16 +480,20 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 			content.expression_name = entry.expression_name
 			content.accessory_name = entry.accessory_name
 			content.asset_root_path = entry.asset_root_path.trim_suffix("/") + "/"
-			if _character_database != null:
-				var profile: Resource = _character_database.find_character(entry.character_id)
-				var rows: Dictionary = profile.core_data() if profile != null else {}
-				var indices := Catalog.layers(rows, {"base_name": entry.base_name,
-					"expression_name": entry.expression_name, "accessory_name": entry.accessory_name})
-				var paths := {}
-				for part in Catalog.PARTS:
-					paths[part] = profile.material_at(part, indices[part]) if profile != null else ""
-				content.set_material_paths(paths)
+			if _character_database != null: content.set_material_paths(character_paths(entry))
 			obj.replace_content(content, Vector2.ONE)
+
+# {part: path} of the pictures which make up a character.
+func character_paths(entry: Entry) -> Dictionary:
+	var paths := {}
+	if _character_database == null: return paths
+	var profile: Resource = _character_database.find_character(entry.character_id)
+	var rows: Dictionary = profile.core_data() if profile != null else {}
+	var indices := Catalog.layers(rows, {"base_name": entry.base_name,
+		"expression_name": entry.expression_name, "accessory_name": entry.accessory_name})
+	for part in Catalog.PARTS:
+		paths[part] = profile.material_at(part, indices[part]) if profile != null else ""
+	return paths
 
 func _sort_layers() -> void:
 	var order: Array[int] = []
@@ -386,14 +554,14 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 	# change here makes the parent hierarchy stop and disable this Block's clock.
 	rebuild_preview(false)
 	if not is_instance_valid(_bg): return
-	_bg.configure(previous_bg, bg_image, bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
+	_bg.configure(_localized_asset(previous_bg), _localized_asset(bg_image), bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
 	_ui_layer = _find_ui_layer()
 	if previous_entries == null: previous_entries = _preview_previous_entries()
 	var changes := Transition.changes(_snapshots, previous_entries, _character_database)
 	var commands: Array = ui_controls if _ui_layer != null else []
 	_core_playback = CorePlayback.new()
-	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, wait, changes))
-	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, wait, changes, _core_playback)
+	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots)))
+	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, playback_wait(), changes, _core_playback)
 	_begin_transitions(changes, previous_entries)
 	for obj in _instances:
 		if obj != null:
@@ -411,7 +579,7 @@ func get_playback_duration() -> float:
 func sequence_timing(previous_bg: Texture2D, previous: Array) -> Timing:
 	var changes := Transition.changes(objects, previous, _character_database)
 	return Timing.new(objects, bg_duration if bg_image != previous_bg else 0.0,
-		ui_controls if _find_ui_layer() != null else [], wait, changes)
+		ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(objects))
 
 func timeline_timing(drag_index := -1, drag_offset := 0.0) -> Timing:
 	# A single Block preview starts from transparent. Managed playback may inherit a Bg.
@@ -422,7 +590,7 @@ func timeline_timing(drag_index := -1, drag_offset := 0.0) -> Timing:
 		entries[drag_index] = objects[drag_index].duplicate()
 		entries[drag_index].offset = drag_offset
 	var changes := Transition.changes(entries, _preview_previous_entries(), _character_database)
-	return Timing.new(entries, bg_duration if bg_image != null else 0.0, ui_controls if _find_ui_layer() != null else [], wait, changes)
+	return Timing.new(entries, bg_duration if bg_image != null else 0.0, ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(entries))
 
 func get_bg_image() -> Texture2D:
 	# Use the captured playback target, not settings that may have been edited later.
@@ -453,6 +621,7 @@ func advance(delta: float) -> void:
 	for output in frame.objects:
 		var obj = _instances[output.index]
 		obj.apply_effect_state(output.state)
+		if output.state.has("typed") and _read_by_clicks.is_empty(): _show_typed(output.index, output.state.typed)
 		if output.state.has("video_position"):
 			obj._obj_child.present(output.state.video_position, output.state.video_finished)
 	for index in frame.transitions:

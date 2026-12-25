@@ -6,21 +6,31 @@ const Assets = preload("res://Core/Assets/AssetReference.gd")
 
 # Context contains plain entry defaults, named windows and character profiles.
 # Only the first occurrence of each window establishes its saved defaults.
-static func export_detail(data: Dictionary, windows: Dictionary) -> Dictionary:
+static func export_detail(data: Dictionary, windows: Dictionary, initial := {}) -> Dictionary:
+	# These belong to TXT alone.
+	if data.has("append") or data.has("skip"):
+		data = data.duplicate()
+		for key in ["append", "skip", "skip_condition"]: data.erase(key)
 	# Omit unused fields so existing schema 1 works retain identical hashes.
 	if data.kind != "video" and data.has("video"):
 		data = data.duplicate()
 		data.erase("video")
 		data.erase("video_mute")
-	if data.kind != "main_text": return data
+	if data.kind != "main_text":
+		if not initial.is_empty():
+			data = data.duplicate()
+			for key in Parser.TEXT_STYLE:
+				if data[key] == initial[key]: data.erase(key)
+		return data
 	var label: String = data.display_name
 	if not windows.has(label):
 		var defaults := {}
-		for key in Parser.WINDOW_STATIC: defaults[key] = data[key]
+		for key in Parser.WINDOW_STATIC:
+			if not initial.has(key) or data[key] != initial[key]: defaults[key] = data[key]
 		windows[label] = defaults
 	var detail := data.duplicate()
 	for key in Parser.WINDOW_STATIC:
-		if data[key] == windows[label].get(key): detail.erase(key)
+		if data[key] == windows[label].get(key, initial.get(key)): detail.erase(key)
 	return detail
 
 static func baseline(context: Dictionary, kind: String, label: String, cid: String) -> Dictionary:
@@ -48,6 +58,8 @@ static func compose_entry(item: Dictionary, detail: Dictionary, context: Diction
 	var reset := Parser.STATIC_TAGS.duplicate()
 	if item.kind == "character": reset.append_array(["CID", "Base", "Ex", "Ac"])
 	if item.kind == "video": reset.append_array(["Video", "Mute"])
+	if item.kind == "main_text": values["append"] = "Off"
+	if item.kind == "video": values.merge({"skip": "Off", "skip_condition": ""}, true)
 	if item.kind == "sub_text": reset.append_array(["Text", "Font", "FS", "FC"])
 	for tag in reset:
 		var key: String = Parser.TAGS[tag]

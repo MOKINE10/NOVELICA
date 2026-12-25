@@ -121,7 +121,6 @@ func _duplicate() -> void:
 		created.name = str(source.name) + "Copy"
 		created.title = source.title
 		created.memo = source.memo
-		created.auto_advance = source.auto_advance
 		created.autoplay = source.autoplay
 		created.clip_contents = source.clip_contents
 		created.next_section_id = created.section_id if source.next_section_id == source.section_id else source.next_section_id
@@ -206,6 +205,9 @@ static func clone_segment(source: Segment, mode := Actions.AddNewButton.Mode.DUP
 	var result := Segment.new()
 	result.clip_contents = source.clip_contents
 	result.autoplay = source.autoplay
+	result.advance_mode = source.advance_mode
+	if mode == Actions.AddNewButton.Mode.DUPLICATE_ALL:
+		for key in ["chapter", "seek_label", "seek_preview", "seek_image"]: result.set(key, source.get(key))
 	var ids := {}
 	for original in source.get_blocks():
 		var copy := Actions.clone_block(original, mode)

@@ -5,11 +5,11 @@ const SectionData = preload("res://Runtime/Godot/Book/SectionCoreData.gd")
 const BlockData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const Timing = preload("res://Core/Block/UiTiming.gd")
 
-static func capture(book_id: String, first_section_id: String, auto_advance: bool, sections: Array, include_seek := false) -> Dictionary:
+static func capture(book_id: String, first_section_id: String, sections: Array, include_seek := false) -> Dictionary:
 	var result: Array = []
 	for section in sections:
 		var segments: Array = section.path_segments() if include_seek else section.get_segments()
-		var data := SectionData.capture(section.section_id, section.auto_advance, segments)
+		var data := SectionData.capture(section.section_id, segments)
 		if not include_seek:
 			var error: String = section.route_error()
 			if not error.is_empty(): data.route_error = error
@@ -32,4 +32,4 @@ static func capture(book_id: String, first_section_id: String, auto_advance: boo
 						commands.append(values)
 					data.segments[i].blocks[j].ui_commands = commands
 		result.append(data)
-	return {"book_id": book_id, "first_section_id": first_section_id, "auto_advance": auto_advance, "sections": result}
+	return {"book_id": book_id, "first_section_id": first_section_id, "sections": result}

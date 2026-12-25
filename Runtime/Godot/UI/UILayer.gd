@@ -4,13 +4,20 @@ extends CanvasLayer
 const TextLayout = preload("res://Core/Layout/TextLayout.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const SeekModel = preload("res://Core/UI/SeekPreview.gd")
+const SeekPreview = preload("res://Runtime/Godot/UI/SeekPreview.gd")
 const UiState = preload("res://Core/UI/UiState.gd")
 @export var follow_text_window := true
 @export var text_window_label: String = ""
 @export_range(8,100,1) var seek_bar_height := 24.0
+## Shows the destination while the seek bar is dragged or pointed at.
+@export var seek_preview := true
+@export_range(80,960,1,"suffix:px") var seek_preview_width := 320.0
 var book: Control
 var _dragging := false
 var _requested := -1
+var _pointer := -1.0
+var _preview: SeekPreview
 var _state := UiState.new()
 var _direct_tokens := {}
 var _save_depth := 0
@@ -22,7 +29,11 @@ func _ready() -> void:
 	# One discrete interval per Segment; the right edge represents completion.
 	seek_bar.min_value = 0.0
 	seek_bar.step = 1.0
-	seek_bar.drag_started.connect(func(): _dragging=true)
+	seek_bar.drag_started.connect(func():
+		_dragging=true
+		_pointer=-1.0)
+	seek_bar.gui_input.connect(_point)
+	seek_bar.mouse_exited.connect(func(): _pointer=-1.0)
 	seek_bar.drag_ended.connect(func(_changed: bool):
 		_dragging=false
 		_request_seek(seek_bar.value))
@@ -36,6 +47,25 @@ func _request_seek(value: float) -> void:
 	if count == 0: return
 	_requested = clampi(roundi(value), 0, count - 1)
 	call_deferred("_seek")
+
+# A finger leaves nothing pointing at the bar once it is lifted.
+func _point(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_mask == 0: _pointer = event.position.x
+
+func _show_preview(delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	var section = book.get_current_section()
+	var count: int = section.seek_count() if section != null else 0
+	var shown := seek_preview and count > 0 and seek_bar.is_visible_in_tree() and (_dragging or _pointer >= 0.0)
+	if not shown:
+		if _preview != null and _preview.visible: _preview.close()
+		return
+	if _preview == null:
+		_preview = SeekPreview.new()
+		ui_root.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+	var knob := seek_bar.get_theme_icon("grabber").get_width()
+	var tick := clampi(roundi(seek_bar.value), 0, count - 1) if _dragging else SeekModel.tick_at(_pointer, seek_bar.size.x, knob, count)
+	_preview.show_at(seek_bar, tick, book, seek_preview_width, _dragging, delta)
 
 func is_seeking() -> bool:
 	return _dragging
@@ -169,11 +199,16 @@ func _sync_bar() -> void:
 		if current != null and current.completed and not section.fading_out() and position_index == count - 1:
 			position_index = count
 		seek_bar.set_value_no_signal(position_index)
-	seek_bar.tooltip_text="Segment %d / %d"%[mini(floori(seek_bar.value)+1,count),count]
+	# Never tells how long the Section is. Older scenes have a saved total.
+	seek_bar.tooltip_text = ""
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(book): return
 	_sync_bar()
+	_follow_current()
+	_show_preview(delta)
+
+func _follow_current() -> void:
 	var section = book.get_current_section()
 	if section == null: return
 	var segment = section.get_current_segment()

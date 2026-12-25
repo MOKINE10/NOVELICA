@@ -1,53 +1,123 @@
 @tool
 extends RefCounted
 
-# All positions and fade times use the playback clock. No stream objects here.
+# Start times and fades use the playback clock. No stream objects here.
 var tracks := {}
 var serial := 0
 var elapsed := 0.0
 var _events: Array = []
 var _next := 0
 var _duration := 0.0
+# Story seconds per real second. Voices follow the story. Music and effects keep
+# sounding at their own speed, so their positions advance in real time.
+var rate := 1.0
+# Music no longer matches the positions planned for uninterrupted, normal playback.
+var _drifted := false
+# Music kept across a move to another Segment, until its audio starts.
+var carrying := false
+var carried := {}
+
+static func follows_story(key: String) -> bool:
+	return key.begins_with("Voice ")
+
+# Leave the current Segment for any other one. Music which is also heard there
+# plays on without a break.
+func carry() -> void:
+	carried.merge(persistent_tracks(), true)
+	carrying = true
+	tracks = {}
+	_events = []
+
+# Keep only the songs which the destination already plays at its head, or starts
+# as the first operation of that track.
+func adopt(plan: Dictionary) -> void:
+	for key in carried.keys():
+		var planned: Dictionary = plan.initial.get(key, {})
+		if planned.is_empty():
+			for event in plan.events:
+				if event.key != key: continue
+				if event.action == "Play": planned = event
+				break
+		if planned.get("asset", "") != carried[key].asset or planned.loop != carried[key].loop: carried.erase(key)
+
+func _start_carried(plan: Dictionary) -> void:
+	adopt(plan)
+	tracks = plan.initial.duplicate(true)
+	_drifted = not carried.is_empty()
+	for key in carried:
+		var state: Dictionary = carried[key]
+		var planned: Dictionary = plan.initial.get(key, {})
+		if planned.is_empty():
+			# Its Play will only correct the volume.
+			state.merge({"resuming": true, "stopping": false, "remaining": 0.0, "target": state.volume}, true)
+		else:
+			state.merge({"stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
+			if planned.remaining == 0.0: state.volume = planned.volume
+		tracks[key] = state
+	serial = maxi(serial, plan.serial) if _drifted else plan.serial
+	carried = {}
+	carrying = false
 
 func start(plan: Dictionary) -> void:
-	tracks = plan.initial.duplicate(true)
-	serial = plan.serial
+	if carrying: _start_carried(plan)
+	else: _start_next(plan)
 	elapsed = 0.0
 	_events = plan.events
 	_duration = plan.duration
 	_next = 0
 	advance_to(0.0)
 
+func _start_next(plan: Dictionary) -> void:
+	var live := tracks
+	tracks = plan.initial.duplicate(true)
+	if _drifted:
+		# Go on from what is really heard instead of jumping to the planned position.
+		tracks = {}
+		for key in live:
+			if live[key].persistent or live[key].get("ringing", false): tracks[key] = live[key]
+	serial = maxi(serial, plan.serial) if _drifted else plan.serial
+
 func _step(delta: float) -> void:
 	if delta <= 0.0: return
+	if rate != 1.0: _drifted = true
 	for key in tracks.keys():
-		var state: Dictionary = tracks[key]
-		state.position += delta * state.pitch
-		if state.position + 1e-9 >= state.length:
-			if not state.loop:
-				tracks.erase(key)
-				continue
-			state.position = fposmod(state.position, state.length)
-		if state.remaining > 0.0:
-			var amount := minf(1.0, delta / state.remaining)
-			state.volume = lerpf(state.volume, state.target, amount)
-			state.remaining = maxf(0.0, state.remaining - delta)
-			if state.remaining < 1e-9:
-				state.remaining = 0.0
-				state.volume = state.target
-				if state.stopping: tracks.erase(key)
+		_step_track(key, tracks[key], delta if follows_story(key) else delta / rate, delta)
+
+func _step_track(key: String, state: Dictionary, heard: float, delta: float) -> void:
+	state.position += heard * state.pitch
+	var end: float = state.loop_end if state.loop else state.length
+	if state.position + 1e-9 >= end:
+		if not state.loop:
+			tracks.erase(key)
+			return
+		# Everything before the loop start is an intro, heard only once.
+		state.position = state.loop_start + fposmod(state.position - state.loop_start, end - state.loop_start)
+	if state.remaining > 0.0:
+		var amount := minf(1.0, delta / state.remaining)
+		state.volume = lerpf(state.volume, state.target, amount)
+		state.remaining = maxf(0.0, state.remaining - delta)
+		if state.remaining < 1e-9:
+			state.remaining = 0.0
+			state.volume = state.target
+			if state.stopping: tracks.erase(key)
 
 func _apply(event: Dictionary) -> void:
 	var key: String = event.key
 	var state: Dictionary = tracks.get(key, {})
 	var fade: float = event.fade_duration
 	if event.action == "Play":
-		if event.persistent and state.get("asset", "") == event.asset: return
-		serial += 1
-		state = {"asset": event.asset, "length": event.length, "position": 0.0,
-			"volume": 0.0, "serial": serial, "loop": event.loop, "pitch": event.pitch,
-			"pan": event.pan, "persistent": event.persistent}
-		tracks[key] = state
+		if event.persistent and state.get("asset", "") == event.asset:
+			if not state.get("resuming", false): return
+			state.erase("resuming")
+		else:
+			serial += 1
+			state = {"asset": event.asset, "length": event.length, "position": 0.0,
+				"volume": 0.0, "serial": serial, "loop": event.loop, "pitch": event.pitch,
+				"loop_start": event.loop_start, "loop_end": event.loop_end,
+				"pan": event.pan, "persistent": event.persistent}
+			# Leads into the Block which begins then.
+			if event.get("offset", 0.0) < 0.0: state.head = event.at - event.offset
+			tracks[key] = state
 	elif state.is_empty():
 		return
 	state.stopping = event.action == "Stop"
@@ -70,7 +140,50 @@ func advance_to(time: float) -> void:
 	elapsed = time
 	if elapsed + 1e-9 >= _duration:
 		for key in tracks.keys():
-			if not tracks[key].persistent: tracks.erase(key)
+			if tracks[key].persistent: continue
+			if _drifted and _rings_out(key): tracks[key].ringing = true
+			else: tracks.erase(key)
+
+# The story waits for a click. Music goes on, and fades reach their end.
+func hold(delta: float) -> void:
+	_drifted = true
+	for key in tracks.keys():
+		_step_track(key, tracks[key], delta, delta)
+
+# A click ends the Block before its planned end. Voices stop there, and sounds
+# which would have started in between are left out. Music goes on from where it
+# is heard, only its fades reach their end. With cut_from, effects which began
+# since that time stop as well. Sounds which lead into the next Block stay.
+func skip_to(time: float, cut_from := -1.0) -> void:
+	_drifted = true
+	time = minf(time, _duration)
+	for key in tracks.keys():
+		var state: Dictionary = tracks[key]
+		var recent: bool = cut_from >= 0.0 and not state.persistent and state.position / state.pitch <= elapsed - cut_from + 1e-6
+		if (follows_story(key) or recent) and state.get("head", 0.0) + 1e-6 < time: tracks.erase(key)
+	while _next < _events.size() and _events[_next].at + 1e-9 < time:
+		var event: Dictionary = _events[_next]
+		_next += 1
+		var leads: bool = event.get("offset", 0.0) < 0.0 and event.at - event.offset + 1e-6 >= time
+		if not event.persistent and event.action == "Play" and not leads: continue
+		_skip_step(event.at)
+		_apply(event)
+	_skip_step(maxf(time, elapsed))
+	advance_to(time)
+
+func _skip_step(time: float) -> void:
+	for key in tracks.keys(): _step_track(key, tracks[key], 0.0, time - elapsed)
+	elapsed = time
+
+# At a higher speed the Segment can end before an effect which was planned to
+# finish within it. Let that one ring out instead of cutting it off.
+func _rings_out(key: String) -> bool:
+	if follows_story(key) or tracks[key].stopping: return false
+	for i in range(_events.size() - 1, -1, -1):
+		var event: Dictionary = _events[i]
+		if event.key == key and event.action == "Play":
+			return not event.get("cut_at_end", false)
+	return tracks[key].get("ringing", false)
 
 # A Group exit starts a separate clock, with the same players and gains.
 # Never restart an already shorter Stop or wait for an inaudible track.
@@ -79,8 +192,10 @@ func begin_exit(durations: Dictionary) -> float:
 	_next = 0
 	elapsed = 0.0
 	_duration = 0.0
+	rate = 1.0
 	for key in tracks.keys():
 		var state: Dictionary = tracks[key]
+		if state.get("ringing", false): continue
 		var duration: float = durations.get(key, 0.0)
 		if not state.persistent or state.volume <= 0.0: duration = 0.0
 		if state.stopping: duration = minf(duration, state.remaining)

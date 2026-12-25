@@ -49,14 +49,6 @@ func run() -> void:
 	section.free()
 
 	section = await fixture()
-	section.auto_advance = false
-	section.get_segments()[0].segment_finished.connect(func(_id: String): section.next_segment())
-	section.play()
-	section.advance(10.0)
-	check(section.current_index == 1 and section.playing and section.elapsed == 0.5 and section.get_current_segment().elapsed == 0.0, "Manual Next from completion callback is honored once without old overshoot")
-	section.free()
-
-	section = await fixture()
 	once = [false]
 	section.segment_started.connect(func(index: int, _id: String):
 		if index == 1 and not once[0]:

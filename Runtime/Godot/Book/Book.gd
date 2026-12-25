@@ -11,12 +11,28 @@ const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDataba
 const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
 const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
+const VoiceCache = preload("res://Runtime/Godot/Audio/VoiceCache.gd")
+const UiText = preload("res://Runtime/Godot/UI/UiText.gd")
+const Localization = preload("res://Core/Text/Localization.gd")
+const Speed = preload("res://Core/Book/PlaybackSpeed.gd")
+const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var audio_session: AudioSession
 signal game_message(message: String, payload: Dictionary)
-var variables := {}
+const Variables = preload("res://Core/Interaction/Variables.gd")
+const Steps = preload("res://Core/Interaction/Functions.gd")
+var _store := Variables.new()
+# The shared values. set_variable() also checks the type.
+var variables: Dictionary:
+	get: return _store.values
+	set(value): _store.values = value
 var answers := {}
 var _video_suspended := false
+var _voices := VoiceCache.new()
+var paused := false
 
+# Sent once for every change, also those made by the script. Null means removed.
+signal variable_changed(variable: String, value: Variant)
+signal paused_changed(value: bool)
 signal configuration_changed
 signal window_defaults_changed
 signal playback_changed
@@ -29,10 +45,42 @@ signal playback_failed(message: String)
 @export var title: String = ""
 @export_multiline var memo: String = ""
 @export var autoplay := false
-@export var auto_advance := true
 @export var play_trigger := false
 @export var reset_trigger := false
-@export var next_trigger := false
+# {"name", "type": Number / Text / Bool, "initial", "reset"}. Saved in Variables.yaml.
+@export_storage var variable_definitions: Array = []:
+	set(value):
+		variable_definitions = Variables.normalized(value)
+		_store.definitions = variable_definitions
+		if is_node_ready(): _definitions_changed()
+# The file as last read or written, for its comments.
+@export_storage var variable_source := ""
+# {language: {key: {"text", "source", ...}}}. Saved in Translations/<language>.json.
+@export_storage var translations: Dictionary = {}:
+	set(value):
+		translations = value
+		if is_node_ready(): _update_language()
+# Names for [name], [font=name] and [img=name] in texts. Assign a new
+# Dictionary to change the look of a running game.
+@export_storage var text_colors: Dictionary = {}:
+	set(value):
+		text_colors = value
+		_text_names_changed()
+@export_storage var text_fonts: Dictionary = {}:
+	set(value):
+		text_fonts = value
+		_text_names_changed()
+@export_storage var text_images: Dictionary = {}:
+	set(value):
+		text_images = value
+		_text_names_changed()
+# The choices of the player are shared by all Books.
+var settings: Settings:
+	get: return Settings.shared()
+var _ui_text := UiText.new()
+var _localized_assets := {}
+# The next start leaves restored values, or values entered for a test, alone.
+var keep_variables_once := false
 @export_group("Text Sync")
 @export_storage var text_data_directory := ""
 @export_storage var text_subdirectory := ""
@@ -75,6 +123,11 @@ func _ready() -> void:
 	if not child_order_changed.is_connected(_queue_sync):
 		child_order_changed.connect(_queue_sync)
 	_sync()
+	if not Engine.is_editor_hint(): _ui_text.remember(_ui_layer.get_node("Root"))
+	if not settings.language_changed.is_connected(_language_chosen):
+		settings.language_changed.connect(_language_chosen)
+		settings.speed_changed.connect(_speed_chosen)
+	if not settings.language.is_empty(): _update_language()
 	if autoplay and not Engine.is_editor_hint(): call_deferred("play")
 
 func get_sections() -> Array[Section]:
@@ -133,10 +186,103 @@ func claim_section(section: Control) -> void:
 	section.set_process(true)
 
 func _capture_core(include_seek := false) -> Dictionary:
-	return CoreData.capture(book_id, first_section_id, auto_advance, get_sections(), include_seek)
+	return CoreData.capture(book_id, first_section_id, get_sections(), include_seek)
 
 func validate() -> String:
-	return CoreModel.validate(_capture_core())
+	var problem := Variables.validate(variable_definitions)
+	return problem if not problem.is_empty() else CoreModel.validate(_capture_core())
+
+func text_names() -> Dictionary:
+	return {"colors": text_colors, "fonts": text_fonts, "images": text_images}
+
+func _text_names_changed() -> void:
+	if not is_node_ready(): return
+	var block := _shown_block()
+	if block != null: block.update_text_names()
+	if Engine.is_editor_hint(): configuration_changed.emit()
+
+func get_languages() -> Array:
+	return translations.keys()
+
+func translation_entries() -> Dictionary:
+	return translations.get(settings.language, {})
+
+func _language_chosen(_language: String) -> void:
+	_update_language()
+
+func _speed_chosen(_level: int) -> void:
+	prepare_voices()
+
+func localized_asset(asset: Resource) -> Resource:
+	var path := Localization.text(translation_entries(), "asset:" + asset.resource_path, "")
+	if path.is_empty(): return asset
+	if not _localized_assets.has(path):
+		var found: Resource = load(path) if ResourceLoader.exists(path) else null
+		if found == null: push_warning("Missing translated asset: " + path)
+		_localized_assets[path] = found
+	var result: Resource = _localized_assets[path]
+	return result if (asset is Texture2D and result is Texture2D) or (asset is VideoStream and result is VideoStream) else asset
+
+# A chapter or a label of the seek bar.
+func localized_seek_text(source: String) -> String:
+	return Localization.text(translation_entries(), "seek:" + source, source)
+
+func _shown_block() -> Node:
+	var section := get_current_section()
+	var segment := section.get_current_segment() if section != null else null
+	return segment.get_current_block() if segment != null else null
+
+func _update_language() -> void:
+	_localized_assets.clear()
+	var block := _shown_block()
+	if block != null:
+		block.update_language()
+		if block.playing and block.get_parent().has_method("update_reading"): block.get_parent().update_reading()
+	# The editor shows and saves the authored elements themselves.
+	if not Engine.is_editor_hint() and is_instance_valid(_ui_layer): _ui_text.apply(_ui_layer.get_node("Root"), translation_entries())
+
+func _definitions_changed() -> void:
+	_edited()
+	var block := _shown_block()
+	if block != null and not block.playing: block.rebuild_preview(false)
+
+# False when the value does not fit the listed type. The old value stays.
+func set_variable(variable: String, value: Variant) -> bool:
+	if not _store.set_value(variable, value):
+		last_error = _store.error
+		return false
+	_notify_variables()
+	return true
+
+func get_variable(variable: String, fallback: Variant = null) -> Variant:
+	return variables.get(variable, fallback)
+
+# The same expressions as in Conditions. Null when it cannot be evaluated.
+func evaluate(expression: String) -> Variant:
+	var result: Variant = _store.evaluate(expression)
+	if result == null: last_error = _store.error
+	return result
+
+func reset_variables() -> void:
+	keep_variables_once = false
+	_store.reset()
+	_notify_variables()
+
+# Plain data for a save file.
+func capture_variables() -> Dictionary:
+	return _store.capture()
+
+func restore_variables(state: Dictionary) -> bool:
+	if not _store.restore(state):
+		last_error = _store.error
+		return false
+	keep_variables_once = not playing
+	_notify_variables()
+	return true
+
+func _notify_variables() -> void:
+	var changes := _store.take_changes()
+	for variable in changes: variable_changed.emit(variable, changes[variable])
 
 func _sync_playback_state() -> void:
 	playing = _core_playback.playing
@@ -151,6 +297,13 @@ func play(previous_bg: Texture2D = null) -> bool:
 	if _queued or _sections != get_sections(): _sync()
 	stop()
 	answers = {}
+	var problem := Variables.validate(variable_definitions)
+	if not problem.is_empty():
+		_fail_core(problem)
+		return false
+	_store.begin(not keep_variables_once)
+	keep_variables_once = false
+	_notify_variables()
 	for section in _sections: section.reset_routes()
 	var success := _core_playback.start(_capture_core())
 	last_error = _core_playback.last_error
@@ -174,7 +327,95 @@ func reroute(source: Section) -> void:
 func _section_audio(section: Section) -> AudioSession:
 	if audio_session == null and section.has_audio():
 		audio_session = AudioSession.new(self)
+		audio_session.voices = _voices
 	return audio_session
+
+func playback_rate() -> float:
+	return Speed.rate(settings.speed_level)
+
+# Voices take a moment to prepare, so have the coming ones ready for this speed.
+# The current Block keeps its own speed until it ends, so keep its voices too.
+func prepare_voices() -> void:
+	var wanted := []
+	var section := get_current_section()
+	var current := section.get_current_segment() if section != null else null
+	if current != null: _add_voices(wanted, current, current.current_rate())
+	if settings.speed_level != 0:
+		if section == null and not _sections.is_empty(): section = _sections[0]
+		var segments := section.nearby_segments() if section != null else []
+		for next in get_sections():
+			if section != null and next.section_id == section.next_section_id: segments.append_array(next.nearby_segments().slice(0, 1))
+		for segment in segments: _add_voices(wanted, segment, playback_rate())
+	_voices.prepare(wanted, AudioSession.source)
+
+func _add_voices(wanted: Array, segment: Node, rate: float) -> void:
+	if rate == 1.0: return
+	for op in segment.audio_controls:
+		if op is Dictionary and op.get("track") == "Voice" and op.get("action") == "Play" and op.get("asset") is String:
+			wanted.append([op.asset, rate])
+
+func can_pause() -> bool:
+	return playing and not paused
+
+# Stops the story, every sound, videos and the animations of General scenes.
+# Inputs are not accepted until it continues from the same place.
+func pause() -> void:
+	if can_pause(): _set_paused(true)
+
+func resume() -> void:
+	_set_paused(false)
+
+func _set_paused(value: bool) -> void:
+	if value == paused: return
+	paused = value
+	_apply_halt()
+	paused_changed.emit(value)
+
+func _apply_halt() -> void:
+	var seeking: bool = is_instance_valid(_ui_layer) and _ui_layer.is_seeking()
+	var halted := seeking or paused
+	if audio_session != null: audio_session.pause(halted)
+	_video_suspended = halted
+	var section := get_current_section()
+	var segment := section.get_current_segment() if section != null else null
+	if playing:
+		if section != null: section.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+		if segment != null: segment.halt_input(paused)
+	var block := segment.get_current_block() if segment != null else null
+	if block != null and block.playing: block.pause_videos(halted)
+
+# Index of a neighbouring Segment on the path within this Section, or -1.
+func _neighbor(offset: int) -> int:
+	var section := get_current_section()
+	if section == null or section.current_index < 0: return -1
+	var index := section.current_index + offset
+	return section.routes.positions[index] if section.routes.can_seek(index) else -1
+
+func can_move(offset: int) -> bool:
+	return _neighbor(offset) >= 0
+
+# Moving always continues playback, also from a pause.
+func previous_segment() -> bool:
+	return can_move(-1) and seek_segment(_neighbor(-1))
+
+func restart_segment() -> bool:
+	return can_move(0) and seek_segment(_neighbor(0))
+
+func next_segment() -> bool:
+	return can_move(1) and seek_segment(_neighbor(1))
+
+func _playing_segment() -> Node:
+	var section := get_current_section()
+	return section.get_current_segment() if playing and section != null else null
+
+# Whether the video shown now may be left before its end.
+func can_skip_video() -> bool:
+	var segment := _playing_segment()
+	return segment != null and segment.can_skip_video()
+
+# Ends the current Block together with its videos and goes on with the next one.
+func skip_video() -> bool:
+	return can_skip_video() and _playing_segment().skip_video()
 
 func _end_audio() -> void:
 	if audio_session != null: audio_session.close()
@@ -202,6 +443,7 @@ func _drain_core() -> void:
 		visited[target] = true
 		var destination := _sections[location.section]
 		var index := destination.routes.reveal(location.segment)
+		Steps.repeat_results(answers, true)
 		if destination != section:
 			section.hide()
 			_ui_layer.reset_state()
@@ -264,7 +506,6 @@ func _dispatch() -> void:
 				if not section.last_error.is_empty():
 					_fail_core(section.last_error)
 					return
-				_core_playback.auto_advance = auto_advance
 				_core_playback.acknowledge_advance(command.token, maxf(0.0, section.elapsed - before), section.playing, section.completed)
 				_sync_playback_state()
 			"seek_segment":
@@ -311,16 +552,18 @@ func _fail_core(message: String) -> void:
 	playback_failed.emit(message)
 
 func advance(delta: float) -> void:
+	if paused or (playing and audio_session != null and audio_session.waits_for_voice()): return
 	if _core_playback.begin_frame(delta): _drain_core()
-
-func next_section() -> void:
-	var section := get_current_section()
-	if _core_playback.request_next(section != null and section.completed): _drain_core()
+	_notify_variables()
 
 func stop() -> void:
+	# Nothing may sound again on the way, so the pause ends after the stop.
+	var was_paused := paused
 	_core_playback.stop()
 	_sync_playback_state()
 	_stop_children()
+	paused = false
+	if was_paused: paused_changed.emit(false)
 	playback_changed.emit()
 
 func _stop_children() -> void:
@@ -361,24 +604,20 @@ func _process(delta: float) -> void:
 		play_trigger = false
 		play()
 		return
-	if next_trigger:
-		next_trigger = false
-		next_section()
 	# Keep the Section and slider range stable while the user chooses a destination.
 	var seeking: bool = is_instance_valid(_ui_layer) and _ui_layer.is_seeking()
-	if audio_session != null: audio_session.pause(seeking)
-	if seeking != _video_suspended:
-		_video_suspended = seeking
-		var section := get_current_section()
-		var segment := section.get_current_segment() if section != null else null
-		var block := segment.get_current_block() if segment != null else null
-		if block != null and block.playing: block.pause_videos(seeking)
-	if seeking: return
+	if paused or seeking or seeking != _video_suspended or (audio_session != null and audio_session.is_paused()): _apply_halt()
+	if seeking or paused: return
 	advance(delta)
 
 func _exit_tree() -> void:
+	paused = false
 	_end_audio()
+	_voices.clear()
 	request_ready()
+	if settings.language_changed.is_connected(_language_chosen):
+		settings.language_changed.disconnect(_language_chosen)
+		settings.speed_changed.disconnect(_speed_chosen)
 	_core_playback.stop()
 	_sync_playback_state()
 	for section in _sections:
@@ -417,14 +656,24 @@ func seek_segment(index: int) -> bool:
 		last_error=error
 		playback_failed.emit(error)
 		return false
+	Steps.repeat_results(answers, false)
+	_store.begin()
 	if not _prepare_seek(current_index, index): return false
 	_drain_core()
 	return playing
 
 func _prepare_seek(section_index: int, index: int) -> bool:
+	# Hold on to the music while the rest stops.
+	var session := audio_session
+	if session != null:
+		session.carry()
+		if session.players.is_empty(): session = null
+	audio_session = null
 	stop()
+	audio_session = session
 	var data := _capture_core(true)
 	data.sections[section_index].head = _sections[section_index].routes.head(index)
 	var success := _core_playback.start_seek(data, section_index, index)
 	_sync_playback_state()
+	if not success: _end_audio()
 	return success

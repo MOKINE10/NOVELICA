@@ -3,6 +3,7 @@ extends RefCounted
 
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
+const Variables = preload("res://Core/Interaction/Variables.gd")
 const DEFAULTS := {
 	"Wait Click": {},
 	"Set Next Segment": {"segment_id": "", "jump_priority": false, "fallback": ""},
@@ -11,8 +12,12 @@ const DEFAULTS := {
 	"Wait Timer": {"seconds": 1.0},
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
-	"Set Variable": {"variable": "ready", "expression": "true"},
+	"Update Variable": {"variable": "ready", "operation": "Set", "expression": "true", "run_again": true},
 }
+
+# Former names. Saved works may use them and keep them until the step is edited.
+const RENAMED := {"Set Variable": "Update Variable"}
+const RESULT := "result:"
 
 var _steps: Array = []
 var _index := 0
@@ -23,6 +28,8 @@ var _scope := ""
 var _answer: Variant
 # Answers belong to one playback. The host shares and clears this dictionary.
 var answers := {}
+# Types of the listed variables, by name.
+var types := {}
 # What the visible input would answer now. Used when time runs out.
 var draft: Variant
 var waiting := {}
@@ -33,16 +40,22 @@ var error := ""
 static func create(action: String) -> Dictionary:
 	return DEFAULTS[action].merged({"action": action})
 
+static func action_of(step: Dictionary) -> Variant:
+	var action: Variant = step.get("action")
+	return RENAMED.get(action, action)
+
 static func validate(steps: Array) -> String:
 	for step in steps:
-		if not step is Dictionary or not DEFAULTS.has(step.get("action")): return "Unknown Function."
-		var defaults := create(step.action)
+		if not step is Dictionary or not DEFAULTS.has(action_of(step)): return "Unknown Function."
+		var defaults := create(action_of(step))
 		for key in step:
 			if not defaults.has(key): return "Unknown Function property: " + str(key)
 		for key in defaults:
 			var value: Variant = step.get(key)
-			if key in ["jump_priority", "ask_again"]:
-				if not step.get(key, false) is bool: return "Invalid %s." % key.capitalize()
+			if key in ["jump_priority", "ask_again", "run_again"]:
+				if not step.get(key, defaults[key]) is bool: return "Invalid %s." % key.capitalize()
+			elif key == "operation":
+				if step.get(key, "Set") not in Variables.OPERATIONS: return "Unknown Operation."
 			elif key == "time_limit":
 				var limit: Variant = step.get(key, 0.0)
 				if typeof(limit) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(limit) or limit < 0: return "Invalid Time Limit."
@@ -53,7 +66,7 @@ static func validate(steps: Array) -> String:
 			elif key == "seconds":
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0:
 					return "Invalid Wait Timer."
-			elif not value is String or value.strip_edges().is_empty(): return "Missing " + key + " in " + step.action
+			elif not value is String or value.strip_edges().is_empty(): return "Missing " + key + " in " + action_of(step)
 		if step.has("expression"):
 			if not step.expression is String: return "Invalid Function expression."
 			var problem := Formula.new(step.expression).error
@@ -106,6 +119,29 @@ func _timeout_answer(op: Dictionary) -> Variant:
 	if not authored.strip_edges().is_empty(): return Rules.literal(authored)
 	return draft if Rules.valid_answer(draft) else false
 
+func _store(variable: String, value: Variant, variables: Dictionary) -> bool:
+	var changes := {}
+	Rules.store(changes, variable, value)
+	for name in changes:
+		if types.has(name): error = Variables.problem(types, name, changes[name])
+		if not error.is_empty(): return false
+	variables.merge(changes, true)
+	return true
+
+# Results of Update Variable without Run Again live among the answers, because both
+# belong to one playback. The dictionary keeps the order in which they came.
+func _forget_results_after(answer: String) -> void:
+	var after := false
+	for key in answers.keys():
+		if key == answer: after = true
+		elif after and key.begins_with(RESULT): answers.erase(key)
+
+# An authored jump back is a new round, so Update Variable counts again.
+# Rewinding by the player is not.
+static func repeat_results(answers: Dictionary, value: bool) -> void:
+	for key in answers:
+		if key.begins_with(RESULT): answers[key].repeat = value
+
 # Advance the cursor before yielding a message. Synchronous replies can
 # update variables, stop playback or seek without repeating that operation.
 func step(delta: float, variables: Dictionary) -> Dictionary:
@@ -114,7 +150,7 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 		var op: Dictionary = _steps[_index]
 		var done := true
 		if _formula == null and op.has("expression"): _formula = Formula.new(op.expression)
-		match op.action:
+		match action_of(op):
 			"Wait Timer":
 				var amount := minf(delta - consumed, maxf(0.0, op.seconds - _timer))
 				_timer += amount
@@ -135,25 +171,34 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						_accepted = true
 				if _accepted:
 					var changed: bool = known and not Rules.same(answers[key], _answer)
+					if not _store(op.variable, _answer, variables): return {"kind": "failed", "message": error}
 					answers[key] = _answer
-					Rules.store(variables, op.variable, _answer)
 					if changed:
+						_forget_results_after(key)
 						# Routes behind this input were chosen with the old answer.
 						_index += 1
 						_reset_step()
 						return {"kind": "reroute"}
 				elif known and not op.get("ask_again", false):
-					Rules.store(variables, op.variable, answers[key])
+					if not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
 				else:
 					done = false
 			"Wait Until":
 				done = _formula.matches(variables)
-			"Set Variable":
-				var value: Variant = _formula.evaluate(variables)
-				if value == null:
-					error = "Cannot evaluate " + op.expression
-					return {"kind": "failed", "message": error}
-				variables[op.variable] = value
+			"Update Variable":
+				var key := RESULT + input_key()
+				var once: bool = not op.get("run_again", true)
+				var value: Variant
+				if once and answers.has(key) and not answers[key].repeat:
+					value = answers[key].value
+				else:
+					value = _formula.evaluate(variables)
+					if value != null: value = Variables.combine(op.get("operation", "Set"), variables.get(op.variable), value)
+					if value == null:
+						error = "Cannot evaluate %s %s %s" % [op.get("operation", "Set"), op.variable, op.expression]
+						return {"kind": "failed", "message": error}
+				if not _store(op.variable, value, variables): return {"kind": "failed", "message": error}
+				if once: answers[key] = {"value": value, "repeat": false}
 			"Set Next Segment":
 				target = op
 			"Send Message":

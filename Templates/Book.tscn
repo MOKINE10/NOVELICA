@@ -1,6 +1,9 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="ui_layer"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="buttons"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="speed"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="click"]
 
 [node name="Book" type="Control"]
 clip_contents = true
@@ -32,3 +35,27 @@ offset_bottom = 780.0
 max_value = 1.0
 step = 1.0
 mouse_filter = 0
+[node name="SpeedSlider" type="Control" parent="UILayer/Root"]
+layout_mode = 0
+offset_left = 1000.0
+offset_top = 16.0
+offset_right = 1280.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("speed")
+[node name="PlaybackButtons" type="Control" parent="UILayer/Root"]
+layout_mode = 0
+offset_left = 1312.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("buttons")
+[node name="ClickMark" type="Control" parent="UILayer/Root"]
+layout_mode = 0
+offset_left = 1612.0
+offset_top = 992.0
+offset_right = 1644.0
+offset_bottom = 1016.0
+mouse_filter = 2
+script = ExtResource("click")

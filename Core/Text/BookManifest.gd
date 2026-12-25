@@ -4,9 +4,12 @@ extends RefCounted
 const Parser = preload("res://Core/Text/ScenarioParser.gd")
 const CharacterData = preload("res://Core/Text/CharacterData.gd")
 const BookModel = preload("res://Core/Book/BookModel.gd")
+const VariableFile = preload("res://Core/Text/VariableFile.gd")
 const VERSION := 1
-const TRANSIENT := ["play_trigger", "reset_trigger", "next_trigger", "text_data_directory",
-	"text_subdirectory", "text_sync_hashes", "text_window_defaults", "sync_text_on_save", "character_database"]
+const TRANSIENT := ["play_trigger", "reset_trigger", "text_data_directory",
+	"text_subdirectory", "text_sync_hashes", "text_window_defaults", "sync_text_on_save", "character_database", "variable_source", "translations"]
+# Removed settings. Older works still list them.
+const RETIRED := ["auto_advance"]
 const FILES := ["Book.json", "Direction/Blocks.json", "Database/Windows.json", "Database/Characters.json", "UI.tscn"]
 
 var error := ""
@@ -14,6 +17,18 @@ var line_number := 0
 
 func fail(message: String) -> void:
 	if error.is_empty(): error = message
+
+# Book.json without what it no longer needs to say. Works with such leftovers
+# are read as they are and need no new save.
+static func current(manifest: Variant) -> Variant:
+	if not manifest is Dictionary: return manifest
+	var holders := [manifest.get("book")]
+	if manifest.get("sections") is Array:
+		for section in manifest.sections: holders.append(section.get("properties") if section is Dictionary else null)
+	for holder in holders:
+		if holder is Dictionary:
+			for key in RETIRED: holder.erase(key)
+	return manifest
 
 func json(text: String, file: String) -> Variant:
 	var parser := JSON.new()
@@ -99,7 +114,7 @@ func parse_section(text: String, source: String, ids: Dictionary, settings: Dict
 # All explicit IDs share one registry. Omitted IDs are allocated by the host.
 func parse(files: Dictionary, folder := "") -> Dictionary:
 	error = ""
-	var manifest: Variant = json(files.get("Book.json", ""), folder.path_join("Book.json"))
+	var manifest: Variant = current(json(files.get("Book.json", ""), folder.path_join("Book.json")))
 	var details: Variant = json(files.get("Direction/Blocks.json", ""), folder.path_join("Direction/Blocks.json"))
 	var windows: Variant = json(files.get("Database/Windows.json", ""), folder.path_join("Database/Windows.json"))
 	var characters: Variant = json(files.get("Database/Characters.json", ""), folder.path_join("Database/Characters.json"))
@@ -119,6 +134,12 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 		fail(catalog.error)
 		return {}
 	var book: Dictionary = manifest.book
+	if files.has(VariableFile.PATH):
+		var variables := VariableFile.new()
+		book.variable_definitions = variables.parse(files[VariableFile.PATH])
+		if not variables.error.is_empty():
+			fail(folder.path_join(variables.error))
+			return {}
 	for key in ["book_id", "first_section_id"]:
 		if not book.get(key, "") is String:
 			fail("Invalid property type: " + key)

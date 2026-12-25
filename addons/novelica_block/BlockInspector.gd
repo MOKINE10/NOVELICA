@@ -12,6 +12,9 @@ const SectionLink = preload("res://addons/novelica_block/SectionLink.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Group = preload("res://Runtime/Godot/Book/Group.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
+const TranslationTools = preload("res://addons/novelica_block/TranslationTools.gd")
+const TextNames = preload("res://addons/novelica_block/TextNames.gd")
+const VariableTable = preload("res://addons/novelica_block/VariableTable.gd")
 const Functions = preload("res://addons/novelica_block/Functions.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const AudioControls = preload("res://addons/novelica_block/AudioControls.gd")
@@ -55,6 +58,19 @@ func _parse_begin(object: Object) -> void:
 		actions.section = object
 		actions.history = history
 		add_custom_control(actions)
+	if object is Book:
+		var variables := VariableTable.new()
+		variables.book = object
+		variables.history = history
+		add_custom_control(variables)
+		var styles := TextNames.new()
+		styles.book = object
+		styles.history = history
+		add_custom_control(styles)
+		var translations := TranslationTools.new()
+		translations.book = object
+		translations.history = history
+		add_custom_control(translations)
 	if object is Segment:
 		var actions := SegmentActions.new()
 		actions.segment = object

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Functions = preload("res://Core/Interaction/Functions.gd")
+const Formula = preload("res://Core/Interaction/Formula.gd")
 const AudioPlan = preload("res://Core/Audio/AudioPlan.gd")
 
 # Logical identity and order only; assets and scene ownership stay in the adapter.
@@ -25,6 +26,9 @@ static func validate(data: Dictionary) -> String:
 				return "Block %s: object labels must be nonempty and unique." % block.block_id
 			if entry.layer < 0 or layers.has(entry.layer):
 				return "Block %s: Layers must be nonnegative and unique." % block.block_id
+			if not entry.get("skip", "").strip_edges().is_empty():
+				var problem := Formula.new(entry.skip).error
+				if not problem.is_empty(): return "Block %s / %s / Skip: %s" % [block.block_id, entry.label, problem]
 			labels[entry.label] = true
 			layers[entry.layer] = true
 	for op in data.get("audio_controls", []):
@@ -32,4 +36,7 @@ static func validate(data: Dictionary) -> String:
 		if not problem.is_empty(): return "Segment %s: %s" % [data.segment_id, problem]
 		if op.action == "Play" and data.get("audio_lengths", {}).get(op.asset, 0.0) <= 0.0:
 			return "Missing or empty audio file: " + op.asset
+		if op.action == "Play":
+			problem = AudioPlan.loop_problem(op, data.audio_lengths[op.asset])
+			if not problem.is_empty(): return "Segment %s: %s" % [data.segment_id, problem]
 	return ""

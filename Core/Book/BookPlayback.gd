@@ -7,7 +7,6 @@ var completed := false
 var current_index := -1
 var elapsed := 0.0
 var last_error := ""
-var auto_advance := true
 var generation := 0
 var _data: Dictionary = {}
 var _indices: Dictionary = {}
@@ -16,14 +15,12 @@ var _phase := "idle"
 var _token := 0
 var _pending: Dictionary = {}
 var _visited: Dictionary = {}
-var _next_requested := false
 var _seek_index := -1
 
 func _capture(data: Dictionary) -> void:
 	_data = data.duplicate(true)
 	_indices.clear()
 	for i in _data.sections.size(): _indices[_data.sections[i].section_id] = i
-	auto_advance = _data.auto_advance
 	elapsed = 0.0
 	playing = true
 
@@ -61,7 +58,6 @@ func stop() -> void:
 	_token += 1
 	_pending.clear()
 	_visited.clear()
-	_next_requested = false
 	playing = false
 	completed = false
 	_phase = "idle"
@@ -82,20 +78,6 @@ func begin_frame(delta: float) -> bool:
 	_remaining = delta
 	_visited.clear()
 	_phase = "step"
-	return true
-
-func request_next(child_completed: bool) -> bool:
-	if not playing or not child_completed: return false
-	if not _pending.is_empty() or _phase != "idle":
-		# Also defer Next from section_started: a zero-time route must stay in
-		# this drain's cycle detector rather than recursively starting new drains.
-		_next_requested = true
-		return false
-	generation += 1
-	_visited.clear()
-	_next_requested = false
-	_remaining = 0.0
-	_phase = "start"
 	return true
 
 func next_command() -> Dictionary:
@@ -146,8 +128,7 @@ func acknowledge_seek(token: int, success: bool, error := "") -> bool:
 		playing = true
 		# Seeking starts only the selected Section. Book does not advance its
 		# route until the next frame, even if the Section finishes at time zero.
-		_phase = "start" if _next_requested else "idle"
-		_next_requested = false
+		_phase = "idle"
 	return true
 
 func acknowledge_advance(token: int, consumed: float, child_playing: bool, child_completed: bool) -> bool:
@@ -159,12 +140,8 @@ func acknowledge_advance(token: int, consumed: float, child_playing: bool, child
 		_phase = "idle"
 	elif not child_completed:
 		_phase = "cancel"
-	elif _next_requested:
-		_remaining = 0.0
-		_phase = "start"
 	else:
-		_phase = "start" if auto_advance else "idle"
-	_next_requested = false
+		_phase = "start"
 	return true
 
 func _matches(token: int, kind: String) -> bool:

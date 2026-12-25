@@ -58,7 +58,11 @@ func snapshot(change: String) -> Dictionary:
 		if file.ends_with(".txt"):
 			result["Scenario/" + file] = saved[file].sha256_text()
 		elif file == "Book.json":
-			result[file] = saved[file].replace('"scenario": "', '"scenario": "Scenario/').sha256_text()
+			# The fixture was recorded while Auto Advance was still saved.
+			var text_then: String = saved[file].replace('"scenario": "', '"scenario": "Scenario/')
+			for indent in ["\n\t\t", "\n\t\t\t\t"]:
+				text_then = text_then.replace(indent + '"autoplay"', indent + '"auto_advance": true,' + indent + '"autoplay"')
+			result[file] = text_then.sha256_text()
 		elif file == "Direction/Blocks.json":
 			result[file] = saved[file].sha256_text()
 	book.free()

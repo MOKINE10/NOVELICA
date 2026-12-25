@@ -70,6 +70,7 @@ func _copy() -> void:
 		blocks.append(Blocks.snapshot(block))
 	clipboard = {"on_start": segment.on_start.duplicate(true), "on_end": segment.on_end.duplicate(true), "audio_controls": segment.audio_controls.duplicate(true),
 		"ids": segment.get_blocks().map(func(block): return block.block_id),
+		"chapter": segment.chapter, "seek_label": segment.seek_label, "seek_preview": segment.seek_preview, "seek_image": segment.seek_image, "advance_mode": segment.advance_mode,
 		"autoplay": segment.autoplay, "clip_contents": segment.clip_contents, "blocks": blocks}
 	_paste.disabled = false
 
@@ -88,7 +89,7 @@ func _paste_confirmed() -> void:
 	var incoming: Array = data.blocks
 	var ids := {}
 	history.create_action("Paste Segment", UndoRedo.MERGE_DISABLE, segment)
-	for key in ["autoplay", "clip_contents", "on_start", "on_end"]:
+	for key in ["autoplay", "clip_contents", "on_start", "on_end", "chapter", "seek_label", "seek_preview", "seek_image", "advance_mode"]:
 		history.add_do_property(segment, key, data[key])
 		history.add_undo_property(segment, key, segment.get(key))
 	# Reuse matching Blocks to keep their IDs and previous editor history intact.

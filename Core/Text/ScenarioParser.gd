@@ -3,13 +3,20 @@ extends RefCounted
 
 const BlockPlayback = preload("res://Core/Block/BlockPlayback.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
+const Formula = preload("res://Core/Interaction/Formula.gd")
+const Inline = preload("res://Core/Text/InlineText.gd")
 
 # Syntax and typed values only. Assets stay symbolic; empty IDs are assigned by the host.
-const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Video":"video","Mute":"video_mute","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker"}
+const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Video":"video","Mute":"video_mute","Skip":"skip","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker","Append":"append"}
 const TYPES := {"Ch":"character","Img":"image","Text":"sub_text","General":"general","Video":"video"}
+const APPEND := {"SameLine": "Same Line", "NewLine": "New Line"}
 const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
 const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
-const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color"]
+const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color",
+	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed"]
+# Settings added after schema 1. They are saved only where they differ from
+# the initial value, so that existing works keep their files.
+const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed"]
 var error := ""
 var source := ""
 var line_number := 0
@@ -83,7 +90,7 @@ func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
 		if seen.has(tag): fail("Duplicate tag: " + tag); return []
 		seen[tag] = true
 		if tag == "Type": continue
-		if tag in ["Video", "Mute"] and kind != "video": fail("Video settings require Type Video."); return []
+		if tag in ["Video", "Mute", "Skip"] and kind != "video": fail("Video settings require Type Video."); return []
 		if tag in ["FI", "FO", "WI", "WO", "SL"]:
 			var duration := number(raw)
 			if duration < 0: fail("Negative duration: " + tag)
@@ -101,7 +108,19 @@ func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
 			result.append(operation(tag, size, "capture"))
 		elif TAGS.has(tag):
 			var key: String = TAGS[tag]
-			if tag in ["FT", "ST", "WT"]:
+			if tag == "Append":
+				if kind != "main_text": fail("Append requires W."); return []
+				if not APPEND.has(raw): fail("Append must be SameLine or NewLine: " + raw); return []
+				result.append(operation(key, APPEND[raw]))
+			elif tag == "Skip":
+				var condition := string_value(raw)
+				if raw.is_empty(): fail("Skip must be true, false or a condition."); return []
+				if condition.to_lower() in ["true", "false"]:
+					result.append(operation(key, "On" if condition.to_lower() == "true" else "Off"))
+				else:
+					if not condition.strip_edges().is_empty() and not Formula.new(condition).error.is_empty(): fail("Invalid Skip condition: " + condition); return []
+					result.append_array([operation(key, "Condition"), operation("skip_condition", condition)])
+			elif tag in ["FT", "ST", "WT"]:
 				var index := EASE.find(string_value(raw))
 				if index < 0: fail("Unknown easing: " + raw); return []
 				result.append(operation(key, index))
@@ -193,7 +212,7 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 			continue
 		var stripped := line.strip_edges()
 		if stripped.is_empty() or is_separator(stripped): continue
-		if not stripped.begins_with("["):
+		if not stripped.begins_with("[") or Inline.opens_text(stripped):
 			if block.is_empty(): fail("Content must follow Block."); break
 			if labels.has(window_name): fail("Duplicate object label: " + window_name); break
 			labels[window_name] = true
@@ -201,7 +220,7 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 			var end := i
 			while i < lines.size():
 				var next := lines[i].strip_edges()
-				if next.begins_with("[") or is_separator(next): break
+				if next.begins_with("[") and not Inline.opens_text(next) or is_separator(next): break
 				i += 1
 				if not next.is_empty(): end = i
 			block.items.append({"kind": "main_text", "label": window_name, "line": line_number,

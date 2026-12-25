@@ -6,7 +6,7 @@
 | --- | --- |
 | [Books](../Books/) | 作品ごとのシーンと編集用の保存フォルダ |
 | [Templates](../Templates/) | UIを備えた空のBook |
-| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn) |
+| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn)、再生速度と一時停止を試す [PlaybackDemo](../Examples/PlaybackDemo.tscn) |
 | [Resources](../Resources/) | 背景、立ち絵、画像、動画、音声、フォント、共通のキャラクター設定 |
 
 シーンと保存フォルダは隣に置きます。たとえば [SuKawaii.tscn](../Books/SuKawaii.tscn) の同期先は [SuKawaii/](../Books/SuKawaii/) です。**Rename Book…** は保存フォルダを移動します。シーンをその外に置くと、保存先の変更とシーンの改名を個別に行えます。

@@ -24,8 +24,38 @@
 
 SectionはIDで参照します。名前やツリー順を変えても経路は維持されます。参照先を削除した場合は、次の再生前に選び直してください。循環経路も指定できますが、時間が進まない循環はエラーで停止します。
 
-BookのInspectorではSectionを追加、複製、移動、削除できます。複製すると配下のSegmentとBlockにも新しいIDが付きます。**Auto Advance** をオフにするとSection完了時の表示を保ち、**Next Trigger** または `next_section()` で進みます。
+BookのInspectorではSectionを追加、複製、移動、削除できます。複製すると配下のSegmentとBlockにも新しいIDが付きます。Sectionが終わると、自動で次のSectionに進みます。クリックを待たせたい場面は[Segmentごとに指定](Segment.md#クリックで読み進める)します。
+
+## 再生速度と一時停止
+
+[PlaybackDemo](../Examples/PlaybackDemo.tscn)（Claude Code作、声の代わりに自作の合成音を使用）で試せます。操作に使う部品は[UI](UI.md#再生の操作部品)を参照してください。
+
+再生速度は7段階です。全Bookに共通の[プレイヤーの設定](Settings.md)で、作品には保存しません。
+
+| `speed_level` | −3 | −2 | −1 | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 名前 | 鬼おそ | おそい | おそめ | ふつう | はやめ | はやい | 鬼はや |
+| 所要時間 | 1.5倍 | 1.25倍 | 1.125倍 | 1倍 | 0.875倍 | 0.75倍 | 0.5倍 |
+
+- 変更は次のBlockの先頭から反映します。
+- 声、本文、背景、絵の演出、UI Controls、Waitがまとめて伸び縮みします。声の高さは変わりません。
+- 声の用意が間に合わないときは、[できるまで進行を待ちます](Audio.md#再生速度との関係)。
+- BGM、Ambient、SEの音そのものは等速です。鳴り始める時刻と音量のフェードは速度に合わせます。
+- クリックを待つBlockは等速です。文字の速さは[文字速度](Settings.md)で変えます。
+- 動画のあるBlockは、声も含めて全体を等速で再生します。
+- Wait Timer、入力の制限時間、Group終了時のフェードアウトは等速です。General内のアニメーションも、それぞれの速さで動きます。
+
+一時停止すると、進行、すべての音、動画、General内のアニメーションが止まり、入力も受け付けません。再開すると続きから進みます。前後のSegmentへの移動、やり直し、シークバーの操作では、移動先から再生を再開します。
+
+| 操作 | API |
+| --- | --- |
+| 速度 | `NovelicaSettings.shared().speed_level`、`speed_changed(level)` |
+| 一時停止 | `book.pause()`、`book.resume()`、`book.paused`、`paused_changed(value)` |
+| 移動 | `book.previous_segment()`、`book.restart_segment()`、`book.next_segment()` |
+| 移動できるか | `book.can_move(-1)`、`book.can_move(0)`、`book.can_move(1)` |
+
+移動できるのは現在のSectionの中で、通る経路が決まっている範囲だけです。Section単体やSegment単体の再生は、速度変更と一時停止の対象外です。
 
 ## 実行画面で確認する
 
-F5は[ハロースウ](../Books/SuKawaii.tscn)、F6は開いているシーンを実行します。[シークバー](UI.md)では現在のSection内のSegmentに移動できます。最後のSectionが終わると最終画面が残ります。
+F5は[ハロースウ](../Books/SuKawaii.tscn)、F6は開いているシーンを実行します。[シークバー](UI.md)では現在のSection内のSegmentに移動できます。ドラッグ中は[行き先の画像と章名](UI.md#シークバーのプレビュー)が出ます。最後のSectionが終わると最終画面が残ります。

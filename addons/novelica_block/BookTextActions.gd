@@ -215,7 +215,7 @@ func prepare_reload(folder: String) -> bool:
 static func settings(node: Node) -> Dictionary:
 	var result:= {}
 	for p in node.get_property_list():
-		if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name not in ["play_trigger","reset_trigger","next_trigger"]:
+		if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name not in ["play_trigger","reset_trigger"]:
 			result[p.name]=node.get(p.name)
 	for key in Text.LAYOUT: result[key]=node.get(key)
 	return result

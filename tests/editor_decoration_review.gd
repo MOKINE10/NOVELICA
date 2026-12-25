@@ -1,0 +1,107 @@
+@tool
+extends "res://tests/editor_block_review.gd"
+# Run only as a temporary plugin in an isolated project copy.
+const Dialogue = preload("res://Runtime/Godot/Display/DialogueText.gd")
+const TOOLS := "res://addons/novelica_block/TextTools.gd"
+const NAMES := "res://addons/novelica_block/TextNames.gd"
+const CARD := "res://addons/novelica_block/ObjectComponent.gd"
+
+func picture(name: String) -> void:
+	if DisplayServer.get_name() == "headless": return
+	await settle(20)
+	EditorInterface.get_base_control().get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://%s.png" % name))
+
+func reveal(control: Control) -> void:
+	var parent: Node = control
+	while parent != null and not parent is ScrollContainer: parent = parent.get_parent()
+	if parent != null: parent.ensure_control_visible(control)
+
+func _run() -> void:
+	await settle(40)
+	EditorInterface.open_scene_from_path("res://Examples/BookDemo.tscn")
+	await settle(20)
+	var book = EditorInterface.get_edited_scene_root()
+	EditorInterface.edit_node(book)
+	await settle(12)
+	var inspector := EditorInterface.get_inspector()
+	var names = find_panel(inspector, NAMES)
+	check(names != null, "Lists in the Inspector")
+	names._add("text_colors")
+	await settle()
+	names = find_panel(inspector, NAMES)
+	check(names.rename("text_colors", "color1", "theme") and not names.rename("text_colors", "theme", "b") and not names.rename("text_colors", "theme", "a]"), "Rename a color")
+	names._set_value("text_colors", "theme", Color("#ffb347"))
+	names._add("text_fonts")
+	names._add("text_images")
+	names._set_value("text_images", "image1", load("res://Resources/Assets/Bg/genkan.png"))
+	await settle()
+	check(book.text_colors == {"theme": Color("#ffb347")} and book.text_fonts == {"font1": null} and book.text_images.image1 != null, "Lists %s" % book.text_names())
+	names = find_panel(inspector, NAMES)
+	reveal(names)
+	await picture("names")
+	var block = book.get_node("Bell/Segment1/Block1")
+	var entry: Resource
+	for item in block.objects:
+		if item.kind == "main_text": entry = item
+	EditorInterface.edit_node(block)
+	await settle(12)
+	var tools = find_panel(inspector, TOOLS)
+	check(tools != null, "Buttons above the text")
+	var card = tools
+	while card.get_script() == null or card.get_script().resource_path != CARD: card = card.get_parent()
+	card.expand()
+	await settle()
+	var field: TextEdit = tools._field()
+	check(field != null, "Text field")
+	field.select(0, 0, 0, 2)
+	tools.enclose("b")
+	await settle(2)
+	check(entry.text == "[b]チャ[/b]イム！" and field.get_selected_text() == "チャ", "Bold " + entry.text)
+	tools.enclose("theme")
+	await settle(2)
+	check(entry.text == "[b][theme]チャ[/theme][/b]イム！", "Color inside " + entry.text)
+	field.select(0, entry.text.length() - 1, 0, entry.text.length())
+	tools.enclose("ruby", "よみ")
+	await settle(2)
+	check(entry.text.ends_with("イム[ruby=よみ]！[/ruby]") and field.get_selected_text() == "よみ", "Reading " + field.get_selected_text())
+	field.deselect()
+	field.set_caret_column(entry.text.length())
+	tools.surround("[img=image1]", "")
+	await settle(2)
+	tools.surround("\n[s]", "[/s]")
+	await settle(2)
+	check(entry.text.ends_with("[/ruby][img=image1]\n[s][/s]"), "Without a selection " + entry.text.c_escape())
+	var former: String = entry.text
+	tools.surround("[shadow]", "[/shadow]")
+	await settle()
+	check(card.editors.shadow_color.visible and is_instance_valid(field) and field.has_focus(), "Typing a tag shows its settings and keeps the caret")
+	field.text = former
+	field.text_changed.emit()
+	await settle()
+	var popup := PopupMenu.new()
+	tools._fill_colors(popup)
+	check(popup.get_item_text(0) == "theme" and popup.item_count == 12, "Colors in the menu %d" % popup.item_count)
+	popup.clear()
+	tools._fill_more(popup)
+	check(popup.get_item_text(popup.item_count - 1) == "Image: image1", "Images in the menu")
+	popup.free()
+	await settle()
+	check(block.get_object(block.objects.find(entry)).find_children("*", "", true, false).any(func(node): return node is Dialogue and node.text == "チャイム！\n"), "Preview")
+	check(not card.editors.edge_color.visible and card.editors.bold.visible, "Edge settings are hidden")
+	card._property_changed("edge", true, "", false)
+	await settle()
+	check(entry.edge and card.editors.edge_color.visible and card.editors.edge_size.visible and not card.editors.shadow_color.visible, "And shown when needed")
+	var undo: UndoRedo = card.history.get_history_undo_redo(card.history.get_object_history_id(block))
+	undo.undo()
+	await settle()
+	check(not entry.edge and not card.editors.edge_color.visible, "Undo")
+	card._property_changed("edge", true, "", false)
+	await settle()
+	tools = find_panel(inspector, TOOLS)
+	reveal(tools)
+	await picture("text")
+	check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + book.text_sync_error)
+	await settle(10)
+	check(FileAccess.get_file_as_string("res://Books/BookDemo/Bell.txt").contains("[b][theme]チャ[/theme][/b]イム"), "In the scenario")
+	print("Decoration editor ", "PASS" if failures == 0 else "FAIL")
+	get_tree().quit(0 if failures == 0 else 1)

@@ -46,9 +46,11 @@ static func command_data(command: Resource) -> Dictionary:
 	return UiCommand.capture(command.target, str(command.target_path), command.action,
 		command.fade_duration, command.sync_text_window_appearance, command.text_window_label)
 
-static func block_data(block_id: String, entries: Array, bg_duration: float, commands: Array, wait := 0.0, changes: Dictionary = {}) -> Dictionary:
+static func block_data(block_id: String, entries: Array, bg_duration: float, commands: Array, wait := 0.0, changes: Dictionary = {}, typing := {}) -> Dictionary:
 	var ui: Array = []
 	for command in commands:
 		if command != null: ui.append(command_data(command))
-	return {"block_id": block_id, "objects": entries_data(entries),
+	var data := {"block_id": block_id, "objects": entries_data(entries),
 		"bg_duration": bg_duration, "ui_commands": ui, "wait": wait, "changes": changes}
+	if not typing.is_empty(): data.typing = typing
+	return data

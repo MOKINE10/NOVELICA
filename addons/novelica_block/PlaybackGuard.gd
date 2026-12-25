@@ -82,14 +82,16 @@ func _matches_txt(book: Node, saved: Dictionary) -> bool:
 	for path in current:
 		if not saved.has(path): return false
 		if str(path).ends_with(".json"):
-			if JSON.parse_string(current[path])!=JSON.parse_string(saved[path]): return false
+			var data: Variant=JSON.parse_string(saved[path])
+			if path=="Book.json": data=Text.Manifest.current(data)
+			if JSON.parse_string(current[path])!=data: return false
 		elif path=="UI.tscn":
 			if _ui_normalized(current[path])!=_ui_normalized(saved[path]): return false
 		elif current[path]!=saved[path]: return false
 	return true
 
 func _snapshot(node: Node, values: RefCounted) -> Dictionary:
-	var result: Dictionary={"name":str(node.name),"properties":values.properties(node,["play_trigger","reset_trigger","next_trigger","objects"])}
+	var result: Dictionary={"name":str(node.name),"properties":values.properties(node,["play_trigger","reset_trigger","objects"])}
 	if node is Control:
 		for key in Text.LAYOUT: result.properties[key]=values.encode(node.get(key))
 	if "objects" in node:
