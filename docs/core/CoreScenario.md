@@ -2,6 +2,8 @@
 
 ## 台本の省略記法
 
+- `[W …]` の `[Append]SameLine`、`[Append]NewLine` は、前の Block の文に続ける指定。TXT のみに保存し、省略すると `Off` に戻す。
+- 動画の `[Skip]` は、`true`、`false`、または条件の式。内部では `skip`（Off／On／Condition）と `skip_condition` に分け、TXT のみに保存する。
 - 末尾の `[Wait]1.5` は Block 内で1回まで。負数と非有限値を拒否して0.1秒単位に丸め、TXT のみに正の値を保存する。
 - 簡易入力は Section 内で直近の Window 名を使う。初回は Main、登録が一つだけならその名前、未登録の Main は Layer 20 を使う。話者は Block ごとにリセットし、本文の途中の空行を保持する。明示的な未知の W はエラー。
 - 次の保存で通常の W 形式に展開し、各 Segment と Block の直前に星印40個の区切り線を出力する。旧 TXT も読み込める。詳細は [TXT 保存・同期](../BookTextSync.md) を参照。
@@ -13,6 +15,9 @@
 | `Core/Text/ScenarioParser.gd` | 構文、型付きタグ、話者と本文、重複 ID / ラベルの検査。合成時に使う Layer・キャラ素材ラベルの検証と演出正規化規則 |
 | `Core/Text/ScenarioComposer.gd` | 既定値と差分の合成、TXT タグ削除時の復帰、背景、Inspector 順、保存時の Window 既定値と詳細差分の抽出 |
 | `Core/Text/ScenarioWriter.gd` | 既定値との差分、引用、本文エスケープ、演出と背景のタグを含む Section TXT 全文の生成 |
+| `Core/Text/VariableFile.gd` | 変数の一覧とVariables.yamlの相互変換。行番号付きのエラーと、保存時のコメントの保持 |
+| `Core/Text/Localization.gd`、`Core/Text/CsvText.gd` | [翻訳](../Translation.md)の検索、状態の判定、CSVとの突き合わせ |
+| `Core/Text/InlineText.gd` | 表示時に、本文の変数、[装飾のタグ](../TextDecoration.md)、エスケープを、文字と装飾の組へ変換する。TXTと編集データには書いたままの文字列を残す |
 | `Runtime/Godot/Text/Scenario.gd` | 既定値と詳細の型確認・値データ化、欠落 ID 発行、素材のロードと型確認、編集用 Node / Resource への復元 |
 | `Runtime/Godot/Text/Values.gd` | JSON と Godot の値型・Resource の相互変換 |
 | `Core/Text/BookManifest.gd` | Book.json の解析・組み立て、各 Section の TXT と Segment 設定・Block 詳細の対応付け |

@@ -12,6 +12,8 @@ var hold_start := 0.0
 var gaps: Array = []
 var entry_durations: Array[float] = []
 var _changes := {}
+# {index: {"start", "duration"}} of the texts shown one character after another.
+var _typing := {}
 var elapsed := 0.0
 var duration := 0.0
 var _data: Dictionary = {}
@@ -24,6 +26,7 @@ func start(data: Dictionary) -> void:
 	elapsed = 0.0
 	hold_start = _data.bg_duration
 	_changes = _data.get("changes", {}).duplicate()
+	_typing = _data.get("typing", {})
 	gaps.clear()
 	entry_durations.clear()
 	var spans := []
@@ -33,6 +36,7 @@ func start(data: Dictionary) -> void:
 		var entry = _data.objects[i]
 		var span := Effects.duration(entry) if entry != null else 0.0
 		if _changes.has(i): span = maxf(span, Transition.DURATION)
+		if _typing.has(i): span = maxf(span, _typing[i].start + _typing[i].duration)
 		entry_durations.append(span)
 		_objects.append({"started": false, "time": 0.0, "state": {}})
 		if entry != null:
@@ -51,6 +55,10 @@ func start(data: Dictionary) -> void:
 	duration = hold_start + normalized_wait(_data.get("wait", 0.0))
 	_commands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a.index < b.index if a.at == b.at else a.at < b.at)
+
+static func typed_share(typing: Dictionary, time: float) -> float:
+	if time + 0.000001 < typing.start: return 0.0
+	return clampf((time - typing.start) / typing.duration, 0.0, 1.0) if typing.duration > 0.0 else 1.0
 
 func advance(delta: float) -> Dictionary:
 	if _data.is_empty() or delta < 0.0 or not is_finite(delta): return {}
@@ -85,6 +93,7 @@ func advance(delta: float) -> Dictionary:
 		var runtime: Dictionary = _objects[i]
 		runtime.time += minf(delta, maxf(0.0, elapsed - entry.offset))
 		runtime.state = _evaluate(entry, runtime, runtime.time)
+		if _typing.has(i): runtime.state.typed = typed_share(_typing[i], runtime.time)
 		if frame.transitions.has(i): runtime.state.alpha = frame.transitions[i].incoming
 		frame.objects.append({"index": i, "block_id": _data.block_id,
 			"label": entry.label, "state": runtime.state.duplicate()})

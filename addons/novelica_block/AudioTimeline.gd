@@ -72,6 +72,9 @@ func _draw() -> void:
 		for interval in [[bar.at, bar.visual_end, Color("64798f")], [bar.visual_end, bar.hold, CLIP], [bar.hold, bar.end, WAIT]]:
 			draw_rect(Rect2(_left(interval[0]), 28, (interval[1] - interval[0])*96, 22), interval[2])
 		draw_line(Vector2(start, 25), Vector2(start, h), Color("99cbe6"), 1)
+		if bar.get("click", false):
+			var x := _left(bar.end) - 13
+			draw_colored_polygon(PackedVector2Array([Vector2(x, 34), Vector2(x + 11, 34), Vector2(x + 5.5, 43)]), INK)
 		if bar.end - bar.at >= 0.2: _text(start + 4, 27, str(index+1), Color.WHITE if bar.visual_end > bar.at else INK)
 	for i in lanes.size():
 		var y := 57.0 + 30*i
@@ -114,8 +117,8 @@ func _draw() -> void:
 	else:
 		_text(9, h-25, "%.2f s" % plan.duration)
 		_text(106, h-25, "Audio wait", CLIP)
-		_text(204, h-25, "Wait", WAIT)
-		_text(264, h-25, "Drag a marker to adjust Start Offset", Color("aabfd6"))
+		_text(204, h-25, "Wait / ▼ Click" if plan.blocks.any(func(bar): return bar.get("click", false)) else "Wait", WAIT)
+		_text(310, h-25, "Drag a marker to adjust Start Offset", Color("aabfd6"))
 
 func _hit(pos: Vector2) -> Dictionary:
 	if plan.is_empty(): return {}

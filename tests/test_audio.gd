@@ -53,6 +53,14 @@ func run() -> void:
 		var block := Block.new()
 		block.wait = 0.2
 		seg.add_child(block)
+	for asset in [TONE, "res://Resources/Assets/Audio/Riano.ogg", "res://Resources/Assets/Audio/AfterSchool.mp3"]:
+		var session := Session.new(root)
+		session.start(preload("res://Core/Audio/AudioPlan.gd").build([{"id":"a","hold_start":0.0,"wait":5.0}],
+			[{"track":"BGM","action":"Play","asset":asset,"loop_start":0.25,"loop_end":0.75}], Session.lengths([{"asset":asset}])))
+		var stream: AudioStream = session.players.BGM.node.stream
+		if stream is AudioStreamWAV: check(stream.loop_begin == roundi(0.25 * stream.mix_rate) and stream.loop_end == roundi(0.75 * stream.mix_rate), "WAV loop range")
+		else: check(stream.loop and stream.loop_offset == 0.25 and is_equal_approx(stream.beat_count * 60.0 / stream.bpm, 0.75), "Loop range of " + asset)
+		session.close()
 	var sound := {"track":"BGM","action":"Play","asset":TONE,"fade_duration":1.0}
 	first.audio_controls = [sound, {"track":"SE","action":"Play","asset":TAP,"pan":0.5,"wait_for_completion":true,"block_id":first.get_child(0).block_id}]
 	second.audio_controls = [sound, {"track":"Voice","action":"Play","asset":TONE,"channel":1}]
@@ -73,17 +81,20 @@ func run() -> void:
 	check(AudioServer.bus_count == buses, "Remove pan bus")
 	book.advance(0.2)
 	check(last.playing and not book.audio_session.players.has("Voice 1"), "Unwaited Voice stops at Segment end")
+	var heard: float = book.audio_session.clock.tracks.BGM.position
 	check(book.seek_segment(0), "Seek in next Section")
-	check(is_equal_approx(book.audio_session.clock.tracks.BGM.position, 0.65), "Recall Section entry")
+	check(is_equal_approx(book.audio_session.clock.tracks.BGM.position, heard) and book.audio_session.players.BGM.node == player and player.playing, "The same music plays on")
 	book.play()
 	check(book.seek_segment(1), "Seek to second Segment")
-	check(is_equal_approx(book.audio_session.clock.tracks.BGM.position,0.45) and book.audio_session.players.has("Voice 1"), "Reconstruct loop, start target voice")
+	check(is_equal_approx(book.audio_session.clock.tracks.BGM.position, 0.0) and book.audio_session.players.has("Voice 1"), "Keep music, start target voice")
 	check(book.seek_segment(0) and not book.audio_session.players.has("Voice 1"), "Reverse seek releases old voice")
 	var resumed: AudioStreamPlayer = book.audio_session.players.BGM.node
 	book.advance(0.7)
 	check(last.playing and book.audio_session.players.BGM.node == resumed, "Continue through Section boundary")
 	book.advance(0.3)
 	check(book.completed and book.audio_session == null and not resumed.playing, "Stop on completion")
+	check(book.seek_segment(0) and is_equal_approx(book.audio_session.clock.tracks.BGM.position, 0.65), "Without playing music, recall the Section entry")
+	book.stop()
 	check(second.play() and is_equal_approx(second.audio_session.clock.tracks.BGM.position,0.45), "Segment preview reconstructs head")
 	second.stop()
 	check(first.play(), "Standalone playback")

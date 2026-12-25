@@ -298,6 +298,22 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="StyleBoxFlat" id="preview"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.05, 0.09, 0.17, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.35)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [resource]
 InputBar/base_type = &"ProgressBar"
 InputBar/styles/background = SubResource("bar")
@@ -356,3 +372,9 @@ InputToggle/styles/hover = SubResource("toggle_hover")
 InputToggle/styles/hover_pressed = SubResource("toggle_on")
 InputToggle/styles/normal = SubResource("normal")
 InputToggle/styles/pressed = SubResource("toggle_on")
+SeekPreview/base_type = &"PanelContainer"
+SeekPreview/styles/panel = SubResource("preview")
+SeekPreviewLabel/base_type = &"Label"
+SeekPreviewLabel/colors/font_color = Color(1, 1, 1, 1)
+SeekPreviewLabel/font_sizes/font_size = 24
+SeekPreviewLabel/fonts/font = ExtResource("1")

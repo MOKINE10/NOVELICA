@@ -13,6 +13,7 @@ const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
 const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
+const PlayerSettings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var playback_guard: Node
 var book_panel: VBoxContainer
 var _editing_book := false
@@ -26,6 +27,7 @@ var inspector: EditorInspectorPlugin
 
 func _enter_tree() -> void:
 	TextPaths.register()
+	PlayerSettings.register()
 	playback_guard = PlaybackGuard.new()
 	playback_guard.history = get_undo_redo()
 	add_child(playback_guard)

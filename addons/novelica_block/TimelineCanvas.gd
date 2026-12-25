@@ -38,7 +38,7 @@ func refresh() -> void:
 		_timing = block.timeline_timing()
 		seconds = maxf(seconds, _timing.duration)
 		rows += block.objects.size()
-		if block.wait > 0.0: rows += 1
+		if block.playback_wait() > 0.0: rows += 1
 	custom_minimum_size = Vector2(LEFT + (ceilf(seconds) + 1.0) * pixels_per_second + 20.0, TOP + rows * ROW) * display_scale()
 	queue_redraw()
 
@@ -73,7 +73,14 @@ func _draw() -> void:
 		var offset: float = _drag_offset if _drag_index == i else entry.offset
 		var title := "%s  [L%d]" % [entry.display_name, entry.layer]
 		_draw_row(i + 1, title, offset, entry_span(i), Color("#4b9f97"), i == selected)
-	if block.wait > 0.0:
+	if block.waits_for_click():
+		# A click ends the Block, not the time. The bars show the authored speed.
+		var row: float = TOP + (block.objects.size() + 1) * ROW
+		var x: float = LEFT + _timing.hold_start * pixels_per_second
+		draw_string(font, Vector2(10, row + 26), "Click", HORIZONTAL_ALIGNMENT_LEFT, LEFT - 20, 14, Color("#edf2f8"))
+		draw_line(Vector2(x, TOP), Vector2(x, row + ROW), Color("#a97532"), 2.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(x + 6, row + 14), Vector2(x + 22, row + 14), Vector2(x + 14, row + 27)]), Color("#f3a542"))
+	elif block.wait > 0.0:
 		_draw_row(block.objects.size() + 1, "Block Wait", _timing.hold_start, block.wait, Color("#a97532"), false)
 	if block.playing:
 		var x: float = LEFT + minf(block.elapsed, block.get_playback_duration()) * pixels_per_second

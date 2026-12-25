@@ -13,6 +13,7 @@ func snapshot(text: String, details := {}) -> Dictionary:
 	var result := {"error": parser.error, "segments": [], "written": ""}
 	var section := Section.new()
 	var codec := Values.new()
+	var initial := Scenario.text_style()
 	for segment in segments:
 		var item := {"id": segment.segment_id, "blocks": []}
 		for block in segment.get_blocks():
@@ -25,6 +26,13 @@ func snapshot(text: String, details := {}) -> Dictionary:
 				if properties.get("video") == null and properties.get("video_mute") == false:
 					properties.erase("video")
 					properties.erase("video_mute")
+				# The same holds for the text settings which came later.
+				for key in Scenario.CoreParser.TEXT_STYLE:
+					if properties[key] == initial[key]: properties.erase(key)
+				if properties.append == "Off": properties.erase("append")
+				if properties.skip == "Off" and properties.skip_condition == "":
+					properties.erase("skip")
+					properties.erase("skip_condition")
 				data.objects.append(properties)
 			item.blocks.append(data)
 		result.segments.append(item)

@@ -14,7 +14,11 @@ static func create(track: String, action: String) -> Dictionary:
 	if action != "Stop": op.volume = 1.0
 	if action == "Play":
 		op.asset = ""
-		if persistent(track): op.loop = true
+		if persistent(track):
+			op.loop = true
+			# Seconds in the file. An end of 0 means the end of the file.
+			op.loop_start = 0.0
+			op.loop_end = 0.0
 		else:
 			op.pitch = 1.0
 			op.pan = 0.0
@@ -38,10 +42,19 @@ static func validate(op: Variant, ids: Dictionary) -> String:
 		return "Channel must be a nonnegative integer."
 	if item.fade_duration < 0 or item.get("volume", 1.0) < 0 or item.get("pitch", 1.0) <= 0 or absf(item.get("pan", 0.0)) > 1:
 		return "Invalid fade, volume, pitch or pan."
+	if item.get("loop", false) and (item.loop_start < 0 or item.loop_end < 0 or (item.loop_end > 0 and item.loop_end <= item.loop_start)):
+		return "Loop End must be after Loop Start."
 	if not item.block_id.is_empty() and not ids.has(item.block_id): return "Target Block is missing."
 	if item.block_id.is_empty() and (item.wait_for_completion or item.offset < 0):
 		return "Wait for Completion and negative offsets require Sync Block Head."
 	if item.action == "Play" and item.asset.is_empty(): return "Choose an audio file."
+	return ""
+
+# The file may have been replaced by a shorter one after the points were set.
+static func loop_problem(op: Dictionary, length: float) -> String:
+	if not op.get("loop", persistent(op.track)): return ""
+	if op.get("loop_start", 0.0) >= length or op.get("loop_end", 0.0) > length + 0.001:
+		return "Loop Start or Loop End is beyond the end of the audio file: " + op.asset
 	return ""
 
 static func remap(operations: Array, ids: Dictionary) -> Array:
@@ -76,7 +89,14 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 			if not _number(event.length) or event.length <= 0:
 				errors.append("Audio #%d: Missing or empty audio file: %s" % [i + 1, event.asset])
 				continue
+			problem = loop_problem(event, event.length)
+			if not problem.is_empty():
+				errors.append("Audio #%d: %s" % [i + 1, problem])
+				continue
 			event.loop = event.get("loop", false)
+			event.loop_start = event.get("loop_start", 0.0)
+			var loop_end: float = event.get("loop_end", 0.0)
+			event.loop_end = minf(loop_end, event.length) if loop_end > 0.0 else event.length
 			event.pitch = event.get("pitch", 1.0)
 			event.pan = event.get("pan", 0.0)
 			if not event.persistent: event.span = event.length / event.pitch
@@ -86,15 +106,20 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 		events.append(event)
 	var cursor := 0.0
 	var bars := []
+	# Nothing of a later Block may sound before the click which leads there.
+	var earliest := 0.0
 	for block in blocks:
 		var visual_end: float = cursor + block.hold_start
 		var hold := visual_end
 		for event in synced.get(block.id, []):
-			event.at = maxf(0.0, cursor + event.offset)
+			event.at = maxf(earliest, cursor + event.offset)
 			if event.wait_for_completion: hold = maxf(hold, event.at + event.span)
 		var end: float = hold + block.wait
 		bars.append({"at": cursor, "visual_end": visual_end, "hold": hold, "end": end, "id": block.id})
 		cursor = end
+		if block.get("click", false):
+			bars.back().click = true
+			earliest = end
 	# A relative 0.1 + 0.2 and an absolute 0.3 share the same list ordering.
 	for event in events: event.at = snappedf(event.at, 1e-9)
 	events.sort_custom(func(a, b): return a.index < b.index if a.at == b.at else a.at < b.at)

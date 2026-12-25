@@ -58,6 +58,9 @@ static func object_line(entry: Dictionary, context: Dictionary) -> String:
 		"video":
 			text += token("Video", asset_text(entry.video))
 			if entry.video_mute: text += token("Mute", true)
+			match entry.get("skip", "Off"):
+				"On": text += token("Skip", true)
+				"Condition": text += token("Skip", entry.skip_condition)
 		"image": text += token("Img", asset_text(entry.image))
 		"sub_text": text += token("Text", entry.text) + entry_tags(entry, defaults, ["Font", "FS", "FC"])
 		"general":
@@ -95,7 +98,8 @@ static func write(segments: Array, context: Dictionary, structure := []) -> Stri
 				var reserved := speaker.begins_with("Group ") or speaker.begins_with("Route ") or speaker in ["/Group", "/Route"]
 				lines.append("[%s]" % (JSON.stringify(speaker) if reserved else quote(speaker)))
 				var defaults := Composer.baseline(context, entry.kind, entry.display_name, "")
-				lines.append("[W %s]" % quote(entry.display_name) + entry_tags(entry, defaults, Parser.STATIC_TAGS) + effects(entry, true))
+				lines.append("[W %s]" % quote(entry.display_name) + entry_tags(entry, defaults, Parser.STATIC_TAGS)
+					+ (token("Append", Parser.APPEND.find_key(entry.append)) if Parser.APPEND.values().has(entry.get("append")) else "") + effects(entry, true))
 				for line in entry.text.split("\n"):
 					lines.append("\\" + line if line.begins_with("\\") or line.begins_with("[/W]") else line)
 				lines.append("[/W]" + effects(entry))

@@ -43,6 +43,14 @@ func _capture(object: Object, keys: Array, origin := "detail") -> Dictionary:
 		else: result[str(key)] = value
 	return result
 
+# The initial values as they would be saved.
+static func text_style() -> Dictionary:
+	var entry := Entry.new()
+	var values := Values.new()
+	var result := {}
+	for key in CoreParser.TEXT_STYLE: result[key] = values.encode(entry.get(key))
+	return result
+
 func _context() -> Dictionary:
 	var entry := Entry.new()
 	var keys: Array = []

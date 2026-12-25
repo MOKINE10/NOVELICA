@@ -77,22 +77,7 @@ func _run() -> void:
 	check(not book.playing and book.elapsed == frozen, "Stop freezes the Book clock")
 	panel._reset.pressed.emit()
 	check(book.current_index == 1 and book.elapsed == 0.0, "Reset previews First Section")
-	print("Book editor: manual route")
-	book.auto_advance = false
-	start_from_button(panel._play, guard)
-	await get_tree().create_timer(0.9).timeout
-	check(book.playing and book.current_index == 1 and is_equal_approx(book.elapsed, 0.6), "Manual mode waits at the completed Section")
-	book.next_trigger = true
-	await get_tree().create_timer(0.9).timeout
-	check(book.current_index == 2 and book.get_current_section().completed, "Next follows the configured route")
-	book.next_trigger = true
-	await get_tree().create_timer(0.9).timeout
-	check(book.current_index == 0 and book.playing, "Last Section waits for final Next")
-	book.next_trigger = true
-	await settle(3)
-	check(book.completed, "Final Next finishes Book")
 	print("Book editor: slider and scope switching")
-	book.auto_advance = true
 	start_from_button(panel._play, guard)
 	var ui = book.get_ui_layer()
 	ui.seek_bar.drag_started.emit()

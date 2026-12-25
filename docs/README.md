@@ -74,6 +74,11 @@ GodotのInspectorで演出を設定し、**Block Timeline** でバーを左右�
 | --- | --- |
 | デモを動かして最初の作品を作る | [サンプルの再生](../README.md#サンプルを再生する) · [Book](Book.md) · [再生と編集](BookPlayback.md) |
 | 入力待ちや条件分岐を作る | [Function・Group・Route](Interaction.md) |
+| 文字に色やルビを付ける | [文字の装飾](TextDecoration.md) |
+| クリックで読み進める場面を作る | [クリックで読み進める](Segment.md#クリックで読み進める) |
+| 言語や文字速度を読む人が選べるようにする | [プレイヤーの設定](Settings.md) |
+| 複数の言語で表示する | [翻訳](Translation.md) |
+| 点数や選択を覚えて、台詞や分岐に使う | [変数の使い方](Variables.md) |
 | 会話の順番や進行を決める | [Section](Section.md) · [Segment](Segment.md) |
 | 絵や台詞を動かす | [BlockとTimeline](Block.md) · [UIとシークバー](UI.md) |
 | 音を鳴らす・台詞を重ねる | [Segmentの音声操作](Audio.md) |

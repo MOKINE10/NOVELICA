@@ -57,7 +57,7 @@ func check_core() -> void:
 	check(steps.step(0.1, values).kind == "wait", "Ask again")
 	steps.submit(true)
 	check(steps.step(0.1, values).is_empty(), "Same answer keeps the path")
-	steps.start([wait_input(true), {"action": "Set Variable", "variable": "after", "expression": "1"}], "s/on_end")
+	steps.start([wait_input(true), {"action": "Update Variable", "variable": "after", "expression": "1"}], "s/on_end")
 	steps.step(0.1, values)
 	steps.submit("text")
 	check(steps.step(0.1, values).kind == "reroute" and values.chosen == "text", "Different type counts as a change")

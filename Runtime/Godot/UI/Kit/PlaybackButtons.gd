@@ -1,0 +1,67 @@
+@tool
+class_name NovelicaPlaybackButtons
+extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
+## Buttons for the player: previous Segment, restart, pause and next Segment.
+## Moving stays within the current Section and always continues playback.
+
+@export var previous_text := "≪":
+	set(value):
+		previous_text = value
+		_changed()
+@export var restart_text := "Again":
+	set(value):
+		restart_text = value
+		_changed()
+@export var pause_text := "一時停止":
+	set(value):
+		pause_text = value
+		_changed()
+@export var resume_text := "再開":
+	set(value):
+		resume_text = value
+		_changed()
+@export var next_text := "≫":
+	set(value):
+		next_text = value
+		_changed()
+## Leave out the buttons to move between Segments.
+@export var pause_only := false:
+	set(value):
+		pause_only = value
+		_changed()
+
+var _previous: Button
+var _restart: Button
+var _pause: Button
+var _next: Button
+
+func _build() -> void:
+	_body.vertical = false
+	_previous = _operation(previous_text, func(book): book.previous_segment())
+	_restart = _operation(restart_text, func(book): book.restart_segment())
+	_pause = _operation(pause_text, func(book): book.resume() if book.paused else book.pause())
+	_next = _operation(next_text, func(book): book.next_segment())
+	for button in [_previous, _restart, _next]: button.visible = not pause_only
+	_pause.size_flags_stretch_ratio = 1.6
+
+func _operation(text: String, action: Callable) -> Button:
+	var button := _button(text)
+	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# With focus, the confirm key would press it again instead of reading on.
+	button.focus_mode = FOCUS_NONE
+	button.pressed.connect(func():
+		var book := _find_book()
+		if book != null: action.call(book))
+	_body.add_child(button)
+	return button
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	var book := _find_book()
+	if book == null: return
+	_previous.disabled = not book.can_move(-1)
+	_restart.disabled = not book.can_move(0)
+	_next.disabled = not book.can_move(1)
+	_pause.disabled = not book.playing
+	var text: String = resume_text if book.paused else pause_text
+	if _pause.text != text: _pause.text = text

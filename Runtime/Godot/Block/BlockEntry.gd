@@ -3,6 +3,7 @@ class_name NovelicaBlockEntry
 extends Resource
 
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
+const Style = preload("res://Core/Text/ScenarioParser.gd")
 const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 
 @export var display_name: String = "Object":
@@ -62,6 +63,20 @@ const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 		video_mute = value
 		emit_changed()
 
+## Whether the reader may leave the Block before the video ends, by a click.
+## Condition allows it while the expression below is true.
+@export_enum("Off", "On", "Condition") var skip: String = "Off":
+	set(value):
+		if skip == value: return
+		skip = value
+		notify_property_list_changed()
+		emit_changed()
+## The same expressions as in Route conditions, e.g. song_seen. Empty never allows it.
+@export var skip_condition: String = "":
+	set(value):
+		skip_condition = value
+		emit_changed()
+
 @export_group("Text")
 @export_multiline var text: String = "Text":
 	set(value):
@@ -91,6 +106,77 @@ const Effects = preload("res://Core/Effects/ObjectEffects.gd")
 @export var font_color: Color = Color.WHITE:
 	set(value):
 		font_color = value
+		emit_changed()
+
+@export var bold: bool = false:
+	set(value):
+		bold = value
+		emit_changed()
+
+@export var italic: bool = false:
+	set(value):
+		italic = value
+		emit_changed()
+
+@export_range(-50, 200, 1, "or_greater", "suffix:px") var line_spacing: float = 0.0:
+	set(value):
+		line_spacing = value
+		emit_changed()
+
+@export_range(-20, 100, 1, "or_greater", "suffix:px") var letter_spacing: int = 0:
+	set(value):
+		letter_spacing = value
+		emit_changed()
+
+@export var edge: bool = false:
+	set(value):
+		edge = value
+		emit_changed()
+
+@export var edge_color: Color = Color.BLACK:
+	set(value):
+		edge_color = value
+		emit_changed()
+
+@export_range(1, 20, 1, "or_greater", "suffix:px") var edge_size: int = 3:
+	set(value):
+		edge_size = maxi(1, value)
+		emit_changed()
+
+@export var shadow: bool = false:
+	set(value):
+		shadow = value
+		emit_changed()
+
+@export var shadow_color: Color = Color(0, 0, 0, 0.6):
+	set(value):
+		shadow_color = value
+		emit_changed()
+
+@export var shadow_offset: Vector2 = Vector2(3, 3):
+	set(value):
+		shadow_offset = value
+		emit_changed()
+
+@export_range(20, 100, 1, "suffix:%") var ruby_size: int = 50:
+	set(value):
+		ruby_size = clampi(value, 20, 100)
+		emit_changed()
+
+## Default types the text in Segments which advance by Click.
+@export_enum("Default", "On", "Off") var typewriter: String = "Default":
+	set(value):
+		typewriter = value
+		emit_changed()
+## Share of the Text Speed. A speed tag inside the text replaces it.
+@export_range(10, 1000, 1, "suffix:%") var text_speed: int = 100:
+	set(value):
+		text_speed = clampi(value, 10, 1000)
+		emit_changed()
+## Keeps the text of this window from the previous Block and continues it.
+@export_enum("Off", "Same Line", "New Line") var append: String = "Off":
+	set(value):
+		append = value
 		emit_changed()
 
 @export_group("Speaker")
@@ -370,14 +456,16 @@ func _validate_property(property: Dictionary) -> void:
 	var show := true
 	if key in ["scene", "capture_size"]:
 		show = kind == "general"
-	elif key in ["video", "video_mute", "video_duration"]:
-		show = kind == "video"
+	elif key in ["video", "video_mute", "video_duration", "skip", "skip_condition"]:
+		show = kind == "video" and (key != "skip_condition" or skip == "Condition")
 		if key == "video_duration":
 			property.usage &= ~PROPERTY_USAGE_STORAGE
 			property.usage |= PROPERTY_USAGE_READ_ONLY
 	elif key == "image":
 		show = kind == "image"
-	elif key in ["text", "font", "font_size", "font_color"]:
+	elif key in ["typewriter", "text_speed", "append"]:
+		show = kind == "main_text"
+	elif key in ["text", "font", "font_size", "font_color"] or key in Style.TEXT_STYLE:
 		show = kind in ["sub_text", "main_text"]
 	elif key == "horizontal_alignment" or key == "speaker" or key.begins_with("speaker_") or key.begins_with("window_"):
 		show = kind == "main_text"

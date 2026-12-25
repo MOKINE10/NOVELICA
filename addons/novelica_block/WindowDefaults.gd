@@ -117,7 +117,7 @@ func _select(index: int) -> void:
 		if updated: changes.append([block, "ui_controls", commands])
 		changes.append([entry, "display_name", label])
 	for key in Scenario.WINDOW_STATIC:
-		if data.has(key) and entry.get(key) != defaults.get(key):
+		if (data.has(key) or key in Scenario.CoreParser.TEXT_STYLE) and entry.get(key) != defaults.get(key):
 			changes.append([entry, key, defaults.get(key)])
 	_commit("Apply Window Defaults", changes)
 
@@ -128,8 +128,10 @@ func _confirm() -> void:
 	if not conflict.is_empty(): _error(conflict); return
 	var codec := Values.new()
 	var data := {}
+	var initial := Scenario.text_style()
 	for key in Scenario.WINDOW_STATIC:
 		data[key] = codec.encode(entry.get(key))
+		if initial.has(key) and data[key] == initial[key]: data.erase(key)
 	if not codec.error.is_empty(): _error(codec.error); return
 	var old: Dictionary = book.text_window_defaults.get(name_key, {})
 	var changes := []
@@ -142,8 +144,10 @@ func _confirm() -> void:
 					var before := changes.size()
 					for key in Scenario.WINDOW_STATIC:
 						# Only fields equal to the previous defaults were inherited on export.
-						if not old.has(key) or old[key] == data[key]: continue
-						if codec.encode(item.get(key)) != old[key]: continue
+						if not old.has(key) and not (initial.has(key) and not old.is_empty()): continue
+						var before_value: Variant = old.get(key, initial.get(key))
+						if before_value == data.get(key, initial.get(key)): continue
+						if codec.encode(item.get(key)) != before_value: continue
 						if key == "layer":
 							conflict = _conflict(other_block, item, name_key, entry.layer)
 							if not conflict.is_empty():

@@ -63,6 +63,8 @@ func _add(id: int, key: String) -> void:
 	if step.action == "Wait Input":
 		var found := _inputs(_ui_root())
 		if found.size() == 1: step.input = str(_ui_root().get_path_to(found[0]))
+	# Without the property a saved Update Variable runs every time, as it always did.
+	if step.action == "Update Variable": step.run_again = false
 	steps.append(step)
 	_commit(key, steps)
 
@@ -74,12 +76,14 @@ func _move(key: String, i: int, direction: int) -> void:
 
 func _edit(value: Variant, key: String, i: int, field: String) -> void:
 	var steps: Array = segment.get(key).duplicate(true)
-	if i >= steps.size() or not Steps.DEFAULTS[steps[i].action].has(field): return
+	if i >= steps.size() or not Steps.DEFAULTS[Steps.action_of(steps[i])].has(field): return
+	steps[i].action = Steps.action_of(steps[i])
 	steps[i][field] = value
 	_commit(key, steps)
 
 func _card(op: Dictionary, key: String, i: int) -> void:
-	op = Steps.create(op.action).merged(op, true)
+	op = Steps.create(Steps.action_of(op)).merged(op, true)
+	op.action = Steps.action_of(op)
 	var panel := PanelContainer.new()
 	add_child(panel)
 	var card := VBoxContainer.new()
@@ -108,11 +112,19 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 			input = _targets(op.get(field, ""), changed, field == "fallback")
 		elif field == "input":
 			input = _input_picker(op[field], changed, key, i)
-		elif field in ["jump_priority", "ask_again"]:
+		elif field == "operation":
+			var options := OptionButton.new()
+			for operation in Steps.Variables.OPERATIONS: options.add_item(operation)
+			options.select(Steps.Variables.OPERATIONS.find(op[field]))
+			options.tooltip_text = "Set replaces the value. The others calculate with the current value."
+			options.item_selected.connect(func(index): changed.call(Steps.Variables.OPERATIONS[index]))
+			input = options
+		elif field in ["jump_priority", "ask_again", "run_again"]:
 			var check := CheckBox.new()
 			check.button_pressed = op.get(field, false)
 			check.tooltip_text = {"jump_priority": "Switch an already opened Group to the target Route.",
-				"ask_again": "Ask every time this Segment is played, also after rewinding. Off reuses the previous answer."}[field]
+				"ask_again": "Ask every time this Segment is played, also after rewinding. Off reuses the previous answer.",
+				"run_again": "Calculate again after rewinding. Off restores the first result, so Add does not count twice."}[field]
 			check.toggled.connect(changed)
 			input = check
 		elif field in ["seconds", "time_limit"]:
@@ -127,7 +139,7 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		else:
 			var line := LineEdit.new()
 			line.text = op[field]
-			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions"}.get(field, "")
+			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready. Also min, max, clamp, round, floor, ceil and abs.", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions"}.get(field, "")
 			line.text_submitted.connect(func(_value): line.release_focus())
 			line.focus_exited.connect(func():
 				if line.is_inside_tree() and line.text != op[field]: changed.call(line.text))

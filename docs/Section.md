@@ -32,6 +32,6 @@ Section
 
 ## 自動進行
 
-**Auto Advance** は初期設定でオンです。各Segmentをツリー順に再生し、同じ背景ならそのまま次へ進みます。オフの場合は各Segmentの最後の画面で待ちます。**Next Trigger** または `next_segment()` で次へ進めます。
+各Segmentをツリー順に再生し、同じ背景ならそのまま次へ進みます。クリックを待たせたい場面は[Segmentごとに指定](Segment.md#クリックで読み進める)します。
 
 [Book](BookPlayback.md)から再生すると、Sectionの完了後は **Next Section** に従います。章内でどこから再開できるようにするかは[Segment](Segment.md)で決めます。

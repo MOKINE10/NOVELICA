@@ -9,13 +9,13 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func data(automatic := true) -> Dictionary:
+func data() -> Dictionary:
 	var sections: Array = []
 	for id in ["c", "a", "b"]:
 		sections.append({"section_id": id, "name": "Section_" + id,
-			"next_section_id": "b" if id == "a" else ("c" if id == "b" else ""), "auto_advance": true,
+			"next_section_id": "b" if id == "a" else ("c" if id == "b" else ""),
 			"segments": [{"segment_id": id + "-segment", "blocks": [{"block_id": id + "-block", "objects": []}]}]})
-	return {"book_id": "book", "first_section_id": "a", "auto_advance": automatic, "sections": sections}
+	return {"book_id": "book", "first_section_id": "a", "sections": sections}
 
 func values_only(value: Variant) -> bool:
 	if value is Object: return false
@@ -27,7 +27,7 @@ func values_only(value: Variant) -> bool:
 			if not values_only(key) or not values_only(value[key]): return false
 	return true
 
-func drain(core: RefCounted, durations: Array, next_on_finish := false) -> Array:
+func drain(core: RefCounted, durations: Array) -> Array:
 	var result: Array = []
 	for i in 1000:
 		var command: Dictionary = core.next_command()
@@ -42,7 +42,6 @@ func drain(core: RefCounted, durations: Array, next_on_finish := false) -> Array
 				var consumed := minf(command.delta, maxf(0.0, durations[command.index] - child_elapsed))
 				child_elapsed += consumed
 				var done: bool = child_elapsed >= durations[command.index]
-				if next_on_finish and done: core.request_next(true)
 				check(core.acknowledge_advance(command.token, consumed, not done, done), "Time consumption is acknowledged")
 	check(false, "Route must terminate or yield within the command budget")
 	return result
@@ -65,22 +64,8 @@ func _initialize() -> void:
 	core.stop()
 	check(not core.completed and is_equal_approx(core.elapsed, 0.7), "Stop preserves elapsed time")
 
-	core.start(data(false))
-	drain(core, [0.2, 0.5, 0.0])
-	core.begin_frame(100.0)
-	drain(core, [0.2, 0.5, 0.0])
-	core.begin_frame(10.0)
-	drain(core, [0.2, 0.5, 0.0])
-	check(core.playing and core.current_index == 1 and core.elapsed == 0.5, "Manual wait excludes wall-clock time")
-	check(core.request_next(true), "Next releases manual wait")
-	drain(core, [0.2, 0.5, 0.0])
-	check(core.current_index == 2, "One Next stops at a completed zero-time Section")
-	core.auto_advance = true
-	core.begin_frame(0.0)
-	drain(core, [0.2, 0.5, 0.0])
-	check(core.current_index == 0 and child_elapsed == 0.0, "Live auto mode resumes routing")
 	core.select_preview(2, 3, false)
-	check(core.current_index == 2 and core.elapsed == 0.5 and not core.playing, "Child claim freezes Book clock")
+	check(core.current_index == 2 and is_equal_approx(core.elapsed, 0.7) and not core.playing, "Child claim freezes Book clock")
 	core.select_preview(0, 3)
 	check(core.elapsed == 0.0, "Preview resets clock")
 
@@ -89,11 +74,6 @@ func _initialize() -> void:
 	core.start(source)
 	commands = drain(core, [0.0, 0.0, 0.0])
 	check(not core.playing and not core.completed and core.last_error == "Section cycle without elapsed time." and commands[-1].kind == "failed", "Zero-time cycles fail instead of hanging")
-	source.auto_advance = false
-	core.start(source)
-	commands = drain(core, [0.0, 0.0, 0.0], true)
-	check(commands[-1].kind == "failed", "Next from child completion cannot evade cycle detection")
-	source.auto_advance = true
 	core.start(source)
 	drain(core, [0.0, 0.5, 0.5])
 	core.begin_frame(2.25)
@@ -120,14 +100,8 @@ func _initialize() -> void:
 	check(not core.acknowledge_advance(command.token, NAN, true, false), "Nonfinite consumption rejected")
 	core.stop()
 	check(not core.acknowledge_advance(command.token, 0.2, true, false), "Stale time consumption rejected")
-	core.start(data(false))
+	core.start(data())
 	drain(core, [1.0, 0.5, 1.0])
-	core.begin_frame(10.0)
-	command = core.next_command()
-	check(not core.request_next(true), "Next during completion is deferred")
-	core.acknowledge_advance(command.token, 0.5, false, true)
-	drain(core, [1.0, 0.5, 1.0])
-	check(core.current_index == 2 and core.elapsed == 0.5 and child_elapsed == 0.0, "Deferred Next consumes current time and discards old overshoot")
 	core.begin_frame(0.1)
 	command = core.next_command()
 	core.acknowledge_advance(command.token, 0.1, false, false)

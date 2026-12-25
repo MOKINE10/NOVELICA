@@ -10,6 +10,21 @@ Blockはツリーの上から順に再生します。背景・オブジェクト
 
 [BookDemo](../Examples/BookDemo.tscn) を開き、シーンツリーで `Bell → Segment1` を選んで **Segment Playback → Play Segment** を押すと、冒頭の2つのBlockを続けて確認できます。
 
+## クリックで読み進める
+
+Segmentの **Advance Mode** を **Click** にすると、本文を一文字ずつ出し、読む人のクリックを待って次のBlockに進みます。初期値の **Auto** は時間で進みます。
+
+- 文字を出している途中でクリックすると、続きを一度に表示します。もう一度クリックすると次に進みます。
+- 左クリック、タップ、Enter、Spaceで進めます。ボタンやスライダーを押したときと、一時停止中は進みません。本文が現れる前のクリックも数えません。
+- 待っている間もBGMは続きます。進むと声は止まり、動いている途中の演出は終わりの状態になります。まだ鳴っていないSEは鳴りません。
+- Main Textに本文のないBlockは、Clickでも時間で進みます。背景の切り替えや人物の登場に使えます。
+- 本文のあるBlockでは **Wait** を使いません。[再生速度](BookPlayback.md#再生速度と一時停止)も効きません。
+- シークバーの移動先は、Autoと同じくSegmentの先頭です。
+
+前のBlockの台詞を残して書き足すには、Main Textの[Append](Block.md#文字送りと追記)を使います。一つの台詞の途中で待つには、本文に[`[click]`](TextDecoration.md#文字送りのタグ)と書きます。待っている印の▼と文字速度のスライダーは[UIの部品](UI.md#再生の操作部品)にあります。
+
+エディタでは **Segment Playback** の **Click** で進めます。時間軸は、文字速度の初期値で読んだ場合の目安です。
+
 ## インタラクション
 
 **+ Add Function** で、最初のBlockの前（On Start）と最後のBlockの後（On End）に入力待ち、タイマー、条件式、ゲームへの通知、変数設定、次のSegmentの指定を追加できます。[設定と分岐の例](Interaction.md)を参照してください。Duplicate AllとCopy／PasteはFunctionも複製します。

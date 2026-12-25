@@ -21,10 +21,9 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 {
   book_id: String,
   first_section_id: String,
-  auto_advance: bool,
   sections: [
     { section_id: String, name: String, next_section_id: String,
-      auto_advance: bool, segments: [...] },
+      segments: [...] },
     ...
   ]
 }
@@ -33,12 +32,12 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 1. `start(data)` が入力を検証・複製し、ID と Section 添字の対応を作る。
 2. `next_command()` が First Section または前 Section の Next を使って `start_section` を返す。Adapter が背景を引き継いで子を開始し、`acknowledge_start()` を返す。
 3. `advance_section` の delta で子を進め、Adapter が実際に増えた `section.elapsed` と子の再生・完了状態を `acknowledge_advance()` に返す。
-4. Core が消費時間を加算し、余剰 delta と自動/手動設定から次の指示を決める。終端で `finished`、子の中断で `stopped`、循環等のエラーで `failed` を返す。
+4. Core が消費時間を加算し、余剰 delta から次の指示を決める。終端で `finished`、子の中断で `stopped`、循環等のエラーで `failed` を返す。
 5. 通常フレームは `begin_frame(delta)` で開始し、指示がなくなるまで処理する。
 
 Section の総時間を事前に合算しない。下位の Block / Segment / Section が決める実際の背景・UI 待ち時間を反映し、Book 終了後の余剰時間は時計へ加えない。Section の名前とツリー順は経路を決めず、安定 ID を使う。First / Next の欠落はエラーにし、別の Section へ自動補正しない。
 
-経路は Play / Seek 開始時のスナップショット。再生中の `auto_advance` 変更は反映する。手動モードでは Section が完了しても Book は再生中のまま待ち、待機時間を加算しない。Next で次の Section を時間0から開始し、終端でも Next で Book を完了する。最終 Section の表示を残す。
+経路は Play / Seek 開始時のスナップショット。最終 Section の表示を残す。
 
 ## Seek と UI 復元
 

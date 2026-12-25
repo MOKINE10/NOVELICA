@@ -4,6 +4,7 @@ extends RefCounted
 const Functions = preload("res://Core/Interaction/Functions.gd")
 var functions := Functions.new()
 var variables := {}
+var variable_types := {}
 var answers := {}
 var wait_elapsed := 0.0
 var _gate := ""
@@ -20,7 +21,27 @@ var _block_duration := 0.0
 var _remaining := 0.0
 var _phase := "idle"
 var _token := 0
+# Blocks which wait for a click hold their clock just before the end, where
+# the next Block and its sounds would begin.
+const Reading = preload("res://Core/Text/Reading.gd")
+const HOLD_GAP := 1e-7
+var reading := Reading.new()
+var _leaving := false
+# A click which was meant for the previous text must not skip a video.
+const SKIP_DELAY := 0.5
+const Formula = preload("res://Core/Interaction/Formula.gd")
+# One condition for each video of the Block. All of them have to allow it.
+var _skips: Array = []
+var _skipping := false
 var _pending: Dictionary = {}
+# Story seconds per real second. A change takes effect at the next Block head,
+# so one Block never mixes two speeds. Waits outside Blocks always use real time.
+var next_rate := 1.0
+var rate := 1.0
+# Real minus story time of the Blocks so far. Stays 0 at the authored speed.
+var _time_offset := 0.0
+var total_elapsed: float:
+	get: return elapsed + wait_elapsed + _time_offset
 
 func start(data: Dictionary) -> bool:
 	stop()
@@ -33,20 +54,29 @@ func start(data: Dictionary) -> bool:
 	_remaining = 0.0
 	playing = true
 	wait_elapsed = 0.0
+	_time_offset = 0.0
+	rate = 1.0
 	_phase = "start"
+	reading.start([])
+	_leaving = false
 	_begin_gate("on_start")
 	return true
 
 func _begin_gate(key: String) -> void:
 	if _data.get(key, []).is_empty(): return
 	functions.answers = answers
+	functions.types = variable_types
 	functions.start(_data[key], _data.segment_id + "/" + key)
 	_gate = key
 
 func stop() -> void:
+	_skips = []
+	_skipping = false
 	_gate = ""
 	functions.start([])
 	functions.target = {}
+	reading.start([])
+	_leaving = false
 	generation += 1
 	_token += 1
 	_pending.clear()
@@ -109,16 +139,55 @@ func next_command() -> Dictionary:
 			return {"kind": "finished", "segment_id": _data.segment_id, "previous_index": previous}
 		current_index += 1
 		_block_elapsed = 0.0
+		reading.start([])
+		_leaving = false
+		_skipping = false
+		_skips = _data.blocks[current_index].objects.filter(func(item): return item.has("skip")).map(func(item): return Formula.new(item.skip))
+		# A Block with a video keeps the authored speed.
+		rate = 1.0 if _data.blocks[current_index].get("fixed_speed", false) or _data.blocks[current_index].get("click", false) else next_rate
 		_pending = {"kind": "start_block", "token": _token, "index": current_index,
 			"previous_index": previous, "block_id": _data.blocks[current_index].block_id}
 	else:
 		var until_end := maxf(0.0, _block_duration - _block_elapsed)
-		var reaches_end := _remaining + 0.000000001 >= until_end
+		if reading.active() or _leaving:
+			var step := until_end if _leaving else minf(_remaining, maxf(0.0, until_end - HOLD_GAP))
+			_pending = {"kind": "advance_block", "token": _token, "index": current_index, "delta": step,
+				"reaches_end": _leaving, "skipped": _leaving, "held": 0.0 if _leaving else _remaining - step}
+			# Sounds which began with the video end with it.
+			if _skipping: _pending.cut_from = elapsed - _block_elapsed
+			return _pending.duplicate()
+		var available := _remaining * rate
+		var reaches_end := available + 0.000000001 >= until_end
 		_pending = {"kind": "advance_block", "token": _token, "index": current_index,
-			"delta": until_end if reaches_end else _remaining, "reaches_end": reaches_end}
+			"delta": until_end if reaches_end else available, "reaches_end": reaches_end}
 	return _pending.duplicate()
 
-func acknowledge(token: int, duration: float = 0.0) -> bool:
+# A click of the reader. False when there is nothing to complete or to leave.
+func click() -> bool:
+	if not playing or _leaving or not _gate.is_empty(): return false
+	match reading.click():
+		Reading.NOTHING: return false
+		Reading.LEFT: _leaving = true
+	return true
+
+# Texts which wait for clicks come first: their last click leaves the Block anyway.
+func can_skip() -> bool:
+	return playing and not _leaving and _gate.is_empty() and current_index >= 0 and not reading.active() \
+		and _block_elapsed + 1e-9 >= SKIP_DELAY and not _skips.is_empty() \
+		and _skips.all(func(condition): return condition.matches(variables))
+
+# Leaves the Block at the next frame, as if it had been watched to its end.
+func skip() -> bool:
+	if not can_skip(): return false
+	_leaving = true
+	_skipping = true
+	return true
+
+func waiting_for_click() -> bool:
+	return playing and not _leaving and reading.waiting()
+
+# texts are given for a Block which waits for clicks; see Reading.
+func acknowledge(token: int, duration: float = 0.0, texts: Array = []) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
 	if _pending.kind in ["message", "reroute"]:
 		_phase = "start"
@@ -130,12 +199,31 @@ func acknowledge(token: int, duration: float = 0.0) -> bool:
 		if _data.has("audio_plan"):
 			var bar: Dictionary = _data.audio_plan.blocks[current_index]
 			_block_duration = bar.end - bar.at
+		reading.start(texts)
+		reading.advance(0.0, 0.0)
 		_phase = "step"
+	elif _pending.get("skipped", false):
+		# The rest of the Block takes no time.
+		_block_elapsed += _pending.delta
+		elapsed += _pending.delta
+		_time_offset -= _pending.delta
+		reading.start([])
+		_leaving = false
+		_skipping = false
+		_phase = "start"
+	elif _pending.has("held"):
+		_block_elapsed += _pending.delta
+		elapsed += _pending.delta
+		wait_elapsed += _pending.held
+		reading.advance(_block_elapsed, _pending.delta + _pending.held)
+		_remaining = 0.0
+		_phase = "idle"
 	else:
 		var step: float = _pending.delta
 		_block_elapsed += step
 		elapsed += step
-		_remaining = maxf(0.0, _remaining - step)
+		_time_offset += step / rate - step
+		_remaining = maxf(0.0, _remaining - step / rate)
 		_phase = "start" if _pending.reaches_end else "idle"
 	_pending.clear()
 	return true

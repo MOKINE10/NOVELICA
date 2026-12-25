@@ -9,8 +9,13 @@ const Scenario = preload("res://Runtime/Godot/Text/Scenario.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
 const Database = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 const Manifest = preload("res://Core/Text/BookManifest.gd")
+const VariableFile = preload("res://Core/Text/VariableFile.gd")
+const Localization = preload("res://Core/Text/Localization.gd")
+const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const VERSION = Manifest.VERSION
 const TRANSIENT = Manifest.TRANSIENT
+# Stored only for the Segments that use them.
+const SEEK := {"advance_mode": "Auto", "chapter": "", "seek_label": "", "seek_preview": "Auto", "seek_image": null}
 const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","anchor_top","anchor_right","anchor_bottom","offset_left","offset_top","offset_right","offset_bottom","grow_horizontal","grow_vertical","rotation","scale","pivot_offset","mouse_filter"]
 var error := ""
 var codec := Values.new()
@@ -76,6 +81,7 @@ func export_files(book: Node) -> Dictionary:
 	var windows: Dictionary=book.text_window_defaults.duplicate(true)
 	var sections := []
 	var nodes: Array = book.get_sections()
+	var initial := Scenario.text_style()
 	for section in nodes:
 		var segments := []
 		for segment in section.get_segments():
@@ -83,7 +89,7 @@ func export_files(book: Node) -> Dictionary:
 			for block in segment.get_blocks():
 				var objects := {}
 				for entry in block.objects:
-					objects[entry.display_name] = Composer.export_detail(codec.properties(entry), windows)
+					objects[entry.display_name] = Composer.export_detail(codec.properties(entry), windows, initial)
 				var order := []
 				for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
 				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait"]),
@@ -92,10 +98,16 @@ func export_files(book: Node) -> Dictionary:
 			var properties := props(segment, ["segment_id"])
 			for key in ["audio_controls", "on_start", "on_end"]:
 				if segment.get(key).is_empty(): properties.erase(key)
+			for key in SEEK:
+				if segment.get(key) == SEEK[key]: properties.erase(key)
 			segments.append({"id": segment.segment_id, "properties": properties, "blocks": blocks})
 		sections.append({"name": str(section.name), "properties": props(section), "segments": segments})
 	var core := Manifest.new()
-	var result := core.build(props(book), sections)
+	var properties := props(book)
+	properties.erase("variable_definitions")
+	for key in ["text_colors", "text_fonts", "text_images"]:
+		if properties[key].is_empty(): properties.erase(key)
+	var result := core.build(properties, sections)
 	if not core.error.is_empty():
 		fail(core.error)
 		return {}
@@ -108,6 +120,9 @@ func export_files(book: Node) -> Dictionary:
 		files[result.manifest.sections[i].scenario] = scenario.write(nodes[i])
 	if not scenario.error.is_empty(): fail(scenario.error)
 	files["Book.json"] = JSON.stringify(result.manifest, "\t") + "\n"
+	var variables := VariableFile.new().write(book.variable_definitions, book.variable_source)
+	if not variables.is_empty(): files[VariableFile.PATH] = variables
+	for language in book.translations: files[Translations.file_for(language)] = Localization.encode(language, book.translations[language])
 	files["Direction/Blocks.json"] = JSON.stringify(result.details, "\t") + "\n"
 	files["Database/Windows.json"]=JSON.stringify(windows,"\t")+"\n"
 	files["Database/Characters.json"]=JSON.stringify(codec.encode(scenario.database),"\t")+"\n"
@@ -143,6 +158,14 @@ func read_files(folder: String) -> Dictionary:
 		var full := folder.path_join(path)
 		if not FileAccess.file_exists(full): fail("Missing file: " + full); return {}
 		files[path] = FileAccess.get_file_as_string(full)
+	# Not every Book has one, and it may be written by hand at any time.
+	var variables := folder.path_join(VariableFile.PATH)
+	if FileAccess.file_exists(variables): files[VariableFile.PATH] = FileAccess.get_file_as_string(variables)
+	var translated := folder.path_join(Translations.FOLDER)
+	if DirAccess.dir_exists_absolute(translated):
+		for name in DirAccess.get_files_at(translated):
+			var path := Translations.FOLDER.path_join(name)
+			if not Translations.language_of(path).is_empty(): files[path] = FileAccess.get_file_as_string(folder.path_join(path))
 	return files
 
 static func hashes(files: Dictionary) -> Dictionary:
@@ -172,6 +195,15 @@ func import_files(files: Dictionary, folder := "") -> Node:
 	scenario.used_ids = data.used_ids
 	var book := Book.new()
 	codec.apply(book, data.book)
+	book.variable_source = files.get(VariableFile.PATH, "")
+	var translations := {}
+	for path in files:
+		var language := Translations.language_of(path)
+		if language.is_empty(): continue
+		var reader := Localization.new()
+		translations[language] = reader.decode(files[path], language)
+		if not reader.error.is_empty(): fail("%s: %s" % [folder.path_join(path), reader.error])
+	book.translations = translations
 	if not data.book.has("book_id"): book.book_id = scenario.assign_id("")
 	var database: Variant = codec.decode(data.characters)
 	if database!=null and (not database is Resource or database.get_script()!=Database): fail("Invalid character database.")
@@ -319,6 +351,7 @@ func save_book(book: Node, folder: String) -> bool:
 			fail("Untracked file already exists: " + folder.path_join(file)); return false
 	var obsolete := []
 	for file in known:
+		if (file == VariableFile.PATH or not Translations.language_of(file).is_empty()) and not files.has(file): obsolete.append(file)
 		# Only retire tracked root TXT and legacy Scenario/ files after verifying their hashes.
 		if file.ends_with(".txt") and not files.has(file) and (not file.contains("/") or file.begins_with("Scenario/")):
 			obsolete.append(file)
@@ -326,6 +359,7 @@ func save_book(book: Node, folder: String) -> bool:
 	book.text_data_directory=folder
 	book.text_subdirectory=folder.trim_suffix("/").get_file()
 	book.text_sync_hashes=hashes(files)
+	book.variable_source=files.get(VariableFile.PATH,"")
 	book.text_window_defaults=json(files["Database/Windows.json"],"Database/Windows.json")
 	return true
 

@@ -20,10 +20,9 @@ func ui_command(action: int, target := 1, path := "", delayed := false) -> Resou
 	command.fade_duration = 0.2
 	return command
 
-func capture(actions: Array, automatic := true, same_initial := false, cycle := false, zero := false) -> Array:
+func capture(actions: Array, same_initial := false, cycle := false, zero := false) -> Array:
 	var book := Book.new()
 	book.book_id = "book-fixture"
-	book.auto_advance = automatic
 	book.first_section_id = "a"
 	var texture := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
 	for id in ["c", "a", "b"]:
@@ -78,9 +77,7 @@ func capture(actions: Array, automatic := true, same_initial := false, cycle := 
 		var accepted := true
 		match action[0]:
 			"advance": book.advance(action[1])
-			"next": book.next_section()
 			"seek": accepted = book.seek_segment(action[1])
-			"auto": book.auto_advance = action[1]
 			"route": book.get_sections()[2].next_section_id = action[1]
 			"stop": book.stop()
 			"play": accepted = book.play(texture if same_initial else null)
@@ -124,13 +121,11 @@ func compare(a: Variant, b: Variant, at: String) -> void:
 func run() -> void:
 	var states: Array = []
 	for same in [false, true]:
-		states.append(await capture([["advance", 0.0], ["advance", 0.1], ["drag", 9.0], ["advance", 0.4], ["advance", 0.1], ["advance", 0.25], ["advance", 10.0], ["reset", 0]], true, same))
-		states.append(await capture([["advance", 0.1], ["seek", 1], ["advance", 0.1], ["seek", 0], ["advance", 0.6], ["seek", 1], ["advance", 0.1], ["seek", -1], ["seek", 2], ["advance", 10.0], ["seek", 0], ["advance", 10.0]], true, same))
-	states.append(await capture([["advance", 10.0], ["advance", 10.0], ["next", 0], ["advance", 10.0], ["next", 0], ["advance", 10.0], ["next", 0]], false))
-	states.append(await capture([["advance", 10.0], ["auto", true], ["advance", 0.0], ["auto", false], ["advance", 10.0], ["next", 0], ["advance", 10.0], ["next", 0]], false))
+		states.append(await capture([["advance", 0.0], ["advance", 0.1], ["drag", 9.0], ["advance", 0.4], ["advance", 0.1], ["advance", 0.25], ["advance", 10.0], ["reset", 0]], same))
+		states.append(await capture([["advance", 0.1], ["seek", 1], ["advance", 0.1], ["seek", 0], ["advance", 0.6], ["seek", 1], ["advance", 0.1], ["seek", -1], ["seek", 2], ["advance", 10.0], ["seek", 0], ["advance", 10.0]], same))
 	states.append(await capture([["route", ""], ["advance", 10.0], ["play", 0], ["advance", 10.0], ["reset", 0], ["play", 0], ["advance", 0.1], ["stop", 0], ["advance", 10.0], ["claim", 2], ["seek", 1], ["advance", 10.0]]))
-	states.append(await capture([["advance", 1.2], ["advance", 0.5], ["seek", 1], ["advance", 0.3], ["stop", 0]], true, false, true))
-	states.append(await capture([["advance", 0.0]], true, false, true, true))
+	states.append(await capture([["advance", 1.2], ["advance", 0.5], ["seek", 1], ["advance", 0.3], ["stop", 0]], false, true))
+	states.append(await capture([["advance", 0.0]], false, true, true))
 	if "--record" in OS.get_cmdline_user_args():
 		if FileAccess.file_exists("res://Core/Book/BookPlayback.gd"):
 			push_error("Record only in the pre-Book-Core baseline")
@@ -140,6 +135,9 @@ func run() -> void:
 		file.store_string(JSON.stringify(states, "\t") + "\n")
 		print("Recorded pre-extraction Book states")
 	else:
-		compare(states, JSON.parse_string(FileAccess.get_file_as_string(FIXTURE)), "Book")
+		var recorded: Array = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+		# Recorded without Auto Advance, which has been removed since.
+		for index in [5, 4]: recorded.remove_at(index)
+		compare(states, recorded, "Book")
 		print("Book compatibility checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

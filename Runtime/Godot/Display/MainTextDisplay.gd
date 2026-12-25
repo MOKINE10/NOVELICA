@@ -13,11 +13,14 @@ var speaker_image: TextureRect
 var _destination := {}
 var _block_size := Vector2.ZERO
 var _speaker_layout_queued := false
+var _only_added := false
 
 func _ready() -> void:
 	_queue_speaker_layout()
 
-func configure(entry: Resource) -> void:
+# before and joint keep the text of earlier Blocks; see DialogueText.
+func configure(entry: Resource, variables := {}, names := {}, before := [], joint := "") -> void:
+	_only_added = not before.is_empty() and entry.fade_in
 	_destination = LayoutData.transform_data(entry)
 	_destination["speaker_align_to_text"] = entry.speaker_align_to_text
 	_destination["horizontal_alignment"] = entry.horizontal_alignment
@@ -63,7 +66,7 @@ func configure(entry: Resource) -> void:
 	window.add_child(speaker_image)
 	speaker = DialogueText.new()
 	speaker.name = "Speaker"
-	speaker.configure(entry.speaker, entry, regions.speaker_font_size)
+	speaker.configure(entry.speaker, entry, regions.speaker_font_size, false, variables, names)
 	speaker.visible = entry.speaker_text_visible
 	speaker.position = LayoutData.vector(regions.speaker_position)
 	speaker.size = LayoutData.vector(regions.speaker_size)
@@ -72,12 +75,17 @@ func configure(entry: Resource) -> void:
 	body.name = "Body"
 	body.position = LayoutData.vector(regions.body_position)
 	body.size = LayoutData.vector(regions.body_size)
-	body.configure(entry.text, entry, entry.font_size, true)
+	body.configure(entry.text, entry, entry.font_size, true, variables, names)
+	body.continue_from(before, joint)
 	text_root.add_child(body)
 	body.layout_changed.connect(_queue_speaker_layout)
 	_queue_speaker_layout()
 
 func set_dialogue_alpha(alpha: float) -> void:
+	# A continued text does not disappear only to fade in again.
+	if _only_added:
+		body.fade_added(alpha)
+		return
 	# Speaker stays anchored to the window while its opacity follows the dialogue.
 	text_root.modulate.a = alpha
 	speaker.modulate.a = alpha

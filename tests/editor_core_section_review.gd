@@ -65,18 +65,6 @@ func _run() -> void:
 	check(not section.playing and section.elapsed == frozen, "Stop freezes actual time")
 	panel._reset.pressed.emit()
 	check(section.current_index == 0 and section.elapsed == 0.0, "Reset restores the first Segment")
-	print("Section editor: manual progression")
-	section.auto_advance = false
-	start_from_button(panel._play, guard)
-	await get_tree().create_timer(0.7).timeout
-	check(section.playing and section.current_index == 0 and is_equal_approx(section.elapsed, 0.3), "Manual mode waits without adding wall-clock time")
-	section.next_trigger = true
-	await get_tree().create_timer(0.7).timeout
-	check(section.current_index == 1 and section.playing and segments[1].completed, "Next trigger advances one Segment then waits")
-	section.next_trigger = true
-	await settle(4)
-	check(section.completed, "Explicit Next completes the Section")
-	section.auto_advance = true
 	start_from_button(panel._play, guard)
 	check(section.seek_segment(1), "Section seek accepts a valid destination")
 	await get_tree().create_timer(0.6).timeout

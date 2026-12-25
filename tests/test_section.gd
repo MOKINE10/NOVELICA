@@ -60,17 +60,6 @@ func run() -> void:
 	section.stop()
 	section.advance(10.0)
 	check(not section.playing and is_equal_approx(a.elapsed,0.2), "Stop freezes all children")
-	section.auto_advance = false
-	section.play()
-	section.advance(10.0)
-	check(section.playing and a.completed and section.current_index==0, "Manual condition mode waits after Segment completion")
-	section.next_segment()
-	check(section.current_index==1 and empty.completed, "Explicit next advances when waiting")
-	section.next_segment()
-	section.advance(1.0)
-	section.next_segment()
-	check(section.completed, "Explicit progression can finish Section")
-	section.auto_advance = true
 	section.play()
 	b.play()
 	check(not section.playing and b.playing and b.visible and not a.visible, "Standalone Segment playback claims control")
