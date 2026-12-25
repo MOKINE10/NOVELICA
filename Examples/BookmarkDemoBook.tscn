@@ -505,7 +505,7 @@ script = ExtResource("1_cji7m")
 book_id = "736d0ae8191345fd"
 first_section_id = "8412dc7aaea4ec19"
 title = "ブックマークのサンプル"
-memo = "BookmarkDemo.tscnから再生します。"
+memo = "GameDemo.tscnから再生します。"
 variable_definitions = [{
 "initial": 0,
 "name": "score",
@@ -534,7 +534,7 @@ system:
 text_data_directory = "res://Assets/Books/BookmarkDemo"
 text_subdirectory = "BookmarkDemo"
 text_sync_hashes = {
-"Book.json": "d19cb2c847f60259fb60495740f16eab885737d9ed670d32776187caf7831f8b",
+"Book.json": "94e6a58a1ef3bd9a82d849ea20d4f507d5da26eeb9de9207a04366345141758d",
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "391a9c5cd7e62edb99a2688f715f3b67ac23ec44a31e52c524e1881fe56b46dc",
 "Direction/Blocks.json": "ec2780a82270fc892cddffb386cccb8294091034aa7c9913e32b0c467a638357",

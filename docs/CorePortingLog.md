@@ -39,6 +39,7 @@
 | [シークバーの数字の位置](#シークバーの数字の位置) | 番号を画面の中央に大きく出す設定と、画像を左上に固定する設定を `UI.json` に持つ |
 | [物語の中の部品](#物語の中の部品) | 窓、地図、フォーム、知らせと、ボタンの機能を `UI.json` に持つ。移植の基準を決めた |
 | [フォームの場面選びと音、画面の翻訳](#フォームの場面選びと音画面の翻訳) | フォーム、音、見た目の設定を `UI.json`・`Style.json`・`Screens.json` に、画面の訳を `Assets/UI/Translations` に持つ |
+| [立ち絵の先読みと書き出しの高速化](#立ち絵の先読みと書き出しの高速化) | 次に出る立ち絵を裏で読み込み、保存と再生前の確認を速くする。保存内容と再生結果は変えない |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -316,6 +317,15 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **Core**　[FormRules](../Core/Interaction/FormRules.gd)が場面選びの検査と答えを、[FadeCurve](../Core/Audio/FadeCurve.gd)が曲線を、[SeekPreview](../Core/UI/SeekPreview.gd)の `knob_scale` がつまみの大きさを、[ScreenTexts](../Core/UI/ScreenTexts.gd)が画面の文字の一覧と差し替えを担います。曲線の途中の値はフレームレートによりません。
 - **移植**　`Scene` の場面は、通ってきた経路のうち、今のSegmentより前のものです。絵と章名はシークバーのプレビューと同じ規則です。確認の窓を出している間はフォームを操作させません。部品の `press_sound`、デザインの `sound` の順に探し、効果音の音量で鳴らします。画面の文字は、`source` と一致する訳に差し替えます。曲線の名前はWwiseに合わせましたが、式は独自です。
 - **確認**　Godot 4.6.1のコピー上で、[フォームと音](../tests/test_story_parts.gd)、[画面と翻訳](../tests/test_screens.gd)、[曲線](../tests/test_core_audio.gd)、[デザイン](../tests/editor_design_review.gd)と[画面の編集](../tests/editor_screens_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像も変わりません。場面選び、確認の窓、英語の各画面、二度押しのタイトル、速度のボタン、大きくなったつまみを実画面で確認しました。音の聴感、Wwiseの曲線との差、マウスやゲームパッドでの操作感、別のランタイムは未確認です。
+
+## 立ち絵の先読みと書き出しの高速化
+
+- **保存と既存作品**　保存形式、保存内容、再生結果は変わりません。
+- **先読み**　[Prefetch](../Runtime/Godot/Character/Prefetch.gd)が、今のBlockから6つ先までと、前後のSegmentの先頭に出る立ち絵を、別スレッドで1枚ずつ読みます。非圧縮の計算で512MBに達したところで止め、離れた絵は手放します。Bookの再生中だけ働き、SegmentやBlockの単独再生では使いません。
+- **書き出し**　[Values](../Runtime/Godot/Text/Values.gd)が、保存する項目の一覧をスクリプトごとに一度だけ調べます。再生前の確認では、Bookの書き出しを2回から1回に減らしました。
+- **ゲームの画面**　作り方を[Screens.json](Game.md#画面を作る)に一本化し、`Templates/Game.tscn` と `Examples/BookmarkDemo.tscn` を廃止しました。`NovelicaScreen` による[完全カスタマイズ](Game.md#完全カスタマイズ)は、推奨しない方法として動作を保ち、`tests/fixtures/CustomGame.tscn` で確かめます。
+- **移植**　Coreは変わりません。先読みは任意です。大きな立ち絵を表示の瞬間に読むと再生が止まるので、別のランタイムでも先に読むことを勧めます。
+- **確認**　Godot 4.6.1のコピー上で、[先読みのテスト](../tests/test_prefetch.gd)を含む114件が通りました。BooksとExamplesのBookの設定672個を、変更前後の処理で書き出し、差はありませんでした。計測値は[作業記録](worklog/2026-12-26-smooth-playback.md)にあります。他の環境と、編集画面での体感は未確認です。
 
 ## Groupの終了音声
 

@@ -420,7 +420,7 @@ Startup（起動画面）→ Title（タイトル）
 
 ### 独自の画面
 
-Godotでは、これまでどおり自由に画面を足したり、部品を並べたりできます。今の `NovelicaGame` のシーンもそのまま動きます。`Screens.json` を使うゲームでも、`NovelicaScreen` を直下に置けば、同じ名前の画面と入れ替わります。ただし独自の画面は `Screens.json` に入らず、ほかのランタイムでは出ません。`NovelicaGame` を選ぶと、Inspectorに独自の画面の名前が出ます。
+Godotでは、用意された画面に収まらない画面を[完全カスタマイズ](Game.md#完全カスタマイズ)で作れます。推奨はせず、画面の機能は `Screens.json` にだけ加えます。`NovelicaScreen` を直下に置けば、同じ名前の画面と入れ替わります。ただし独自の画面は `Screens.json` に入らず、ほかのランタイムでは出ません。`NovelicaGame` を選ぶと、Inspectorに独自の画面の名前が出ます。
 
 ## 部品
 

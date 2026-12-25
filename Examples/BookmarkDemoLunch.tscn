@@ -285,7 +285,7 @@ script = ExtResource("1_s0ph2")
 book_id = "a4d5e70d4130fde0"
 first_section_id = "e537230d95d626a2"
 title = "消えたお弁当"
-memo = "BookmarkDemo.tscnから再生します。"
+memo = "GameDemo.tscnから再生します。"
 variable_definitions = [{
 "initial": false,
 "name": "demo_cleared",
@@ -299,7 +299,7 @@ shared:
 text_data_directory = "res://Assets/Books/BookmarkDemoLunch"
 text_subdirectory = "BookmarkDemoLunch"
 text_sync_hashes = {
-"Book.json": "e24473c119b0a419a20438a3851fcec46b6eb6c70541a3cedbd46ef8a1125511",
+"Book.json": "95ced6cd95c82b219b959ad2320630af787d5bd7debab79c035f79df21da2279",
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
 "Direction/Blocks.json": "cc6c90dd629b6efc4a5b55ee4ac1f5415d1bda796cb4202cbdc54f1ca20e878e",

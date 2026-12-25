@@ -15,15 +15,37 @@ const DATA_SCRIPTS := {
 	"res://UI/UiControl.gd": preload("res://Runtime/Godot/UI/UiControl.gd"),
 }
 var error := ""
+# {script: settings}. Asking an object for its properties is slow, and a Book has
+# thousands of them. Objects of one script store the same settings, so one is
+# enough. Kept only as long as this object, since scripts change in the editor.
+var _stored := {}
+var _typed := {}
 
 func fail(message: String) -> void:
 	if error.is_empty(): error = message
 
 func properties(object: Object, excluded: Array = []) -> Dictionary:
 	var result := {}
+	for key in _names(object):
+		if key not in excluded: result[key] = _encode_field(key, object.get(key), 0)
+	return result
+
+# The settings of its script which are saved.
+func _names(object: Object) -> Array:
+	var script: Script = object.get_script()
+	if not _stored.has(script):
+		_stored[script] = object.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE).map(func(p): return p.name)
+	return _stored[script]
+
+# {name: property} of everything which is saved. What a node saves also depends
+# on its place in the tree.
+func _saved(object: Object) -> Dictionary:
+	var script: Script = object.get_script()
+	if script != null and _typed.has(script): return _typed[script]
+	var result := {}
 	for p in object.get_property_list():
-		if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name not in excluded:
-			result[p.name] = _encode_field(p.name, object.get(p.name), 0)
+		if p.usage & PROPERTY_USAGE_STORAGE: result[p.name] = p
+	if script != null and object is Resource: _typed[script] = result
 	return result
 
 # A setting which holds a place as text keeps it as seen from Assets.
@@ -69,9 +91,7 @@ func encode(value: Variant, depth := 0) -> Variant:
 			var type_id: Variant = DATA_SCRIPTS.find_key(script) if script != null else null
 			if type_id != null:
 				var data := {}
-				for p in value.get_property_list():
-					if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-						data[p.name] = _encode_field(p.name, value.get(p.name), depth+1)
+				for key in _names(value): data[key] = _encode_field(key, value.get(key), depth+1)
 				return {"$type":"DataResource","script":type_id,"properties":data}
 			if not value.resource_path.is_empty() and not "::" in value.resource_path:
 				return {"$type":"Asset","path":GodotAssets.stored_path(value.resource_path)}
@@ -167,9 +187,7 @@ func decode(value: Variant, depth := 0) -> Variant:
 
 func apply(object: Object, data: Variant, depth := 0) -> void:
 	if not data is Dictionary: fail("Properties must be an object."); return
-	var properties := {}
-	for p in object.get_property_list():
-		if p.usage & PROPERTY_USAGE_STORAGE: properties[p.name] = p
+	var properties := _saved(object)
 	for key in data:
 		if not properties.has(key) or key in ["script","resource_path"]:
 			fail("Unknown property: " + key); return
