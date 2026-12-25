@@ -13,13 +13,16 @@ const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 
 var _buttons := {}
 
+func _element() -> String: return "LanguageButtons"
+
+func _body_part() -> String: return "options"
+
 func _build() -> void:
-	_body.vertical = false
 	_buttons.clear()
 	for line in languages.split("\n", false):
 		var code := line.get_slice("|", 1).strip_edges() if line.contains("|") else ""
-		var button := _button(line.get_slice("|", 0).strip_edges(), &"InputToggle")
-		button.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var button := _button(line.get_slice("|", 0).strip_edges(), "option")
+		if not _designed(): button.autowrap_mode = TextServer.AUTOWRAP_OFF
 		# A language is always named in itself.
 		button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		button.toggle_mode = true

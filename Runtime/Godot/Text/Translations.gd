@@ -9,6 +9,7 @@ const Layout = preload("res://Core/Layout/TextLayout.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const UiText = preload("res://Runtime/Godot/UI/UiText.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const FOLDER := "Translations"
 
 var error := ""
@@ -23,14 +24,24 @@ static func language_of(path: String) -> String:
 static func table_path(folder: String, language: String) -> String:
 	return folder.path_join(FOLDER).path_join(language + ".csv")
 
+static func asset_key(path: String) -> String:
+	return "asset:" + GodotAssets.stored_path(path)
+
+# The picture or video of a language, or nothing when it is shared.
+static func asset_path(entries: Dictionary, path: String) -> String:
+	return GodotAssets.runtime_path(Localization.text(entries, asset_key(path), Localization.text(entries, "asset:" + path, "")))
+
 # Everything that can differ between languages, in the order of the scenario.
 static func items(book: Node) -> Array:
 	var speakers := {}
 	var seek := {}
+	var messages := {}
 	var texts := []
 	var assets := {}
 	for section in book.get_sections():
 		for segment in section.get_segments():
+			for step in segment.on_start + segment.on_end:
+				if step is Dictionary and step.get("action") == "Show Toast": messages[step.text] = true
 			for text in [segment.chapter, segment.seek_label]:
 				if not Localization.blank(text): seek[text] = true
 			if segment.seek_preview == "Image" and segment.seek_image != null: assets[segment.seek_image.resource_path] = true
@@ -49,9 +60,13 @@ static func items(book: Node) -> Array:
 	result.append_array(texts)
 	for text in seek: result.append({"key": "seek:" + text, "kind": "ui", "speaker": "", "source": text})
 	var ui: Node = book.get_node_or_null("UILayer/Root")
-	if ui != null: result.append_array(UiText.items(ui))
+	if ui != null:
+		result.append_array(UiText.items(ui))
+		messages.merge(UiText.messages(ui))
+	for text in messages:
+		if not Localization.blank(text): result.append({"key": "message:" + text, "kind": "ui", "speaker": "", "source": text})
 	for path in assets:
-		if path.begins_with("res://") and not path.contains("::"): result.append({"key": "asset:" + path, "kind": "asset", "speaker": "", "source": path})
+		if path.begins_with("res://") and not path.contains("::"): result.append({"key": asset_key(path), "kind": "asset", "speaker": "", "source": GodotAssets.stored_path(path)})
 	return result
 
 static func _assets(entry: Resource) -> Array:
@@ -75,16 +90,8 @@ func update(book: Node, language: String, save: Callable) -> Dictionary:
 			return {}
 	var folder: String = book.text_data_directory
 	var path := table_path(folder, language)
-	var source := ""
-	if FileAccess.file_exists(path):
-		var bytes := FileAccess.get_file_as_bytes(path)
-		if FileAccess.get_open_error() != OK:
-			error = "Cannot read " + path
-			return {}
-		if not _is_utf8(bytes):
-			error = "%s is not UTF-8. Save it as \"CSV UTF-8\"." % path.get_file()
-			return {}
-		source = bytes.get_string_from_utf8()
+	var source := _read_table(path)
+	if not error.is_empty(): return {}
 	var core := Localization.new()
 	var found := items(book)
 	var former: Dictionary = book.translations
@@ -109,6 +116,14 @@ func update(book: Node, language: String, save: Callable) -> Dictionary:
 	report.places = {}
 	for item in found: report.places[item.key] = "%s  %s" % [item.get("place", item.key), item.source.replace("\n", " ").left(24)]
 	return report
+
+func _read_table(path: String) -> String:
+	if not FileAccess.file_exists(path): return ""
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if FileAccess.get_open_error() != OK: error = "Cannot read " + path
+	elif not _is_utf8(bytes): error = "%s is not UTF-8. Save it as \"CSV UTF-8\"." % path.get_file()
+	else: return bytes.get_string_from_utf8()
+	return ""
 
 static func _is_utf8(bytes: PackedByteArray) -> bool:
 	var i := 0
@@ -150,7 +165,7 @@ static func _missing(found: Array, entries: Dictionary) -> Array:
 	var result := []
 	for item in found:
 		if item.kind != "asset": continue
-		var path := Localization.text(entries, item.key, "")
+		var path := GodotAssets.runtime_path(Localization.text(entries, item.key, ""))
 		if not path.is_empty() and not ResourceLoader.exists(path): result.append(item.key)
 	return result
 

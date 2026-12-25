@@ -26,7 +26,7 @@ Core は「どの素材を、いつ、どう表示するか」を決める。素
 
 ```gdscript
 var text := preload("res://Runtime/Godot/Text/BookText.gd").new()
-var registered := text.assets.bind_asset("Bg", "room.day", "res://Resources/Assets/Bg/classroom1.png")
+var registered := text.assets.bind_asset("Bg", "room.day", "res://Assets/Bg/classroom1.png")
 if registered:
     var book := text.import_files(files)
     # このインスタンスで書き出すと対応する背景タグは [Bg]room.day になる。
@@ -34,21 +34,22 @@ if registered:
 
 `Runtime/Godot/Text/GodotAssets.gd` はタグごとに ID とパスを一対一で対応させる。競合した登録は false を返し、既存の対応を保持する。対応表はインスタンス内だけで有効で、保存ファイルには追加しない。別のインスタンスで独自 ID を読む場合はホストが対応を設定する。予約値の空文字列、`@detail`、明示的な `res://` は独自 ID に使えない。
 
-登録がない場合は次の schema_version 1 の規則を使う。
+登録がない場合は、`Bg/genkan.png` のような `Assets` から見た場所として読む。保存するときもこの書き方を使う。フォルダを省いた短い名前は、次の場所を基準にする。
 
 | タグ | 短い名前の基準 | 種別 |
 | --- | --- | --- |
-| Video | `res://Resources/Assets/Video/` | video（OGV、MP4） |
-| Img | `res://Resources/Assets/Image/` | texture |
-| Bg | `res://Resources/Assets/Bg/` | texture |
-| BM（内部名 bg_mask） | `res://Resources/` | texture |
-| Font | `res://Resources/` | font |
+| Video | `Video/` | video（OGV、MP4） |
+| Img | `Img/` | texture |
+| Bg | `Bg/` | texture |
+| BM（内部名 bg_mask） | `Assets` の直下 | texture |
+| Font | `Font/` | font |
 | Scene | `res://Scenes/` | scene |
 
 - 拡張子のない短い名前にはVideoで `.ogv`、その他はSceneを含めて `.png` を付ける。明示した res:// パスには付けない。
-- Scene 以外は正規化したパスが Resources 配下になることを確認する。登録時も同じ制約を適用する。
+- 以前の `res://Resources/` のパスと短い名前は、`runtime_path()` が今の場所に読み替える。元の場所にファイルが残っていれば、そのまま使う。
+- Scene 以外は正規化したパスが Assets 配下（または以前の Resources 配下）になることを確認する。登録時も同じ制約を適用する。
 - `Runtime/Godot/Text/Scenario.gd` が実ファイルの存在と型を確認し、読込失敗時は元の TXT のファイル名と行番号を報告する。
-- ID 登録の対象は TXT の素材タグ。詳細 JSON、Characters.json、tres、tscn はそれぞれの形式で保存する。詳細側に保存された Resource 参照は TXT で上書きされる場合も読み込める必要がある。既存 Book のパスを自動移行する機能は含まない。
+- ID 登録の対象は TXT の素材タグ。詳細 JSON、Characters.json、tres、tscn はそれぞれの形式で保存する。詳細側に保存された Resource 参照は TXT で上書きされる場合も読み込める必要がある。JSONの素材の場所とキャラクターの型名は `Values.gd` が同じ規則で読み書きし、以前の書き方は次の保存で新しくなる。
 
 ## キャラクター DB
 

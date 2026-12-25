@@ -1,0 +1,77 @@
+****************************************
+[Segment 130922c3b5d71df7]
+****************************************
+[Block eeb7e06dee89d1f8]
+[スウ]
+[W Main]
+右上のボタンで、メッセージの窓が開きます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 37006dd8f14b979c]
+****************************************
+[Block 84d861f10c872da3]
+[スウ]
+[W Main]
+行きたい場所を選んでください。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 9633163d89e7efb2]
+****************************************
+[Block e159a5aa39b097b9]
+[スウ]
+[W Main]
+{place}で、問題を五つ出します。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 854f0043dea619ec]
+****************************************
+[Block 05cd5b78190a36db]
+[スウ]
+[W Main]
+前の問題に戻って、答えを直せます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 5c37778fda004775]
+****************************************
+[Block e416b47ce5a377dc]
+[スウ]
+[W Main]
+採点します。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 73ab5c4dc7316eb7]
+****************************************
+[Block ebc3d5dcdf52b99d]
+[スウ]
+[W Main]
+最後に、アンケートです。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4
+****************************************
+[Segment 7126443f101ab2e6]
+****************************************
+[Block ef63a994686772e3]
+[スウ]
+[W Main]
+ここまでが見本です。ボタンで外部のページも開けます。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/classroom2.png [BM]"" [BD]0.2 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[Wait]0.4

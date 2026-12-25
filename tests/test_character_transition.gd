@@ -170,7 +170,7 @@ func run() -> void:
 	book.free()
 	# The same labels, but the variables choose another picture.
 	book = Book.new()
-	var db: Resource = load("res://Resources/CharacterSettings.tres").duplicate(true)
+	var db: Resource = load("res://Runtime/Godot/Character/CharacterSettings.tres").duplicate(true)
 	var su: Resource = db.find_character("su")
 	var wet: Resource = su.ex[0].duplicate()
 	wet.label_name = "su_defo"

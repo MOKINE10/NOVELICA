@@ -44,7 +44,7 @@ NOVELICAが備えるアーキテクチャの最も大きな特徴は、タイム
 
 [放課後スキップ](Examples/InteractionDemo.tscn)（**Codex作**）は、放課後に「今の時間を終わらせるボタン」を手に入れた二人の短編です。**F6** で再生し、選択の前後でシークバーを動かしてみてください。選択の前に戻ると選び直せます。
 
-[入力部品のサンプル](Examples/InputKitDemo.tscn)（**Claude Code作**）では、名前の入力、スライダー、長押し、連打などを順に試せます。こちらも **F6** で再生します。
+[入力部品のサンプル](Examples/InputKitDemo.tscn)（**Claude Code作**）では、名前の入力、スライダー、長押し、連打などを順に試せます。こちらも **F6** で再生します。[窓、地図、フォームのサンプル](Examples/UiPartsDemo.tscn)（**Claude Code作**）では、メッセージの窓、地図からの選択、五問のテストと採点、アンケートを試せます。
 
 ## エディタを試す
 
@@ -62,7 +62,7 @@ NOVELICAが備えるアーキテクチャの最も大きな特徴は、タイム
 
 NOVELICAのソースコードは[MIT License](LICENSE)で公開されています。
 
-[`Fg` ディレクトリ](Resources/Assets/Fg/)内の対象イラストには、独自の[NOVELICA Fg Asset License](LICENSE-FG.md)が適用されます。対象はChloroが指定したイラストに限ります。
+[`Fg` ディレクトリ](Assets/Fg/)内の対象イラストには、独自の[NOVELICA Fg Asset License](LICENSE-FG.md)が適用されます。対象はChloroが指定したイラストに限ります。
 
 その他の素材には別の利用条件が適用される場合があります。詳細は各ライセンス文書をご確認ください。フォント、背景、UI画像、シナリオなどの利用条件をソースコードのライセンスから判断しないでください。
 

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_2adeh"]
+
+[node name="FreeMap1" type="Control" unique_id=650257850]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_2adeh")
+design = "FreeMap1"
+
+[node name="Card" type="Button" parent="." unique_id=387009201]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+autowrap_mode = 3
+
+[node name="Label" type="Label" parent="." unique_id=612170102]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "名前"
+vertical_alignment = 1
+
+[node name="Timer" type="ProgressBar" parent="." unique_id=1034118144]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false

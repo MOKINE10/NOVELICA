@@ -121,7 +121,7 @@ func next_command() -> Dictionary:
 				"wait":
 					_phase = "idle"
 					return {}
-				"message", "reroute":
+				"message", "reroute", "screen", "toast":
 					event.token = _token
 					_pending = event
 					return event.duplicate(true)
@@ -193,7 +193,7 @@ func waiting_for_click() -> bool:
 # texts are given for a Block which waits for clicks; see Reading.
 func acknowledge(token: int, duration: float = 0.0, texts: Array = []) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
-	if _pending.kind in ["message", "reroute"]:
+	if _pending.kind in ["message", "reroute", "screen", "toast"]:
 		_phase = "start"
 	elif _pending.kind == "start_block":
 		if not is_finite(duration) or duration < 0.0: return false

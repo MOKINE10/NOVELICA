@@ -7,8 +7,8 @@ const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Buttons = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
 const SpeedSlider = preload("res://Runtime/Godot/UI/Kit/SpeedSlider.gd")
-const VOICE := "res://Resources/Assets/Audio/PlaceholderVoice1.wav"
-const TONE := "res://Resources/Assets/Audio/Chime.wav"
+const VOICE := "res://Assets/Audio/PlaceholderVoice1.wav"
+const TONE := "res://Assets/Audio/Chime.wav"
 var failures := 0
 var finished := 0
 

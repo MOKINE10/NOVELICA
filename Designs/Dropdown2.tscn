@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_x8jqt"]
+
+[node name="Dropdown2" type="Control" unique_id=1455006305]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_x8jqt")
+design = "Dropdown2"
+
+[node name="Button" type="Button" parent="." unique_id=396722284]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "選んでください　▼"
+autowrap_mode = 3
+
+[node name="List" type="Panel" parent="." unique_id=80191949]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Item" type="Button" parent="." unique_id=1284759584]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "項目"
+autowrap_mode = 3
+
+[node name="Timer" type="ProgressBar" parent="." unique_id=1457973810]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false

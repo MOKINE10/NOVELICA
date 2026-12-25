@@ -26,7 +26,7 @@ func _run() -> void:
 	check(fields() == KEYS, "The image appears with Image %s" % [fields()])
 	segment.chapter = "はじまり"
 	segment.seek_label = "Opening"
-	segment.seek_image = load("res://Resources/Assets/Bg/genkan.png")
+	segment.seek_image = load("res://Assets/Bg/genkan.png")
 	var copy = Sections.clone_segment(segment)
 	check(values(copy) == values(segment), "Duplicate")
 	copy.free()
@@ -53,7 +53,7 @@ func _run() -> void:
 		EditorInterface.get_base_control().get_viewport().get_texture().get_image().save_png("res://seek_editor.png")
 	check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + book.text_sync_error)
 	await settle(10)
-	var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Books/BookDemo/Book.json"))
+	var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Assets/Books/BookDemo/Book.json"))
 	var records := {}
 	for section in stored.sections: records.merge(section.segments)
 	check(records[segment.segment_id].chapter == "はじまり" and not records[target.segment_id].has("chapter"), "Stored in Book.json")

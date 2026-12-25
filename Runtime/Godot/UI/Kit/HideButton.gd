@@ -12,9 +12,11 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 
 var _button_node: Button
 
+func _element() -> String: return "HideButton"
+
 func _build() -> void:
 	_button_node = _button(text)
-	_button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
 	# With focus, the confirm key would press it instead of reading on.
 	_button_node.focus_mode = FOCUS_NONE
 	_button_node.pressed.connect(press)

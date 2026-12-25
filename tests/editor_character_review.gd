@@ -48,13 +48,13 @@ func _run() -> void:
 	sheet._edit(row, "label_name", "Alternate", "Test Label")
 	sheet._pending_row = row
 	sheet._pending_profile = chika
-	sheet._select_material("res://Resources/Assets/Fg/su/base/su.png")
+	sheet._select_material("res://Assets/Fg/su/base/su.png")
 	await settle()
 	check(row.material.ends_with("su/base/su.png"), "Material picker must accept an exact Fg path")
 	sheet._duplicate_row("base")
 	await settle()
 	var conditional: Resource = sheet._selected_rows.base
-	sheet._edit(conditional, "material", "res://Resources/Assets/Fg/chika/base/chika.png", "Test Material")
+	sheet._edit(conditional, "material", "res://Assets/Fg/chika/base/chika.png", "Test Material")
 	sheet._edit(conditional, "condition", "future_flag", "Test Condition")
 	sheet._move_row("base", -1)
 	await settle()

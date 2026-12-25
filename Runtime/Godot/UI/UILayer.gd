@@ -6,21 +6,43 @@ const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const SeekModel = preload("res://Core/UI/SeekPreview.gd")
 const SeekPreview = preload("res://Runtime/Godot/UI/SeekPreview.gd")
+const SeekKnob = preload("res://Runtime/Godot/UI/SeekKnob.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiState = preload("res://Core/UI/UiState.gd")
+const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
 @export var follow_text_window := true
 @export var text_window_label: String = ""
 @export_range(8,100,1) var seek_bar_height := 24.0
-## Shows the destination while the seek bar is dragged or pointed at.
+## Which of the designs of the seek bar is used.
+@export_range(1, 2) var seek_bar_design := 1:
+	set(value):
+		seek_bar_design = clampi(value, 1, 2)
+		if is_node_ready():
+			_update_style()
+			if _preview != null: _preview.refresh()
+## Shows the destination while the seek bar is dragged, and its number
+## for a moment after moving.
 @export var seek_preview := true
+## The number moves with the knob, or stands large in the middle of the screen
+## while the bar is dragged.
+@export_enum("Knob", "Center") var seek_number_place := "Knob"
+## The picture and the chapter move with the knob, or stay in the corner.
+@export_enum("Knob", "Top Left") var seek_picture_place := "Knob"
 @export_range(80,960,1,"suffix:px") var seek_preview_width := 320.0
+## How large the knob grows while the seek bar is dragged. 1 keeps its size.
+@export_range(1.0,4.0,0.1,"suffix:x") var seek_knob_zoom := 1.0
 var book: Control
 var _dragging := false
 var _requested := -1
-var _pointer := -1.0
+# Seconds since the player has moved, negative when it is long ago.
+var _moved := -1.0
+var _moved_to := 0
 var _preview: SeekPreview
+var _knob: SeekKnob
 var _state := UiState.new()
 var _direct_tokens := {}
 var _save_depth := 0
+var _styled := false
 @onready var ui_root: Control = $Root
 @onready var seek_bar: HSlider = $Root/SeekBar
 
@@ -29,14 +51,12 @@ func _ready() -> void:
 	# One discrete interval per Segment; the right edge represents completion.
 	seek_bar.min_value = 0.0
 	seek_bar.step = 1.0
-	seek_bar.drag_started.connect(func():
-		_dragging=true
-		_pointer=-1.0)
-	seek_bar.gui_input.connect(_point)
-	seek_bar.mouse_exited.connect(func(): _pointer=-1.0)
+	seek_bar.drag_started.connect(func(): _dragging=true)
 	seek_bar.drag_ended.connect(func(_changed: bool):
 		_dragging=false
 		_request_seek(seek_bar.value))
+	Styles.store().changed.connect(_update_style)
+	_update_style()
 	seek_bar.value_changed.connect(func(value: float):
 		if not _dragging: _request_seek(value))
 
@@ -48,24 +68,49 @@ func _request_seek(value: float) -> void:
 	_requested = clampi(roundi(value), 0, count - 1)
 	call_deferred("_seek")
 
-# A finger leaves nothing pointing at the bar once it is lifted.
-func _point(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_mask == 0: _pointer = event.position.x
+func _show_knob(delta: float) -> void:
+	if Engine.is_editor_hint() or seek_knob_zoom <= 1.0 or _knob == null and not _dragging: return
+	if _knob == null:
+		_knob = SeekKnob.new()
+		# Behind the preview, which is made after it.
+		ui_root.add_child(_knob, false, Node.INTERNAL_MODE_BACK)
+		if _preview != null:
+			for item in [_preview.center_number, _preview, _preview.tag]: item.move_to_front()
+	var section = book.get_current_section()
+	_knob.follow(seek_bar, _dragging, seek_knob_zoom, section.seek_count() if section != null else 0, "SeekBar%d" % seek_bar_design if _styled else "", delta)
 
 func _show_preview(delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	var section = book.get_current_section()
 	var count: int = section.seek_count() if section != null else 0
-	var shown := seek_preview and count > 0 and seek_bar.is_visible_in_tree() and (_dragging or _pointer >= 0.0)
-	if not shown:
-		if _preview != null and _preview.visible: _preview.close()
+	var moved := 0.0
+	if _moved >= 0.0:
+		moved = 0.0 if _dragging else SeekModel.strength(_moved)
+		_moved = _moved + delta if moved > 0.0 else -1.0
+	if not (seek_preview and count > 0 and seek_bar.is_visible_in_tree() and (_dragging or moved > 0.0)):
+		if _preview != null and _preview.is_shown(): _preview.close()
 		return
 	if _preview == null:
 		_preview = SeekPreview.new()
+		# The number lies behind the picture.
+		ui_root.add_child(_preview.center_number, false, Node.INTERNAL_MODE_BACK)
 		ui_root.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
-	var knob := seek_bar.get_theme_icon("grabber").get_width()
-	var tick := clampi(roundi(seek_bar.value), 0, count - 1) if _dragging else SeekModel.tick_at(_pointer, seek_bar.size.x, knob, count)
-	_preview.show_at(seek_bar, tick, book, seek_preview_width, _dragging, delta)
+		ui_root.add_child(_preview.tag, false, Node.INTERNAL_MODE_BACK)
+	_preview.number_place = seek_number_place
+	_preview.knob_zoom = _knob.current() if _knob != null else 1.0
+	_preview.picture_place = seek_picture_place
+	if _dragging:
+		_preview.show_at(seek_bar, clampi(roundi(seek_bar.value), 0, count - 1), book, seek_preview_width, delta)
+	else:
+		_preview.close()
+		_preview.show_moved(seek_bar, mini(_moved_to, count - 1), book, moved)
+
+# Tells for a moment where the player has moved to.
+func show_moved() -> void:
+	var section = book.get_current_section()
+	if section == null or section.current_index < 0 or section.current_index >= section.routes.positions.size(): return
+	_moved = 0.0
+	_moved_to = section.routes.positions[section.current_index]
 
 func is_seeking() -> bool:
 	return _dragging
@@ -74,7 +119,8 @@ func _seek() -> void:
 	if _requested < 0 or not is_instance_valid(book): return
 	var index := _requested
 	_requested = -1
-	if not book.seek_segment(index): _sync_bar()
+	if book.seek_segment(index): show_moved()
+	else: _sync_bar()
 
 func resolve(command: Resource) -> Control:
 	return _target(CoreData.command_data(command))
@@ -86,10 +132,12 @@ func _target(data: Dictionary) -> Control:
 	return null
 
 func _read(target: Control) -> Dictionary:
+	if target.has_method("story_state"): return target.story_state()
 	var color := target.modulate
 	return {"visible": target.visible, "modulate": [color.r, color.g, color.b, color.a]}
 
 func _apply(target: Control, value: Dictionary) -> void:
+	if target.has_method("leave_player"): target.leave_player()
 	var color: Array = value.modulate
 	target.visible = value.visible
 	target.modulate = Color(color[0], color[1], color[2], color[3])
@@ -145,6 +193,26 @@ func capture_state() -> Dictionary:
 	_sync_controls()
 	return _state.capture()
 
+# A short message, at the Toast with this path or at the first one. Without one
+# it appears at the upper right.
+func show_toast(text: String, path := "") -> void:
+	if Engine.is_editor_hint() or text.strip_edges().is_empty(): return
+	var place: Node = ui_root.get_node_or_null(NodePath(path)) if not path.is_empty() else null
+	if place == null or not place.has_method("show_toast"):
+		var found := ui_root.find_children("*", "Control", true, false).filter(func(node): return node.has_method("show_toast"))
+		place = found[0] if not found.is_empty() else null
+	if place == null:
+		place = Toast.new()
+		place.name = "NovelicaToasts"
+		ui_root.add_child(place, false, Node.INTERNAL_MODE_BACK)
+		place.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	place.show_toast(text)
+
+# Messages belong to the place where they came.
+func clear_toasts() -> void:
+	for node in ui_root.find_children("*", "Control", true, false) + ui_root.get_children(true):
+		if node.has_method("show_toast"): node.clear()
+
 func restore_state(snapshot: Dictionary) -> void:
 	_direct_tokens.clear()
 	_sync_controls()
@@ -152,6 +220,7 @@ func restore_state(snapshot: Dictionary) -> void:
 	_apply_state(_state.capture())
 
 func reset_state() -> void:
+	clear_toasts()
 	_direct_tokens.clear()
 	_sync_controls()
 	_state.reset()
@@ -165,12 +234,16 @@ func section_changes() -> Dictionary:
 	return _state.section_changes()
 
 func rewind_section() -> void:
+	clear_toasts()
 	_direct_tokens.clear()
 	_sync_controls()
 	_state.rewind_section()
 	_apply_state(_state.capture())
 
 func _notification(what: int) -> void:
+	if is_node_ready() and _save_depth == 0:
+		if what == NOTIFICATION_EDITOR_PRE_SAVE: _clear_style()
+		elif what == NOTIFICATION_EDITOR_POST_SAVE: _update_style()
 	if not Engine.is_editor_hint(): return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_node_ready():
 		# A native scene save can also pack UI.tscn for Book TXT sync.
@@ -184,7 +257,24 @@ func _notification(what: int) -> void:
 		_save_depth -= 1
 		if _save_depth == 0:
 			_apply_state(_state.capture())
+			_update_style()
 			_process(0.0)
+
+# The look of the seek bar comes from Style.json, unless the scene gives it one.
+func _update_style() -> void:
+	_clear_style()
+	var standard := ThemeDB.get_default_theme().get_stylebox("slider", "HSlider")
+	if seek_bar.theme != null or not seek_bar.theme_type_variation.is_empty() or ui_root.get_theme_stylebox("slider", "HSlider") != standard: return
+	var styles := Styles.of(self)
+	styles.dress(seek_bar, ["SeekBar%d" % seek_bar_design, "bar"], ui_root)
+	_styled = true
+
+# Never saved with the scene.
+func _clear_style() -> void:
+	if not _styled: return
+	_styled = false
+	seek_bar.theme = null
+	seek_bar.theme_type_variation = &""
 
 func _sync_bar() -> void:
 	if not is_instance_valid(book): return
@@ -209,6 +299,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(book): return
 	_sync_bar()
 	_follow_current()
+	_show_knob(delta)
 	_show_preview(delta)
 
 func _follow_current() -> void:

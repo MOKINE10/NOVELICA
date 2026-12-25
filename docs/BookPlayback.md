@@ -17,9 +17,9 @@
 
 | 設定場所 | プロパティ | 遷移先 |
 | --- | --- | --- |
-| Book | First Section | [Bell](../Books/BookDemo/Bell.txt) |
-| Bell | Next Section | [Sprint](../Books/BookDemo/Sprint.txt) |
-| Sprint | Next Section | [LastPudding](../Books/BookDemo/LastPudding.txt) |
+| Book | First Section | [Bell](../Assets/Books/BookDemo/Bell.txt) |
+| Bell | Next Section | [Sprint](../Assets/Books/BookDemo/Sprint.txt) |
+| Sprint | Next Section | [LastPudding](../Assets/Books/BookDemo/LastPudding.txt) |
 | LastPudding | Next Section | `[End]` |
 
 SectionはIDで参照します。名前やツリー順を変えても経路は維持されます。参照先を削除した場合は、次の再生前に選び直してください。循環経路も指定できますが、時間が進まない循環はエラーで停止します。

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bosohikj5l4i3" path="res://Runtime/Godot/Obj/NodeObjFg.tscn" id="5_6a6wx"]
 [ext_resource type="PackedScene" path="res://Runtime/Godot/Obj/NodeObj.tscn" id="5_iy58a"]
 [ext_resource type="Shader" path="res://Runtime/Godot/Obj/NodeObjOutput.gdshader" id="5_sky72"]
-[ext_resource type="Texture2D" uid="uid://x0ivmlg1b8x0" path="res://Resources/Assets/Fg/su/base/su.png" id="6_sky72"]
+[ext_resource type="Texture2D" uid="uid://x0ivmlg1b8x0" path="res://Assets/Fg/su/base/su.png" id="6_sky72"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0ytqx"]
 shader = ExtResource("5_sky72")

@@ -30,17 +30,20 @@ const STEP := 5.0
 var _slider: HSlider
 var _readout: Label
 
+func _element() -> String: return "TextSpeedSlider"
+func _has_buttons() -> bool: return false
+
+func _body_part() -> String: return "control"
+
 func _build() -> void:
-	_body.vertical = true
 	_readout = _label()
 	_body.add_child(_readout)
 	_slider = HSlider.new()
 	_slider.min_value = slowest
 	_slider.max_value = maxf(slowest, fastest) + STEP
 	_slider.step = STEP
-	_slider.custom_minimum_size.y = 44.0
 	_slider.focus_mode = _screen_focus()
-	_style(_slider, &"InputSlider")
+	_part(_slider, "slider")
 	_slider.set_value_no_signal(_position(_current()))
 	_slider.value_changed.connect(_choose)
 	_body.add_child(_slider)
@@ -58,7 +61,7 @@ func _choose(value: float) -> void:
 	_show_speed(speed)
 
 func _show_speed(speed: float) -> void:
-	var text := at_once_text if speed <= 0.0 else format.replace("{value}", str(roundi(speed)))
+	var text := _said(at_once_text) if speed <= 0.0 else _said(format).replace("{value}", str(roundi(speed)))
 	if _readout.text != text: _readout.text = text
 
 func _process(_delta: float) -> void:

@@ -1,0 +1,1391 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"auto_advance": true,
+		"autoplay": true,
+		"book_id": "0cdd3948fcac59e9",
+		"clip_contents": true,
+		"first_section_id": "18973d539ac347eb",
+		"grow_horizontal": 2,
+		"grow_vertical": 2,
+		"layout_mode": 3,
+		"memo": "",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "ハロースウ"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "HelloSu",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "18973d539ac347eb",
+				"title": "ハロースウ"
+			},
+			"scenario": "HelloSu.txt",
+			"segments": {
+				"14cb1a1fbd1de38e": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "14cb1a1fbd1de38e"
+				},
+				"17ba553a475dc50d": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "17ba553a475dc50d"
+				},
+				"1b1a42e169d4d181": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "1b1a42e169d4d181"
+				},
+				"1dec328439dba8bd": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "1dec328439dba8bd"
+				},
+				"2f842daca519a70f": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "2f842daca519a70f"
+				},
+				"396fd72393305d69": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "396fd72393305d69"
+				},
+				"3d144dcc7fbe2420": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "3d144dcc7fbe2420"
+				},
+				"3e9cf935ae069656": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "3e9cf935ae069656"
+				},
+				"47ad05f458efd6c8": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "47ad05f458efd6c8"
+				},
+				"4c1eae8bd378f105": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/Chime.wav"
+								],
+								[
+									"block_id",
+									"8510acd5e76024fa"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"SE"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "4c1eae8bd378f105"
+				},
+				"6ab2d7847dbf6534": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "6ab2d7847dbf6534"
+				},
+				"6b207e6af3282c00": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "6b207e6af3282c00"
+				},
+				"6f6fe8bdaf8e563e": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "6f6fe8bdaf8e563e"
+				},
+				"7809a9a520e0ffc9": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "7809a9a520e0ffc9"
+				},
+				"840431c8e85d588e": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "840431c8e85d588e"
+				},
+				"90cd741aa3153f38": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "90cd741aa3153f38"
+				},
+				"9ab2e3eaa19a24c2": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "9ab2e3eaa19a24c2"
+				},
+				"9ee8029c7b0fcb09": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "9ee8029c7b0fcb09"
+				},
+				"a0c13daf8815a871": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/Chime.wav"
+								],
+								[
+									"block_id",
+									""
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"SE"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "a0c13daf8815a871"
+				},
+				"a1a0ec1aca3a645f": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "a1a0ec1aca3a645f"
+				},
+				"ac8e8313e07e0b57": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "ac8e8313e07e0b57"
+				},
+				"af0930a7fb64708b": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/BGM1.ogg"
+								],
+								[
+									"block_id",
+									""
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop"
+									},
+									true
+								],
+								[
+									"offset",
+									1.0
+								],
+								[
+									"track",
+									"BGM"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									0.2
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "af0930a7fb64708b"
+				},
+				"b10bb968d440a480": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b10bb968d440a480"
+				},
+				"b1831ce4177b3106": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b1831ce4177b3106"
+				},
+				"b420aedb044e4ee7": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b420aedb044e4ee7"
+				},
+				"b438b911f16aa1a1": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b438b911f16aa1a1"
+				},
+				"c25b91582f8850cc": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "c25b91582f8850cc"
+				},
+				"d1fc6ee08f03c28d": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "d1fc6ee08f03c28d"
+				},
+				"d94bd10037516003": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "d94bd10037516003"
+				},
+				"daa65e7f6c93eedf": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "daa65e7f6c93eedf"
+				},
+				"f74c3abfa1b31644": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "f74c3abfa1b31644"
+				},
+				"f9c2ad05e92f7058": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "f9c2ad05e92f7058"
+				},
+				"fb55a853d6c915cb": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "fb55a853d6c915cb"
+				},
+				"fc5504d6954ffa4d": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "fc5504d6954ffa4d"
+				}
+			}
+		}
+	]
+}

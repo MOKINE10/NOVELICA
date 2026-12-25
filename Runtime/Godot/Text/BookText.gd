@@ -12,6 +12,9 @@ const Manifest = preload("res://Core/Text/BookManifest.gd")
 const VariableFile = preload("res://Core/Text/VariableFile.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
+const UiElements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const UiFile = preload("res://Core/UI/UiFile.gd")
+const UiStyle = preload("res://Core/UI/UiStyle.gd")
 const VERSION = Manifest.VERSION
 const TRANSIENT = Manifest.TRANSIENT
 # Stored only for the Segments that use them.
@@ -19,7 +22,9 @@ const SEEK := {"advance_mode": "Auto", "chapter": "", "seek_label": "", "seek_pr
 const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","anchor_top","anchor_right","anchor_bottom","offset_left","offset_top","offset_right","offset_bottom","grow_horizontal","grow_vertical","rotation","scale","pivot_offset","mouse_filter"]
 var error := ""
 var codec := Values.new()
-var assets := preload("res://Runtime/Godot/Text/GodotAssets.gd").new()
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const STANDARD_UI := "res://Runtime/Godot/UI/UILayer.tscn"
+var assets := GodotAssets.new()
 
 func fail(message: String) -> void:
 	if error.is_empty(): error=message
@@ -30,14 +35,25 @@ func props(node: Object, excluded: Array = []) -> Dictionary:
 		for key in LAYOUT: data[key]=codec.encode(node.get(key))
 	return data
 
-func capture_ui(book: Node) -> String:
+# Parts of the UI which UI.json cannot say, after an export.
+var only_godot := PackedStringArray()
+
+func capture_ui(book: Node, files: Dictionary) -> String:
+	only_godot=PackedStringArray()
+	var elements := UiElements.new()
 	var ui: Node=book.get_node_or_null("UILayer")
-	if ui==null: return FileAccess.get_file_as_string("res://Runtime/Godot/UI/UILayer.tscn")
+	if ui==null:
+		ui=load(STANDARD_UI).instantiate()
+		files[UiFile.PATH]=UiFile.write(elements.export_elements(ui))
+		ui.free()
+		return FileAccess.get_file_as_string(STANDARD_UI)
 	var owners := {}
 	_owners(ui,ui,owners)
 	ui.notification(Node.NOTIFICATION_EDITOR_PRE_SAVE)
 	var packed := PackedScene.new()
 	var status := packed.pack(ui)
+	files[UiFile.PATH]=UiFile.write(elements.export_elements(ui))
+	only_godot=elements.only_godot
 	ui.notification(Node.NOTIFICATION_EDITOR_POST_SAVE)
 	for node in owners: node.owner=owners[node]
 	if status!=OK: fail("Cannot serialize UI layer."); return ""
@@ -78,7 +94,7 @@ func export_files(book: Node) -> Dictionary:
 	var validation: String=book.validate()
 	if not validation.is_empty(): fail(validation); return {}
 	var files := {}
-	var windows: Dictionary=book.text_window_defaults.duplicate(true)
+	var windows: Dictionary=GodotAssets.updated(book.text_window_defaults)
 	var sections := []
 	var nodes: Array = book.get_sections()
 	var initial := Scenario.text_style()
@@ -126,7 +142,7 @@ func export_files(book: Node) -> Dictionary:
 	files["Direction/Blocks.json"] = JSON.stringify(result.details, "\t") + "\n"
 	files["Database/Windows.json"]=JSON.stringify(windows,"\t")+"\n"
 	files["Database/Characters.json"]=JSON.stringify(codec.encode(scenario.database),"\t")+"\n"
-	files["UI.tscn"]=capture_ui(book)
+	files["UI.tscn"]=capture_ui(book,files)
 	if not codec.error.is_empty(): fail(codec.error)
 	return files if error.is_empty() else {}
 
@@ -155,9 +171,16 @@ func read_files(folder: String) -> Dictionary:
 	var files := {"Book.json": text}
 	for path in paths:
 		if path == "Book.json": continue
-		var full := folder.path_join(path)
+		var full := Paths.file_path(folder, path)
+		if path == Paths.UI_FILE and not FileAccess.file_exists(full):
+			# Still beside the other files, or Assets came without the UI of Godot.
+			full = folder.path_join(path)
+			if not FileAccess.file_exists(full) and (folder.begins_with(Paths.ASSETS) or FileAccess.file_exists(folder.path_join(UiFile.PATH))): continue
 		if not FileAccess.file_exists(full): fail("Missing file: " + full); return {}
 		files[path] = FileAccess.get_file_as_string(full)
+	# Works saved before UI.json have only the scene.
+	var elements := folder.path_join(UiFile.PATH)
+	if FileAccess.file_exists(elements): files[UiFile.PATH] = FileAccess.get_file_as_string(elements)
 	# Not every Book has one, and it may be written by hand at any time.
 	var variables := folder.path_join(VariableFile.PATH)
 	if FileAccess.file_exists(variables): files[VariableFile.PATH] = FileAccess.get_file_as_string(variables)
@@ -191,6 +214,7 @@ func import_files(files: Dictionary, folder := "") -> Node:
 		fail(core.error)
 		return null
 	var scenario := Scenario.new()
+	data.windows = GodotAssets.updated(data.windows)
 	scenario.assets = assets
 	scenario.used_ids = data.used_ids
 	var book := Book.new()
@@ -247,6 +271,7 @@ func import_files(files: Dictionary, folder := "") -> Node:
 		else:
 			# Rewrite the legacy UI script reference only in the copy staged for loading.
 			var ui_text: String = files.get("UI.tscn", "")
+			if not files.has("UI.tscn") and (folder.begins_with(Paths.ASSETS) or files.has(UiFile.PATH)): ui_text = FileAccess.get_file_as_string(STANDARD_UI)
 			handle.store_string(ui_text.replace('path="res://UI/UILayer.gd"', 'path="res://Runtime/Godot/UI/UILayer.gd"'))
 			handle.close()
 			var packed := ResourceLoader.load(ui_path,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
@@ -258,6 +283,12 @@ func import_files(files: Dictionary, folder := "") -> Node:
 					ui.free(); fail("UI.tscn must contain NOVELICA UILayer/Root/SeekBar.")
 				else:
 					ui.name="UILayer"; ui.scene_file_path=""; book.add_child(ui)
+					# Loaded parts keep the way they were made in.
+					for node in ui.find_children("*", "", true, false):
+						if "_sizing_known" in node: node._sizing_known=true
+					if files.has(UiFile.PATH):
+						var elements := UiElements.new()
+						if not elements.apply(ui,files[UiFile.PATH]): fail(UiFile.PATH+": "+elements.error)
 	if error.is_empty():
 		var validation: String=book.validate()
 		if not validation.is_empty(): fail(validation)
@@ -286,6 +317,9 @@ static func rename_problem(book: Node, new_name: String) -> String:
 	var parent := DirAccess.open(Paths.root())
 	if parent!=null and parent.is_link(new_name): return "A link already exists at " + target
 	if FileAccess.file_exists(target): return "A file already exists at " + target
+	var ui_target := Paths.ui_folder(target)
+	if ui_target != target and new_name.to_lower() != Paths.book_name(book).to_lower() and (DirAccess.dir_exists_absolute(ui_target) or FileAccess.file_exists(ui_target)):
+		return "Something already exists at " + ui_target
 	if DirAccess.dir_exists_absolute(target):
 		# On a case-insensitive volume the old directory may also resolve under its new spelling.
 		if linked_folder(book).is_empty() or new_name.to_lower()!=Paths.book_name(book).to_lower() or DirAccess.get_directories_at(Paths.root()).has(new_name):
@@ -314,11 +348,21 @@ func rename_book(book: Node, new_name: String) -> bool:
 	if result!=OK:
 		fail("Cannot rename the Book folder: "+error_string(result))
 		return false
+	var ui_source := Paths.ui_folder(source)
+	var ui_target := Paths.ui_folder(target)
+	var moves_ui := ui_source != source and DirAccess.dir_exists_absolute(ui_source)
+	if moves_ui:
+		result=DirAccess.rename_absolute(ui_source,ui_target)
+		if result!=OK:
+			DirAccess.rename_absolute(target,source)
+			fail("Cannot rename the UI folder: "+error_string(result))
+			return false
 	book.text_data_directory=target
 	book.text_subdirectory=new_name
 	if save_book(book,target): return true
 	# save_book rolls back the managed files. Restore the folder and scene link as well.
-	if DirAccess.rename_absolute(target,source)==OK:
+	var ui_back := not moves_ui or DirAccess.rename_absolute(ui_target,ui_source)==OK
+	if DirAccess.rename_absolute(target,source)==OK and ui_back:
 		book.text_data_directory=previous_path
 		book.text_subdirectory=previous_name
 	else:
@@ -341,14 +385,15 @@ func save_book(book: Node, folder: String) -> bool:
 	elif not known.is_empty():
 		fail("Missing Book.json. Restore the saved bundle before saving."); return false
 	for file in files:
-		if FileAccess.file_exists(folder.path_join(file)) and not known.has(file):
+		var path := Paths.file_path(folder, file)
+		if FileAccess.file_exists(path) and not known.has(file):
 			# A case-only rename can resolve to the old tracked file on macOS.
 			var alias := false
-			if not DirAccess.get_files_at(folder.path_join(file).get_base_dir()).has(file.get_file()):
+			if not DirAccess.get_files_at(path.get_base_dir()).has(file.get_file()):
 				for old in known:
 					if old.to_lower()==file.to_lower(): alias=true; break
 			if alias: continue
-			fail("Untracked file already exists: " + folder.path_join(file)); return false
+			fail("Untracked file already exists: " + path); return false
 	var obsolete := []
 	for file in known:
 		if (file == VariableFile.PATH or not Translations.language_of(file).is_empty()) and not files.has(file): obsolete.append(file)
@@ -356,6 +401,10 @@ func save_book(book: Node, folder: String) -> bool:
 		if file.ends_with(".txt") and not files.has(file) and (not file.contains("/") or file.begins_with("Scenario/")):
 			obsolete.append(file)
 	if not write_transaction(folder,files,obsolete): return false
+	# The style of the Book is edited by itself, but goes with it to another folder.
+	var style: String=book.text_data_directory.path_join(UiStyle.PATH)
+	if not book.text_data_directory.is_empty() and book.text_data_directory!=folder and FileAccess.file_exists(style) and not FileAccess.file_exists(folder.path_join(UiStyle.PATH)):
+		DirAccess.copy_absolute(style,folder.path_join(UiStyle.PATH))
 	book.text_data_directory=folder
 	book.text_subdirectory=folder.trim_suffix("/").get_file()
 	book.text_sync_hashes=hashes(files)
@@ -370,10 +419,10 @@ func write_transaction(folder: String, files: Dictionary, obsolete: Array = []) 
 	var staged := []
 	# Only previously tracked, unchanged scenarios are retired by save_book.
 	for file in obsolete:
-		var path := folder.path_join(file)
+		var path := Paths.file_path(folder, file)
 		originals[path]=FileAccess.get_file_as_bytes(path)
 	for file in files:
-		var path := folder.path_join(file)
+		var path := Paths.file_path(folder, file)
 		var status := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		if status!=OK: fail("Cannot create folder: " + path.get_base_dir()); break
 		var handle := FileAccess.open(path+suffix,FileAccess.WRITE)
@@ -384,12 +433,12 @@ func write_transaction(folder: String, files: Dictionary, obsolete: Array = []) 
 		if write_error!=OK: fail("Write failed: " + path); break
 	if error.is_empty():
 		for file in obsolete:
-			var path := folder.path_join(file)
+			var path := Paths.file_path(folder, file)
 			if DirAccess.remove_absolute(path)!=OK: fail("Cannot retire old scenario: " + path); break
 			committed.append(path)
 	if error.is_empty():
 		for file in files:
-			var path := folder.path_join(file)
+			var path := Paths.file_path(folder, file)
 			originals[path]=FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else null
 			if DirAccess.rename_absolute(path+suffix,path)!=OK: fail("Cannot replace: " + path); break
 			committed.append(path)

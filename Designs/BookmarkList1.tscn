@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_6u77s"]
+
+[node name="BookmarkList1" type="Control" unique_id=220580461]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_6u77s")
+design = "BookmarkList1"
+
+[node name="Guide" type="Label" parent="." unique_id=768438465]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "読み込むデータを選んでください"
+vertical_alignment = 1
+
+[node name="Card" type="Button" parent="." unique_id=2131092235]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+autowrap_mode = 3
+
+[node name="DeleteCard" type="Button" parent="." unique_id=987500231]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+autowrap_mode = 3
+
+[node name="Name" type="Label" parent="." unique_id=1165760164]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "題名"
+vertical_alignment = 1
+
+[node name="Chapter" type="Label" parent="." unique_id=1847255526]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "章の名前"
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="." unique_id=1513970713]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "2026/01/01 12:00"
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="." unique_id=1713702446]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1

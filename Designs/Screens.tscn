@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Screens.gd" id="1_nlb2g"]
+
+[node name="Screens" type="Control" unique_id=308531163]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_nlb2g")

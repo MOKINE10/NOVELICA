@@ -23,13 +23,13 @@ Inspectorの **Objects** で種類を選び、**+ Add Object** を押します�
 ## Video
 
 1. **Objects → Video → + Add Object** で追加します。**Block Timeline** の **Add Object** からも選べます。
-2. **Content → Video → Choose…** で `Resources/Assets/Video/` 内のMP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
+2. **Content → Video → Choose…** で `Assets/Video/` 内のMP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
 3. **Block Timeline → Play** で確認します。編集時と **Reset** 後は先頭フレームを表示します。
 
 | 形式 | 映像 | 動画内の音声 | 確認用の2秒動画 |
 | --- | --- | --- | --- |
-| `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Resources/Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
-| `.ogv` | Theora | Vorbis | [Motion.ogv](../Resources/Assets/Video/Motion.ogv)（無音） |
+| `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
+| `.ogv` | Theora | Vorbis | [Motion.ogv](../Assets/Video/Motion.ogv)（無音） |
 
 MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。書き出したゲームでは、初めて使うときに[動画を取り出して](Game.md#書き出す)から再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
 
@@ -140,13 +140,13 @@ Timelineのバーの長さは、そのオブジェクトで最も長い演出の
 
 ## キャラクターと素材
 
-素材欄の **Choose…** から選べる範囲はBgが `Resources/Assets/Bg/`、Imageが `Resources/Assets/Image/`、Videoが `Resources/Assets/Video/`、キャラクターが `Resources/Assets/Fg/` です。フォント、マスク、話者画像、ウィンドウ画像、Generalのシーンは `Resources/` 以下から選びます。
+素材欄の **Choose…** から選べる範囲はBgが `Assets/Bg/`、Imageが `Assets/Img/`、Videoが `Assets/Video/`、キャラクターが `Assets/Fg/` です。フォント、マスク、話者画像、ウィンドウ画像は `Assets/` 以下から選びます。GeneralのシーンはGodot専用なので、プロジェクト全体から選べます。
 
 1. 下部の **Character Settings → Scan Fg** でキャラクターごとの `base`、`ex`、`ac` にあるPNGを登録します。初期ラベルは拡張子を除いたファイル名です。再走査しても既存のラベルや並び順は維持します。
 2. 各リストの **Label / Material / Condition** で名前、素材、条件を設定します。同名ラベルは上から調べ、[条件](#素材を条件で変える)が成り立つ最初の行を選びます。条件が空欄の行はいつでも成り立ちます。
 3. BlockのCharacterで人物と各パーツのラベルを選びます。`[clear]` はそのパーツを隠します。**Set Current as Defaults** で拡大率、回転、Y位置、パーツの組み合わせを登録できます。Xの初期値は中央です。
 
-Book固有のデータベースがあれば優先し、未指定時は共通の `Resources/CharacterSettings.tres` を使います。既定値は人物を選んだときに反映されます。
+Book固有のデータベースがあれば優先し、未指定時は共通の `Runtime/Godot/Character/CharacterSettings.tres` を使います。既定値は人物を選んだときに反映されます。
 
 ### 素材を条件で変える
 

@@ -5,16 +5,16 @@
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_juyhj"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_tc6cb"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_7fg8d"]
-[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6_up058"]
-[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="7_xjhbs"]
-[ext_resource type="VideoStream" uid="uid://dfobe6cdpg6uq" path="res://Resources/Assets/Video/MotionAudio.mp4" id="8_aa2pd"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_up058"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="7_xjhbs"]
+[ext_resource type="VideoStream" uid="uid://dfobe6cdpg6uq" path="res://Assets/Video/MotionAudio.mp4" id="8_aa2pd"]
 [ext_resource type="Script" uid="uid://dqvj85xi3a6ri" path="res://Runtime/Godot/Book/Group.gd" id="9_r7wmh"]
 [ext_resource type="Script" uid="uid://cvjpjhc2ui2p6" path="res://Runtime/Godot/Book/Route.gd" id="10_mtwp6"]
-[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Resources/Assets/Bg/classroom3.png" id="11_aetcr"]
-[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Resources/Assets/Bg/classroom1.png" id="12_iwr5k"]
+[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Assets/Bg/classroom3.png" id="11_aetcr"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="12_iwr5k"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="13_lfwwo"]
 [ext_resource type="Script" uid="uid://b01nuld0p35uw" path="res://Examples/InteractionDemo.gd" id="14_n1b6c"]
-[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Resources/NotoSansCJKjp-Black.otf" id="15_fyrr6"]
+[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="15_fyrr6"]
 [ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="16_ciuop"]
 
 [sub_resource type="Resource" id="Resource_d3al6"]
@@ -796,33 +796,6 @@ obj_pos_x = 81.0
 obj_pos_y = 218.0
 obj_scale = 0.65
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_whotl"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.19607843, 0.25882354, 0.3529412, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n35j1"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7tcae"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xfbq5"]
 bg_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
 corner_radius_top_left = 12
@@ -885,15 +858,16 @@ first_section_id = "7583a5335500a950"
 title = "放課後スキップ"
 memo = "Codex作。F6で起動し、クリックで進んで選択。シークバーで戻ると選び直せる（Wait Input の Ask Again）。Book Playbackでは分岐待ちで Answer から選ぶ。"
 autoplay = true
-text_data_directory = "res://Books/InteractionDemo"
+text_data_directory = "res://Assets/Books/InteractionDemo"
 text_subdirectory = "InteractionDemo"
 text_sync_hashes = {
-"Book.json": "ef7846f011cc515233ebc22c92ce39d6bfe43011dc447c78e336375874f6997f",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "e8eceb178a12a32775b31c09679c71c92df15850f743e674e7fc4022461f3157",
-"Direction/Blocks.json": "8d0f24717db2fc94d07747a52409080c50753451033bb3f4e6216814f8a66eff",
-"UI.tscn": "de025fbcd569d92a9f07f65cb6f2d1adaf962403cc4ccc6a0717504960d0421b",
-"放課後スキップ.txt": "e4be06383ef591e53c976b32bb7cfed1ac3c4c3b70641160046ba82ce972e732"
+"Book.json": "f38ac76190da889e1325ef0f8986769fb1f9e047c3676f915c2a15a12674148a",
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
+"Direction/Blocks.json": "9138bbfa4385ebaf41edfa89040245ac7441d5bcd86a97d64630eee9d22a04c2",
+"UI.json": "6833c8a94acb1a9be0b0c7998e08f4f5c99f9a0900c8b60e05fae2064355cafe",
+"UI.tscn": "9aed5edadb5a242fe5d2f89ef7d6adbe8733c0d927aff5a2c99bdb573492a996",
+"放課後スキップ.txt": "b106fafb6761666af632c04eee74ba7382b4dbeffa2ee1b10c5a704c8a2a6591"
 }
 text_window_defaults = {
 "Main": {
@@ -901,7 +875,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -955,7 +929,7 @@ on_end = [{
 }]
 audio_controls = [{
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/AfterSchool.mp3",
+"asset": "res://Assets/Audio/AfterSchool.mp3",
 &"block_id": "8cfd4afcf2b96aaa",
 "fade_duration": 0.65,
 "loop": true,
@@ -963,14 +937,14 @@ audio_controls = [{
 "volume": 0.57
 }, {
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/ClockTick.wav",
+"asset": "res://Assets/Audio/ClockTick.wav",
 &"block_id": "8cfd4afcf2b96aaa",
 "loop": true,
 "track": "Ambient",
 "volume": 0.32
 }, {
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/Tap.wav",
+"asset": "res://Assets/Audio/Tap.wav",
 &"block_id": "2b2e6644a6ad9cc2",
 "track": "SE",
 "volume": 0.9
@@ -1101,13 +1075,13 @@ mouse_filter = 2
 script = ExtResource("3_juyhj")
 audio_controls = [{
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/Tap.wav",
+"asset": "res://Assets/Audio/Tap.wav",
 &"block_id": "92cfe72405b880e2",
 "track": "SE",
 "volume": 1.0
 }, {
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/Chime.wav",
+"asset": "res://Assets/Audio/Chime.wav",
 &"block_id": "92cfe72405b880e2",
 "channel": 1,
 "offset": 0.2,
@@ -1252,13 +1226,13 @@ mouse_filter = 2
 script = ExtResource("3_juyhj")
 audio_controls = [{
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/Tap.wav",
+"asset": "res://Assets/Audio/Tap.wav",
 &"block_id": "0485a4ef29ed5641",
 "track": "SE",
 "volume": 0.65
 }, {
 "action": "Play",
-"asset": "res://Resources/Assets/Audio/Chime.wav",
+"asset": "res://Assets/Audio/Chime.wav",
 &"block_id": "ad41b400ddfa2bca",
 "offset": 0.5,
 "track": "SE",
@@ -1350,9 +1324,6 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-theme_override_styles/slider = SubResource("StyleBoxFlat_whotl")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_n35j1")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_7tcae")
 max_value = 1.0
 
 [node name="Demo" type="Control" parent="UILayer/Root" unique_id=848033273]

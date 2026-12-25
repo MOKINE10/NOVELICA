@@ -3,6 +3,9 @@ extends RefCounted
 
 const TRACKS := ["BGM", "Ambient", "Voice", "SE"]
 const ACTIONS := ["Play", "Stop", "Volume"]
+const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
+# Properties which came later. They are only written with another value.
+const ADDED := {"fade_curve": FadeCurve.LINEAR}
 
 static func persistent(track: String) -> bool:
 	return track in ["BGM", "Ambient"]
@@ -30,7 +33,7 @@ static func _number(value: Variant) -> bool:
 static func validate(op: Variant, ids: Dictionary) -> String:
 	if not op is Dictionary or op.get("track") not in TRACKS or op.get("action") not in ACTIONS:
 		return "Unknown audio operation."
-	var defaults := create(op.track, op.action)
+	var defaults := create(op.track, op.action).merged(ADDED)
 	for field in op:
 		if not defaults.has(field): return "Unknown audio property: " + str(field)
 		var value: Variant = op[field]
@@ -38,6 +41,7 @@ static func validate(op: Variant, ids: Dictionary) -> String:
 			if not _number(value): return "Invalid audio value: " + field
 		elif typeof(defaults[field]) != typeof(value): return "Invalid audio property: " + field
 	var item := defaults.merged(op, true)
+	if item.fade_curve not in FadeCurve.NAMES: return "Fade Curve must be one of " + ", ".join(FadeCurve.NAMES)
 	if item.has("channel") and (item.channel < 0 or item.channel != floor(item.channel)):
 		return "Channel must be a nonnegative integer."
 	if item.fade_duration < 0 or item.get("volume", 1.0) < 0 or item.get("pitch", 1.0) <= 0 or absf(item.get("pan", 0.0)) > 1:

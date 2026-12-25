@@ -175,6 +175,25 @@ static func unlisted(target: Node) -> Array:
 					var texts := [entry.text, entry.speaker] if entry.kind == "main_text" else [entry.text]
 					for text in texts:
 						for name in Inline.names(text): read[name] = true
+	var layer: Node = target.get_ui_layer()
+	if layer != null:
+		for node in layer.ui_root.find_children("*", "Control", true, false):
+			var actions: Array = node.entries() if node.has_method("submits") and node.has_method("entries") else []
+			var conditions: Array = [node.condition] if "condition" in node and node.condition is String else []
+			if "spots" in node:
+				for spot in node.spots.filter(func(item): return item != null):
+					conditions.append(spot.condition)
+					actions.append_array(NovelicaUiAction.entries(spot.actions))
+			for action in actions:
+				conditions.append(action.get("condition", ""))
+				if action.do == "SetVariable":
+					_expression(action.expression, read)
+					known[action.variable] = true
+				for text in [action.get("text", ""), action.get("link", "")]:
+					for name in Inline.names(text): read[name] = true
+			for condition in conditions:
+				if not condition.strip_edges().is_empty(): _expression(condition, read)
+		read.erase("story_paused")
 	var database: Resource = target.get_character_database()
 	for entry in characters:
 		var profile: Resource = database.find_character(entry.character_id) if database != null else null

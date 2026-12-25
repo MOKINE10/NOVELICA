@@ -1,8 +1,8 @@
 @tool
 extends "res://tests/editor_block_review.gd"
 # Run only as a temporary plugin on a project copy.
-const CLIP := "res://Resources/Assets/Video/Motion.ogv"
-const MP4 := "res://Resources/Assets/Video/MotionAudio.mp4"
+const CLIP := "res://Assets/Video/Motion.ogv"
+const MP4 := "res://Assets/Video/MotionAudio.mp4"
 
 func capture(block: Control, index: int, suffix: String) -> String:
 	if DisplayServer.get_name() == "headless": return ""

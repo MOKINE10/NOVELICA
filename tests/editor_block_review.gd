@@ -79,11 +79,11 @@ func check_asset_pickers(block: Control, panel: Control) -> void:
 	picker.dialog.hide()
 	var original: Resource = block.bg_image
 	check(not picker._select_path("res://icon.svg") and block.bg_image == original, "Bg selection must reject files outside Bg")
-	check(not picker._select_path("res://Resources/Assets/Bg/../Fg/su/base/su.png"), "Path traversal must not escape the picker folder")
-	check(not picker.is_within("res://Resources/Assets/BgExtra/image.png", picker.BG), "Sibling folders must not match a root prefix")
-	check(picker._select_path("res://Resources/Assets/Bg/classroom1.png"), "Bg chooser must accept a Bg image")
+	check(not picker._select_path("res://Assets/Bg/../Fg/su/base/su.png"), "Path traversal must not escape the picker folder")
+	check(not picker.is_within("res://Assets/BgExtra/image.png", picker.BG), "Sibling folders must not match a root prefix")
+	check(picker._select_path("res://Assets/Bg/classroom1.png"), "Bg chooser must accept a Bg image")
 	await settle()
-	check(block.bg_image.resource_path == "res://Resources/Assets/Bg/classroom1.png", "Bg selection must update Block")
+	check(block.bg_image.resource_path == "res://Assets/Bg/classroom1.png", "Bg selection must update Block")
 	var history: UndoRedo = panel.history.get_history_undo_redo(panel.history.get_object_history_id(block))
 	history.undo()
 	await settle()
@@ -103,10 +103,10 @@ func check_asset_pickers(block: Control, panel: Control) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(image_path))
 	check(block.objects[2].image == original_image, "Picker Undo must preserve previously saved out-of-folder assets")
 	check(not list.cards[1].editors.has("asset_root_path"), "Character material assignments must be edited in Character Settings")
-	check(list.cards[0].editors.font.root_path == picker.RESOURCES and list.cards[3].editors.scene.root_path == picker.RESOURCES, "Other assets must be rooted in Resources")
+	check(list.cards[0].editors.font.root_path == picker.ASSETS and list.cards[3].editors.scene.root_path == "res://" and picker.is_within("res://Examples/GeneralSample.tscn", "res://"), "Other assets must be rooted in Resources")
 	var font_picker = list.cards[0].editors.font
-	check(not font_picker._select_path("res://Resources/Assets/Bg/classroom1.png"), "Picker must reject resources of the wrong type")
-	check(font_picker._select_path("res://Resources/mplus-1c-regular.ttf"), "Font picker must accept a Resources font")
+	check(not font_picker._select_path("res://Assets/Bg/classroom1.png"), "Picker must reject resources of the wrong type")
+	check(font_picker._select_path("res://Assets/Font/mplus-1c-regular.ttf"), "Font picker must accept a font of Assets")
 
 func choose_character_value(picker: EditorProperty, value: String) -> void:
 	for i in picker._choose.item_count:

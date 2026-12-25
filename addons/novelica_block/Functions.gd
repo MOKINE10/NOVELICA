@@ -1,6 +1,7 @@
 @tool
 extends VBoxContainer
 
+const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
 # Kind, script and size of the inputs offered by "New".
 const KINDS := {
@@ -9,6 +10,10 @@ const KINDS := {
 	"Slider": [preload("res://Runtime/Godot/UI/Kit/SliderInput.gd"), Vector2(1000, 128)],
 	"Toggle": [preload("res://Runtime/Godot/UI/Kit/ToggleInput.gd"), Vector2(1000, 112)],
 	"Text": [preload("res://Runtime/Godot/UI/Kit/TextInput.gd"), Vector2(1000, 112)],
+	"Dropdown": [preload("res://Runtime/Godot/UI/Kit/Dropdown.gd"), Vector2(1000, 112)],
+	"Form": [preload("res://Runtime/Godot/UI/Kit/Form.gd"), Vector2(1640, 960)],
+	"FreeMap": [preload("res://Runtime/Godot/UI/Kit/FreeMap.gd"), Vector2(1920, 1080)],
+	"InputPanel": [preload("res://Runtime/Godot/UI/Kit/InputPanel.gd"), Vector2(1000, 500)],
 }
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 var segment: Control
@@ -112,6 +117,8 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 			input = _targets(op.get(field, ""), changed, field == "fallback")
 		elif field == "input":
 			input = _input_picker(op[field], changed, key, i)
+		elif field == "screen":
+			input = _screen_picker(op[field], changed)
 		elif field == "operation":
 			var options := OptionButton.new()
 			for operation in Steps.Variables.OPERATIONS: options.add_item(operation)
@@ -139,7 +146,7 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		else:
 			var line := LineEdit.new()
 			line.text = op[field]
-			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready. Also min, max, clamp, round, floor, ceil and abs.", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions"}.get(field, "")
+			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready. Also min, max, clamp, round, floor, ceil and abs.", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions", "text":"{name} shows the value of a variable.", "toast":"Path of a Toast under UILayer/Root. Empty uses the first one, or the upper right of the screen."}.get(field, "")
 			line.text_submitted.connect(func(_value): line.release_focus())
 			line.focus_exited.connect(func():
 				if line.is_inside_tree() and line.text != op[field]: changed.call(line.text))
@@ -194,6 +201,31 @@ func _input_picker(path: String, changed: Callable, key: String, i: int) -> Cont
 	row.add_child(edit)
 	return row
 
+# The screens which the shared Screens.json offers to the story. Others can be
+# entered by hand, for games with their own screens.
+func _screen_picker(title: String, changed: Callable) -> Control:
+	var row := HBoxContainer.new()
+	var line := LineEdit.new()
+	line.text = title
+	line.placeholder_text = "Select Screen"
+	line.tooltip_text = "The story waits until this screen is closed. Without a game around the Book it goes on at once."
+	line.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.text_submitted.connect(func(_value): line.release_focus())
+	line.focus_exited.connect(func():
+		if line.is_inside_tree() and line.text != title: changed.call(line.text))
+	row.add_child(line)
+	var choose := MenuButton.new()
+	choose.text = "▼"
+	choose.flat = false
+	var builder := Builder.new()
+	var known := []
+	if builder.read(Builder.STANDARD): known = Builder.UiScreens.FROM_STORY.filter(func(name): return builder.data.screens.has(name)) + builder.data.pages
+	for name in known: choose.get_popup().add_item(name)
+	choose.disabled = known.is_empty()
+	choose.get_popup().index_pressed.connect(func(index): changed.call(known[index]))
+	row.add_child(choose)
+	return row
+
 func _new_input(kind: String, key: String, i: int) -> void:
 	var root := _ui_root()
 	var steps: Array = segment.get(key).duplicate(true)
@@ -208,6 +240,8 @@ func _new_input(kind: String, key: String, i: int) -> void:
 	# Centered on a 1920 px wide screen, just above the default text window.
 	control.size = KINDS[kind][1]
 	control.position = Vector2(960 - control.size.x / 2, 724 - control.size.y)
+	# Large ones stand in the middle of the screen.
+	if control.size.y > 600: control.position.y = 540 - control.size.y / 2
 	steps[i].input = title
 	history.create_action("New " + kind, UndoRedo.MERGE_DISABLE, segment)
 	history.add_do_method(root, "add_child", control)

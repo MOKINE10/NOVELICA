@@ -1,0 +1,12 @@
+# ブックマークごとに残す。はじめからで初期値に戻る
+bookmark:
+  unread: 3
+  place: ""
+  ready: false
+  score: 0
+  show_score: false
+  quiz_q1: 0
+  quiz_q2: 0
+  quiz_q3: 0
+  quiz_q4: 0
+  quiz_q5: 0

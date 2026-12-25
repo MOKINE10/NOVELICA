@@ -1,0 +1,32 @@
+****************************************
+[Segment 8565e81eedd9c226]
+****************************************
+[Block 629ef5e0ffa7a962]
+[エーコ]
+[W Main]
+お弁当がない！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.6 [QGX]0.0 [QGY]24.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]Bg/hirumeshi.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block 85d3a68b0f488682]
+[スウ]
+[W Main]
+朝はあったの？
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/hirumeshi.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block f1866737c840982f]
+[エーコ]
+[W Main]
+うん。机の横に掛けておいたのに。
+[/W] [FI]0.14 [FT]Linear
+[Bg]Bg/hirumeshi.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6

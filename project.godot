@@ -35,7 +35,7 @@ enabled=PackedStringArray("res://addons/novelica_block/plugin.cfg")
 
 [novelica]
 
-text/script_root="res://Books"
+text/script_root="res://Assets/Books"
 
 [rendering]
 

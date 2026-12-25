@@ -48,7 +48,8 @@ static func options(source: String) -> Array:
 		result.append({"text": parts[0], "value": parts[0] if parts[1] == null else literal(parts[1])})
 	return result
 
-static func validate_options(source: String) -> String:
+# Options of a form may share a value, such as the points for a wrong answer.
+static func validate_options(source: String, shared := false) -> String:
 	var found := options(source)
 	if found.is_empty(): return "Add at least one option."
 	var seen := {}
@@ -56,7 +57,7 @@ static func validate_options(source: String) -> String:
 		if option.text.is_empty(): return "An option has no text."
 		if option.value is String and option.value.is_empty(): return "Missing value: " + option.text
 		var key := var_to_str(option.value)
-		if seen.has(key): return "Duplicate value: " + str(option.value)
+		if seen.has(key) and not shared: return "Duplicate value: " + str(option.value)
 		seen[key] = true
 	return ""
 

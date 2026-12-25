@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_72kdr"]
+
+[node name="Slides1" type="Control" unique_id=650743588]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_72kdr")
+design = "Slides1"
+
+[node name="Page" type="Panel" parent="." unique_id=409631195]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Text" type="Label" parent="." unique_id=390308527]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1

@@ -25,15 +25,16 @@ extends TextureRect
 		if is_node_ready():
 			update_textures()
 
-@export var asset_root_path: String = "res://Resources/Assets/Fg/":
+@export var asset_root_path: String = "res://Assets/Fg/":
 	set(value):
-		asset_root_path = value
+		asset_root_path = GodotAssets.current_path(value)
 		if is_node_ready():
 			update_textures()
 
 const Layout = preload("res://Core/Layout/ObjectLayout.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
-const CLEAR_PATH := "res://Resources/Assets/BasicImages/clear.png"
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const CLEAR_PATH := "res://Runtime/Godot/Display/clear.png"
 var _material_paths: Dictionary = {}
 
 ## Block resolves database labels once, then supplies exact paths for this playback.

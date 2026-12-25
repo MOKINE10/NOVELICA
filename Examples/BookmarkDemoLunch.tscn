@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cmrgvdxj7gwys"]
 
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_s0ph2"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_aiuy6"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_fxp3i"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_p1i3c"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_bgbft"]
-[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="6_74mix"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/hirumeshi.png" id="7_watdy"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom1.png" id="8_jcigr"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="9_jqaux"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="10_vhgxa"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="11_44yay"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="12_75hch"]
+[ext_resource type="Script" uid="uid://dfrqslju2sf7d" path="res://Runtime/Godot/Book/Book.gd" id="1_s0ph2"]
+[ext_resource type="Script" uid="uid://bcwo8iaq5hvun" path="res://Runtime/Godot/Book/Section.gd" id="2_aiuy6"]
+[ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_fxp3i"]
+[ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_p1i3c"]
+[ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_bgbft"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_74mix"]
+[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Assets/Bg/hirumeshi.png" id="7_watdy"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="8_jcigr"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="9_jqaux"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="10_vhgxa"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="11_44yay"]
+[ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="12_75hch"]
 
 [sub_resource type="Resource" id="Resource_mam5t"]
 resource_local_to_scene = true
@@ -286,16 +286,28 @@ book_id = "a4d5e70d4130fde0"
 first_section_id = "e537230d95d626a2"
 title = "消えたお弁当"
 memo = "BookmarkDemo.tscnから再生します。"
-text_data_directory = "res://Books/BookmarkDemoLunch"
+variable_definitions = [{
+"initial": false,
+"name": "demo_cleared",
+"save_in": "Shared",
+"type": "Bool"
+}]
+variable_source = "# ゲームのすべてのBookで共有する
+shared:
+  demo_cleared: false
+"
+text_data_directory = "res://Assets/Books/BookmarkDemoLunch"
 text_subdirectory = "BookmarkDemoLunch"
 text_sync_hashes = {
-"Book.json": "6a64fa4aa71e3fe5d31f384f7bc45360c0df72103097c94d2583b87abd5b379f",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "13996c17daceb7d6a041e64e1f0a066be783e1357d5f6c47cdca8be661af4233",
-"Direction/Blocks.json": "802b598dbb5d23e5921e0c8f6e35382456ae110e6b43640949a8f589208b869d",
-"UI.tscn": "97b474ab6ba53ddfca7a6613b61666fbac88ee2ee5171e819021d2776dfe0476",
-"昼休み.txt": "d0414ad5e025718c8c19e94305f2950ae7c8f30f8350f4a667f6753c61667891",
-"種明かし.txt": "95aa8f139abe8feddb775606839378ea1d90fd5e3c99e420fc8f58f424a0d8dc"
+"Book.json": "e24473c119b0a419a20438a3851fcec46b6eb6c70541a3cedbd46ef8a1125511",
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
+"Direction/Blocks.json": "cc6c90dd629b6efc4a5b55ee4ac1f5415d1bda796cb4202cbdc54f1ca20e878e",
+"UI.json": "95e288a13d08b80c131994ed4f662a2338b65b4874216a7d6133bc202ec63fa6",
+"UI.tscn": "9abb65d3d5dfbd362501eccbbe82092186195d00a5e82c81094390810c47f838",
+"Variables.yaml": "093d10abd2b7c1b8943ef1fb5cdc35f655da44b1cc3424c9e6d795e286ed51ce",
+"昼休み.txt": "ff20c09530a6a2636b39d0c40255fd846247ce6f2fe8b43f014f5afda85626fc",
+"種明かし.txt": "66f192aca0abcb4968ac6b43204834114541a49b517ca5b8e3922d7d431fc5db"
 }
 text_window_defaults = {
 "Main": {
@@ -303,7 +315,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -355,7 +367,7 @@ mouse_filter = 2
 script = ExtResource("3_fxp3i")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/Riano.ogg",
+&"asset": "res://Assets/Audio/Riano.ogg",
 "block_id": "629ef5e0ffa7a962",
 "fade_duration": 1.0,
 &"loop": true,
@@ -423,6 +435,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("3_fxp3i")
+on_end = [{
+"action": "Update Variable",
+"expression": "true",
+"operation": "Set",
+"run_again": false,
+"variable": "demo_cleared"
+}, {
+"action": "Open Screen",
+"screen": "Encyclopedia"
+}]
 segment_id = "8d7202b36d3c2cac"
 advance_mode = "Click"
 chapter = "種明かし"

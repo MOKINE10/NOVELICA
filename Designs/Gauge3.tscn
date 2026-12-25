@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_seq55"]
+
+[node name="Gauge3" type="Control" unique_id=400362242]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_seq55")
+design = "Gauge3"
+
+[node name="Name" type="Label" parent="." unique_id=1121995588]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "名前"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="." unique_id=979132599]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false
+
+[node name="Value" type="Label" parent="." unique_id=1086223888]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "50"
+vertical_alignment = 1

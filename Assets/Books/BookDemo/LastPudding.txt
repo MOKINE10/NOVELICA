@@ -1,0 +1,40 @@
+****************************************
+[Segment 4989b0924d876bc1]
+****************************************
+[Block d14020e2574e4464]
+[エーコ]
+[W Main]
+残り一個！
+[/W] [FI]0.15 [FT]Linear
+[Bg]Bg/genkan.png [BM]"" [BD]0.25 [BS]0.05 [BMC]Luminance
+[O Eiko] [Type]Ch [CID]eiko [L]1 [X]-120.0 [Y]200.0 [S]0.5 [Base]eiko [Ex]eiko_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]-155.0 [SY]200.0 [SS]0.5 [SR]0.0
+[O Su] [Type]Ch [CID]shio [L]2 [X]92.0 [Base]shio [Ex]shio_defo [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]155.0 [SY]200.0 [SS]0.5 [SR]0.0
+****************************************
+[Block 7f0fdecefd47529a]
+[スウ]
+[W Main]
+半分こ！
+[/W] [FI]0.15 [FT]Linear
+[Bg]Bg/genkan.png [BM]"" [BD]0.25 [BS]0.05 [BMC]Luminance
+[O Eiko] [Type]Ch [CID]eiko [L]1 [X]-120.0 [Y]200.0 [S]0.5 [Base]eiko [Ex]eiko_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]-155.0 [SY]200.0 [SS]0.5 [SR]0.0
+[O Su] [Type]Ch [CID]su [L]2 [X]120.0 [Y]200.0 [S]0.5 [Base]su [Ex]su_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]155.0 [SY]200.0 [SS]0.5 [SR]0.0
+****************************************
+[Segment b21245bc9e126f1a]
+****************************************
+[Block 7a2d7155b008b343]
+[エーコ]
+[W Main]
+即決！？
+[/W] [FI]0.15 [FT]Linear
+[Bg]Bg/genkan.png [BM]"" [BD]0.25 [BS]0.05 [BMC]Luminance
+[O Eiko] [Type]Ch [CID]eiko [L]1 [X]-120.0 [Y]200.0 [S]0.5 [Base]eiko [Ex]eiko_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]-155.0 [SY]200.0 [SS]0.5 [SR]0.0
+[O Su] [Type]Ch [CID]su [L]2 [X]120.0 [Y]200.0 [S]0.5 [Base]su [Ex]su_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]155.0 [SY]200.0 [SS]0.5 [SR]0.0
+****************************************
+[Block 2b747baa371abca6]
+[スウ]
+[W Main]
+急いだ甲斐、あったね！
+[/W] [FI]0.15 [FT]Linear
+[Bg]Bg/genkan.png [BM]"" [BD]0.25 [BS]0.05 [BMC]Luminance
+[O Eiko] [Type]Ch [CID]eiko [L]1 [X]-120.0 [Y]200.0 [S]0.5 [Base]eiko [Ex]eiko_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]-155.0 [SY]200.0 [SS]0.5 [SR]0.0
+[O Su] [Type]Ch [CID]su [L]2 [X]120.0 [Y]200.0 [S]0.5 [Base]su [Ex]su_smile [Ac]"[clear]" [SL]1.3 [ST]Linear [SX]155.0 [SY]200.0 [SS]0.5 [SR]0.0

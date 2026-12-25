@@ -4,7 +4,7 @@ extends RefCounted
 const State = preload("res://Core/Audio/AudioState.gd")
 const VoiceCache = preload("res://Runtime/Godot/Audio/VoiceCache.gd")
 const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
-const ROOT := "res://Resources/"
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 # Reuse measured durations without retaining the project's audio streams.
 static var _measurements := {}
 var clock := State.new()
@@ -19,8 +19,12 @@ var voices: VoiceCache
 var _awaited := {}
 var _holding := false
 
+static func _allowed(path: String) -> bool:
+	return GodotAssets._allowed("Audio", path) and not path.contains("::")
+
 static func source(path: String) -> AudioStream:
-	if not path.simplify_path().begins_with(ROOT) or path.contains("::"): return null
+	path = GodotAssets.current_path(path)
+	if not _allowed(path): return null
 	if path.get_extension().to_lower() not in ["wav", "ogg", "mp3"]: return null
 	if not ResourceLoader.exists(path, "AudioStream"): return null
 	return load(path) as AudioStream
@@ -30,7 +34,7 @@ static func lengths(operations: Array) -> Dictionary:
 	for op in operations:
 		if not op is Dictionary or not op.get("asset") is String or result.has(op.asset): continue
 		var path: String = op.asset
-		if not path.simplify_path().begins_with(ROOT) or path.contains("::"):
+		if not _allowed(path):
 			result[path] = 0.0
 			continue
 		var modified := FileAccess.get_modified_time(path) if Engine.is_editor_hint() and FileAccess.file_exists(path) else 0

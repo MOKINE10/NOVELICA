@@ -1,0 +1,62 @@
+{
+	"ui_version": 1,
+	"elements": [
+		{
+			"name": "SeekBar",
+			"type": "SeekBar",
+			"settings": {
+				"follow_text_window": true,
+				"text_window_label": "",
+				"height": 24,
+				"design": 1,
+				"preview": true,
+				"preview_width": 320
+			}
+		},
+		{
+			"name": "SpeedSlider",
+			"type": "SpeedSlider",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1000, 16, 1280, 104]
+			},
+			"settings": {
+				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "PlaybackButtons",
+			"type": "PlaybackButtons",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1312, 28, 1896, 92]
+			},
+			"settings": {
+				"previous_text": "≪",
+				"restart_text": "Again",
+				"pause_text": "一時停止",
+				"resume_text": "再開",
+				"next_text": "≫",
+				"pause_only": false,
+				"sizing": "Fit Node",
+				"design": 1
+			}
+		},
+		{
+			"name": "ClickMark",
+			"type": "ClickMark",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1612, 992, 1644, 1016]
+			},
+			"settings": {
+				"image": null,
+				"color": "#ffffffff",
+				"movement": 8,
+				"period": 1
+			}
+		}
+	]
+}

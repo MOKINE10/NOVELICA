@@ -20,6 +20,8 @@ var audio_session: AudioSession
 signal game_message(message: String, payload: Dictionary)
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Bookmark = preload("res://Core/Book/Bookmark.gd")
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const SeekModel = preload("res://Core/UI/SeekPreview.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
@@ -58,6 +60,10 @@ signal section_started(index: int, section_id: String)
 signal checkpoint_reached
 signal book_finished(book_id: String)
 signal playback_failed(message: String)
+
+# Called with the name when the Function Open Screen is reached. True keeps the
+# story waiting until close_screen(). Without it the story goes on at once.
+var screen_opener: Callable
 
 @export_storage var book_id: String = Crypto.new().generate_random_bytes(8).hex_encode()
 @export var first_section_id: String = ""
@@ -233,7 +239,7 @@ func _speed_chosen(_level: int) -> void:
 	prepare_voices()
 
 func localized_asset(asset: Resource) -> Resource:
-	var path := Localization.text(translation_entries(), "asset:" + asset.resource_path, "")
+	var path := Translations.asset_path(translation_entries(), asset.resource_path)
 	if path.is_empty(): return asset
 	if not _localized_assets.has(path):
 		var found: Resource = load(path) if ResourceLoader.exists(path) else null
@@ -245,6 +251,10 @@ func localized_asset(asset: Resource) -> Resource:
 # A chapter or a label of the seek bar.
 func localized_seek_text(source: String) -> String:
 	return Localization.text(translation_entries(), "seek:" + source, source)
+
+# What Show Toast and the questions of buttons say.
+func localized_message(source: String) -> String:
+	return Localization.text(translation_entries(), "message:" + source, source) if not source.is_empty() else source
 
 func _shown_block() -> Node:
 	var section := get_current_section()
@@ -479,17 +489,42 @@ func can_move(offset: int) -> bool:
 
 # Moving always continues playback, also from a pause.
 func previous_segment() -> bool:
-	return can_move(-1) and seek_segment(_neighbor(-1))
+	return _move(-1)
 
 func restart_segment() -> bool:
-	return can_move(0) and seek_segment(_neighbor(0))
+	return _move(0)
 
 func next_segment() -> bool:
-	return can_move(1) and seek_segment(_neighbor(1))
+	return _move(1)
+
+func _move(offset: int) -> bool:
+	if not can_move(offset) or not seek_segment(_neighbor(offset)): return false
+	if is_instance_valid(_ui_layer): _ui_layer.show_moved()
+	return true
+
+# Goes on at any Segment, like the Function Set Next Segment. For buttons.
+func go_to_segment(id: String) -> bool:
+	var section := get_current_section()
+	if not playing or section == null: return false
+	var location := resolve_jump(id, false)
+	if location.is_empty(): return false
+	section.pending_jump = location
+	resume()
+	_drain_core()
+	return playing
 
 func _playing_segment() -> Node:
 	var section := get_current_section()
 	return section.get_current_segment() if playing and section != null else null
+
+# The screen for which the story waits now, or an empty text.
+func wanted_screen() -> String:
+	var segment := _playing_segment()
+	return segment.waiting.get("screen", "") if segment != null and segment.waiting.get("action") == "Open Screen" else ""
+
+# The screen has been closed, and the story goes on.
+func close_screen() -> void:
+	if not wanted_screen().is_empty(): _playing_segment().close_screen()
 
 # Whether the video shown now may be left before its end.
 func can_skip_video() -> bool:
@@ -532,6 +567,7 @@ func restore_bookmark(bookmark: Dictionary) -> bool:
 	if not last_error.is_empty(): return false
 	if _queued or _sections != get_sections(): _sync()
 	var data := Bookmark.unpack(bookmark)
+	for key in data.entry.audio: data.entry.audio[key].asset = GodotAssets.current_path(data.entry.audio[key].asset)
 	var place := Bookmark.locate(data, _capture_core())
 	if place.is_empty():
 		last_error = "The scene of this bookmark no longer exists."
@@ -575,12 +611,41 @@ func describe_scene() -> Dictionary:
 	var segments: Array = section.path_segments().map(func(segment): return {"chapter": segment.chapter, "label": segment.seek_label, "mode": segment.seek_preview})
 	if section.current_index >= 0 and section.current_index < segments.size():
 		result.chapter = localized_seek_text(SeekModel.describe(segments, range(segments.size()), section.current_index).chapter)
-	if block == null: return result
+	if block != null: result.merge(_first_text(block), true)
+	return result
+
+func _first_text(block: Node) -> Dictionary:
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text" or entry.text.strip_edges().is_empty(): continue
-		result.speaker = Inline.plain(block._localized_speaker(entry), variables, text_names())
-		result.text = Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()
-		break
+		return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
+			"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
+	return {}
+
+# The Segments before the running one, on the path which has been taken.
+# names: of the Sections, one per line, or empty for all of them.
+func scenes(names := "") -> Array:
+	var wanted := Array(names.split("\n", false)).map(func(line): return line.strip_edges()).filter(func(line): return not line.is_empty())
+	var result := []
+	for section in _sections:
+		var now: bool = section == get_current_section()
+		if wanted.is_empty() or str(section.name) in wanted:
+			var segments: Array = section.path_segments()
+			result.append_array(segments.slice(0, maxi(0, section.current_index)) if now else segments)
+		if now: break
+	return result
+
+# The same as describe_scene(), for the first text of any Segment.
+func describe_segment(segment: Node) -> Dictionary:
+	var result := {"chapter": "", "speaker": "", "text": ""}
+	for section in _sections:
+		var segments: Array = section.path_segments()
+		var index := segments.find(segment)
+		if index < 0: continue
+		var data := segments.map(func(item): return {"chapter": item.chapter, "label": item.seek_label, "mode": item.seek_preview})
+		result.chapter = localized_seek_text(SeekModel.describe(data, range(data.size()), index).chapter)
+	for block in segment.get_blocks():
+		var found := _first_text(block)
+		if not found.is_empty(): return result.merged(found, true)
 	return result
 
 # Starts from the very beginning: also variables which are not listed go, and

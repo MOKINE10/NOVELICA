@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_kosr4"]
+
+[node name="Menu1" type="Control" unique_id=934335971]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_kosr4")
+design = "Menu1"
+
+[node name="Page" type="Panel" parent="." unique_id=578164526]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Title" type="Label" parent="." unique_id=1875907754]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "題名"
+vertical_alignment = 1

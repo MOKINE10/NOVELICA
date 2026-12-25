@@ -30,8 +30,9 @@ func duration(book: Book) -> float:
 
 func check_display() -> void:
 	var book := fixture()
-	var image := "res://Resources/Assets/BasicImages/aka.png"
-	var other := "res://Resources/Assets/BasicImages/aka_black.png"
+	var image := "res://Assets/Img/aka.png"
+	var place := "Img/aka.png"
+	var other := "res://Assets/Img/aka_black.png"
 	var section: Section = book.get_sections()[0]
 	for segment in section.get_segments():
 		var block: Block = segment.get_blocks()[0]
@@ -62,9 +63,9 @@ func check_display() -> void:
 	await process_frame
 	var items := Translations.items(book)
 	var sources := items.map(func(item): return item.source)
-	for source in ["エーコ", "{player}", "{Result}点。x^{2}", "押す", "やめる", "三つ", "かさ", "本", "だいめい", "決定", image]: check(source in sources, "Listed: " + source)
-	check("0:00" not in sources and sources.count(image) == 1, "Leave out texts without words and repeated files")
-	book.translations = {"en": table(items, {"エーコ": "Eiko", "{Result}点。x^{2}": "{Result} points. x^{2}", "押す": "Press", "三つ": "Three", "かさ": "Umbrella", "だいめい": "Title", "決定": "OK", "おしらせ": "News", image: other})}
+	for source in ["エーコ", "{player}", "{Result}点。x^{2}", "押す", "やめる", "三つ", "かさ", "本", "だいめい", "決定", place]: check(source in sources, "Listed: " + source)
+	check("0:00" not in sources and sources.count(place) == 1, "Leave out texts without words and repeated files")
+	book.translations = {"en": table(items, {"エーコ": "Eiko", "{Result}点。x^{2}": "{Result} points. x^{2}", "押す": "Press", "三つ": "Three", "かさ": "Umbrella", "だいめい": "Title", "決定": "OK", "おしらせ": "News", place: "Img/aka_black.png"})}
 	check(book.get_languages() == ["en"], "Languages")
 	book.set_variable("player", "スウ")
 	check(book.play(), "Play the original " + book.last_error)
@@ -90,17 +91,17 @@ func check_display() -> void:
 	next(book, 2)
 	check(section.get_current_segment().get_current_block()._instances[2]._obj_child.texture.resource_path == image, "Original picture")
 	book.stop()
-	book.translations.en["asset:" + image].text = "res://none.png"
+	book.translations.en["asset:" + place].text = "res://none.png"
 	book.settings.language = "en"
 	check(book.play() and section.get_current_segment().get_current_block()._instances[2]._obj_child.texture.resource_path == image, "A missing file shows the original")
 	var clip := Entry.new()
 	clip.kind = "video"
 	clip.display_name = "Clip"
 	clip.layer = 4
-	clip.video = load("res://Resources/Assets/Video/Motion.ogv")
+	clip.video = load("res://Assets/Video/Motion.ogv")
 	var with_video: Array[Entry] = [clip]
 	section.get_child(0).get_child(0).objects = with_video + section.get_child(0).get_child(0).objects
-	book.translations.en["asset:" + clip.video.resource_path] = {"text": "res://Resources/Assets/Video/MotionAudio.mp4", "source": clip.video.resource_path}
+	book.translations.en["asset:" + clip.video.resource_path] = {"text": "res://Assets/Video/MotionAudio.mp4", "source": clip.video.resource_path}
 	check(book.play() and section.get_current_segment().get_current_block()._instances[0]._obj_child.stream.resource_path.ends_with("MotionAudio.mp4"), "Another video")
 	book.stop()
 	# Played in either language, everything happens at the same time.

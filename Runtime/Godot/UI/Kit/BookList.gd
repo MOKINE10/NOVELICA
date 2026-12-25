@@ -4,6 +4,7 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 ## The Books of the game with their picture, title and description. A press
 ## starts one from the beginning. Its contents are the Books of NovelicaGame.
 
+## Columns and Picture Height are only for Fit Node. Otherwise the design has them.
 @export_range(1, 6) var columns := 3:
 	set(value):
 		columns = value
@@ -15,6 +16,7 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 
 var _cards: Array[Button] = []
 var _shown := []
+var _grid: PartBox
 
 func _entries() -> Array:
 	var game := _find_game()
@@ -29,72 +31,71 @@ func _open(entry: Resource) -> bool:
 	var game := _find_game()
 	return Engine.is_editor_hint() or game == null or entry.is_open(game.shared)
 
+func _element() -> String: return "BookList"
+
+func _scrolls() -> bool: return true
+func _fit_settings() -> Array: return ["columns", "picture_height"]
+
+func _adjust(rules: Dictionary) -> void:
+	rules.cards.columns = columns
+	rules.picture.min_size = [0, picture_height]
+
 func _build() -> void:
 	_cards.clear()
 	_shown = _signature()
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.set_meta(PartBox.RULES, {"grow": 1})
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_body.add_child(scroll)
-	# Fewer Books than columns stay in the middle.
-	var flow := HFlowContainer.new()
-	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	flow.size_flags_horizontal = SIZE_EXPAND_FILL
-	flow.add_theme_constant_override("h_separation", 32)
-	flow.add_theme_constant_override("v_separation", 32)
-	scroll.add_child(flow)
+	_grid = _box("cards")
+	_grid.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(_grid)
 	var entries := _entries().filter(func(entry): return entry.while_locked != "Hidden" or _open(entry))
 	for i in entries.size():
 		var card := _card(entries[i])
 		card.pressed.connect(_press.bind(entries[i]))
 		_cards.append(card)
-		flow.add_child(card)
+		_grid.add_child(card)
 	_fit()
 	if not resized.is_connected(_fit): resized.connect(_fit)
 
 func _card(entry: Resource) -> Button:
-	var button := _button("", &"BookmarkCard")
+	var button := _button("", "card")
 	var open := _open(entry)
 	button.disabled = not open
 	button.focus_mode = _screen_focus()
-	button.size_flags_horizontal = SIZE_FILL
-	button.size_flags_vertical = SIZE_FILL
-	var margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 18)
-	button.add_child(margin)
-	if not open: margin.modulate.a = 0.4
-	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	margin.add_child(column)
+	var content := PartBox.new()
+	content.rules = _card_rules()
+	button.add_child(content)
+	if not open: content.modulate.a = 0.4
+	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var picture := TextureRect.new()
 	picture.texture = entry.picture
-	picture.custom_minimum_size.y = picture_height
+	_part(picture, "picture")
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.clip_contents = true
-	column.add_child(picture)
-	var title := _label(entry.title if not entry.title.is_empty() else entry.path().get_file().get_basename())
-	_style(title, &"BookTitle")
+	content.add_child(picture)
+	var title := _label(entry.title if not entry.title.is_empty() else entry.path().get_file().get_basename(), "name")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(title)
+	content.add_child(title)
 	var description := Label.new()
 	description.text = entry.description if open or entry.locked_description.is_empty() else entry.locked_description
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.visible = not description.text.is_empty()
-	_style(description, &"BookmarkLabel")
-	column.add_child(description)
+	_part(description, "text")
+	_show_part(description, not description.text.is_empty())
+	content.add_child(description)
 	# Every press belongs to the card, which grows with its texts.
-	for control in [margin, column, picture, title, description]: control.mouse_filter = MOUSE_FILTER_IGNORE
-	margin.minimum_size_changed.connect(func(): button.custom_minimum_size.y = margin.get_combined_minimum_size().y)
+	for control in [picture, title, description]: control.mouse_filter = MOUSE_FILTER_IGNORE
+	var least: Array = _frame.card.get("min_size", [0, 0])
+	content.minimum_size_changed.connect(func(): button.custom_minimum_size.y = maxf(least[1], content.get_combined_minimum_size().y))
 	return button
 
 func _fit() -> void:
 	# The room for the scroll bar is always kept.
-	for card in _cards: card.custom_minimum_size.x = maxf(100.0, floorf((size.x - 16.0 - 32.0 * (columns - 1)) / columns))
+	if is_instance_valid(_grid): _grid.fixed_width = minf(size.x - 16.0, _cards_width())
 
 func _press(entry: Resource) -> void:
 	var game := _find_game()

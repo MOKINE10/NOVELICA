@@ -6,7 +6,7 @@ extends Control
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Layout = preload("res://Core/Layout/TextLayout.gd")
 const Typing = preload("res://Core/Text/Typing.gd")
-const DEFAULT_FONT := preload("res://Resources/mplus-1c-regular.ttf")
+const DEFAULT_FONT := preload("res://Assets/Font/mplus-1c-regular.ttf")
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_TRIM_EDGE_SPACES
 # Keeps the characters below one reading on the same line.
 const JOINER := "\u2060"

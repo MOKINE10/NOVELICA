@@ -33,6 +33,12 @@
 | [本文とUIを隠す](#本文とuiを隠す) | 絵だけを表示する。作品とブックマークには残さない |
 | [書き出したゲームのMP4](#書き出したゲームのmp4) | 書き出したファイルの中の動画を取り出してから再生する |
 | [アプリ形式の書き出し](#アプリ形式の書き出し) | エディタだけの機能への参照を除き、macOSのアプリで再生できるようにする |
+| [Assetsへの集約](#assetsへの集約) | 作品の要素を `Assets` にまとめ、素材を `Assets` から見た場所で保存する。以前の書き方も読む |
+| [ゲームの画面のデータ](#ゲームの画面のデータ) | タイトル、メニュー、ギャラリー、図鑑、ページなどの画面を `Screens.json` に持つ。物語から開くFunction |
+| [UIのデータ](#uiのデータ) | 作品のUIを `UI.json`、見た目と並べ方を `Style.json` に持つ。UI.tscnだけの作品も読む |
+| [シークバーの数字の位置](#シークバーの数字の位置) | 番号を画面の中央に大きく出す設定と、画像を左上に固定する設定を `UI.json` に持つ |
+| [物語の中の部品](#物語の中の部品) | 窓、地図、フォーム、知らせと、ボタンの機能を `UI.json` に持つ。移植の基準を決めた |
+| [フォームの場面選びと音、画面の翻訳](#フォームの場面選びと音画面の翻訳) | フォーム、音、見た目の設定を `UI.json`・`Style.json`・`Screens.json` に、画面の訳を `Assets/UI/Translations` に持つ |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -60,13 +66,13 @@ Sectionの並べ替えや改名で再生経路は変わりません。Segmentの
 
 ## BlockDemoの表示素材
 
-BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Assets/GeneralSample.tscn) を使います。Godotの台本・JSON読込時には、`res://Scenes/Display/GeneralSample.tscn` と `res://Examples/GeneralSample.tscn` のどちらもこの素材に解決します。書き出しはschema 1の参照を維持します。Coreの再生規則や演出時間に変更はありません。
+BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/GeneralSample.tscn) を使います。Godotの台本・JSON読込時には、`res://Scenes/Display/GeneralSample.tscn` と 以前の `res://Resources/Assets/GeneralSample.tscn` もこの素材に解決します。書き出しはschema 1の参照を維持します。Coreの再生規則や演出時間に変更はありません。
 
 [素材のテスト](../tests/test_godot_assets.gd)と[Blockの描画テスト](../tests/test_block.gd)で参照先と表示を確認しています。独自シーンから旧パスを直接指定している場合は参照先を更新してください。他のRuntimeでの表示には対応する素材の割り当てが必要です。
 
 ## Segmentの音声
 
-- **保存**　schema 1の `Book.json` 内で `sections[].segments[Segment ID].audio_controls` に[操作](Audio.md)を配列で保存します。`asset` は `res://Resources/` 以下のパス、`block_id` は同期先ID、空文字はSegment基準です。音量は1.0が100%です。操作が空なら項目を省き、従来作品のTXT、ハッシュ、再生時間を維持します。音声を設定した作品の読込には対応版と参照音源が必要です。
+- **保存**　schema 1の `Book.json` 内で `sections[].segments[Segment ID].audio_controls` に[操作](Audio.md)を配列で保存します。`asset` は `Audio/Chime.wav` のような[`Assets`から見た場所](#assetsへの集約)、`block_id` は同期先ID、空文字はSegment基準です。音量は1.0が100%です。操作が空なら項目を省き、従来作品のTXT、ハッシュ、再生時間を維持します。音声を設定した作品の読込には対応版と参照音源が必要です。
 - **Core**　[AudioPlan](../Core/Audio/AudioPlan.gd)と[AudioState](../Core/Audio/AudioState.gd)が操作順、音量、ループ位置、停止、完了待ち、各Segmentの開始状態を計算します。VoiceとSEはSegment末尾で終了します。操作に設定した完了待ちだけがBlockを延長します。
 - **移植**　[Godot側](../Runtime/Godot/Audio/)は音源長と実効演出時間を渡し、出力と停止を担当します。別環境でも連続再生時は同じ音源を維持し、シーク時は曲中位置とフェード途中の音量を復元します。Inspectorと時間軸は同じ配列を更新し、Segment複製時には同期先IDを対応付けます。
 - **確認**　[Core](../tests/test_core_audio.gd)、[Godot再生](../tests/test_audio.gd)、[エディタ](../tests/editor_audio_review.gd)で同時再生、フェード、待機、頭出し、コピー、Undo、シーンとBook.jsonの往復を確認しました。既存のBookDemoとSuKawaiiの保存互換性も確認しました。長尺作品での実時間のずれ、音源の聴感、他環境への書き出しは未確認です。
@@ -143,8 +149,8 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 ## シークバーのプレビュー
 
 - **保存**　Segmentの `chapter`、`seek_label`、`seek_preview`、`seek_image` は、初期値と違うときだけBook.jsonのSegmentの設定に入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。使わない作品の保存内容は、シークバーのツールチップを除いて変わりません。
-- **既存作品**　シークバーの操作中とマウスを乗せたときに、プレビューが出るようになります。総数の入ったツールチップ（`Segment 3 / 10`）は廃止しました。古いシーンに残った文字も、実行時に消します。再生の進行、演出、音は変わりません。
-- **Core**　[SeekPreview](../Core/UI/SeekPreview.gd)が、行き先の番号、文字、章名、画像の種類、ポインタの位置に当たる区間、表示位置を決めます。画像はSegmentの番号で示します。
+- **既存作品**　シークバーの操作中に、プレビューが出るようになります。総数の入ったツールチップ（`Segment 3 / 10`）は廃止しました。古いシーンに残った文字も、実行時に消します。再生の進行、演出、音は変わりません。
+- **Core**　[SeekPreview](../Core/UI/SeekPreview.gd)が、行き先の番号、文字、章名、画像の種類、表示位置を決めます。画像はSegmentの番号で示します。
 - **移植**　別のRuntimeでは、行き先のSegmentの最初のBlockを、再生せずに小さく描いて表示します。Godotの[SeekPictures](../Runtime/Godot/UI/SeekPictures.gd)は、別の描画領域に1枚ずつ描き、結果を128枚まで覚えます。言語、変数、装飾の登録が変わると描き直します。動画と独自シーンは動き出すため除きます。立ち絵は別スレッドで読み込みます。
 - **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_seek_preview.gd)、[表示、操作、保存](../tests/test_seek_preview.gd)、[Inspector](../tests/editor_seek_preview_review.gd)を確認しました。M1のMacの実画面では、81 Segmentを毎フレーム動かしたときの最長フレームが約9ミリ秒でした。ハロースウでは画像が出るまで約0.1〜0.3秒、描画中の最長フレームが約28ミリ秒でした。変更前の版とは、4作品の再生の記録が一致しました。タッチ端末の実機、macOS以外の環境は未確認です。
 
@@ -255,6 +261,60 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **実装と移植**　Godotの[Segment Inspector](../addons/novelica_block/SegmentActions.gd)から、[SectionとRouteで使うGroup](../addons/novelica_block/SectionActions.gd)を追加できます。別のエディタでも、選択中のSegmentの直後に同じ親を持つGroupを挿入し、配下のRouteAとRouteBを含めて一度のUndoで取り消せるようにします。
 - **保存と再生**　既存のGroupと同じschema 1の記法を使います。既存作品の変更やCoreの移植作業は不要です。追加したGroupでは、先にRouteAの `choice` 条件を評価し、成立しなければRouteBに進みます。
 - **確認**　Godot 4.6.1のコピー上で[Section直下の挿入とUndo／Redo](../tests/editor_segment_actions_review.gd)、[Route内の挿入、採番、保存と再読込](../tests/editor_interaction_review.gd)を確認しました。Segment単体のシーンでの無効表示は実画面で未確認です。
+
+## Assetsへの集約
+
+- **配置**　`Resources/` をやめ、素材、台本、演出を `Assets/` にまとめました。UI.tscn、共通のキャラクター設定、GeneralSampleはGodot専用なので外に置きます。[配置の考え方](ProjectLayout.md#assetsに入れるもの)を参照してください。
+- **保存**　`schema_version` は1のままです。TXTの素材タグ、JSONの `Asset` の `path`、`asset_root_path`、`asset_folder`、`material`、音声操作の `asset`、翻訳の素材のキーを `Bg/genkan.png` のような場所で書きます。`DataResource` の `script` は `CharacterDatabase`、`CharacterProfile`、`CharacterMaterial`、`UiControl` という型名になります。新しい形式の作品は、以前の版のNOVELICAでは開けません。
+- **既存作品**　`res://Resources/…` と、`res://Character/CharacterProfile.gd` などの以前の型名も読めます。元の場所にファイルがあればそれを使い、なければ `Assets` の対応する場所に読み替えます。シーンに残る以前のパスとブックマークの曲も同じです。次の保存で新しい書き方になります。Script Rootが `res://Assets/` の外にある作品は、UI.tscnの場所も変わりません。Script Rootを明示していなかったプロジェクトは初期値が `res://Assets/Books` に変わるので、以前の場所を使い続けるなら `res://Books` を指定してください。
+- **Coreと移植**　[CharacterData](../Core/Text/CharacterData.gd)が新旧の型名を受け付けます。場所の読み替えは[GodotAssets](../Runtime/Godot/Text/GodotAssets.gd)が担い、Coreの再生規則は変わりません。別のランタイムは `Assets` を基準に素材を探し、UIを独自に用意します。
+- **確認**　Godot 4.6.1のコピー上で、五作品の通常再生、シーク、Section再生が変更前と一致しました（以前から実行ごとに揺れる、シーク直後の効果音の再生中フラグを除く）。七つのBookで、以前の形式と新しい形式の読込結果が同じになることも確かめました。`Assets` とランタイムだけの空のプロジェクトでは、「ハロースウ」とBookDemoの再生とシークが変更前と一致しました。[素材](../tests/test_godot_assets.gd)、[以前の参照](../tests/test_asset_compatibility.gd)、[構成](../tests/test_project_layout.gd)、[改名](../tests/editor_book_rename_review.gd)のテストがあります。Godot以外のランタイムでの再生は未確認です。
+
+## ゲームの画面のデータ
+
+- **保存**　`Assets/UI/Screens.json`（`ui_version: 1`）に、Bookの一覧、使う画面、文字、背景、曲、デザインの番号を持ちます。[仕様](UiSpec.md#ゲームの画面)で決めた画面だけを書けます。ブックマーク、設定、作品の保存形式は変わりません。
+- **既存作品**　`NovelicaGame` の `screens_file` が空なら、これまでどおり直下の `NovelicaScreen` を使います。設定すると、Bookの一覧、画面の名前、確認の窓の文字、自動保存、暗転の長さは `Screens.json` が優先します。
+- **デザイン**　`Style.json` に `Menu`、`Screen`、`Settings`、`Slides`、`StoryButtons`、`Gallery`、`Encyclopedia`、`Page` が各2種類加わりました。以前からあるデザインは変わりません。
+- **Core**　[UiScreens](../Core/UI/UiScreens.gd)が検査と、省いた値の補完、使わない画面へのボタンの除去を担い、作る画面をすべて書いた辞書を返します。
+- **Function**　`Open Screen`（`screen` に画面の名前）が加わりました。[Functions](../Core/Interaction/Functions.gd)が `screen` のコマンドを一度返し、受け手が `hold_screen(true)` を呼ぶと、`hold_screen(false)` まで待ちます。呼ばなければ進みます。v3.0.0-alpha.3以前は、このFunctionを含む作品を開けません。
+- **右クリック**　画面を開いている間の右クリックは、部品が受け取ってしまい戻れませんでした。以前からある `BookmarkDemo` を含めて直しました。
+- **移植**　別のランタイムは、返された画面を部品で組み立て、ボタンの行き先を実装します。Godotでは[ScreenBuilder](../Runtime/Godot/Game/ScreenBuilder.gd)が担います。`scene` はGodotだけの項目です。[画面を選ぶシーン](../addons/novelica_block/Screens.gd)はエディタだけの道具で、移植は不要です。
+- **確認**　Godot 4.6.1のコピー上で、[画面のテスト](../tests/test_screens.gd)、[編集のテスト](../tests/editor_screens_review.gd)、[Functionの編集のテスト](../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。マウスでの編集の操作感、ゲームパッドでの操作とスクロール、別のランタイムでの再現は未確認です。
+
+## UIのデータ
+
+- **保存**　Save TXTで `UI.json`（`ui_version: 1`）を加えて書き出します。部品の種類、位置、設定、操作を[UIの仕様](UiSpec.md)の形で持ちます。UI.tscnはGodot用に残します。`Style.json` はデザインの編集用シーンかテキストで変え、Save TXTでは変えません。Book.jsonの `schema_version` は1のままです。v3.0.0-alpha.3以前は両方を読まずに作品を開きます。
+- **既存作品**　`UI.json` がなければ、これまでどおりUI.tscnを使います。再生前の確認でも、`UI.json` がないことを未保存とは扱いません。ノードに設定したThemeと、Themeの以前の型名も使えます。標準の見た目は、色を16進で書いたための1/255までの差と、シークバーのつまみの縁の1ピクセルの濃さを除いて変わりません。
+- **デザイン**　小さなフレームは4種類、大きなフレームは2種類のデザインを `Style.json` の `designs` に持ち、大きさもそこで決めます。部品には `sizing` と `design`、UILayerには `seek_bar_design`、NovelicaGameには `dialog_design` が加わりました。以前からある部品は `sizing` が `Fit Node`、番号が1になり、`fit_node` のルールでこれまでどおり置いた枠に広がります。1番のデザインは以前と同じ見た目です。以前のThemeの型名は、どの番号のデザインにも効きます。
+- **素材**　ボタンとウィンドウの画像を `Assets/Others` から `Assets/UI` に移しました。
+- **Core**　[UiStyle](../Core/UI/UiStyle.gd)が `Style.json` の検査、重ね合わせ、標準の配置を、[UiLayout](../Core/UI/UiLayout.gd)が横、縦、格子の並べ方の計算を、[UiFile](../Core/UI/UiFile.gd)が `UI.json` の検査を担います。値はすべて数値、文字、辞書です。
+- **移植**　別のランタイムは、部品の作成、描画、入力を実装し、各部の最小の大きさを `UiLayout` に渡して位置を受け取ります。Godotでは[UiStyles](../Runtime/Godot/UI/UiStyles.gd)がThemeへの変換を、[UiElements](../Runtime/Godot/UI/UiElements.gd)がノードとの変換を担います。`Custom` は作者の独自UIで、位置だけが分かります。編集用シーンと[保存の処理](../addons/novelica_block/DesignData.gd)はGodotのエディタだけの道具で、移植は不要です。
+- **確認**　Godot 4.6.1のコピー上で、[データのテスト](../tests/test_ui_data.gd)と[デザインの編集](../tests/editor_design_review.gd)を含む109件が通りました。変更前と66画面を比べ、部品の位置と大きさは完全に一致し、色の差は上記の範囲でした。通常再生とSection再生の記録も一致しました。シークの記録の差は、変更前から揺れる効果音の再生中フラグだけです。書き出したmacOSのアプリでは音が一致し、映像の差はつまみの縁だけでした。編集用シーンの表示は実際のエディタ画面でも確認しました。別のランタイムでの再現と、マウスでの編集の操作感は未確認です。
+
+## シークバーの数字の位置
+
+- **保存**　`UI.json` の `SeekBar` に `number_place`（`Knob`、`Center`）と `picture_place`（`Knob`、`Top Left`）、`Style.json` の `SeekBar` に `center_number` が加わりました。設定が `Knob` なら `UI.json` に書きません。
+- **既存作品**　再生結果と保存内容は変わりません。表示では、前へ・Again・次へのボタンかシークバーで移動した直後に、移動先の番号が一瞬出るようになりました。`seek_preview` がオフか、シークバーを隠している作品では出ません。
+- **移植**　`Center` は、ドラッグしている間だけ画面の中央に番号を出します。画像は番号の手前に描きます。画面幅の90%を超える文字は[SeekPreview](../Core/UI/SeekPreview.gd)の `fitting` で縮めます。`Top Left` は画面の角から48pxに置きます。移動した直後の番号は0.2秒そのまま出し、次の0.1秒で薄れさせます（`STAY`、`FADE`、`strength`）。画像と章名は出しません。マウスを乗せただけでは、プレビューも番号も出しません。自動で進んだとき、ブックマークを開いたとき、Functionで移動したときは出しません。
+- **確認**　Godot 4.6.1のコピー上で、[プレビューのテスト](../tests/test_seek_preview.gd)と[UIのデータのテスト](../tests/test_ui_data.gd)が通りました。二つのデザインの表示を画面で確認しました。別のランタイムは未確認です。
+
+## 物語の中の部品
+
+- **保存**　`UI.json`（`ui_version: 1`）に `Panel`、`List`、`InputPanel`、`FreeMap`、`Toast`、`Form`、`Dropdown` が加わりました。`Button` の `actions` は複数を順に書け、`Panel` と `Button` には `condition` を書けます。`Style.json` のデザインは12個増えました。Bookには、`toast` コマンドを返すFunction `Show Toast` が加わりました。これらを含む作品は、v3.0.0-alpha.3以前では開けません。
+- **既存作品**　以前からあるデザイン、`UI.json`、再生結果は変わりません。`TextInput` の `lines`、`Gauge` の `reveal` と `reveal_seconds` は、初期値なら書き出しません。
+- **Core**　[UiActions](../Core/UI/UiActions.gd)が機能の検査とリンクの組み立てを、[FormRules](../Core/Interaction/FormRules.gd)が質問の検査、未入力の判定、答えの組み立てを、[UiTexts](../Core/UI/UiTexts.gd)が質問と場所の文字の翻訳を担います。
+- **状態**　プレイヤーが開いた窓、決定前の入力、表示中の知らせは保存しません。シークすると消えます。
+- **翻訳**　質問と場所の文字は `ui:<部品>:pages/0/questions/<名前>/label` のようなキー（同じ値の選択肢は二つ目から `0#2` のように数えます）、機能とFunctionの文は `message:<原文>` のキーで書き出します。答えの値は言語によらず同じです。
+- **移植**　ランタイムは、[A01の再現に必要な部品と機能](UiSpec.md#移植の基準)をすべて実装します。Godotでは[Actions](../Runtime/Godot/UI/Actions.gd)が機能を行い、部品は[Kit](../Runtime/Godot/UI/Kit/)にあります。外部のページは、URLを見せて確認してから開いてください。日本語入力の変換中に欄の外を押したとき、入力欄によっては変更が通知されません（Godot 4.6.1の `LineEdit` と `TextEdit` も同じ）。ページを進む前に欄の文字を読み直してください。地図の上でのドラッグと、行き先の一覧はエディタだけの道具です。
+- **確認**　Godot 4.6.1のコピー上で、[部品と機能のテスト](../tests/test_story_parts.gd)、[編集のテスト](../tests/editor_story_parts_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。UiPartsDemoを最後まで進めて各画面を表示し、エディタの画面と、書き出したアプリでの冒頭も実際に確認しました。マウスでの編集の操作感、日本語入力での複数行の入力、ゲームパッドでの操作、外部のページが実際に開くこと、A01そのものの再現、別のランタイムでの再現は未確認です。
+
+## フォームの場面選びと音、画面の翻訳
+
+- **保存**　`UI.json` に、`Form` の質問の種類 `Scene`（と `sections`）、`confirm_text`、`yes_text`、`no_text`、`sent_text`、`close_text`、`cancel_text`、`cancel_question`、`SeekBar` の `knob_zoom`、`Gauge` の `reveal_sound`、`SpeedSlider` の `icons` と `hide_after`、全部品の `press_sound` が加わりました。`Style.json` には押せる部分の `sound` と、`Form`・`Slider`・`Menu` の新しい部分が、`Screens.json` の `Title` には `press_twice`、`icons`、`select_sound` が、音声の操作には `fade_curve` が加わりました。初期値なら書きません。使った作品は、v3.0.0-alpha.3以前では開けません。画面の訳は `Assets/UI/Translations/<言語>.json` にあり、形はBookの訳と同じです。各訳に、使っている場所の一覧 `places` が付きます。
+- **既存作品**　再生結果、保存内容、見た目は変わりません。設定画面だけは、列の幅より長い項目名があると、その列のスライダーをそろえて右へずらすようになりました。Godotのプロジェクトに登録した訳は、`Translations` に訳がない文字に引き続き使います。
+- **Core**　[FormRules](../Core/Interaction/FormRules.gd)が場面選びの検査と答えを、[FadeCurve](../Core/Audio/FadeCurve.gd)が曲線を、[SeekPreview](../Core/UI/SeekPreview.gd)の `knob_scale` がつまみの大きさを、[ScreenTexts](../Core/UI/ScreenTexts.gd)が画面の文字の一覧と差し替えを担います。曲線の途中の値はフレームレートによりません。
+- **移植**　`Scene` の場面は、通ってきた経路のうち、今のSegmentより前のものです。絵と章名はシークバーのプレビューと同じ規則です。確認の窓を出している間はフォームを操作させません。部品の `press_sound`、デザインの `sound` の順に探し、効果音の音量で鳴らします。画面の文字は、`source` と一致する訳に差し替えます。曲線の名前はWwiseに合わせましたが、式は独自です。
+- **確認**　Godot 4.6.1のコピー上で、[フォームと音](../tests/test_story_parts.gd)、[画面と翻訳](../tests/test_screens.gd)、[曲線](../tests/test_core_audio.gd)、[デザイン](../tests/editor_design_review.gd)と[画面の編集](../tests/editor_screens_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像も変わりません。場面選び、確認の窓、英語の各画面、二度押しのタイトル、速度のボタン、大きくなったつまみを実画面で確認しました。音の聴感、Wwiseの曲線との差、マウスやゲームパッドでの操作感、別のランタイムは未確認です。
 
 ## Groupの終了音声
 

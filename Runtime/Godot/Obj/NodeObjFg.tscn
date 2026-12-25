@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://bosohikj5l4i3"]
 
-[ext_resource type="Texture2D" uid="uid://b8nsleu3rxm4h" path="res://Resources/Assets/BasicImages/clear.png" id="1_4kng7"]
+[ext_resource type="Texture2D" path="res://Runtime/Godot/Display/clear.png" id="1_4kng7"]
 [ext_resource type="Script" uid="uid://dkhl51x56cy4q" path="res://Runtime/Godot/Obj/NodeObjFg.gd" id="1_yjhao"]
 
 [node name="Fg" type="TextureRect"]

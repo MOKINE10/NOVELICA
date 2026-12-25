@@ -10,9 +10,11 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 
 var _button_node: Button
 
+func _element() -> String: return "SkipButton"
+
 func _build() -> void:
 	_button_node = _button(text)
-	_button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
 	# With focus, the confirm key would press it as well as skip by itself.
 	_button_node.focus_mode = FOCUS_NONE
 	_button_node.pressed.connect(func():

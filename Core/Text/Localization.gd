@@ -3,8 +3,10 @@ extends RefCounted
 
 # Texts of one language by key. The host lists what a Book shows as items:
 #   {"key", "kind": speaker / text / ui / asset, "speaker", "source"}
+# Where the key is the text itself, "places" tells where it is shown. A text
+# which has been changed there keeps its translation, to be looked at again.
 # An entry holds the text and the original it was made from:
-#   {"text", "source", "note", "review", "other"}, the last three only if needed
+#   {"text", "source", "note", "review", "other", "places"}, the last four only if needed
 const Csv = preload("res://Core/Text/CsvText.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const VERSION := 1
@@ -37,7 +39,7 @@ static func encode(language: String, entries: Dictionary) -> String:
 	for key in entries:
 		var entry: Dictionary = entries[key]
 		var record := {"key": key}
-		for field in ["source", "text", "note", "other", "review"]:
+		for field in ["source", "text", "note", "other", "review", "places"]:
 			if entry.has(field): record[field] = entry[field]
 		records.append(record)
 	return JSON.stringify({"schema_version": VERSION, "language": language, "entries": records}, "\t", false) + "\n"
@@ -60,7 +62,7 @@ func decode(source: String, language: String) -> Dictionary:
 		var entry := {}
 		for field in record:
 			if field == "key": continue
-			if field not in ["source", "text", "note", "other", "review"] or typeof(record[field]) != (TYPE_BOOL if field == "review" else TYPE_STRING):
+			if field not in ["source", "text", "note", "other", "review", "places"] or typeof(record[field]) != {"review": TYPE_BOOL, "places": TYPE_ARRAY}.get(field, TYPE_STRING):
 				error = "Invalid field %s in %s." % [field, record.key]
 				return {}
 			entry[field] = record[field]
@@ -189,7 +191,7 @@ func update(items: Array, stored: Dictionary, csv := "") -> Dictionary:
 			if blank(row.Text) and _own_note(row.Note).is_empty(): continue
 			entries[row.Key] = {"text": "", "source": row.Source}
 		if not _merge(entries[row.Key], row, current[row.Key].source if current.has(row.Key) else row.Source) and row.Key not in conflicts: conflicts.append(row.Key)
-	var moved := _adopt(items, current, entries)
+	var moved := _follow(items, current, entries) + _adopt(items, current, entries)
 	var ordered := {}
 	var rows := [COLUMNS + table.extra]
 	var report := {"total": 0, "translated": 0, "review": 0, "untranslated": 0, "removed": 0, "conflicts": conflicts, "moved": moved, "notation": []}
@@ -198,6 +200,7 @@ func update(items: Array, stored: Dictionary, csv := "") -> Dictionary:
 	for item in items:
 		if ordered.has(item.key): continue
 		var entry: Dictionary = entries.get(item.key, {})
+		if item.has("places") and not blank(entry.get("text", "")): entry.places = item.places
 		var state := status(item, entry)
 		ordered[item.key] = entry
 		if state != SHARED:
@@ -221,6 +224,25 @@ static func _names(source: String) -> Array:
 	var result := Inline.names(source).duplicate()
 	result.sort()
 	return result
+
+# The text at a known place has been changed.
+func _follow(items: Array, current: Dictionary, entries: Dictionary) -> Array:
+	var former := {}
+	for key in entries:
+		if current.has(key) or blank(entries[key].text): continue
+		for place in entries[key].get("places", []): former[place] = key
+	var moved := []
+	for item in items:
+		if not blank(entries.get(item.key, {}).get("text", "")): continue
+		for place in item.get("places", []):
+			if not former.has(place) or not entries.has(former[place]): continue
+			var entry: Dictionary = entries[former[place]]
+			entries.erase(former[place])
+			if entries.has(item.key) and entries[item.key].has("note"): entry.note = entries[item.key].note
+			entries[item.key] = entry
+			moved.append(item.key)
+			break
+	return moved
 
 # A line which was cut and pasted has a new key. Its text is still useful, but
 # somebody should look at it in its new place.

@@ -5,6 +5,18 @@ extends RefCounted
 const AUTO := "Auto"
 const IMAGE := "Image"
 const NONE := "None"
+# Where the number and the picture with its chapter are shown.
+const KNOB := "Knob"
+const CENTER := "Center"
+const TOP_LEFT := "Top Left"
+# After the player has moved, the number of the destination stays for a moment
+# and then fades.
+const STAY := 0.2
+const FADE := 0.1
+# From the corner of the screen.
+const MARGIN := 48.0
+# A long label in the middle takes at most this share of the screen.
+const SHARE := 0.9
 
 # segments: [{"chapter", "label", "mode"}] in the order of the open path.
 # positions: the interval on the bar of each of them. An interval inside an
@@ -24,12 +36,6 @@ static func describe(segments: Array, positions: Array, tick: int) -> Dictionary
 		break
 	return result
 
-# The interval that a press at x would choose. The knob stays inside the bar.
-static func tick_at(x: float, width: float, knob: float, count: int) -> int:
-	if count <= 0: return -1
-	var ratio := clampf((x - knob * 0.5) / maxf(1.0, width - knob), 0.0, 1.0)
-	return clampi(roundi(ratio * count), 0, count - 1)
-
 static func knob_center(tick: float, width: float, knob: float, count: int) -> float:
 	return knob * 0.5 + (width - knob) * clampf(tick / maxi(1, count), 0.0, 1.0)
 
@@ -38,3 +44,16 @@ static func place(bar: Array, center: float, size: Array, screen: Array, gap: fl
 	var y: float = bar[1] - gap - size[1]
 	if y < 0.0: y = bar[1] + bar[3] + gap
 	return [clampf(center - size[0] * 0.5, 0.0, maxf(0.0, screen[0] - size[0])), clampf(y, 0.0, maxf(0.0, screen[1] - size[1]))]
+
+# How large the knob is, some time after the player has taken hold of it. zoom:
+# its size after half a second. Most of it comes at once.
+static func knob_scale(zoom: float, age: float) -> float:
+	var part := 0.625 * age / 0.083 if age < 0.083 else 0.625 + 0.375 * (age - 0.083) / 0.417
+	return 1.0 + (zoom - 1.0) * clampf(part, 0.0, 1.0)
+
+# How strong the number still is, some time after the player has moved.
+static func strength(age: float) -> float: return clampf((STAY + FADE - age) / FADE, 0.0, 1.0)
+
+# The size of the letters with which a text of this width stays on the screen.
+static func fitting(font_size: int, width: float, screen: float) -> int:
+	return font_size if width <= screen * SHARE else maxi(1, floori(font_size * screen * SHARE / width))

@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_notas"]
 [ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_1xcfw"]
 [ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_yjofg"]
-[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Resources/mplus-1c-regular.ttf" id="6_3a7v0"]
-[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Resources/Assets/Bg/classroom2.png" id="7_46uct"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_3a7v0"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="7_46uct"]
 [ext_resource type="Script" uid="uid://dqvj85xi3a6ri" path="res://Runtime/Godot/Book/Group.gd" id="8_ufbmu"]
 [ext_resource type="Script" uid="uid://cvjpjhc2ui2p6" path="res://Runtime/Godot/Book/Route.gd" id="9_x22y2"]
 [ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="10_wvo7q"]
@@ -404,33 +404,6 @@ obj_pos_x = 81.0
 obj_pos_y = 218.0
 obj_scale = 0.65
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_whotl"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.19607843, 0.25882354, 0.3529412, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n35j1"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7tcae"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.3137255, 0.9019608, 0.80784315, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [node name="InputKitDemo" type="Control" unique_id=1953305260]
 clip_contents = true
 layout_mode = 3
@@ -446,15 +419,16 @@ first_section_id = "f58404ce8d6239da"
 title = "入力部品のサンプル"
 memo = "Claude Code作。F6で起動。Wait Inputで使う入力部品を順に試せる。シークバーで戻ると答え直せる。"
 autoplay = true
-text_data_directory = "res://Books/InputKitDemo"
+text_data_directory = "res://Assets/Books/InputKitDemo"
 text_subdirectory = "InputKitDemo"
 text_sync_hashes = {
 "Book.json": "f565c3faeac5b61ae10524dccb7d9e3b2fda564210aa2f1c9fe0cb5078fb26a9",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "e8eceb178a12a32775b31c09679c71c92df15850f743e674e7fc4022461f3157",
-"Direction/Blocks.json": "e2db08dd0680329abffb9183e209894edabeffbc8ff5f1258c5dfc9b462e3127",
-"UI.tscn": "6ba17974c5107fd1e75c52c4fba0cdb96624171b9f8e0ed16473c7dceadb5bd3",
-"入力部品.txt": "79c88da6d18974820aa07a9800a2319f1322827fb134adb5893afbeb78f5889b"
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
+"Direction/Blocks.json": "f37da6a93f7383d0821be8070af6bc09a28cff11a6c0edf32b01c00b7c3346fd",
+"UI.json": "8e1d510e9963c6be39d48cbc37297c691ea183825e8162eb216ed480f9630048",
+"UI.tscn": "d60af1278e1c71550c4cda43578545e369b577124813cb8e97bab5a7012b8923",
+"入力部品.txt": "2941eec5dd2f58e74113aaeb8fdec7525231ff8fa2715fa0b6e337a6216d41e8"
 }
 text_window_defaults = {
 "Main": {
@@ -462,7 +436,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -797,9 +771,6 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-theme_override_styles/slider = SubResource("StyleBoxFlat_whotl")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_n35j1")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_7tcae")
 max_value = 1.0
 
 [node name="Name" type="Control" parent="UILayer/Root" unique_id=620555274]

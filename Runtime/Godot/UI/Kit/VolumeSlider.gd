@@ -15,16 +15,19 @@ const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var _slider: HSlider
 var _readout: Label
 
+func _element() -> String: return "VolumeSlider"
+func _has_buttons() -> bool: return false
+
+func _body_part() -> String: return "control"
+
 func _build() -> void:
-	_body.vertical = true
 	_readout = _label()
 	_body.add_child(_readout)
 	_slider = HSlider.new()
 	_slider.max_value = 100.0
 	_slider.step = 5.0
-	_slider.custom_minimum_size.y = 44.0
 	_slider.focus_mode = _screen_focus()
-	_style(_slider, &"InputSlider")
+	_part(_slider, "slider")
 	_slider.value_changed.connect(func(value):
 		if not Engine.is_editor_hint(): Settings.shared().set_volume(kind, value)
 		_show_volume(value))

@@ -16,13 +16,13 @@ Book、Section、Segment、Blockのどれを選んでも、Inspector上部から
 
 読み込みはUndo／Redoに対応し、Open TXTのUndoではScript Rootも元に戻ります。**Sync Text On Save** は初期設定でオンです。通常のシーン保存でもTXTが更新されます。
 
-**保存先** は **Project Settings → Novelica → Text → Script Root** で指定します。初期値は `res://Books` です。Inspectorの **Save Path** にはScript RootとBook Nameを合わせたパスが表示されます。
+**保存先** は **Project Settings → Novelica → Text → Script Root** で指定します。初期値は `res://Assets/Books` です。Inspectorの **Save Path** にはScript RootとBook Nameを合わせたパスが表示されます。
 
 **外部で台本を編集した場合** は、次にGodotで保存する前にReload TXTで読み戻してください。外部変更を検出すると同期は止まります。Godot側も別に残す場合は、空のフォルダにScript Rootを変更してSave TXTを使います。変更前のフォルダはそのまま残ります。
 
 ## Bookの名前を変える
 
-作品の表示タイトルはBookの`Title`で変更する。TXT保存フォルダの名前を変えるには、Bookノードを選択し、Inspector上部の **Rename Book…** を押す。新しいBook Nameを入力し、変更前後のパスと操作内容を確認して **Rename Book** を押す。たとえばScript Rootが`res://Books`でBook Nameが`SuKawaii`なら、保存先は`res://Books/SuKawaii`になる。
+作品の表示タイトルはBookの`Title`で変更する。TXT保存フォルダの名前を変えるには、Bookノードを選択し、Inspector上部の **Rename Book…** を押す。新しいBook Nameを入力し、変更前後のパスと操作内容を確認して **Rename Book** を押す。たとえばScript Rootが`res://Assets/Books`でBook Nameが`SuKawaii`なら、保存先は`res://Assets/Books/SuKawaii`になる。[UI.tscn](#uitscnの場所)のフォルダも一緒に改名する。
 
 - 既存Bookは現在のフォルダ名を引き継ぐ。新規Bookの初期名にはシーンファイル名を使い、未保存ならノード名を使う。フォルダ名として使えない場合はBook IDを使う。初回保存後はシーン名を変更しても保存先は変わらない。
 - 現在のScript Rootに紐づいたフォルダがあれば、中に置いたメモ等も含めてフォルダごと改名する。初回保存、保存フォルダの消失、Script Root変更後の未連携時は、現在のシーンから新しいフォルダに書き出す。以前のRootにあるフォルダは移動しない。
@@ -37,7 +37,7 @@ Bookを含まない単独シーンではシーン保存を確認する。外部T
 
 F6／F5のビルド前にも同じ確認を行う。Godot標準の実行前自動保存が先に成功している場合は保存済みとして扱う。ゲーム実行中の通常再生にはエディタ用の保存モーダルを出さない。
 
-ハロースウの台本は [HelloSu.txt](../Books/SuKawaii/HelloSu.txt)。BookDemoの冒頭の会話は [Bell.txt](../Books/BookDemo/Bell.txt) にある。現在の保存先はInspectorのSave Pathで確認する。
+ハロースウの台本は [HelloSu.txt](../Assets/Books/SuKawaii/HelloSu.txt)。BookDemoの冒頭の会話は [Bell.txt](../Assets/Books/BookDemo/Bell.txt) にある。現在の保存先はInspectorのSave Pathで確認する。
 
 ## 保存一式
 
@@ -49,10 +49,20 @@ Translations/<言語>.json    取り込んだ訳（翻訳がある作品だけ�
 Direction/Blocks.json        Block詳細、obj詳細、UI Controls、Inspector表示順
 Database/Windows.json       ウィンドウ名別の静的デフォルト
 Database/Characters.json    キャラ名・素材一覧・条件・現行デフォルト
+UI.json                     UIの部品、位置、設定（どのランタイムでも読める形）
+Style.json                  作品だけのUIの見た目と並べ方（変える作品だけ）
 UI.tscn                     GodotのUIツリーを保持するテキストシーン
 ```
 
-本文TXTだけでは全設定を復元できないので、フォルダ一式を管理する。[音声](Audio.md)・画像・フォント・一般objの表示シーン等の外部アセットはコピーせず、`res://`パスで参照する。同じアセット配置とNOVELICAランタイムを持つプロジェクトで復元する。UIはGodotのノード構成自体がアセットに相当するため、Godotのテキストシーンとして保持する。
+本文TXTだけでは全設定を復元できないので、フォルダ一式を管理する。[音声](Audio.md)・画像・フォント・一般objの表示シーン等の外部アセットはコピーせず、`Bg/genkan.png`のような`Assets`から見た場所で参照する。`Assets`フォルダとNOVELICAランタイムがあれば復元できる。
+
+### UI.tscnの場所
+
+UIはGodotのシーンなので、`Assets`の外に置く。`Assets/Books/SuKawaii`のUIは`Books/SuKawaii/UI.tscn`になる。Script Rootが`res://Assets/`の外なら、これまでどおり他のファイルと同じフォルダに保存する。
+
+[UI.json](UiSpec.md)とUI.tscnの両方に書けることは、Reload TXTではUI.jsonを優先する。UI.jsonで表せない設定は、UI.tscnから読む。`Style.json`は[デザインの編集](UI.md#デザインを編集する)で保存するファイルで、Save TXTでは書き換えず、外部変更の確認にも含めない。
+
+`Assets`だけを別のプロジェクトへ移してUI.tscnがない場合は、UI.jsonからUIを作る。独自のノードは空の枠になる。どちらもなければ、シークバーだけの標準のUIで開く。UIを保存済みのBookでUI.tscnとUI.jsonが両方なくなったときは、独自のUIを失わないようReload TXTを中止する。
 
 `Translations/<言語>.csv` は[翻訳](Translation.md)の作業用で、Save TXTでは読み書きしない。
 
@@ -113,7 +123,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 こんにちは。
 今日はいい天気ですね。
 [/W] [FI]0.4 [FT]Linear
-[Bg]res://Resources/Assets/Bg/genkan.png [BD]0.8
+[Bg]Bg/genkan.png [BD]0.8
 [O Eiko] [Type]Ch [CID]eiko [Base]eiko [Ex]eiko_yeah [Ac]"[clear]" [L]1 [X]-120 [Y]200 [S]0.5
 [Wait]2.0
 ```
@@ -185,11 +195,11 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 
 FT／ST／WTは`Linear`、`EaseIn`、`EaseOut`、`EaseInOut`。Boolは`true`／`false`。FCはHTML色または引用したRGBA配列。書き出しでは色精度を保持するためRGBA配列を使用する。
 
-`[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Resources/Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
+`[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
 
 条件で飛ばせる動画は `[Skip]song_seen` や `[Skip]"count > 0"` と書きます。
 
-外部アセットは完全な`res://`パスで書き出す。Bgの短い名前は`Resources/Assets/Bg`、Imgは`Resources/Assets/Image`を基準とし、拡張子を省略した画像名には`.png`を補う。シーン内に埋め込んだ画像Resource等は`@detail`として、JSON側のデータを参照する。
+外部アセットは`Bg/genkan.png`のように`Assets`から見た場所で書き出す。以前の`res://Resources/…`も読み込める。フォルダを省いた短い名前は、Bgなら`Assets/Bg`、Imgなら`Assets/Img`を基準とし、拡張子を省略した画像名には`.png`を補う。シーン内に埋め込んだ画像Resource等は`@detail`として、JSON側のデータを参照する。
 
 ## デフォルトと詳細設定
 
@@ -201,7 +211,7 @@ Main Textの静的デフォルトはWindows.jsonでウィンドウ名別に保�
 
 Fade／Slide／Quake／Window Fadeの有効化はTXTが正本。対応する開始・時間タグを削除すれば無効になり、Blocks.jsonの古いEnabled値で復活しない。無効な演出のInspector設定値は詳細JSONに保持する。
 
-Character Settingsは保存時点の設定をJSONへ格納する。読み戻し後はBookの`Character Database`を使用し、Character Settingsパネル・キャラ選択もこのBookのデータを編集する。プロジェクト共通の`Resources/CharacterSettings.tres`は自動上書きしない。Book固有の設定がない場合は共通設定を使う。キャラ素材はラベルが一致し、[条件](Block.md#素材を条件で変える)が空欄か、今の変数で成り立つ最初の行を採用する。該当行がない場合はそのパーツを非表示にする。
+Character Settingsは保存時点の設定をJSONへ格納する。読み戻し後はBookの`Character Database`を使用し、Character Settingsパネル・キャラ選択もこのBookのデータを編集する。プロジェクト共通の`Runtime/Godot/Character/CharacterSettings.tres`は自動上書きしない。Book固有の設定がない場合は共通設定を使う。キャラ素材はラベルが一致し、[条件](Block.md#素材を条件で変える)が空欄か、今の変数で成り立つ最初の行を採用する。該当行がない場合はそのパーツを非表示にする。
 
 ## 読み込みの制約
 

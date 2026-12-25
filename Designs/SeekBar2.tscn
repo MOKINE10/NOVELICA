@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_s2nce"]
+
+[node name="SeekBar2" type="Control" unique_id=1506150290]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_s2nce")
+design = "SeekBar2"
+
+[node name="Bar" type="HSlider" parent="." unique_id=1171669400]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+
+[node name="Preview" type="Panel" parent="." unique_id=454161332]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Number" type="Label" parent="." unique_id=623002436]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "3"
+vertical_alignment = 1
+
+[node name="Chapter" type="Label" parent="." unique_id=1865776185]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "章の名前"
+vertical_alignment = 1
+
+[node name="CenterNumber" type="Label" parent="." unique_id=372759007]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "3"
+vertical_alignment = 1

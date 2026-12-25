@@ -3,6 +3,7 @@ class_name NovelicaSegment
 extends Control
 
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Inline = preload("res://Core/Text/InlineText.gd")
 signal game_message(message: String, payload: Dictionary)
 @export_storage var on_start: Array = []:
 	set(value):
@@ -336,6 +337,16 @@ func _drain_core() -> void:
 				if section != null: section.send_message(command.message, command.payload)
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
+			"screen":
+				var opener: Variant = book.get("screen_opener") if book != null and (book.playing or book._driving) else null
+				if opener is Callable and opener.is_valid():
+					var opened: bool = opener.call(command.screen)
+					if generation != _core_playback.generation: return
+					_core_playback.functions.hold_screen(opened)
+				_core_playback.acknowledge(command.token)
+			"toast":
+				if book != null and book.get_ui_layer() != null: book.get_ui_layer().show_toast(Inline.plain(book.localized_message(command.text), variables, book.text_names()), command.toast)
+				_core_playback.acknowledge(command.token)
 			"reroute":
 				var section := TreeData.section_of(self)
 				if section != null: section.reroute(self)
@@ -409,6 +420,8 @@ func _drain_core() -> void:
 					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0))
 					else: audio_session.advance_to(elapsed)
 					if command.get("held", 0.0) > 0.0: audio_session.hold(command.held)
+
+func close_screen() -> void: _core_playback.functions.hold_screen(false)
 
 func accept_input(button := "") -> bool:
 	return playing and not _halted() and _core_playback.functions.accept(button)

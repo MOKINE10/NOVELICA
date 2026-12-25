@@ -9,7 +9,7 @@
 3. 左上の総区間数は仮の8から、「押す」で5、「押さない」で4に変わります。「押す」では効果音が鳴り終わってから教室が暗くなります。どちらも最後の画面を保ったままBGMと時計の音が2秒で消え、翌朝に合流します。
 4. シークバーで選択の前に戻ると、もう一度選べます。違う方を選ぶとルートと総区間数が切り替わります。右上の「最初から」で全体をやり直せます。
 
-[台本](../Books/InteractionDemo/放課後スキップ.txt)のGroup `Bell` に分岐条件があります。直前のSegmentの **Wait Input** が選択を `skip` に記録します。[スクリプト](../Examples/InteractionDemo.gd)は案内文と区間数の表示、「最初から」だけを担当します。エディタの **Book Playback** では **Click** で最初の待ちを解除し、次の待ちで **Answer** から選びます。
+[台本](../Assets/Books/InteractionDemo/放課後スキップ.txt)のGroup `Bell` に分岐条件があります。直前のSegmentの **Wait Input** が選択を `skip` に記録します。[スクリプト](../Examples/InteractionDemo.gd)は案内文と区間数の表示、「最初から」だけを担当します。エディタの **Book Playback** では **Click** で最初の待ちを解除し、次の待ちで **Answer** から選びます。
 
 ## 自分のBookに二つのルートを作る
 
@@ -38,7 +38,11 @@
 | Button · Repeat | 連打する | 押した回数 | `taps >= 20` |
 | Slider | 動かして決定する | 数値 | `energy > 50` |
 | Toggle | オン／オフを選んで決定する | 項目が一つならtrue／false。複数なら[項目ごとの変数](#トグルの書き方) | `item_book` |
-| Text | 文字を入力して決定する | 文字列。**Numeric** がオンなら数値 | `answer == 42` |
+| Text | 文字を入力して決定する。**Lines** を2以上にすると複数行 | 文字列。**Numeric** がオンなら数値 | `answer == 42` |
+| Dropdown | 一覧を開いて一つ選び、決定する | 選んだ値 | `country == "jp"` |
+| Free Map | 絵の上の場所を選ぶ | 場所の **Value**。空欄なら **Label** | `place == "駅"` |
+| Form | ページごとの質問に答えて決定する | [質問ごとの変数](#フォームを作る) | `quiz_q1 == 1` |
+| Input Panel | 窓の中のボタンを押す | ボタンの **Submit** の値 | `reply` |
 
 ボタンの種類は **Mode** で選びます。Holdは途中で離すと最初からやり直しです。**Submit On Release** をオンにすると、離した時点の割合で答えます。Repeatの **Press Count** を0にすると、目標なしで[制限時間](#制限時間)まで数えます。
 
@@ -64,13 +68,31 @@
 
 Variableが `item` なら、`item_umbrella` と `item_book` に真偽値、`item` にオンの数が入ります。
 
+### フォームを作る
+
+プロフィール、アンケート、テストのように、複数の質問をまとめて聞くときに使います。
+
+1. Wait Inputの **New** から **Form** を選び、**Edit** を押します。
+2. **Pages** に `NovelicaFormPage` を、その **Questions** に `NovelicaFormQuestion` を加えます。編集中に見るページは **Preview Page** で選びます。
+3. 質問の **Name** に英数字の名前、**Type** に種類、**Options** に選択肢を入れます。答えなくてもよい質問は **Required** をオフにします。
+
+Variableが `quiz`、質問の名前が `q1` なら、答えは `quiz_q1` に入ります。四択テストでは、選択肢を `144 | 1`、`124 | 0` のように書いて値を点数にし（同じ点数が複数あっても構いません）、`quiz_q1 + quiz_q2` のような式を **Update Variable** で合計します。前のページに戻って答えを直せます。
+
+- 読んできた場面から選ばせるには、質問の **Type** を **Scene** にし、**Options** に `1位`、`2位`、`3位` のように1行ずつ書きます。答えは `quiz_質問_1` のように入る場面の番号です。**Sections** にSectionの名前を書くと、そこから選ぶ場面だけに絞れます。
+- 送る前に確かめるには、**Confirmation** の **Confirm Text** を書きます。**Sent Text** は送った後の知らせです。
+- 答えずに出るボタンは、**Cancel** の **Cancel Text** を書くと付きます。出たかどうかは `quiz_cancelled` で分かります。
+
+### 地図から選ぶ
+
+**New** から **Free Map** を選び、**Background** に絵を、**Spots** に `NovelicaMapSpot` を加えます。2D画面でボタンをドラッグすると位置が変わります。場所の **Condition** が真になるまでの見え方は、**While Locked** で決めます。
+
 ### 制限時間
 
 **Time Limit** に秒数を入れると残り時間のバーが出ます。0なら制限はありません。時間が切れると **Timeout Value** を回答にします。`true`、`3`、文字列などを書けます。空欄ならその時点の値を使い、選択肢のように途中の値がない部品ではfalseになります。シークバーをドラッグしている間、時間は止まります。
 
 ### 変数を画面に表示する
 
-`UILayer/Root` に **NovelicaGauge** ノードを追加し、**Variable** に変数名を入れます。**Display** でバーと値の表示を選び、**Min Value**、**Max Value** でバーの範囲を、**Format** で `{value}点` のような書式を決めます。文字列の変数も値として表示できます。
+`UILayer/Root` に **NovelicaGauge** ノードを追加し、**Variable** に変数名を入れます。**Display** でバーと値の表示を選び、**Min Value**、**Max Value** でバーの範囲を、**Format** で `{value}点` のような書式を決めます。文字列の変数も値として表示できます。**Reveal** を **Shuffle** にすると、表示されたときに数字が入れ替わり、**Reveal Seconds** の後に本当の値で止まります。バーは数字が止まってから伸びます。**Count Up** は最小値から数え上げます。
 
 ### もう一度入力を求めるか
 
@@ -95,6 +117,8 @@ Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だ�
 | Wait Timer | Secondsの秒数を待つ |
 | Wait Until | Expressionが真になるまで再評価する |
 | Send Message | MessageとPayload（JSONオブジェクト）を一度送る。応答を待つには続けてWait Untilを置く |
+| Open Screen | [ゲームの画面](UiSpec.md#物語から開く)のSave、Gallery、Encyclopedia、ページを開き、閉じるまで待つ。その画面がないとき、Bookだけを再生しているときは待たずに進む |
+| Show Toast | [短い知らせ](UI.md#短い知らせを出す)を出す。`{変数}` を使える。待たずに進む |
 | Update Variable | Expressionの値で変数を[更新](Variables.md#変数を更新する)する |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |
 

@@ -3,7 +3,7 @@ extends "res://tests/editor_block_review.gd"
 # Run only as a temporary plugin in an isolated project copy.
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Sections = preload("res://addons/novelica_block/SectionActions.gd")
-const CHIME := "res://Resources/Assets/Audio/Chime.wav"
+const CHIME := "res://Assets/Audio/Chime.wav"
 
 func _run() -> void:
 	await settle(40)
@@ -21,7 +21,7 @@ func _run() -> void:
 	controls._file(0, "")
 	await settle()
 	var dialog: FileDialog = controls.get_child(-1)
-	check(dialog.current_dir.trim_suffix("/") == "res://Resources/Assets/Audio", "Audio chooser")
+	check(dialog.current_dir.trim_suffix("/") == "res://Assets/Audio", "Audio chooser")
 	dialog.file_selected.emit(CHIME)
 	dialog.hide()
 	await settle()
@@ -68,7 +68,7 @@ func _run() -> void:
 		if copy != null: copy.free()
 	controls._add(0)
 	await settle()
-	controls._edit("res://Resources/Assets/Audio/Riano.ogg", 1, "asset")
+	controls._edit("res://Assets/Audio/Riano.ogg", 1, "asset")
 	controls._edit(2.5, 1, "loop_start")
 	controls._edit(8.125, 1, "loop_end")
 	await settle()

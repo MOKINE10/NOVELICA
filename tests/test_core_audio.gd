@@ -71,7 +71,32 @@ func check_carry(blocks: Array, lengths: Dictionary) -> void:
 	state.start(Plan.build(blocks, [{"track":"BGM","action":"Stop"}, play], lengths))
 	check(is_zero_approx(state.tracks.BGM.position), "An authored Stop restarts it")
 
+const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
+func check_curves() -> void:
+	for name in FadeCurve.NAMES:
+		check(is_zero_approx(FadeCurve.ratio(name, 0.0)) and is_equal_approx(FadeCurve.ratio(name, 1.0), 1.0), "Ends of " + name)
+		var last := 0.0
+		for i in 21:
+			check(FadeCurve.ratio(name, i / 20.0) >= last - 1e-6, "Never back: " + name)
+			last = FadeCurve.ratio(name, i / 20.0)
+	check(is_equal_approx(FadeCurve.ratio("Linear", 0.3), 0.3) and FadeCurve.ratio("Log 3", 0.3) > FadeCurve.ratio("Log 1", 0.3) and FadeCurve.ratio("Log 1", 0.3) > 0.3 and FadeCurve.ratio("Exp 1", 0.3) < 0.3 and FadeCurve.ratio("Exp 3", 0.3) < FadeCurve.ratio("Exp 1", 0.3), "Fast at first or at the end")
+	var blocks := [{"id":"a", "hold_start":0.0, "wait":3.0}]
+	var play := {"track":"BGM", "action":"Play", "asset":"music", "fade_duration":1.0}
+	check(not Plan.create("BGM", "Play").has("fade_curve") and Plan.validate(play.merged({"fade_curve":"Log 1"}), {}).is_empty() and not Plan.validate(play.merged({"fade_curve":"Log 2"}), {}).is_empty(), "Validation")
+	for name in FadeCurve.NAMES:
+		# The volume must not depend on the frame rate.
+		for steps in [3, 50]:
+			var state := State.new()
+			state.start(Plan.build(blocks, [play.merged({"fade_curve":name}), {"track":"BGM", "action":"Stop", "offset":2.0, "fade_duration":0.5, "fade_curve":name}], {"music":10.0}))
+			for i in steps: state.advance_to(0.6 * (i + 1) / steps)
+			check(absf(state.tracks.BGM.volume - FadeCurve.ratio(name, 0.6)) < 1e-4, "%s in %d steps: %s" % [name, steps, state.tracks.BGM.volume])
+			state.advance_to(1.5)
+			check(is_equal_approx(state.tracks.BGM.volume, 1.0), "Complete")
+			state.advance_to(2.25)
+			check(absf(state.tracks.BGM.volume - (1.0 - FadeCurve.ratio(name, 0.5))) < 1e-4, "Out with " + name)
+
 func _initialize() -> void:
+	check_curves()
 	var blocks := [{"id":"a", "hold_start":0.4, "wait":0.2}, {"id":"b", "hold_start":0.5, "wait":0.0}]
 	var ops := [
 		{"track":"SE", "action":"Play", "asset":"tone", "block_id":"a", "wait_for_completion":true, "offset":0.12, "pitch":2},

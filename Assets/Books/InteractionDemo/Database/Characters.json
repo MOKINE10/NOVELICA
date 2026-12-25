@@ -1,0 +1,1112 @@
+{
+	"$type": "DataResource",
+	"properties": {
+		"asset_root_path": "Fg/",
+		"characters": [
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac1",
+								"material": "Fg/chika/ac/chika_ac1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac2",
+								"material": "Fg/chika/ac/chika_ac2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ac3",
+								"material": "Fg/chika/ac/chika_ac3.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/chika",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika",
+								"material": "Fg/chika/base/chika.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "chika",
+					"character_id": "chika",
+					"character_name": "chika",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_defo",
+								"material": "Fg/chika/ex/chika_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_fushime",
+								"material": "Fg/chika/ex/chika_fushime.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ira1",
+								"material": "Fg/chika/ex/chika_ira1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_ira2",
+								"material": "Fg/chika/ex/chika_ira2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chika_yokome",
+								"material": "Fg/chika/ex/chika_yokome.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "chika_defo",
+					"obj_pos_y": 233.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac1",
+								"material": "Fg/chiriko/ac/chiriko_ac1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac2",
+								"material": "Fg/chiriko/ac/chiriko_ac2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac3",
+								"material": "Fg/chiriko/ac/chiriko_ac3.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac4",
+								"material": "Fg/chiriko/ac/chiriko_ac4.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac5",
+								"material": "Fg/chiriko/ac/chiriko_ac5.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac6",
+								"material": "Fg/chiriko/ac/chiriko_ac6.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_ac7",
+								"material": "Fg/chiriko/ac/chiriko_ac7.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/chiriko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko",
+								"material": "Fg/chiriko/base/chiriko.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "chiriko",
+					"character_id": "chiriko",
+					"character_name": "chiriko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_defo",
+								"material": "Fg/chiriko/ex/chiriko_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_defo_c",
+								"material": "Fg/chiriko/ex/chiriko_defo_c.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e1",
+								"material": "Fg/chiriko/ex/chiriko_e1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e2",
+								"material": "Fg/chiriko/ex/chiriko_e2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_e3",
+								"material": "Fg/chiriko/ex/chiriko_e3.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_hawawa",
+								"material": "Fg/chiriko/ex/chiriko_hawawa.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_kyoton",
+								"material": "Fg/chiriko/ex/chiriko_kyoton.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_Nsmile_c",
+								"material": "Fg/chiriko/ex/chiriko_Nsmile_c.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_Nsmile_o",
+								"material": "Fg/chiriko/ex/chiriko_Nsmile_o.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "chiriko_sad",
+								"material": "Fg/chiriko/ex/chiriko_sad.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac1",
+								"material": "Fg/eiko/ac/eiko_ac1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac2",
+								"material": "Fg/eiko/ac/eiko_ac2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac3",
+								"material": "Fg/eiko/ac/eiko_ac3.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac4",
+								"material": "Fg/eiko/ac/eiko_ac4.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac5",
+								"material": "Fg/eiko/ac/eiko_ac5.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac6",
+								"material": "Fg/eiko/ac/eiko_ac6.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_ac7",
+								"material": "Fg/eiko/ac/eiko_ac7.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/eiko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko",
+								"material": "Fg/eiko/base/eiko.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "eiko",
+					"character_id": "eiko",
+					"character_name": "eiko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_defo",
+								"material": "Fg/eiko/ex/eiko_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_kyaha1",
+								"material": "Fg/eiko/ex/eiko_kyaha1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_kyaha2",
+								"material": "Fg/eiko/ex/eiko_kyaha2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_magao",
+								"material": "Fg/eiko/ex/eiko_magao.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_Nsmile",
+								"material": "Fg/eiko/ex/eiko_Nsmile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_Nsmile_o",
+								"material": "Fg/eiko/ex/eiko_Nsmile_o.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_sad",
+								"material": "Fg/eiko/ex/eiko_sad.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_smile",
+								"material": "Fg/eiko/ex/eiko_smile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai1",
+								"material": "Fg/eiko/ex/eiko_yabai1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai2",
+								"material": "Fg/eiko/ex/eiko_yabai2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai3",
+								"material": "Fg/eiko/ex/eiko_yabai3.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yabai4",
+								"material": "Fg/eiko/ex/eiko_yabai4.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "eiko_yeah",
+								"material": "Fg/eiko/ex/eiko_yeah.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/kokko",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko",
+								"material": "Fg/kokko/base/kokko.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "kokko",
+					"character_id": "kokko",
+					"character_name": "kokko",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_defo",
+								"material": "Fg/kokko/ex/kokko_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_fushime1",
+								"material": "Fg/kokko/ex/kokko_fushime1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_fushime2",
+								"material": "Fg/kokko/ex/kokko_fushime2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "kokko_niya",
+								"material": "Fg/kokko/ex/kokko_niya.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/shikine",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shikine",
+								"material": "Fg/shikine/base/shikine.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "shikine",
+					"character_id": "shikine",
+					"character_name": "shikine",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shikine_defo",
+								"material": "Fg/shikine/ex/shikine_defo.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac1",
+								"material": "Fg/shio/ac/shio_ac1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac2",
+								"material": "Fg/shio/ac/shio_ac2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac3",
+								"material": "Fg/shio/ac/shio_ac3.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac4",
+								"material": "Fg/shio/ac/shio_ac4.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac5",
+								"material": "Fg/shio/ac/shio_ac5.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac6",
+								"material": "Fg/shio/ac/shio_ac6.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_ac7",
+								"material": "Fg/shio/ac/shio_ac7.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/shio",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio",
+								"material": "Fg/shio/base/shio.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "shio",
+					"character_id": "shio",
+					"character_name": "shio",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_defo",
+								"material": "Fg/shio/ex/shio_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_konwaku",
+								"material": "Fg/shio/ex/shio_konwaku.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_kyoton",
+								"material": "Fg/shio/ex/shio_kyoton.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_Nsmile",
+								"material": "Fg/shio/ex/shio_Nsmile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_Nsmile_o",
+								"material": "Fg/shio/ex/shio_Nsmile_o.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_smile",
+								"material": "Fg/shio/ex/shio_smile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_yabai1",
+								"material": "Fg/shio/ex/shio_yabai1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shio_yabai2",
+								"material": "Fg/shio/ex/shio_yabai2.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "shio_defo",
+					"obj_pos_y": 245.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/shiraishi",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shiraishi",
+								"material": "Fg/shiraishi/base/shiraishi.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "shiraishi",
+					"character_id": "shiraishi",
+					"character_name": "shiraishi",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "shiraishi_defo",
+								"material": "Fg/shiraishi/ex/shiraishi_defo.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac1",
+								"material": "Fg/su/ac/su_ac1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac2",
+								"material": "Fg/su/ac/su_ac2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ac3",
+								"material": "Fg/su/ac/su_ac3.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/su",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su",
+								"material": "Fg/su/base/su.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "su",
+					"character_id": "su",
+					"character_name": "su",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_akire",
+								"material": "Fg/su/ex/su_akire.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_awate",
+								"material": "Fg/su/ex/su_awate.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_defo",
+								"material": "Fg/su/ex/su_defo.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ehhen",
+								"material": "Fg/su/ex/su_ehhen.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_fushime2",
+								"material": "Fg/su/ex/su_fushime2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_fushime",
+								"material": "Fg/su/ex/su_fushime.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_ha",
+								"material": "Fg/su/ex/su_ha.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_iyashi",
+								"material": "Fg/su/ex/su_iyashi.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_jito",
+								"material": "Fg/su/ex/su_jito.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_keno",
+								"material": "Fg/su/ex/su_keno.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_konwaku",
+								"material": "Fg/su/ex/su_konwaku.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_kyogaku",
+								"material": "Fg/su/ex/su_kyogaku.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_kyoton",
+								"material": "Fg/su/ex/su_kyoton.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_moo1",
+								"material": "Fg/su/ex/su_moo1.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_moo2",
+								"material": "Fg/su/ex/su_moo2.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_Nsmile",
+								"material": "Fg/su/ex/su_Nsmile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_Nsmile_o",
+								"material": "Fg/su/ex/su_Nsmile_o.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_smile",
+								"material": "Fg/su/ex/su_smile.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_smile_o",
+								"material": "Fg/su/ex/su_smile_o.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_tired",
+								"material": "Fg/su/ex/su_tired.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_uun",
+								"material": "Fg/su/ex/su_uun.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_yabai",
+								"material": "Fg/su/ex/su_yabai.png"
+							},
+							"script": "CharacterMaterial"
+						},
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "su_zetsubo",
+								"material": "Fg/su/ex/su_zetsubo.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			},
+			{
+				"$type": "DataResource",
+				"properties": {
+					"ac": [],
+					"accessory_name": "[clear]",
+					"asset_folder": "Fg/syunji",
+					"base": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "syunji",
+								"material": "Fg/syunji/base/syunji.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"base_name": "syunji",
+					"character_id": "syunji",
+					"character_name": "syunji",
+					"ex": [
+						{
+							"$type": "DataResource",
+							"properties": {
+								"condition": "",
+								"label_name": "syunji_defo",
+								"material": "Fg/syunji/ex/syunji_defo.png"
+							},
+							"script": "CharacterMaterial"
+						}
+					],
+					"expression_name": "[clear]",
+					"obj_pos_y": 0.0,
+					"obj_rotation": 0.0,
+					"obj_scale": 0.75
+				},
+				"script": "CharacterProfile"
+			}
+		]
+	},
+	"script": "CharacterDatabase"
+}

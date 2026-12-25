@@ -5,11 +5,11 @@
 ## 最初の音を鳴らす
 
 1. シーンツリーでSegmentを選び、Inspectorの **+ Add Audio Control → SE Play** を選びます。
-2. **Choose Audio…** から `Resources/Assets/Audio/Chime.wav` を選びます。長さは1秒です。
+2. **Choose Audio…** から `Assets/Audio/Chime.wav` を選びます。長さは1秒です。
 3. **Sync Block Head** をオンにし、**Block** で鳴らす位置を選びます。最後まで鳴らしてから次のBlockに進む場合は **Wait for Completion** もオンにします。
 4. **Segment Playback → Play Segment** で確認します。未保存のときは **Save and Play** で保存できます。
 
-同じフォルダに0.25秒の `Tap.wav` もあります。速度の確認に使う `PlaceholderVoice1.wav` と `PlaceholderVoice2.wav` は、母音に似せた合成音です。いずれも確認用に作った音で、NOVELICAの[MIT License](../LICENSE)で利用できます。素材は `res://Resources/` 以下のWAV、Ogg Vorbis、MP3を指定できます。ファイルの移動や改名後は選び直してください。
+同じフォルダに0.25秒の `Tap.wav` もあります。速度の確認に使う `PlaceholderVoice1.wav` と `PlaceholderVoice2.wav` は、母音に似せた合成音です。いずれも確認用に作った音で、NOVELICAの[MIT License](../LICENSE)で利用できます。素材は `Assets/` 以下のWAV、Ogg Vorbis、MP3を指定できます。ファイルの移動や改名後は選び直してください。
 
 ## トラックとチャンネル
 
@@ -26,7 +26,7 @@
 
 ## 操作とフェード
 
-4種類のトラックにそれぞれ **Play**、**Stop**、**Volume** があります。**Fade Duration** は秒数です。0なら即時、正の値なら音量を線形に変えます。
+4種類のトラックにそれぞれ **Play**、**Stop**、**Volume** があります。**Fade Duration** は秒数です。0なら即時、正の値なら、その時間をかけて音量を変えます。変え方は **Fade Curve** で選びます。
 
 | 操作 | 動作 |
 | --- | --- |
@@ -39,6 +39,7 @@
 - 曲の途中だけを繰り返すには、Loopの下の **Loop Range** を開き、**Loop Start** と **Loop End** をファイル先頭からの秒数（0.001秒刻み）で指定します。最初は先頭からLoop Endまで鳴らし、以後はLoop StartからLoop Endを繰り返します。前奏を1回だけ鳴らす曲に使えます。Loop Endが0ならファイルの末尾です。どちらも0なら全体を繰り返します。
 - Loop Rangeは曲を鳴らし始めたPlayの設定が、その曲が止まるまで続きます。音源を選び直すと0に戻ります。範囲がファイルの長さを超えると再生を開始できません。
 - 別の曲をPlayすると、その時点で前の曲を止めます。クロスフェードはありません。たとえば1.0秒で **BGM Stop** を開始して0.5秒かけて消し、1.5秒で次の **BGM Play** を開始して0.3秒かけて出します。
+- **Fade Curve** は、Fade Durationが0より大きいときに出ます。はじめは一定の速さで変わる `Linear` です。`Log 1` と `Log 3` は最初に速く、`Exp 1` と `Exp 3` は最後に速く変わります（3の方が極端です）。`S Curve` は両端が、`Inverse S Curve` は中ほどがゆるやかです。`Sine` は `Log`、`Sine Recip` は `Exp` に近い形です。Wwiseと同じ名前ですが、途中の値まで同じとは限りません。
 - 停止中のトラックへのStopとVolumeは無効です。フェード中に新しいVolumeやStopを入れると、その時点の音量から新しい指示に切り替わります。
 
 ## Group終了時のフェードアウト

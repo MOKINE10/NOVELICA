@@ -43,13 +43,18 @@ const Overrides = preload("res://Core/Block/Overrides.gd")
 var _toggle: Button
 
 func _validate_property(info: Dictionary) -> void:
+	super(info)
 	if info.name == "property":
 		info.hint = PROPERTY_HINT_ENUM
 		info.hint_string = ",".join(Overrides.PROPERTIES.keys())
 	if info.name in ["kind", "property", "value", "apply_when"] and setting != "Override": info.usage &= ~PROPERTY_USAGE_EDITOR
 
+func _element() -> String: return "SettingToggle"
+
+func _body_part() -> String: return "options"
+
 func _build() -> void:
-	_toggle = _button("", &"InputToggle")
+	_toggle = _button("", "option")
 	_toggle.toggle_mode = true
 	_toggle.focus_mode = _screen_focus()
 	_toggle.toggled.connect(_choose)
@@ -76,7 +81,8 @@ func _choose(on: bool) -> void:
 func _follow() -> void:
 	var on := _is_on()
 	_toggle.set_pressed_no_signal(on)
-	var text := "●  " + on_text if on else "○  " + off_text
+	var marks: Array = _frame.option.marks
+	var text: String = marks[1] + _said(on_text) if on else marks[0] + _said(off_text)
 	if _toggle.text != text: _toggle.text = text
 
 func _process(_delta: float) -> void:

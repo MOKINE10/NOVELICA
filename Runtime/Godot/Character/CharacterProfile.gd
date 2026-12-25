@@ -4,6 +4,7 @@ extends Resource
 const MaterialRow = preload("res://Runtime/Godot/Character/CharacterMaterial.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const PARTS = Catalog.PARTS
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 
 ## Stable key used by Block entries. Display names can be changed independently.
 @export var character_id := "":
@@ -16,7 +17,7 @@ const PARTS = Catalog.PARTS
 		emit_changed()
 @export_dir var asset_folder := "":
 	set(value):
-		asset_folder = value
+		asset_folder = GodotAssets.current_path(value)
 		emit_changed()
 
 @export_group("Defaults")

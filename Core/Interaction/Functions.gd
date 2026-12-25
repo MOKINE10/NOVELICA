@@ -12,6 +12,8 @@ const DEFAULTS := {
 	"Wait Timer": {"seconds": 1.0},
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
+	"Open Screen": {"screen": ""},
+	"Show Toast": {"text": "", "toast": ""},
 	"Update Variable": {"variable": "ready", "operation": "Set", "expression": "true", "run_again": true},
 }
 
@@ -26,6 +28,9 @@ var _formula: Formula
 var _accepted := false
 var _scope := ""
 var _answer: Variant
+# Open Screen: whether the host has been asked, and whether a screen is open.
+var _asked := false
+var _open := false
 # Answers belong to one playback. The host shares and clears this dictionary.
 var answers := {}
 # Types of the listed variables, by name.
@@ -66,6 +71,8 @@ static func validate(steps: Array) -> String:
 				if not step.get(key, "") is String: return "Invalid Timeout Value."
 			elif key == "fallback":
 				if not step.get(key, "") is String: return "Invalid Fallback."
+			elif key == "toast":
+				if not step.get(key, "") is String: return "Invalid Toast."
 			elif key == "seconds":
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0:
 					return "Invalid Wait Timer."
@@ -92,6 +99,8 @@ func _reset_step() -> void:
 	waiting = {}
 	_accepted = false
 	_answer = null
+	_asked = false
+	_open = false
 	draft = null
 
 func accept(button := "") -> bool:
@@ -100,6 +109,10 @@ func accept(button := "") -> bool:
 	elif waiting.get("action") == "Wait Button" and waiting.button == button:
 		_accepted = true
 	return _accepted
+
+# The host has opened the screen of Open Screen, or has closed it again.
+func hold_screen(open: bool) -> void:
+	_open = open and _asked
 
 # Identifies one input across rewinds. Duplicated Segments have their own IDs.
 func input_key() -> String:
@@ -187,6 +200,12 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 					elif not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
 				else:
 					done = false
+			"Open Screen":
+				# A host without that screen does not hold it, and the story goes on.
+				if not _asked:
+					_asked = true
+					return {"kind": "screen", "screen": op.screen}
+				done = not _open
 			"Wait Until":
 				done = _formula.matches(variables)
 			"Update Variable":
@@ -212,6 +231,10 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 					if system.has(op.variable): answers[key].system = true
 			"Set Next Segment":
 				target = op
+			"Show Toast":
+				_index += 1
+				_reset_step()
+				return {"kind": "toast", "text": op.text, "toast": op.get("toast", "")}
 			"Send Message":
 				_index += 1
 				_reset_step()

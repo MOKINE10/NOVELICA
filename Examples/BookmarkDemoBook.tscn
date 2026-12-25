@@ -5,12 +5,12 @@
 [ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_gwlxw"]
 [ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_1l30j"]
 [ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_ahh42"]
-[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="6_ee1ly"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom2.png" id="7_ngoqn"]
+[ext_resource type="FontFile" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_ee1ly"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/classroom2.png" id="7_ngoqn"]
 [ext_resource type="Script" path="res://Runtime/Godot/Book/Group.gd" id="8_gifmg"]
 [ext_resource type="Script" path="res://Runtime/Godot/Book/Route.gd" id="9_jhltl"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom3.png" id="10_8hjbh"]
-[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/genkan.png" id="11_wput6"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/classroom3.png" id="10_8hjbh"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/genkan.png" id="11_wput6"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="12_yuxak"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="13_un06v"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="14_o7ush"]
@@ -531,16 +531,17 @@ bookmark:
 system:
   clears: 0
 "
-text_data_directory = "res://Books/BookmarkDemo"
+text_data_directory = "res://Assets/Books/BookmarkDemo"
 text_subdirectory = "BookmarkDemo"
 text_sync_hashes = {
-"Book.json": "0c5deb0d086a372609e268c514569c2ea7932f2617e82d2529861ff245e2b082",
-"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
-"Database/Windows.json": "13996c17daceb7d6a041e64e1f0a066be783e1357d5f6c47cdca8be661af4233",
-"Direction/Blocks.json": "9960e5d5bf4a224f210f782291dc21fdf1adcc6f55e5aaae6120a6cf02994289",
+"Book.json": "d19cb2c847f60259fb60495740f16eab885737d9ed670d32776187caf7831f8b",
+"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
+"Database/Windows.json": "391a9c5cd7e62edb99a2688f715f3b67ac23ec44a31e52c524e1881fe56b46dc",
+"Direction/Blocks.json": "ec2780a82270fc892cddffb386cccb8294091034aa7c9913e32b0c467a638357",
+"UI.json": "80bf82be423a23d14749389ffd6b909f364bc492508de63416be54eaae9abbf8",
 "UI.tscn": "c366a5501b94f55ee3df1ec9a09338399f6acf35ceac967f8bd96bb09978000b",
 "Variables.yaml": "b5a35ee6bd28163a7582cac1947cc10b0e7d6ba1458dbb367e794826ffb3dbd6",
-"放課後.txt": "c1c94b9a59f342a7466b9fcfee7578c91a752b2a7edc16dbbf546625acd44dc0"
+"放課後.txt": "e563bd76cbf0e5d2b2762ff9eda8dc411bc6c44d6c4b56c3802054cbcbe81122"
 }
 text_window_defaults = {
 "Main": {
@@ -548,7 +549,7 @@ text_window_defaults = {
 "flip_v": false,
 "font": {
 "$type": "Asset",
-"path": "res://Resources/mplus-1c-regular.ttf"
+"path": "Font/mplus-1c-regular.ttf"
 },
 "font_color": {
 "$type": "Color",
@@ -599,7 +600,7 @@ mouse_filter = 2
 script = ExtResource("3_gwlxw")
 audio_controls = [{
 "action": "Play",
-&"asset": "res://Resources/Assets/Audio/BGM1.ogg",
+&"asset": "res://Assets/Audio/BGM1.ogg",
 "block_id": "3f2af4b5d1c53dcc",
 "fade_duration": 1.0,
 &"loop": true,

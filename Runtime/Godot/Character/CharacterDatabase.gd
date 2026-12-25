@@ -3,11 +3,12 @@ extends Resource
 
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Profile = preload("res://Runtime/Godot/Character/CharacterProfile.gd")
-const DEFAULT_PATH := "res://Resources/CharacterSettings.tres"
+const DEFAULT_PATH := "res://Runtime/Godot/Character/CharacterSettings.tres"
+const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 
-@export_dir var asset_root_path := "res://Resources/Assets/Fg/":
+@export_dir var asset_root_path := "res://Assets/Fg/":
 	set(value):
-		asset_root_path = value.trim_suffix("/") + "/"
+		asset_root_path = GodotAssets.current_path(value).trim_suffix("/") + "/"
 		emit_changed()
 @export var characters: Array[Profile] = []:
 	set(value):

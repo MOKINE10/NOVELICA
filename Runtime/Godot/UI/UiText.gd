@@ -4,9 +4,14 @@ extends RefCounted
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const PROPERTIES := ["text", "label", "title", "format", "placeholder", "placeholder_text", "previous_text", "restart_text",
-	"pause_text", "resume_text", "next_text", "submit_text"]
+	"pause_text", "resume_text", "next_text", "submit_text", "back_text", "missing_text", "number_text", "unknown",
+	"confirm_text", "yes_text", "no_text", "sent_text", "close_text", "cancel_text", "cancel_question"]
 # Lists with one choice per line. Values and keys stay as they are.
 const LISTS := {"options": "value", "toggles": "key"}
+# Lists of questions or places, whose element shows another language by itself.
+const NESTED := ["pages", "spots"]
+const LEAVE := preload("res://Core/UI/ScreenTexts.gd").LEAVE
+const UiTexts = preload("res://Core/UI/UiTexts.gd")
 var _shown := {}
 
 static func _readable(value: Variant) -> bool:
@@ -32,13 +37,36 @@ static func items(root: Node) -> Array:
 	for node in _nodes(root):
 		for property in PROPERTIES:
 			if not property in node or (property == "text" and (node is LineEdit or node is TextEdit)): continue
+			if node.has_method("hidden_texts") and property in node.hidden_texts(): continue
 			var key := "ui:%s:%s" % [root.get_path_to(node), property]
 			if _readable(node.get(property)): result.append({"key": key, "kind": "ui", "speaker": "", "source": node.get(property)})
+		for property in NESTED:
+			for item in _nested(root, node, property):
+				if _readable(item[1]): result.append({"key": item[2], "kind": "ui", "speaker": "", "source": item[1]})
 		for property in LISTS:
 			if not property in node or not node.get(property) is String: continue
 			for line in _lines(property, node.get(property)):
 				var key := _list_key("ui:%s:%s" % [root.get_path_to(node), property], property, line)
 				if _readable(line.text): result.append({"key": key, "kind": "ui", "speaker": "", "source": line.text})
+	return result
+
+# [[place, text, key]]
+static func _nested(root: Node, node: Node, property: String) -> Array:
+	if not property in node or not "translated" in node: return []
+	var plain: Array = node.get(property).filter(func(item): return item != null).map(func(item): return item.plain())
+	return UiTexts.collect(property, plain).map(func(item): return [item[0], item[1], "ui:%s:%s" % [root.get_path_to(node), item[0]]])
+
+# {text: true} of the questions and messages of the actions.
+static func messages(root: Node) -> Dictionary:
+	var result := {}
+	for node in _nodes(root):
+		var lists: Array = [node.entries()] if node.has_method("submits") and node.has_method("entries") else []
+		if "spots" in node: lists = node.spots.filter(func(spot): return spot != null).map(func(spot): return NovelicaUiAction.entries(spot.actions))
+		for list in lists:
+			for action in list:
+				for key in ["question", "text"]:
+					if not action.get(key, "").is_empty(): result[action[key]] = true
+				if action.get("do") == "OpenLink" and action.get("question", "").is_empty(): result[LEAVE] = true
 	return result
 
 static func _translated(property: String, key: String, source: String, entries: Dictionary) -> String:
@@ -58,6 +86,12 @@ func remember(root: Node) -> void:
 
 func apply(root: Node, entries: Dictionary) -> void:
 	for node in _nodes(root):
+		for property in NESTED:
+			var texts := {}
+			for item in _nested(root, node, property):
+				var text := Localization.text(entries, item[2], item[1])
+				if text != item[1]: texts[item[0]] = text
+			if "translated" in node and property in node and node.translated != texts: node.translated = texts
 		for property in PROPERTIES + LISTS.keys():
 			if not property in node or not node.get(property) is String or (property == "text" and (node is LineEdit or node is TextEdit)): continue
 			var key := "ui:%s:%s" % [root.get_path_to(node), property]

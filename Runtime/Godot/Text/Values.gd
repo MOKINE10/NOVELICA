@@ -2,8 +2,13 @@
 extends RefCounted
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 
-# Schema 1 uses the original paths as type IDs. Only instantiate these known scripts.
+# Type names in the files. Only instantiate these known scripts. Older works name
+# them by the original paths.
 const DATA_SCRIPTS := {
+	"CharacterDatabase": preload("res://Runtime/Godot/Character/CharacterDatabase.gd"),
+	"CharacterProfile": preload("res://Runtime/Godot/Character/CharacterProfile.gd"),
+	"CharacterMaterial": preload("res://Runtime/Godot/Character/CharacterMaterial.gd"),
+	"UiControl": preload("res://Runtime/Godot/UI/UiControl.gd"),
 	"res://Character/CharacterDatabase.gd": preload("res://Runtime/Godot/Character/CharacterDatabase.gd"),
 	"res://Character/CharacterProfile.gd": preload("res://Runtime/Godot/Character/CharacterProfile.gd"),
 	"res://Character/CharacterMaterial.gd": preload("res://Runtime/Godot/Character/CharacterMaterial.gd"),
@@ -18,8 +23,12 @@ func properties(object: Object, excluded: Array = []) -> Dictionary:
 	var result := {}
 	for p in object.get_property_list():
 		if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name not in excluded:
-			result[p.name] = encode(object.get(p.name))
+			result[p.name] = _encode_field(p.name, object.get(p.name), 0)
 	return result
+
+# A setting which holds a place as text keeps it as seen from Assets.
+func _encode_field(key: String, value: Variant, depth: int) -> Variant:
+	return GodotAssets.stored_path(value) if key in GodotAssets.PATH_FIELDS and value is String else encode(value, depth)
 
 func encode(value: Variant, depth := 0) -> Variant:
 	if depth > 32:
@@ -40,6 +49,9 @@ func encode(value: Variant, depth := 0) -> Variant:
 			for item in value: items.append(encode(item,depth+1))
 			return {"$type":type_string(typeof(value)),"value":items} if typeof(value)!=TYPE_ARRAY else items
 		TYPE_DICTIONARY:
+			if _is_audio(value):
+				value = value.duplicate()
+				value.asset = GodotAssets.stored_path(value.asset)
 			var result := {}
 			var pairs := []
 			var plain := true
@@ -59,7 +71,7 @@ func encode(value: Variant, depth := 0) -> Variant:
 				var data := {}
 				for p in value.get_property_list():
 					if p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-						data[p.name] = encode(value.get(p.name),depth+1)
+						data[p.name] = _encode_field(p.name, value.get(p.name), depth+1)
 				return {"$type":"DataResource","script":type_id,"properties":data}
 			if not value.resource_path.is_empty() and not "::" in value.resource_path:
 				return {"$type":"Asset","path":GodotAssets.stored_path(value.resource_path)}
@@ -74,6 +86,9 @@ func encode(value: Variant, depth := 0) -> Variant:
 	fail("Unsupported value type: " + type_string(typeof(value)))
 	return null
 
+static func _is_audio(value: Dictionary) -> bool:
+	return value.has("track") and value.has("action") and value.get("asset") is String
+
 func decode(value: Variant, depth := 0) -> Variant:
 	if depth > 32:
 		fail("Resource nesting exceeds 32 levels.")
@@ -86,6 +101,7 @@ func decode(value: Variant, depth := 0) -> Variant:
 	if not value.has("$type"):
 		var result := {}
 		for key in value: result[key] = decode(value[key],depth+1)
+		if _is_audio(result): result.asset = GodotAssets.runtime_path(result.asset)
 		return result
 	var v: Variant = value.get("value")
 	match value["$type"]:
@@ -109,6 +125,7 @@ func decode(value: Variant, depth := 0) -> Variant:
 			for pair in v:
 				if not pair is Array or pair.size()!=2: fail("Invalid Dictionary entry."); return null
 				result[decode(pair[0],depth+1)] = decode(pair[1],depth+1)
+			if _is_audio(result): result.asset = GodotAssets.runtime_path(result.asset)
 			return result
 		"PackedByteArray", "PackedInt32Array", "PackedInt64Array", "PackedFloat32Array", "PackedFloat64Array", "PackedColorArray", "PackedVector2Array", "PackedStringArray":
 			if not v is Array: fail("Invalid packed array."); return null
@@ -158,6 +175,7 @@ func apply(object: Object, data: Variant, depth := 0) -> void:
 			fail("Unknown property: " + key); return
 		var value: Variant = decode(data[key],depth+1)
 		if not error.is_empty(): return
+		if key in GodotAssets.PATH_FIELDS and value is String: value = GodotAssets.runtime_path(value)
 		var expected: int = properties[key].type
 		if expected==TYPE_ARRAY:
 			if not value is Array: fail("Expected array: " + key); return

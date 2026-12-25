@@ -1,6 +1,6 @@
 extends "res://tests/test_variables.gd"
 const Localization = preload("res://Core/Text/Localization.gd")
-const STAR := "res://Resources/Assets/Bg/genkan.png"
+const STAR := "res://Assets/Bg/genkan.png"
 const NEW := ["bold", "italic", "edge", "edge_color", "edge_size", "shadow", "shadow_color", "shadow_offset", "line_spacing", "letter_spacing", "ruby_size"]
 
 func label(source: String, changes := {}, wide := 600.0, names := {}) -> Dialogue:
@@ -78,7 +78,7 @@ func check_book() -> void:
 	for key in changes: entry.set(key, changes[key])
 	book.text_colors = {"theme": Color(0, 1, 0)}
 	book.text_images = {"star": load(STAR)}
-	book.text_fonts = {"other": load("res://Resources/mplus-1c-regular.ttf")}
+	book.text_fonts = {"other": load("res://Assets/Font/mplus-1c-regular.ttf")}
 	files = io.export_files(book)
 	check(io.error.is_empty() and not files["Direction/Blocks.json"].contains("\"italic\""), "Save " + io.error)
 	var copy: Node = io.import_files(files)

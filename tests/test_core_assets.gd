@@ -15,7 +15,8 @@ func check(ok: bool, message: String) -> void:
 func record(path: String, properties: Dictionary) -> Dictionary:
 	return {"$type": "DataResource", "script": path, "properties": properties}
 
-func run_catalog() -> void:
+# kind: the names of today, or those in older works.
+func run_catalog(kind: int) -> void:
 	var rows := [
 		{"label_name": "Smile", "condition": "future_flag", "material": "future.png"},
 		{"label_name": "Smile", "condition": " \n", "material": "chosen.png"},
@@ -24,10 +25,10 @@ func run_catalog() -> void:
 		{"label_name": "Empty", "material": "other.png"},
 		{"label_name": "Later", "condition": "false", "material": "future.png"}]
 	var encoded := []
-	for row in rows: encoded.append(record(Data.ROW, row))
-	var profile := record(Data.PROFILE, {"character_id": "actor", "character_name": "Actor",
+	for row in rows: encoded.append(record(Data.ROW[kind], row))
+	var profile := record(Data.PROFILE[kind], {"character_id": "actor", "character_name": "Actor",
 		"obj_pos_y": 12.0, "obj_scale": 0.8, "expression_name": "Smile", "ex": encoded})
-	var source := record(Data.DATABASE, {"characters": [profile]})
+	var source := record(Data.DATABASE[kind], {"characters": [profile]})
 	var before := source.duplicate(true)
 	var files := {"Book.json": JSON.stringify({"schema_version": 1, "book": {"first_section_id": "a"},
 			"sections": [{"name": "A", "properties": {"section_id": "a"}, "scenario": "Scenario/A.txt"}]}),
@@ -64,7 +65,8 @@ func run_catalog() -> void:
 	check(Catalog.build([{"character_id": "A", "ex": [{"label_name": "X", "condition": false}]}]).has("error"), "Reject malformed row types")
 
 func _initialize() -> void:
-	run_catalog()
+	run_catalog(0)
+	run_catalog(1)
 	var image := Assets.from_tag("Img", "a", 8)
 	check(image == {"tag": "Img", "asset_id": "a", "line": 8, "kind": "texture", "source": "id"}, "ID leaves path and extension to the host")
 	check(Assets.from_tag("Font", "font.serif", 8).kind == "font", "Font type")

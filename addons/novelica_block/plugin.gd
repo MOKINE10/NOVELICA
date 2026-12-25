@@ -14,6 +14,10 @@ const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd"
 const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
 const PlayerSettings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
+const FreeMap = preload("res://Runtime/Godot/UI/Kit/FreeMap.gd")
+var _map: FreeMap
+var _spot := -1
+var _spot_was := Vector2.ZERO
 var playback_guard: Node
 var book_panel: VBoxContainer
 var _editing_book := false
@@ -23,6 +27,7 @@ var _editing_section := false
 var segment_panel: VBoxContainer
 var _editing_segment := false
 var character_settings: VBoxContainer
+const UiStyles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 var inspector: EditorInspectorPlugin
 
 func _enter_tree() -> void:
@@ -32,6 +37,7 @@ func _enter_tree() -> void:
 	playback_guard.history = get_undo_redo()
 	add_child(playback_guard)
 	scene_saved.connect(playback_guard.remember_saved)
+	EditorInterface.get_resource_filesystem().filesystem_changed.connect(UiStyles.refresh)
 	inspector = Inspector.new()
 	inspector.history = get_undo_redo()
 	inspector.entry_selected.connect(_select_from_inspector)
@@ -60,9 +66,37 @@ func _enter_tree() -> void:
 	playback_guard.call_deferred("remember_loaded", EditorInterface.get_edited_scene_root())
 
 func _handles(object: Object) -> bool:
-	return object is BlockScript or object is Entry or object is Segment or object is Section or object is Book
+	return object is FreeMap or object is BlockScript or object is Entry or object is Segment or object is Section or object is Book
+
+# The places of a free map are moved in the 2D view.
+func _forward_canvas_gui_input(event: InputEvent) -> bool:
+	if not is_instance_valid(_map): return false
+	var to_canvas := EditorInterface.get_editor_viewport_2d().get_global_canvas_transform().affine_inverse()
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_spot = _map.spot_at(to_canvas * event.position)
+			if _spot < 0: return false
+			_spot_was = _map.shown_spots()[_spot].position
+			return true
+		if _spot < 0: return false
+		var spot: Resource = _map.shown_spots()[_spot]
+		_spot = -1
+		if spot.position == _spot_was: return true
+		var history := get_undo_redo()
+		history.create_action("Move Spot", UndoRedo.MERGE_DISABLE, _map)
+		history.add_do_property(spot, "position", spot.position)
+		history.add_undo_property(spot, "position", _spot_was)
+		history.commit_action()
+		return true
+	if event is InputEventMouseMotion and _spot >= 0:
+		_map.shown_spots()[_spot].position = _map.share_at(to_canvas * event.position)
+		return true
+	return false
 
 func _edit(object: Object) -> void:
+	_map = object if object is FreeMap else null
+	_spot = -1
+	if _map != null: return
 	_editing_book = object is Book
 	_editing_section = object is Section
 	_editing_segment = object is Segment
@@ -91,7 +125,8 @@ func _edit(object: Object) -> void:
 			panel._refresh()
 
 func _make_visible(visible: bool) -> void:
-	if visible:
+	# A free map has no panel of its own.
+	if visible and _map == null:
 		make_bottom_panel_item_visible(book_panel if _editing_book else (section_panel if _editing_section else (segment_panel if _editing_segment else panel)))
 
 func _inspect_entry(entry: Resource) -> void:
@@ -123,6 +158,8 @@ func _scene_changed(_root: Node) -> void:
 	if is_instance_valid(book_panel): book_panel.bind_segment(null)
 
 func _exit_tree() -> void:
+	var filesystem := EditorInterface.get_resource_filesystem()
+	if filesystem.filesystem_changed.is_connected(UiStyles.refresh): filesystem.filesystem_changed.disconnect(UiStyles.refresh)
 	if is_instance_valid(playback_guard): playback_guard.free()
 	if inspector != null:
 		remove_inspector_plugin(inspector)

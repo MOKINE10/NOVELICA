@@ -15,11 +15,15 @@ var _timer: ProgressBar
 func _ready() -> void:
 	super()
 	if _timer == null:
-		_timer = _bar(&"InputTimer", 10.0)
+		_timer = _bar("timer")
 		_timer.hide()
 		_outer.add_child(_timer)
 		_update_theme()
 	_outer.visible = Engine.is_editor_hint()
+
+func _rebuild() -> void:
+	super()
+	if _timer != null: _part(_timer, "timer")
 
 func is_open() -> bool:
 	return _open
@@ -52,7 +56,7 @@ func close() -> void:
 
 # Remaining share of the time limit, negative without one.
 func show_time(ratio: float) -> void:
-	_timer.visible = ratio >= 0.0
+	_show_part(_timer, ratio >= 0.0)
 	_timer.value = maxf(0.0, ratio)
 
 # What it would answer now, or null when nothing can be answered yet.

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_w4jtc"]
+
+[node name="Button2" type="Control" unique_id=1797934729]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_w4jtc")
+design = "Button2"
+
+[node name="Button" type="Button" parent="." unique_id=275834241]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ボタン"
+autowrap_mode = 3
+
+[node name="Bar" type="ProgressBar" parent="." unique_id=1827595422]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false
+
+[node name="Timer" type="ProgressBar" parent="." unique_id=1991407502]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false

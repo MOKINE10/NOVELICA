@@ -16,6 +16,7 @@ const AUTO := "auto"
 	set(value):
 		slots = value
 		_changed()
+## Only for Fit Node. Otherwise the design has it.
 @export_range(1, 6) var columns := 4:
 	set(value):
 		columns = value
@@ -66,27 +67,30 @@ var _guide: Label
 var _game: Node
 
 func _validate_property(property: Dictionary) -> void:
+	super(property)
 	var hidden := ["show_auto", "auto_text", "load_guide", "delete_guide", "load_question", "delete_question"] if mode == "Save" else ["save_guide", "overwrite_question"]
 	if property.name in hidden: property.usage &= ~PROPERTY_USAGE_EDITOR
 
+func _element() -> String: return "BookmarkList"
+
+func _scrolls() -> bool: return true
+func _fit_settings() -> Array: return ["columns"]
+
+func _adjust(rules: Dictionary) -> void:
+	rules.cards.columns = columns
+
 func _build() -> void:
 	_cards.clear()
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 16)
-	_body.add_child(column)
-	_guide = _label(save_guide if mode == "Save" else load_guide)
-	column.add_child(_guide)
+	_guide = _label(save_guide if mode == "Save" else load_guide, "guide")
+	_body.add_child(_guide)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.set_meta(PartBox.RULES, {"grow": 1})
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	column.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = columns
+	_body.add_child(scroll)
+	var grid := _box("cards")
 	grid.size_flags_horizontal = SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 14)
+	if _designed(): grid.fixed_width = _cards_width()
 	scroll.add_child(grid)
 	if show_auto and mode == "Load": grid.add_child(_card(AUTO, auto_text))
 	for i in slots: grid.add_child(_card(str(i + 1), str(i + 1)))
@@ -102,50 +106,40 @@ func _connect() -> void:
 	_update()
 
 func _card(slot: String, title: String) -> Control:
-	var button := _button("", &"BookmarkCard")
+	var button := _button("", "card")
 	button.focus_mode = _screen_focus()
 	button.pressed.connect(_press.bind(slot))
-	button.custom_minimum_size.y = 166
-	button.size_flags_vertical = SIZE_FILL
-	var margin := MarginContainer.new()
-	for side in ["left", "right"]: margin.add_theme_constant_override("margin_" + side, 14)
-	for side in ["top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 10)
-	button.add_child(margin)
-	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	margin.add_child(column)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	column.add_child(row)
+	var content := PartBox.new()
+	content.rules = _card_rules()
+	button.add_child(content)
+	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var row := _box("main")
+	content.add_child(row)
 	var picture := TextureRect.new()
-	picture.custom_minimum_size = Vector2(192, 108)
+	_part(picture, "picture")
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(picture)
-	var texts := VBoxContainer.new()
-	texts.add_theme_constant_override("separation", 0)
-	texts.size_flags_horizontal = SIZE_EXPAND_FILL
+	var texts := _box("info")
 	row.add_child(texts)
-	var card := {"button": button, "content": margin, "title": title, "picture": picture}
+	var card := {"button": button, "content": content, "title": title, "picture": picture}
 	for key in ["name", "chapter", "time"]:
-		card[key] = _line()
+		card[key] = _line(key)
 		texts.add_child(card[key])
 	card.name.text = title
-	card.text = _line()
-	column.add_child(card.text)
+	card.text = _line("text")
+	content.add_child(card.text)
 	# Every press belongs to the card.
-	for control in [margin, column, row, picture, texts]: control.mouse_filter = MOUSE_FILTER_IGNORE
+	picture.mouse_filter = MOUSE_FILTER_IGNORE
 	_cards[slot] = card
 	return button
 
-func _line() -> Label:
+func _line(part: String) -> Label:
 	var label := Label.new()
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.clip_text = true
-	label.size_flags_horizontal = SIZE_EXPAND_FILL
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	_style(label, &"BookmarkLabel")
+	_part(label, part)
 	return label
 
 func can_delete() -> bool:
@@ -170,10 +164,10 @@ func _update() -> void:
 		# The whole line, which can be longer than the card.
 		card.button.tooltip_text = card.text.text if known else ""
 		card.picture.texture = _game.bookmarks.picture(slot) if known else null
-		card.picture.visible = known
+		_show_part(card.picture, known)
 		card.button.disabled = not (_game.in_story() if mode == "Save" else known)
 		card.content.modulate.a = 0.4 if card.button.disabled else 1.0
-		_style(card.button, &"BookmarkDeleteCard" if deleting else &"BookmarkCard")
+		_look(card.button, (_frame.delete_card if deleting else _frame.card).drawn)
 	_update_theme()
 
 static func _time(seconds: float) -> String:

@@ -8,15 +8,22 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 	set(value):
 		options = value
 		_changed()
+## Only for Fit Node. Otherwise the design says how the options are placed.
 @export var vertical := false:
 	set(value):
 		vertical = value
 		_changed()
 
+func _element() -> String: return "Choice"
+
+func _body_part() -> String: return "options"
+func _fit_settings() -> Array: return ["vertical"]
+
+func _adjust(rules: Dictionary) -> void: rules.options.direction = "column" if vertical else "row"
+
 func _build() -> void:
-	_body.vertical = vertical
 	for option in Rules.options(options):
-		var button := _button(option.text)
+		var button := _button(option.text, "option")
 		button.pressed.connect(_send.bind(option.value))
 		_body.add_child(button)
 

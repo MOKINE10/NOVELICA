@@ -4,6 +4,43 @@
 
 BookをF6で単独再生する方法はこれまでと変わりません。
 
+画面の作り方は二つあります。
+
+| 作り方 | 向いている場合 |
+| --- | --- |
+| [用意された画面から選ぶ](#用意された画面から選ぶ) | ふつうのゲーム。`Assets` に保存され、ほかのランタイムでも使える形になる |
+| [画面を自由に並べる](#自分の作品で使う) | 独自の画面や配置が必要なゲーム。Godotだけで動く |
+
+## 用意された画面から選ぶ
+
+[GameDemo](../Examples/GameDemo.tscn) をF6で再生すると、一通り試せます。画面の種類と移り方は決まっていて、使う画面、文字、背景、曲、デザインを選びます。
+
+1. [GameDemo.tscn](../Examples/GameDemo.tscn) を選び、Inspectorの **Edit Screens** を押します。`Designs/Screens.tscn` が開きます。
+2. **Book List** に `NovelicaBookEntry` を加え、Bookのシーン、題名、説明、絵を設定します。
+3. **Show Screen** で画面を切り替え、2D画面で見た目を確かめながら、下の画面ごとの項目を変えます。
+4. シーンを保存すると `Assets/UI/Screens.json` に書き込まれます。GameDemoを再生して確かめます。
+
+- **Used** をオフにした画面は出ません。その画面へ行くボタンも消えます。
+- **Buttons** と **Items** は、並べ替え、削除、文字の変更ができます。1行に `Load | 続きから遊ぶ` のように書きます。名前だけなら標準の文字です。
+- タイトルの **Press Twice** をオンにすると、一度目の押下で選び、二度目で決まります。**Icons** の絵の一つが、選んだボタンの横に出ます。**Select Sound** は一度目の音です。
+- **Design** は画面の枠、**List Design** は中の一覧の番号です。見た目そのものは **Edit Shared Design** から[デザインを編集](UI.md#デザインを編集する)します。タイトルとメニューは `Menu`、ほかの画面の枠は `Screen`、コンフィグの中身は `Settings` です。
+- 自分のゲームには、GameDemo.tscnを複製して使います。保存先が見本と重ならないよう、**Save Folder** を変えてください。
+- 間違いがあると、2D画面に理由が出て保存されません。
+
+### ギャラリー、図鑑、ページ
+
+- **ギャラリー**　**Gallery** の **Items** に項目を加え、絵と文字を設定します。押すと絵を全画面で見せます。別の絵を見せるときは **Image** に設定し、ページや図鑑を開くときは **On Press** を **Open Screen** に、外部のページを開くときは **Open Link** にします。
+- **図鑑**　**Encyclopedia** の **Entries** に、名前、分類、絵、文章を加えます。同じ分類の項目は続けて並べます。
+- **ページ**　**Page List** に加え、**Name** に開くための名前、**Title** に題名を書きます。文章の間に絵を置くときは **Parts** を使います。タイトルにボタンが並ぶので、位置を変えるときは **Title** の **Buttons** を並べ替えます。物語の後に見せるページは、**Game** の **Ending Page** で選びます。
+- **解放の条件**　ギャラリーと図鑑の項目の **Condition** に、[Save In](Variables.md#変数の一覧)がSharedの変数を使った式を書きます。真になるまでの見え方は **While Locked** で決めます。編集用のシーンでは、すべて解放した状態で表示します。
+- **物語から開く**　Segmentの **On End** に[Open Screen](Interaction.md#segmentのfunction)を加え、開く画面を選びます。
+
+GameDemoでは「消えたお弁当」を最後まで読むと、玄関の項目が解放されて図鑑が開き、その後にスタッフのページが出ます。
+
+長いページは、ホイールのほか、上下のキーと右スティックでも動かせます。
+
+使える画面と項目は[UIの仕様](UiSpec.md#ゲームの画面)にあります。下の「自分の作品で使う」と「画面の部品」は、画面を自由に並べる場合の説明です。
+
 ## 自分の作品で使う
 
 1. `Templates/Game.tscn` をFileSystemで複製して開きます。
@@ -72,11 +109,11 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 | `NovelicaBookmarkList` | ブックマークの一覧。**Mode** で保存用（Save）か読み込み用（Load）かを選び、**Slots** で数、**Columns** で列数を変える |
 | `NovelicaSlides` | 子を順に見せる |
 
-[文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目には[入力部品](UI.md#入力部品uiキット)と同じThemeを使い、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
+[文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目と並べ方は[入力部品](UI.md#入力部品uiキット)と同じく[編集用のシーン](UI.md#デザインを編集する)で変えます。確認の窓のデザインは **Dialog Design** で選びます。Themeを使うなら、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
 
 `NovelicaMenuButton` は、BookのUILayerにも置けます。Bookを単独で再生したときは表示されません。
 
-画面の文字はGodot標準の翻訳を使います。Project SettingsのLocalizationに訳を登録し、**Fallback** を元の言語にしてください。台詞の訳は[翻訳](Translation.md)で管理します。
+画面の文字は、台詞と同じようにCSVで翻訳します。手順は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。自作の画面の文字には、Godot標準の翻訳（Project SettingsのLocalization）も使えます。
 
 ## ブックマーク
 
@@ -117,7 +154,7 @@ Godotの **Project → Open User Data Folder** で開けます。フォルダを
 5. 書き出したゲームで、起動、保存と再開、動画を確かめます。
 
 - Macのアプリには、Project Settingsの **Rendering → Textures → VRAM Compression → Import ETC2 ASTC** が必要です。このプロジェクトでは有効にしてあります。
-- 台本はBookのシーンに入っています。書き出したゲームは `Books/` の台本などの編集用ファイルを読みません。
+- 台本はBookのシーンに入っています。書き出したゲームは `Assets/Books/` の台本などの編集用ファイルを読みません。
 - MP4は、書き出したファイルの中から直接には再生できません。初めて使うSectionに入るときに `user://video_cache/` へ取り出し、次からはそれを使います。その分の空き容量が要ります。大きな動画では、最初の一度だけ待ち時間が出ることがあります。OGVは取り出さずに再生します。
 - ゲームを更新して動画が変わると、古い取り出し分は入れ替わります。
 

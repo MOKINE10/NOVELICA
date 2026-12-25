@@ -5,9 +5,9 @@ const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Scenario = preload("res://Runtime/Godot/Text/Scenario.gd")
-const OGV := "res://Resources/Assets/Video/Motion.ogv"
+const OGV := "res://Assets/Video/Motion.ogv"
 const VideoFile = preload("res://Runtime/Godot/Display/VideoFile.gd")
-const MP4 := "res://Resources/Assets/Video/MotionAudio.mp4"
+const MP4 := "res://Assets/Video/MotionAudio.mp4"
 var failures := 0
 
 func check(condition: bool, message: String) -> void:

@@ -1,0 +1,835 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"auto_advance": true,
+		"autoplay": true,
+		"book_id": "d5d3cbc6d0c792e8",
+		"clip_contents": true,
+		"first_section_id": "5dbe71b96a7b585a",
+		"grow_horizontal": 2,
+		"grow_vertical": 2,
+		"layout_mode": 3,
+		"memo": "声の代わりに、自作の合成音を使っています。",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "再生速度と操作のサンプル"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "再生操作",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"auto_advance": true,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "5dbe71b96a7b585a",
+				"title": "再生操作"
+			},
+			"scenario": "再生操作.txt",
+			"segments": {
+				"0f593600628a2646": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/BGM1.ogg"
+								],
+								[
+									"block_id",
+									"9cacec4e93ca060a"
+								],
+								[
+									"fade_duration",
+									1.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop"
+									},
+									true
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									"track",
+									"BGM"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									0.35
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						},
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice1.wav"
+								],
+								[
+									"block_id",
+									"9cacec4e93ca060a"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						},
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice2.wav"
+								],
+								[
+									"block_id",
+									"e8fcfbed5f674e77"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									1
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "0f593600628a2646"
+				},
+				"2642ebd9911652bc": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice2.wav"
+								],
+								[
+									"block_id",
+									"56e0bc65e7ed26db"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									1
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						},
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/Chime.wav"
+								],
+								[
+									"block_id",
+									"b01f4c681fae989a"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"SE"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									false
+								]
+							]
+						},
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice1.wav"
+								],
+								[
+									"block_id",
+									"b01f4c681fae989a"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "2642ebd9911652bc"
+				},
+				"62307e84266804ac": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice1.wav"
+								],
+								[
+									"block_id",
+									"bbeb23cb3c4ecbe9"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						},
+						{
+							"action": "Stop",
+							"block_id": "bbeb23cb3c4ecbe9",
+							"fade_duration": 1.5,
+							"offset": 2.0,
+							"track": "BGM",
+							"wait_for_completion": false
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "62307e84266804ac"
+				},
+				"eabf4e0fccd861e9": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice2.wav"
+								],
+								[
+									"block_id",
+									"b7bb898123b0b8f6"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									1
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Click"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "eabf4e0fccd861e9"
+				},
+				"f668c4fdb094df92": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"action",
+									"Play"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"Audio/PlaceholderVoice1.wav"
+								],
+								[
+									"block_id",
+									"29dfb83734654e20"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "channel"
+									},
+									0
+								],
+								[
+									"fade_duration",
+									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pan"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "pitch"
+									},
+									1.0
+								],
+								[
+									"track",
+									"Voice"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									1.0
+								],
+								[
+									"wait_for_completion",
+									true
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "f668c4fdb094df92"
+				}
+			}
+		}
+	]
+}

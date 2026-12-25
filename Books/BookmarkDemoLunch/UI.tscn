@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="ext_2"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_3"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_4"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="ext_2"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_3"]
+[ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_4"]
 
 [node name="UILayer" type="CanvasLayer" unique_id=1910780752]
 layer = 128

@@ -25,13 +25,13 @@ func run() -> void:
 	profile.obj_pos_y = 45
 	var conditional := MaterialRow.new()
 	conditional.label_name = "Smile"
-	conditional.material = "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
+	conditional.material = "res://Assets/Fg/chika/ex/chika_defo.png"
 	conditional.condition = "future_flag"
 	var fallback := MaterialRow.new()
 	fallback.label_name = "Smile"
-	fallback.material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+	fallback.material = "res://Assets/Fg/su/ex/su_moo1.png"
 	var later := fallback.duplicate()
-	later.material = "res://Resources/Assets/Fg/chika/ex/chika_defo.png"
+	later.material = "res://Assets/Fg/chika/ex/chika_defo.png"
 	profile.ex = [conditional, fallback, later]
 	check(profile.labels("ex") == PackedStringArray(["[clear]", "Smile"]), "Duplicate labels must appear once")
 	check(profile.resolve_material("ex", "Smile") == fallback.material, "Unresolved conditions must skip to the first blank condition")
@@ -57,7 +57,7 @@ func run() -> void:
 	fallback.condition = ""
 	fallback.material = ""
 	check(profile.resolve_material("ex", "Smile").is_empty(), "Explicit empty material suppresses later matches")
-	fallback.material = "res://Resources/Assets/Fg/su/ex/su_moo1.png"
+	fallback.material = "res://Assets/Fg/su/ex/su_moo1.png"
 	fallback.condition = "also_undefined"
 	later.condition = "undefined_too"
 	var signals := [0]
@@ -92,11 +92,11 @@ func run() -> void:
 	entry.obj_pos_x = 123
 	block.rebuild_preview()
 	var fg = block.get_object(1).get_node("VP/DrawRoot").get_child(0)
-	check(fg.texture.resource_path == "res://Resources/Assets/Fg/su/base/su.png", "Block must render the exact database material")
+	check(fg.texture.resource_path == "res://Assets/Fg/su/base/su.png", "Block must render the exact database material")
 	check(entry.obj_pos_x == 123, "Loading and rebuilding must not overwrite per-Block transforms with defaults")
 	var row := MaterialRow.new()
 	row.label_name = "Alternate"
-	row.material = "res://Resources/Assets/Fg/chika/base/chika.png"
+	row.material = "res://Assets/Fg/chika/base/chika.png"
 	var previous_rows: Array = su.base.duplicate()
 	var rows: Array = su.base.duplicate()
 	rows.append(row)

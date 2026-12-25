@@ -1,8 +1,8 @@
 class_name NovelicaGame
 extends Control
 ## A whole game around one or more Books: the screens, the settings and the bookmarks.
-## Its children are NovelicaScreen nodes. Templates/Game.tscn has a set to
-## start from.
+## The screens come from Screens.json, or are NovelicaScreen nodes below this one.
+## Templates/Game.tscn has a set of such nodes to start from.
 
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
@@ -10,10 +10,17 @@ const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
 const Bookmark = preload("res://Core/Book/Bookmark.gd")
 const Bookmarks = preload("res://Runtime/Godot/Game/Bookmarks.gd")
 const BookEntry = preload("res://Runtime/Godot/Game/BookEntry.gd")
-const DEFAULT_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const Windows = preload("res://Runtime/Godot/UI/Windows.gd")
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Screen = preload("res://Runtime/Godot/Game/Screen.gd")
+const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
+const ScreenTranslations = preload("res://Runtime/Godot/Text/ScreenTranslations.gd")
 
+## Screens.json with the Books, the screens and what they show. It stands above
+## the settings below. A NovelicaScreen node with the name of one of its screens
+## takes its place. Empty uses only the nodes.
+@export_file("*.json") var screens_file := ""
 ## In the order in which the player sees them.
 @export var books: Array[BookEntry] = []
 @export_group("Screens")
@@ -32,6 +39,8 @@ const Screen = preload("res://Runtime/Godot/Game/Screen.gd")
 @export var autosave := true
 @export var save_folder := "user://novelica"
 @export_group("Messages")
+## Which of the designs the window for questions and messages has.
+@export_range(1, 2) var dialog_design := 1
 @export var yes_text := "はい"
 @export var no_text := "いいえ"
 @export var close_text := "閉じる"
@@ -41,6 +50,8 @@ const Screen = preload("res://Runtime/Godot/Game/Screen.gd")
 signal story_ready(book: Node)
 signal story_ended
 signal screen_changed(screen: String)
+
+const SCREEN_LAYER := 130
 
 var bookmarks: Bookmarks
 var settings: Settings:
@@ -63,9 +74,18 @@ var _music := AudioStreamPlayer.new()
 var _music_screen := ""
 var _music_fade: Tween
 var _cover := ColorRect.new()
+var _backdrop: CanvasLayer
 var _dialog: CanvasLayer
 var _focused: Control
+# The dialog is a picture. The press which opened it gets its focus back.
+var _viewing := false
+var _return_focus: Control
 var _locale := ""
+var _translation: Translation
+# The page after the story, which is closed to get to the title.
+var _ending_page := ""
+# The screen for which the story waits.
+var _wanted := ""
 
 func _ready() -> void:
 	settings.keep(save_folder.path_join("settings.json"))
@@ -91,6 +111,7 @@ func _ready() -> void:
 	_cover.hide()
 	layer.add_child(_cover)
 	add_child(layer, false, INTERNAL_MODE_BACK)
+	var problem := _build_screens()
 	books = books.filter(func(entry): return entry != null and not entry.path().is_empty())
 	if books.is_empty(): push_warning("NovelicaGame has no Books.")
 	for entry in books:
@@ -99,9 +120,59 @@ func _ready() -> void:
 	if books.size() == 1: ResourceLoader.load_threaded_request(books[0].path())
 	_stack = [first_screen if _screen(first_screen) != null else title_screen]
 	_refresh()
-	if _screen(_stack[0]) == null: new_game()
+	if not problem.is_empty(): say(problem)
+	elif _screen(_stack[0]) == null: new_game()
+
+# Returns what is wrong with Screens.json, or an empty text.
+func _build_screens() -> String:
+	if screens_file.is_empty(): return ""
+	var builder := Builder.new()
+	if not builder.read(ResourceUID.ensure_path(screens_file)):
+		push_error(builder.error)
+		return builder.error
+	var data := builder.data
+	books = builder.books()
+	autosave = data.autosave
+	transition = data.transition
+	dialog_design = int(data.dialog.design)
+	for key in ["yes", "no", "close", "failed"]: set(key + "_text", data.dialog[key])
+	first_screen = "Startup"
+	title_screen = "Title"
+	_ending_page = data.ending_page
+	ending_screen = _ending_page if not _ending_page.is_empty() else "Title"
+	menu_screen = "Menu"
+	loading_screen = "Loading"
+	# Behind the screens while there is no story.
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.mouse_filter = MOUSE_FILTER_IGNORE
+	_backdrop = CanvasLayer.new()
+	_backdrop.layer = SCREEN_LAYER - 1
+	_backdrop.add_child(black)
+	black.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_backdrop, false, INTERNAL_MODE_BACK)
+	for title in data.screens:
+		if _screen(title) != null: continue
+		var screen := _add_screen(title)
+		screen.music = Builder.asset(data.screens[title].music) as AudioStream
+		screen.music_volume = data.screens[title].music_volume
+		Builder._fill(screen, builder.make(title))
+	if _screen("StoryButtons") == null and not data.story_buttons.buttons.is_empty():
+		var over := _add_screen("StoryButtons")
+		over.role = "Story"
+		over.add_child(builder.story_buttons())
+	return ""
+
+func _add_screen(title: String) -> Screen:
+	var result := Screen.new()
+	result.name = title
+	result.layer = SCREEN_LAYER
+	result.visible = false
+	add_child(result)
+	return result
 
 func _exit_tree() -> void:
+	_forget_translation()
 	_save_picture()
 	_save_system()
 	settings.flush()
@@ -114,8 +185,18 @@ func _notification(what: int) -> void:
 		_save_picture()
 
 func _language_chosen(language: String) -> void:
-	# Screens use the translations of the Godot project.
+	# Screens use the translations beside Screens.json, and those of the project.
+	_forget_translation()
+	if not screens_file.is_empty():
+		var reader := ScreenTranslations.new()
+		_translation = reader.translation(ResourceUID.ensure_path(screens_file), language)
+		if not reader.error.is_empty(): push_error(reader.error)
+		if _translation != null: TranslationServer.add_translation(_translation)
 	TranslationServer.set_locale(_locale if language.is_empty() else language)
+
+func _forget_translation() -> void:
+	if _translation != null: TranslationServer.remove_translation(_translation)
+	_translation = null
 
 func _window_changed() -> void:
 	# The window can also be changed from outside, and takes a moment for it.
@@ -135,6 +216,7 @@ func in_story() -> bool:
 	return is_instance_valid(book)
 
 func _show_screens() -> void:
+	if _backdrop != null: _backdrop.visible = not in_story()
 	for screen in _screens():
 		screen.set_open(str(screen.name) == current_screen() if screen.role == "Screen" else _stack.is_empty() and in_story() and not book.interface_hidden)
 
@@ -189,11 +271,15 @@ func back() -> void:
 	_refresh()
 	if not _stack.is_empty(): return
 	if not _was_paused: book.resume()
+	if not _wanted.is_empty():
+		_wanted = ""
+		book.close_screen()
 	if is_instance_valid(_focused) and _focused.is_visible_in_tree(): _focused.grab_focus()
 	_focused = null
 
 # Leaves the story, if there is one, and everything which was open.
-func go_to(title: String) -> void:
+# under is where Back leads from there.
+func go_to(title: String, under := "") -> void:
 	if _busy: return
 	if _screen(title) == null:
 		push_warning("NovelicaGame has no screen named " + title)
@@ -202,7 +288,27 @@ func go_to(title: String) -> void:
 	await _change(func():
 		_leave_story()
 		_stack = [title] as Array[String]
+		if not under.is_empty() and under != title: _stack.push_front(under)
 		_refresh())
+
+# For the Function Open Screen. False lets the story go on without it.
+func _open_for_story(title: String) -> bool:
+	if _screen(title) == null or title in Builder.UiScreens.SCREENS and title not in Builder.UiScreens.FROM_STORY:
+		push_warning("The story cannot open the screen " + title)
+		return false
+	_wanted = title
+	_open_wanted.call_deferred(book)
+	return true
+
+func _open_wanted(from: Node) -> void:
+	# The story may have just begun behind the black cover.
+	while _busy or _dialog != null or not _stack.is_empty() or _cover.visible:
+		await get_tree().process_frame
+		if not is_instance_valid(from) or book != from: return
+	# It may also have been left, or moved to another place.
+	if _wanted.is_empty(): return
+	if book.wanted_screen() == _wanted: open_screen(_wanted)
+	else: _wanted = ""
 
 func show_title() -> void: await go_to(title_screen)
 
@@ -273,6 +379,7 @@ func _start(entries: Array, book_id: String, action: Callable) -> void:
 				say(failed_text)
 				return
 			story_ready.emit(book)
+		_wanted = ""
 		if action.call():
 			_stack.clear()
 			_refresh()
@@ -318,6 +425,7 @@ func _open_book(entry: BookEntry) -> bool:
 	for variable in book.shared_variables():
 		if shared.has(variable): kept[variable] = shared[variable]
 	book.restore_system_variables(kept)
+	book.screen_opener = _open_for_story
 	book.interface_hidden_changed.connect(func(_value): _show_screens())
 	book.variable_changed.connect(_variable_changed)
 	book.checkpoint_reached.connect(_checkpoint_reached)
@@ -337,13 +445,14 @@ func _leave_story() -> void:
 	_entry = null
 	_picture = null
 	_was_paused = false
+	_wanted = ""
 
 func _finish() -> void:
 	while _busy: await get_tree().process_frame
 	if not in_story() or not book.completed: return
 	bookmarks.remove(Bookmarks.AUTO)
 	story_ended.emit()
-	await go_to(ending_screen)
+	await go_to(ending_screen, title_screen if not _ending_page.is_empty() else "")
 
 func _fail() -> void:
 	while _busy: await get_tree().process_frame
@@ -397,58 +506,48 @@ func quit() -> void:
 	get_tree().quit()
 
 # Asks before the action. Without a question it runs at once.
-func ask(question: String, action: Callable) -> void:
+func ask(question: String, action: Callable, yes := "", no := "") -> void:
 	if question.is_empty(): action.call()
-	else: _open_dialog(question, action)
+	else: _open_dialog(question, [[yes if not yes.is_empty() else yes_text, action], [no if not no.is_empty() else no_text, Callable()]])
 
 func has_dialog() -> bool:
 	return _dialog != null
 
-func say(message: String) -> void:
-	_open_dialog(message, Callable())
+func say(message: String, close := "") -> void:
+	_open_dialog(message, [[close if not close.is_empty() else close_text, Callable()]])
 
-func _open_dialog(message: String, action: Callable) -> void:
+# Shows a picture over the whole screen until the next press.
+func show_image(picture: Texture2D) -> void:
+	if _busy or _dialog != null or picture == null: return
+	_dialog = Windows.picture(picture, _close_dialog)
+	_viewing = true
+	_return_focus = get_viewport().gui_get_focus_owner()
+	get_viewport().gui_release_focus()
+	add_child(_dialog, false, INTERNAL_MODE_BACK)
+
+func _open_dialog(message: String, buttons: Array) -> void:
 	_close_dialog()
-	_dialog = CanvasLayer.new()
-	_dialog.layer = 240
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	_dialog.add_child(shade)
-	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.theme = theme if theme != null else DEFAULT_THEME
-	_dialog.add_child(center)
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"GameDialog"
-	center.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 32)
-	panel.add_child(column)
-	var label := Label.new()
-	label.text = message
-	label.theme_type_variation = &"InputLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(label)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
-	column.add_child(row)
-	for item in [[yes_text, action], [no_text, Callable()]] if action.is_valid() else [[close_text, Callable()]]:
-		var button := Button.new()
-		button.text = item[0]
-		button.theme_type_variation = &"InputButton"
-		button.custom_minimum_size = Vector2(240, 76)
-		button.pressed.connect(func():
-			_close_dialog()
-			if item[1].is_valid(): item[1].call())
-		row.add_child(button)
+	_dialog = Windows.question(Styles.standard(), dialog_design, self, message, buttons, _close_dialog)
 	get_viewport().gui_release_focus()
 	add_child(_dialog, false, INTERNAL_MODE_BACK)
 
 func _close_dialog() -> void:
 	if _dialog != null: _dialog.queue_free()
 	_dialog = null
+	if _viewing and is_instance_valid(_return_focus) and _return_focus.is_visible_in_tree(): _return_focus.grab_focus()
+	_viewing = false
+	_return_focus = null
+
+# The parts of a screen take every click, so that none reaches the story. The
+# right one is looked at before them.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed) or _busy: return
+	var lists := _screen(current_screen()).find_children("*", "Control", true, false).filter(func(node): return node.get("deleting") == true) if _screen(current_screen()) != null else []
+	if _dialog != null: _close_dialog()
+	elif not lists.is_empty(): lists[0].deleting = false
+	elif can_go_back(): back()
+	else: return
+	get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	var right: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed
@@ -459,6 +558,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif in_story() and _stack.is_empty() and _screen(menu_screen) != null: open_screen(menu_screen)
 		else: return
 		get_viewport().set_input_as_handled()
+		return
+	if _viewing:
+		if event.is_action_pressed("ui_accept"):
+			_close_dialog()
+			get_viewport().set_input_as_handled()
 		return
 	# Keys and controllers start from the first control of the shown screen.
 	var top: Node = _dialog if _dialog != null else _screen(current_screen())

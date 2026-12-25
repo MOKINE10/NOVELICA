@@ -35,18 +35,18 @@ var _restart: Button
 var _pause: Button
 var _next: Button
 
-func _build() -> void:
-	_body.vertical = false
-	_previous = _operation(previous_text, func(book): book.previous_segment())
-	_restart = _operation(restart_text, func(book): book.restart_segment())
-	_pause = _operation(pause_text, func(book): book.resume() if book.paused else book.pause())
-	_next = _operation(next_text, func(book): book.next_segment())
-	for button in [_previous, _restart, _next]: button.visible = not pause_only
-	_pause.size_flags_stretch_ratio = 1.6
+func _element() -> String: return "PlaybackButtons"
 
-func _operation(text: String, action: Callable) -> Button:
-	var button := _button(text)
-	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+func _build() -> void:
+	_previous = _operation("previous", previous_text, func(book): book.previous_segment())
+	_restart = _operation("restart", restart_text, func(book): book.restart_segment())
+	_pause = _operation("pause", pause_text, func(book): book.resume() if book.paused else book.pause())
+	_next = _operation("next", next_text, func(book): book.next_segment())
+	for button in [_previous, _restart, _next]: _show_part(button, not pause_only)
+
+func _operation(part: String, text: String, action: Callable) -> Button:
+	var button := _button(text, part)
+	if not _designed(): button.autowrap_mode = TextServer.AUTOWRAP_OFF
 	# With focus, the confirm key would press it again instead of reading on.
 	button.focus_mode = FOCUS_NONE
 	button.pressed.connect(func():
