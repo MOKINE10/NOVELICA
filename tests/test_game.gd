@@ -1,0 +1,258 @@
+extends SceneTree
+# Goes through a whole game: start, save, leave, continue, load and finish.
+const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
+const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
+const DEMO := "res://Examples/BookmarkDemo.tscn"
+var failures := 0
+var folder := "user://test_game_%d" % OS.get_process_id()
+
+func check(ok: bool, message: String) -> void:
+	if ok: return
+	failures += 1
+	push_error(message)
+
+func _initialize() -> void: call_deferred("run")
+
+func open() -> Node:
+	var game = load(DEMO).instantiate()
+	game.save_folder = folder
+	game.transition = 0.0
+	root.add_child(game)
+	return game
+
+func settle(game: Node) -> void:
+	for i in 600:
+		await process_frame
+		if not game._busy: break
+	for i in 3: await process_frame
+	if game.in_story(): game.book.set_process(false)
+
+func segment(game: Node) -> Node: return game.book.get_current_section().get_current_segment()
+
+func button(game: Node, path: String) -> void: game.get_node(path)._button_node.pressed.emit()
+
+func answer(game: Node, text: String) -> void:
+	if game._dialog == null:
+		check(false, "No question for " + text)
+		return
+	for item in game._dialog.find_children("*", "Button", true, false):
+		if item.text == text:
+			item.pressed.emit()
+			return
+	check(false, "No answer " + text)
+
+func until(game: Node, done: Callable) -> void:
+	for i in 400:
+		if done.call(): return
+		if segment(game).reads_by_click(): segment(game).click()
+		game.book.advance(0.1)
+		await process_frame
+	check(false, "The story does not get there")
+
+func run() -> void:
+	var game := open()
+	await settle(game)
+	check(game.current_screen() == "Startup" and game.get_node("Startup").visible and not game.get_node("Title").visible, "Start up")
+	var slides = game.get_node("Startup/Slides")
+	slides.skip()
+	check(slides.get_child(1).visible and not slides.get_child(0).visible, "Next page")
+	slides.skip()
+	await settle(game)
+	check(game.current_screen() == "Title" and game._music.playing and not game.can_continue(), "Title with music")
+	check(game.get_node("Title/Buttons/Continue")._button_node.disabled, "Nothing to continue")
+	button(game, "Title/Buttons/Config")
+	check(game.current_screen() == "Config" and not game.get_node("Title").visible and game._music.playing, "Config from the title")
+	var quake = game.get_node("Config/Reading/Quake")
+	check(quake._toggle.button_pressed, "Quake as authored")
+	quake._toggle.button_pressed = false
+	check(game.settings.get_override("main_text", "quake_enabled") == false, "One button for all texts")
+	game.get_node("Config/Volumes/SE")._slider.value = 30.0
+	check(game.settings.get_volume("SE") == 30.0, "Volume")
+	button(game, "Config/Buttons/Back")
+	check(game.current_screen() == "Title" and not game.can_go_back(), "Back to the title")
+
+	button(game, "Title/Buttons/Books")
+	var choice = game.get_node("Books/List")
+	check(game.current_screen() == "Books" and choice._cards.size() == 2, "Choose a Book")
+	choice._cards[0].pressed.emit()
+	await settle(game)
+	check(game.in_story() and game.book.playing and game.current_screen() == "" and game.get_node("StoryButtons").visible, "The story runs")
+	check(not game.bookmarks.has("auto"), "The first scene does not replace the last place")
+	game.book.advance(0.2)
+	button(game, "StoryButtons/Menu")
+	check(game.current_screen() == "Menu" and game.book.paused and not game.get_node("StoryButtons").visible, "The menu stops the story")
+	var music: Node = game.book.audio_session.players.BGM.node
+	check(not music.stream_paused, "But not its music")
+	game.get_node("Save").music = game.get_node("Title").music
+	button(game, "Menu/Buttons/Save")
+	check(music.stream_paused and game._music.playing, "A screen with its own music takes over")
+	button(game, "Save/Back")
+	check(not music.stream_paused, "The music of the story comes back")
+	game.get_node("Save").music = null
+	button(game, "Menu/Buttons/Save")
+	button(game, "Save/Back")
+	check(game.current_screen() == "Menu" and game.book.paused, "One step back")
+	button(game, "Menu/Buttons/Back")
+	check(not game.book.paused and game.current_screen() == "", "Go on")
+	game.book.pause()
+	game.open_screen("Menu")
+	game.back()
+	check(game.book.paused, "The player had stopped it before")
+	game.book.resume()
+
+	await until(game, func(): return segment(game).waiting.get("action") == "Wait Input")
+	check(game.bookmarks.has("auto"), "Saved by itself")
+	segment(game).submit_input("library")
+	await until(game, func(): return game.book.get_variable("score") == 10 and segment(game).current_index == 1)
+	var place := [segment(game).segment_id, 1]
+	game.open_screen("Save")
+	var list = game.get_node("Save/List")
+	check(not list._cards.has("auto") and not list.can_delete(), "Only saving")
+	list._cards["2"].button.pressed.emit()
+	check(game.bookmarks.has("2") and game.bookmarks.info("2").chapter == "図書室" and game.bookmarks.info("2").speaker == "エーコ", "Save %s" % game.bookmarks.info("2"))
+	check(list._cards["2"].text.text.contains("途中で保存") and not list._cards["3"].button.disabled, "Shown in the list")
+	list._cards["2"].button.pressed.emit()
+	answer(game, "いいえ")
+	game.back()
+	game.open_screen("Load")
+	list = game.get_node("Load/List")
+	list.deleting = true
+	await process_frame
+	check(not list.deleting and not game.get_node("Load/Delete")._button_node.visible, "No deletion during the story")
+	check(not list._cards["2"].button.disabled and list._cards["3"].button.disabled and not list._cards["auto"].button.disabled, "What can be loaded")
+	game.back()
+
+	await until(game, func(): return game.book.get_variable("clears") == 1)
+	await until(game, func(): return not game.in_story() or game.book.completed)
+	await settle(game)
+	check(game.current_screen() == "Title" and not game.in_story() and not game.bookmarks.has("auto"), "Back at the title after the end")
+	check(game.can_continue() and game.bookmarks.newest() == "2", "The own bookmark is left")
+	game.queue_free()
+	await process_frame
+
+	# As after the next start of the program.
+	Settings.shared().keep(folder + "/other.json")
+	game = open()
+	await settle(game)
+	check(game.settings.get_volume("SE") == 30.0 and game.settings.get_override("main_text", "quake_enabled") == false, "The settings are still there")
+	game.show_title()
+	await settle(game)
+	game.continue_game()
+	await settle(game)
+	check(game.in_story() and [segment(game).segment_id, segment(game).current_index] == place, "Continue in the middle of the Segment")
+	check(game.book.get_variable("score") == 10 and game.book.get_variable("place") == "library" and game.book.get_variable("clears") == 1, "Its values, and those of the game %s" % game.book.variables)
+	check(segment(game).get_current_block()._looks.size() > 0 or not segment(game).get_current_block().objects[0].quake_enabled, "Overrides")
+	await until(game, func(): return game.book.get_variable("clears") == 2)
+	game.open_screen("Load")
+	list = game.get_node("Load/List")
+	list._cards["2"].button.pressed.emit()
+	answer(game, "はい")
+	await settle(game)
+	check(game.book.audio_session.players.has("BGM"), "The song of the loaded scene")
+	music = game.book.audio_session.players.BGM.node
+	game.open_screen("Load")
+	list._cards["2"].button.pressed.emit()
+	answer(game, "はい")
+	await settle(game)
+	check(is_instance_valid(music) and game.book.audio_session.players.BGM.node == music and not music.stream_paused, "Loading does not interrupt the same song")
+	check([segment(game).segment_id, segment(game).current_index] == place and game.book.playing and not game.book.paused and game.book.get_variable("clears") == 2, "Load in the story, without taking back the whole game")
+
+	# A bookmark which cannot be read leaves the story alone.
+	var file := FileAccess.open(folder + "/bookmarks/2.json", FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
+	game.open_screen("Load")
+	game.load_bookmark("2")
+	check(game._dialog != null and game.in_story() and game.current_screen() == "Load", "Tell that it is damaged")
+	answer(game, "閉じる")
+	game.back()
+	game.open_screen("Menu")
+	button(game, "Menu/Buttons/Title")
+	answer(game, "はい")
+	await settle(game)
+	check(not game.in_story() and game.current_screen() == "Title" and game.can_continue(), "To the title, and the place is kept")
+
+	# Deleting: from the title only, as a mode of the list.
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	await process_frame
+	button(game, "Title/Buttons/Continue")
+	var remove = game.get_node("Load/Delete")
+	await process_frame
+	check(game.current_screen() == "Load" and remove._button_node.visible and not remove._button_node.disabled, "Offered from the title")
+	button(game, "Load/Delete")
+	await process_frame
+	check(list.deleting and remove._button_node.text == "削除をやめる" and list._guide.text == list.delete_guide and list._cards["2"].button.theme_type_variation == &"BookmarkDeleteCard", "Delete mode")
+	list._cards["2"].button.pressed.emit()
+	answer(game, "いいえ")
+	check(game.bookmarks.has("2") and list.deleting, "Keep it")
+	list._cards["2"].button.pressed.emit()
+	answer(game, "はい")
+	check(not game.bookmarks.has("2") and not FileAccess.file_exists(folder + "/bookmarks/2.json") and list.deleting and not game.in_story(), "Delete, and stay in the mode")
+	root.push_input(cancel)
+	check(not list.deleting and game.current_screen() == "Load", "Escape leaves the mode first")
+	button(game, "Load/Delete")
+	button(game, "Load/Back")
+	check(not list.deleting and game.current_screen() == "Title", "Leaving ends the mode")
+	button(game, "Title/Buttons/Continue")
+	button(game, "Load/Delete")
+	list._cards["auto"].button.pressed.emit()
+	answer(game, "はい")
+	button(game, "Load/Back")
+	await process_frame
+	check(not list.deleting and game.get_node("Title/Buttons/Continue")._button_node.disabled, "Nothing is left")
+	game.new_game()
+	await settle(game)
+	check(game.book.get_variable("score") == 0 and game.book.get_variable("clears") == 2, "A new story starts from the initial values")
+
+	# Another Book: its bookmark opens it again, also from the first one.
+	var first_id: String = game.book.book_id
+	game.new_game(game.books[1])
+	await settle(game)
+	check(game.in_story() and game.book.book_id != first_id and game.book.playing and game.book.get_variable("score") == null, "Leave one Book for another")
+	await until(game, func(): return segment(game).reads_by_click() and segment(game).current_index == 1)
+	var second := [game.book.book_id, segment(game).segment_id, 1]
+	game.open_screen("Save")
+	check(game.save_bookmark("4") and game.bookmarks.info("4").book == game.books[1].title, "Named in the list")
+	game.new_game(game.books[0])
+	await settle(game)
+	check(game.book.book_id == first_id and game.book.get_variable("clears") == 2, "The values of the whole game belong to their Book")
+	game.load_bookmark("4")
+	await settle(game)
+	check([game.book.book_id, segment(game).segment_id, segment(game).current_index] == second and game.current_screen() == "", "Load across Books")
+	# The scene was renamed after saving: the Book is found by its ID.
+	var moved: Dictionary = game.bookmarks.read("4")
+	moved.scene = "res://moved.tscn"
+	DataFile.write(folder + "/bookmarks/4.json", moved)
+	game.show_title()
+	await settle(game)
+	game.load_bookmark("4")
+	await settle(game)
+	check(game.in_story() and game.book.book_id == second[0], "Found by the ID")
+	moved.state.book_id = "unknown"
+	DataFile.write(folder + "/bookmarks/4.json", moved)
+	game.load_bookmark("4")
+	await settle(game)
+	check(not game.in_story() and game.current_screen() == "Title" and game._dialog != null, "The Book is not in the game any more")
+	answer(game, "閉じる")
+	game.new_game()
+	await settle(game)
+	check(game.book.book_id == first_id, "The first Book by default")
+	game.settings.language = "en"
+	check(TranslationServer.get_locale() == "en", "Language of the screens")
+	game.settings.reset()
+	check(TranslationServer.get_locale() == game._locale, "And back")
+	# Escape opens the menu and leaves it.
+	game._unhandled_input(cancel)
+	check(game.current_screen() == "Menu", "Escape")
+	game._unhandled_input(cancel)
+	check(game.current_screen() == "" and game.book.playing, "Escape again")
+	game.queue_free()
+	await process_frame
+	Settings.shared().flush()
+	for path in [folder + "/bookmarks", folder]:
+		for name in DirAccess.get_files_at(path): DirAccess.remove_absolute(path.path_join(name))
+		DirAccess.remove_absolute(path)
+	print("Game ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)

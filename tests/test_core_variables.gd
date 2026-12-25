@@ -12,7 +12,7 @@ func check(ok: bool, message: String) -> void:
 
 func check_store() -> void:
 	var store := Variables.new()
-	store.definitions = [{"name":"Result","type":"Number","initial":0,"reset":true}, {"name":"player","type":"Text","initial":"スウ","reset":false}, {"name":"seen","type":"Bool","initial":false,"reset":true}]
+	store.definitions = [{"name":"Result","type":"Number","initial":0,"save_in":"Bookmark"}, {"name":"player","type":"Text","initial":"スウ","save_in":"System"}, {"name":"seen","type":"Bool","initial":false,"save_in":"Bookmark"}]
 	check(Variables.validate(store.definitions).is_empty(), "Valid list")
 	for bad in [[{"name":"1a","type":"Number","initial":0}], [{"name":"a","type":"Number","initial":""}], [{"name":"a","type":"Date","initial":0}], [{"name":"a","type":"Bool"}], [Variables.define("a"), Variables.define("a")], [3]]:
 		check(not Variables.validate(bad).is_empty(), "Reject %s" % [bad])

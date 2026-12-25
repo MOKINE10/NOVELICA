@@ -30,6 +30,9 @@ var _answer: Variant
 var answers := {}
 # Types of the listed variables, by name.
 var types := {}
+# {name: true} of the variables of the whole game. What a step has already done
+# to them is not repeated, because they may have changed since then.
+var system := {}
 # What the visible input would answer now. Used when time runs out.
 var draft: Variant
 var waiting := {}
@@ -180,7 +183,8 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						_reset_step()
 						return {"kind": "reroute"}
 				elif known and not op.get("ask_again", false):
-					if not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
+					if system.has(op.variable) and variables.has(op.variable): pass
+					elif not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
 				else:
 					done = false
 			"Wait Until":
@@ -189,8 +193,12 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 				var key := RESULT + input_key()
 				var once: bool = not op.get("run_again", true)
 				var value: Variant
-				if once and answers.has(key) and not answers[key].repeat:
-					value = answers[key].value
+				var known: bool = once and answers.has(key) and not answers[key].repeat
+				if known and system.has(op.variable):
+					_index += 1
+					_reset_step()
+					continue
+				if known: value = answers[key].value
 				else:
 					value = _formula.evaluate(variables)
 					if value != null: value = Variables.combine(op.get("operation", "Set"), variables.get(op.variable), value)
@@ -198,7 +206,10 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						error = "Cannot evaluate %s %s %s" % [op.get("operation", "Set"), op.variable, op.expression]
 						return {"kind": "failed", "message": error}
 				if not _store(op.variable, value, variables): return {"kind": "failed", "message": error}
-				if once: answers[key] = {"value": value, "repeat": false}
+				if once:
+					answers[key] = {"value": value, "repeat": false}
+					# A bookmark has to know that this has been done.
+					if system.has(op.variable): answers[key].system = true
 			"Set Next Segment":
 				target = op
 			"Send Message":

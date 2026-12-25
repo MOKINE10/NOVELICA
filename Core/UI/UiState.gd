@@ -9,6 +9,7 @@ const Timing = preload("res://Core/Block/UiTiming.gd")
 var _current := {}
 var _defaults := {}
 var _section := {}
+var _section_changed := []
 var _active := {}
 var _serial := 0
 
@@ -71,10 +72,18 @@ func restore(snapshot: Dictionary) -> void:
 
 func mark_section() -> void:
 	_section = capture()
+	_section_changed = _defaults.keys()
 
 func rewind_section() -> void:
 	reset()
 	restore(_section)
+
+# What the story had changed at the start of the Section, for a bookmark.
+func section_changes() -> Dictionary:
+	var result := {}
+	for id in _section_changed:
+		if _section.has(id): result[id] = _section[id].duplicate(true)
+	return result
 
 # Saving a preview must leave the current playback and its active tokens intact.
 func authored() -> Dictionary:

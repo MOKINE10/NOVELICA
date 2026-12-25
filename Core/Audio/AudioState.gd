@@ -20,6 +20,10 @@ var carried := {}
 static func follows_story(key: String) -> bool:
 	return key.begins_with("Voice ")
 
+# BGM and Ambient belong to the scene, not to the moment, and outlast a pause.
+static func is_music(key: String) -> bool:
+	return key in ["BGM", "Ambient"]
+
 # Leave the current Segment for any other one. Music which is also heard there
 # plays on without a break.
 func carry() -> void:
@@ -29,8 +33,14 @@ func carry() -> void:
 	_events = []
 
 # Keep only the songs which the destination already plays at its head, or starts
-# as the first operation of that track.
-func adopt(plan: Dictionary) -> void:
+# as the first operation of that track. In the middle of a plan, keep the songs
+# which are heard at that time.
+func adopt(plan: Dictionary, time := 0.0) -> void:
+	if time > 0.0:
+		var there := _music_at(plan, time)
+		for key in carried.keys():
+			if not there.has(key) or there[key].asset != carried[key].asset or there[key].loop != carried[key].loop: carried.erase(key)
+		return
 	for key in carried.keys():
 		var planned: Dictionary = plan.initial.get(key, {})
 		if planned.is_empty():
@@ -39,6 +49,12 @@ func adopt(plan: Dictionary) -> void:
 				if event.action == "Play": planned = event
 				break
 		if planned.get("asset", "") != carried[key].asset or planned.loop != carried[key].loop: carried.erase(key)
+
+func _music_at(plan: Dictionary, time: float) -> Dictionary:
+	var other = get_script().new()
+	other.start(plan)
+	other.advance_to(time)
+	return other.persistent_tracks()
 
 func _start_carried(plan: Dictionary) -> void:
 	adopt(plan)
@@ -66,6 +82,32 @@ func start(plan: Dictionary) -> void:
 	_duration = plan.duration
 	_next = 0
 	advance_to(0.0)
+
+# Starts in the middle of a plan, at the head of a Block. Music is where it
+# would be by then. Voices and effects of the Blocks before are over, except for
+# those which lead into this one.
+func enter(plan: Dictionary, time: float) -> void:
+	var kept := {}
+	var last := serial
+	if carrying and time > 0.0:
+		adopt(plan, time)
+		kept = carried
+		carried = {}
+		carrying = false
+		_drifted = false
+	start(plan)
+	advance_to(time)
+	for key in tracks.keys():
+		if not tracks[key].persistent and tracks[key].get("head", 0.0) + 1e-6 < time and tracks[key].position > 1e-6: tracks.erase(key)
+	for key in kept:
+		# The planned volume, at the place which is really heard.
+		var planned: Dictionary = tracks[key]
+		var state: Dictionary = kept[key]
+		state.merge({"resuming": false, "stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
+		if planned.remaining == 0.0: state.volume = planned.volume
+		tracks[key] = state
+		_drifted = true
+	if not kept.is_empty(): serial = maxi(serial, last)
 
 func _start_next(plan: Dictionary) -> void:
 	var live := tracks
@@ -148,6 +190,13 @@ func advance_to(time: float) -> void:
 func hold(delta: float) -> void:
 	_drifted = true
 	for key in tracks.keys():
+		_step_track(key, tracks[key], delta, delta)
+
+# The story is paused, but its music is not.
+func play_on(delta: float) -> void:
+	for key in tracks.keys():
+		if not is_music(key): continue
+		_drifted = true
 		_step_track(key, tracks[key], delta, delta)
 
 # A click ends the Block before its planned end. Voices stop there, and sounds

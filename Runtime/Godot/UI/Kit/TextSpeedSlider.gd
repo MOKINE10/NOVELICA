@@ -39,7 +39,7 @@ func _build() -> void:
 	_slider.max_value = maxf(slowest, fastest) + STEP
 	_slider.step = STEP
 	_slider.custom_minimum_size.y = 44.0
-	_slider.focus_mode = FOCUS_NONE
+	_slider.focus_mode = _screen_focus()
 	_style(_slider, &"InputSlider")
 	_slider.set_value_no_signal(_position(_current()))
 	_slider.value_changed.connect(_choose)

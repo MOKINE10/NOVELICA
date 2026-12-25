@@ -18,6 +18,7 @@
 | [入力部品と再入力](#入力部品と再入力) | Wait Inputの回答を変数に記録し、制限時間、再入力、Routeの選び直しを扱う |
 | [再生速度と一時停止](#再生速度と一時停止) | 速度をBlock単位で反映し、声は高さを保って伸縮する。速度と停止の状態は保存しない |
 | [移動時のBGM](#移動時のbgm) | シークやジャンプの先でも同じ曲なら、BGMとAmbientを途切れさせない |
+| [停止中とロード時のBGM](#停止中とロード時のbgm) | 一時停止、画面、シークバーの操作、ロードの間もBGMとAmbientを流し続ける |
 | [ループ範囲](#ループ範囲) | BGMとAmbientの途中だけを繰り返す |
 | [変数と本文の記法](#変数と本文の記法) | 変数の型と初期値を保存し、本文の `{名前}` と `^{ }` を表示時に解釈する |
 | [シークバーのプレビュー](#シークバーのプレビュー) | 行き先の画像、番号、章名を表示する。総数は表示しない |
@@ -25,6 +26,8 @@
 | [クリックで読み進めるモード](#クリックで読み進めるモード) | 文字送りとクリック待ちを扱い、続きの文を同じウィンドウに書き足す |
 | [動画のスキップ](#動画のスキップ) | 動画ごとの設定か条件に従い、Blockを途中で終えて次へ進む |
 | [プレイヤーの設定](#プレイヤーの設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
+| [音量と演出の上書き](#音量と演出の上書き) | 種類ごとの音量と、演出の一時的な差し替えを設定に持つ。作品と時間は変えない |
+| [ブックマークと変数の保存先](#ブックマークと変数の保存先) | 場面をIDで記録して途中から再開し、変数をブックマークかゲーム全体に保存する |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -99,7 +102,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **保存**　形式の変更はありません。速度は[プレイヤーの設定](#プレイヤーの設定)が持ち、速度と一時停止は再生中だけの状態で、作品には保存しません。操作部品の内容と配置はUI.tscnの各ノードが持ちます。部品を置いた作品は対応版で開いてください。
 - **既存作品**　「ふつう」の速度では、時間配分、音の位置、停止の時期は以前と同じです。操作部品は[テンプレート](../Templates/Book.tscn)にだけ追加し、既存の作品には加えていません。
 - **Core**　[PlaybackSpeed](../Core/Book/PlaybackSpeed.gd)が7段階を、[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が作品の時間と現実の時間の変換を、[AudioState](../Core/Audio/AudioState.gd)がトラックごとの進み方を決めます。[TimeStretch](../Core/Audio/TimeStretch.gd)が声を伸縮し、[Routes](../Core/Interaction/Routes.gd)の `following` が次に来る可能性のあるSegmentを返します。詳細は[Segmentの時間配分](core/CoreSegment.md#再生速度)を参照してください。
-- **移植**　別のRuntimeでは、Blockを開始する前に `next_rate` を渡し、動画を含むBlockに `fixed_speed` を付けます。声は音源を数値の配列に展開して `TimeStretch` に渡し、結果を普通の音声として等速で鳴らします。計算は描画と別のスレッドで先に済ませてください。Godotでは[VoiceCache](../Runtime/Godot/Audio/VoiceCache.gd)が担います。声を鳴らす時刻に間に合わなければ、できるまで作品の時間を止めてください。一時停止では、時間を進めず、音、動画、素材側のアニメーション、入力をまとめて止めます。
+- **移植**　別のRuntimeでは、Blockを開始する前に `next_rate` を渡し、動画を含むBlockに `fixed_speed` を付けます。声は音源を数値の配列に展開して `TimeStretch` に渡し、結果を普通の音声として等速で鳴らします。計算は描画と別のスレッドで先に済ませてください。Godotでは[VoiceCache](../Runtime/Godot/Audio/VoiceCache.gd)が担います。声を鳴らす時刻に間に合わなければ、できるまで作品の時間を止めてください。一時停止では、時間を進めず、[BGMとAmbient以外の音](#停止中とロード時のbgm)、動画、素材側のアニメーション、入力をまとめて止めます。
 - **確認**　Godot 4.6.1のコピー上で[速度の計算と声の伸縮](../tests/test_core_speed.gd)、[再生と一時停止](../tests/test_playback_controls.gd)を確認しました。実画面ではPlaybackDemoを3段階の速度で通し、尺が設定どおりで動画のBlockだけ等速になること、録音した声の高さのずれが中央値で最大2セントであることを測りました。声の用意がない状態からの開始では、進行が待ってから同じ音で始まりました。一時停止中は画面が変わらず無音で、OGVとMP4のどちらも同じ位置から再開しました。macOS以外のOS、スマートフォン、Webでの動作と計算時間、タッチとゲームパッド、実際の収録音声を作品に入れたときの聴感は未確認です。
 
 ## 移動時のBGM
@@ -108,6 +111,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **既存作品**　Book再生中のシークとジャンプの動作が変わります。以前は音をすべて止め、移動先の計画上の曲中位置から鳴らし直していました。今は同じ曲が続くため、移動後の曲中位置は通しで再生した場合と一致しません。移動しない再生と、別の曲や無音への移動は変わりません。Section単体の再生での移動は、以前どおり鳴らし直します。
 - **移植**　規則は[AudioState](../Core/Audio/AudioState.gd)の `carry` と `adopt` にあります。別のRuntimeでは、移動の前に `carry` を呼んでVoiceとSEだけを止め、移動先の計画が決まったら `adopt` で外れた曲を止めます。識別番号が同じトラックの再生は作り直さないでください。詳細は[音声の仕様](Audio.md#再生と頭出し)を参照してください。
 - **確認**　Godot 4.6.1のコピー上で[Core](../tests/test_core_audio.gd)と[再生](../tests/test_audio.gd)のテストを更新しました。PlaybackDemoでやり直し、前後の移動、シーク、速度変更を続けて行ったBGMの録音が、移動しない再生の録音と完全に一致しました。スピーカーでの聴感は未確認です。
+
+## 停止中とロード時のBGM
+
+- **保存**　形式の変更はありません。
+- **既存作品**　一時停止とシークバーのドラッグの間、以前はすべての音が止まりました。今はBGMとAmbientだけが流れ続けます。以前の動作には `book.music_paused = true` で戻せます。停止しない再生は変わりません。Groupを抜けるときのフェードアウトも変わりません。
+- **Core**　[AudioState](../Core/Audio/AudioState.gd)の `play_on(delta)` が、作品の時間を進めずにBGMとAmbientの位置、ループ、進行中のフェードだけを進めます。`adopt(plan, time)` と `enter(plan, time)` は、Segmentの途中から始めるとき、その時点で鳴る曲と比べて残すかを決めます。
+- **移植**　別のRuntimeでは、停止中にVoiceとSEだけを止め、毎フレーム `play_on` を呼んでください。ブックマークの読み込みでは、シークと同じく `carry` を呼んでから止めます。
+- **確認**　Godot 4.6.1のコピー上で[Core](../tests/test_core_bookmark.gd)、[一時停止とシークバー](../tests/test_playback_controls.gd)、[画面とロード](../tests/test_game.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。実際のゲーム画面では、BookmarkDemoの一時停止、メニュー、コンフィグ、シークバー、ロードで、BGMが同じ再生のまま続きました。スピーカーでの聴感、macOS以外の環境は未確認です。
 
 ## ループ範囲
 
@@ -118,10 +129,10 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 
 ## 変数と本文の記法
 
-- **保存**　変数の一覧を保存する `Variables.yaml` と、Update Variableの `operation` と `run_again` を追加しました。`schema_version` は1のままです。一覧が空ならファイルを作らず、Update Variableに項目がなければSetと、毎回の計算として扱います。どちらかを使った作品は対応版で開いてください。Update Variableは、v3.0.0-alpha.3までのSet Variableを改名したものです。以前の `"action": "Set Variable"` も同じ動作で読み込み、その項目を編集するまで保存内容を変えません。別のRuntimeでも両方の名前を受け付けてください。変数の値と計算の記録は作品に保存しません。v3.0.0-alpha.3以前は `Variables.yaml` を読まずに作品を開くため、一覧がない状態になります。
+- **保存**　変数の一覧を保存する `Variables.yaml` と、Update Variableの `operation` と `run_again` を追加しました。`schema_version` は1のままです。一覧のSave Inは後の変更で加えたもので、[ブックマークと変数の保存先](#ブックマークと変数の保存先)に記します。一覧が空ならファイルを作らず、Update Variableに項目がなければSetと、毎回の計算として扱います。どちらかを使った作品は対応版で開いてください。Update Variableは、v3.0.0-alpha.3までのSet Variableを改名したものです。以前の `"action": "Set Variable"` も同じ動作で読み込み、その項目を編集するまで保存内容を変えません。別のRuntimeでも両方の名前を受け付けてください。変数の値と計算の記録は作品に保存しません。v3.0.0-alpha.3以前は `Variables.yaml` を読まずに作品を開くため、一覧がない状態になります。
 - **既存作品**　再生結果と保存内容は変わりません。例外は、本文、話者名、Sub Textに `^{…}` か、値のある変数と同じ名前の `{…}` を文字として書いていた場合です。先頭に `\` を付けると元の表示に戻ります。式では、`min(` のように[関数名](Variables.md#条件と計算式)の直後に括弧がある場合だけ関数になります。
 - **Core**　[Variables](../Core/Interaction/Variables.gd)が型、初期値、四則の更新、変更の検出、保存用の辞書を、[InlineText](../Core/Text/InlineText.gd)が本文の解釈を、[VariableFile](../Core/Text/VariableFile.gd)が `Variables.yaml` の読み書きを担います。[Functions](../Core/Interaction/Functions.gd)は計算結果を回答と同じ辞書に `result:` で始まる鍵で記録します。
-- **移植**　別のRuntimeでは、本文を翻訳した後に `InlineText.parse` へ渡し、返された `{"text","sup"}` の並びを描画します。上付きの大きさと高さは[TextLayout](../Core/Layout/TextLayout.gd)の値を使い、行の基準線は動かさないでください。最初からの再生では `begin(true)` でResetの変数を戻し、シークでは `begin()` で足りない値だけを補います。`VariableFile.write` には前回のファイルの内容も渡すと、コメントと空行を保てます。作品側のジャンプでは `Functions.repeat_results(answers, true)`、利用者による移動では `false` を渡すと、繰り返しと巻き戻しを区別できます。
+- **移植**　別のRuntimeでは、本文を翻訳した後に `InlineText.parse` へ渡し、返された `{"text","sup"}` の並びを描画します。上付きの大きさと高さは[TextLayout](../Core/Layout/TextLayout.gd)の値を使い、行の基準線は動かさないでください。最初からの再生では `begin(true)` でBookmarkの変数を戻し、シークでは `begin()` で足りない値だけを補います。`VariableFile.write` には前回のファイルの内容も渡すと、コメントと空行を保てます。作品側のジャンプでは `Functions.repeat_results(answers, true)`、利用者による移動では `false` を渡すと、繰り返しと巻き戻しを区別できます。
 - **確認**　Godot 4.6.1のコピー上で[計算と記法](../tests/test_core_variables.gd)、[再生、保存、ゲームとの連携](../tests/test_variables.gd)、[Variables.yaml](../tests/test_core_variable_file.gd)、[Inspectorと外部編集の読み込み](../tests/editor_variables_review.gd)を確認しました。変更前の版と、4作品の再生の記録と保存内容、台詞の出た画面121枚の画素が一致しました。実際のエディタ画面では、一覧、Update Variableの項目、本文の表示を確認しました。macOS以外の環境、M+以外のフォントでの上付き文字の見え方は未確認です。
 
 ## シークバーのプレビュー
@@ -163,7 +174,23 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **既存作品**　Auto Advanceがオンの作品の再生は変わりません。オフにしていた作品は自動で進むようになります。待たせる場面は、Segmentの `Click` かOn Endの `Wait Click` で指定してください。
 - **スクリプト**　`book.language`、`book.speed_level` とそのシグナルは `NovelicaSettings.shared()` に移りました。`Book.next_section()`、`Section.next_segment()`、`next_trigger` はなくなりました。移動ボタンが使う `Book.next_segment()` は残ります。
 - **移植**　別のRuntimeでも、設定は作品全体で一つにし、Bookのない画面から変えられるようにします。文字速度の範囲は[TextSpeed](../Core/Text/TextSpeed.gd)が決めます。Godotでは[PlayerSettings](../Runtime/Godot/Settings/PlayerSettings.gd)が担います。
-- **確認**　上のモードと同じテストで、初期値、変更の反映、Bookのない画面のスライダー、旧形式の読み込みを確認しました。設定の保存は未実装です。
+- **確認**　上のモードと同じテストで、初期値、変更の反映、Bookのない画面のスライダー、旧形式の読み込みを確認しました。設定の保存は次の項目で加えました。
+
+## 音量と演出の上書き
+
+- **保存**　作品の形式は変わりません。設定は `user://novelica/settings.json` に、初期値と違う項目だけを書きます。音量の初期値はproject.godotの `novelica/settings/volume_*` に入ります。
+- **既存作品**　初期値では、再生結果と音量は変わりません。音声は `Master` に直接ではなく、`NOVELICA_BGM` などのバスを通ります。自作のスクリプトがバスの番号を決め打ちしている場合は、名前で探してください。
+- **Core**　[Overrides](../Core/Block/Overrides.gd)が、上書きできる項目、型、対象、優先順位を決めます。[BlockPlayback](../Core/Block/BlockPlayback.gd)は作者の値から時間を求め、`shown` の値から演出を求めます。
+- **移植**　別のRuntimeでは、上書きした値を表示と `shown` にだけ使い、尺、音声の計画、立ち絵の切り替えの判定には元の値を渡してください。色は `rrggbbaa` の文字列です。音量は作品の音量とフェードに掛けます。Godotでは[PlayerSettings](../Runtime/Godot/Settings/PlayerSettings.gd)と[Mixer](../Runtime/Godot/Audio/Mixer.gd)が担います。
+- **確認**　Godot 4.6.1のコピー上で[上書きの規則](../tests/test_core_overrides.gd)、[設定の保存](../tests/test_settings.gd)、[音声](../tests/test_audio.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。MP4の音声は、バスを20dB下げると出力のピークも20dB下がりました。実際のゲーム画面でコンフィグの表示と、起動し直した後の音量を確認しました。実際の聴感、全画面への切り替え、macOS以外の環境は未確認です。
+
+## ブックマークと変数の保存先
+
+- **保存**　変数の一覧の `reset` を `save_in`（`Bookmark` か `System`）に変え、`Variables.yaml` の見出しを `bookmark:` と `system:` にしました。以前の `reset` と `reset:`、`keep:` も読み込み、一覧を編集するまで `Variables.yaml` を書き換えません。ブックマークは作品とは別のファイルで、`format` は `novelica-bookmark`、`version` は1です。
+- **既存作品**　再生結果は変わりません。以前のResetがオフの変数はSystemになり、巻き戻して同じ計算をもう一度通ったときに、前の結果へ戻さず今の値を保ちます。
+- **Core**　[Bookmark](../Core/Book/Bookmark.gd)が形式、検査、場面の検索を担います。詳細は[ブックマーク](core/CoreBookmark.md)を参照してください。
+- **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Game.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
+- **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。長い作品での読み込み時間、ゲームパッドの実機、書き出したゲーム、macOS以外の環境は未確認です。
 
 ## 翻訳
 

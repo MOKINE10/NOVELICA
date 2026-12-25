@@ -1,0 +1,132 @@
+****************************************
+[Segment 3b164fd19419a67b]
+****************************************
+[Block 3f2af4b5d1c53dcc]
+[エーコ]
+[W Main]
+ここは、ブックマークの見本だよ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block 55d8752960a40c62]
+[スウ]
+[W Main]
+左上のメニューで、いつでも保存できるんだって。
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.6 [QGX]0.0 [QGY]24.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Segment bf99b32be2616d6b]
+****************************************
+[Block 7547c70130951686]
+[エーコ]
+[W Main]
+これから、どこへ行く？
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Group Group] [Mode]Average [Length]1
+****************************************
+[Route RouteA] [If]"place == \"library\""
+****************************************
+[Segment 061b8b33c85f8d15]
+****************************************
+[Block 5b594658b9ae6d03]
+[スウ]
+[W Main]
+図書室は静かだね。ここからはクリックで進むよ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block 417787822ca819c7]
+[エーコ]
+[W Main]
+途中で保存すると、この台詞から始まるの。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block a96cc4b1da578638]
+[スウ]
+[W Main]
+本を一冊見つけた。今は{score}点。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom3.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[/Route]
+****************************************
+[Route RouteB]
+****************************************
+[Segment 22045c30876b8389]
+****************************************
+[Block d81582ad129b3265]
+[スウ]
+[W Main]
+もう帰るの？　ここからはクリックで進むよ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/genkan.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block d759c0bd757ae7ef]
+[エーコ]
+[W Main]
+忘れ物をした！
+[/W] [FI]0.14 [FT]Linear [QX]0.0 [QY]0.6 [QGX]0.0 [QGY]24.0 [QFX]5.0 [QFY]5.0 [QD]true [QJ]false [QJA]1.0
+[Bg]res://Resources/Assets/Bg/genkan.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block 8857e49eaf16ff6a]
+[スウ]
+[W Main]
+気をつけてね。今は{score}点。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/genkan.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[/Route]
+****************************************
+[/Group]
+****************************************
+[Segment 06cbb2b76d30cfdd]
+****************************************
+[Block abd046c89f49b729]
+[エーコ]
+[W Main]
+おしまい。点数は{score}点。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block 888a65c2eb0409b3]
+[スウ]
+[W Main]
+最後まで読んだのは、{clears}回目だよ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom2.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6

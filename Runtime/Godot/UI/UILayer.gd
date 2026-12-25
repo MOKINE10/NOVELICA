@@ -161,6 +161,9 @@ func mark_section() -> void:
 	_sync_controls()
 	_state.mark_section()
 
+func section_changes() -> Dictionary:
+	return _state.section_changes()
+
 func rewind_section() -> void:
 	_direct_tokens.clear()
 	_sync_controls()

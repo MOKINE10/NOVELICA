@@ -36,7 +36,7 @@ func _refresh() -> void:
 		var table := GridContainer.new()
 		table.columns = 5
 		add_child(table)
-		for title in ["Name", "Type", "Initial Value", "Reset", ""]:
+		for title in ["Name", "Type", "Initial Value", "Save In", ""]:
 			var label := Label.new()
 			label.text = title
 			table.add_child(label)
@@ -92,11 +92,12 @@ func _row(table: Control, i: int) -> void:
 			# Whole numbers stay integers, as everywhere else.
 			spin.value_changed.connect(func(value): _edit(i, "initial", Variables.Rules.number(value)))
 			_expand(table, spin)
-	var reset := CheckBox.new()
-	reset.button_pressed = item.reset
-	reset.tooltip_text = "Return to the Initial Value at every start. Turn it off for values that should stay, such as a name set by the game."
-	reset.toggled.connect(func(value): _edit(i, "reset", value))
-	table.add_child(reset)
+	var place := OptionButton.new()
+	for key in Variables.PLACES: place.add_item(key)
+	place.select(Variables.PLACES.find(item.save_in))
+	place.tooltip_text = "Bookmark: starts with the Initial Value, and every bookmark keeps its own. System: one value for the whole game, such as a video which has been seen."
+	place.item_selected.connect(func(index): _edit(i, "save_in", Variables.PLACES[index]))
+	table.add_child(place)
 	var remove := Button.new()
 	remove.text = "×"
 	remove.tooltip_text = "Delete Variable"
@@ -134,7 +135,7 @@ func _add_missing() -> void:
 func _set_type(i: int, type: String) -> void:
 	var items: Array = book.variable_definitions.duplicate(true)
 	if items[i].type == type: return
-	items[i] = Variables.define(items[i].name, type).merged({"reset": items[i].reset}, true)
+	items[i] = Variables.define(items[i].name, type).merged({"save_in": items[i].save_in}, true)
 	_commit(items, "Edit Variable")
 
 func _edit(i: int, field: String, value: Variant) -> void:

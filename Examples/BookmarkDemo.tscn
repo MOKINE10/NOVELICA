@@ -1,0 +1,689 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Game/Game.gd" id="1_mc5h4"]
+[ext_resource type="Script" path="res://Runtime/Godot/Game/BookEntry.gd" id="2_ggey7"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom2.png" id="3_5t2wi"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/hirumeshi.png" id="4_4dmtq"]
+[ext_resource type="Script" path="res://Runtime/Godot/Game/Screen.gd" id="5_6u7tu"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/Slides.gd" id="6_4c16w"]
+[ext_resource type="FontFile" path="res://Resources/NotoSansCJKjp-Black.otf" id="7_ouq1v"]
+[ext_resource type="AudioStream" path="res://Resources/Assets/Audio/BGM1.ogg" id="8_q0ipi"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="9_shvf0"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/BookList.gd" id="10_vpgi1"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/VolumeSlider.gd" id="11_d63qm"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/TextSpeedSlider.gd" id="12_ias4r"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="13_q2qc5"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/LanguageButtons.gd" id="14_nw4jq"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SettingToggle.gd" id="15_c5u1q"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/BookmarkList.gd" id="16_2ulkq"]
+
+[sub_resource type="Resource" id="Resource_r4ecx"]
+script = ExtResource("2_ggey7")
+book_scene = "res://Examples/BookmarkDemoBook.tscn"
+title = "放課後の行き先"
+description = "図書室と玄関、どちらへ行く？"
+picture = ExtResource("3_5t2wi")
+
+[sub_resource type="Resource" id="Resource_ryqi5"]
+script = ExtResource("2_ggey7")
+book_scene = "res://Examples/BookmarkDemoLunch.tscn"
+title = "消えたお弁当"
+description = "昼休みに起きた、小さな事件。"
+picture = ExtResource("4_4dmtq")
+
+[node name="BookmarkDemo" type="Control" unique_id=454615700]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_mc5h4")
+books = Array[ExtResource("2_ggey7")]([SubResource("Resource_r4ecx"), SubResource("Resource_ryqi5")])
+save_folder = "user://novelica_bookmark_demo"
+
+[node name="Startup" type="CanvasLayer" parent="." unique_id=983636590]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Startup" unique_id=347160744]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Slides" type="Control" parent="Startup" unique_id=298136671]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("6_4c16w")
+
+[node name="Logo" type="Label" parent="Startup/Slides" unique_id=1730834445]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 96
+text = "NOVELICA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Notice" type="Label" parent="Startup/Slides" unique_id=998696618]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 44
+text = "この作品はフィクションです。
+実在の人物や団体とは関係ありません。"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="CanvasLayer" parent="." unique_id=596790859]
+layer = 130
+script = ExtResource("5_6u7tu")
+music = ExtResource("8_q0ipi")
+music_volume = 30.0
+
+[node name="Background" type="ColorRect" parent="Title" unique_id=1185034297]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 1)
+
+[node name="Picture" type="TextureRect" parent="Title" unique_id=2008432627]
+modulate = Color(0.6, 0.6, 0.6, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3_5t2wi")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Title" unique_id=1789433254]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -360.0
+offset_right = 800.0
+offset_bottom = -200.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 88
+text = "ブックマークの見本"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Title" unique_id=1179032280]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -50.0
+offset_right = 260.0
+offset_bottom = 350.0
+theme_override_constants/separation = 20
+
+[node name="Books" type="Control" parent="Title/Buttons" unique_id=324653012]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "話を選ぶ"
+action = "Open Screen"
+screen = "Books"
+
+[node name="Continue" type="Control" parent="Title/Buttons" unique_id=1608128895]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "つづきから"
+action = "Open Screen"
+screen = "Load"
+needs_bookmark = true
+
+[node name="Config" type="Control" parent="Title/Buttons" unique_id=47947730]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "コンフィグ"
+action = "Open Screen"
+screen = "Config"
+
+[node name="Quit" type="Control" parent="Title/Buttons" unique_id=947184073]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "終了"
+action = "Quit"
+
+[node name="Books" type="CanvasLayer" parent="." unique_id=2000588486]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Books" unique_id=1324527648]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 0.96)
+
+[node name="Name" type="Label" parent="Books" unique_id=649602391]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -510.0
+offset_right = 800.0
+offset_bottom = -420.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 56
+text = "話を選ぶ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Books" unique_id=317111062]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -850.0
+offset_top = -350.0
+offset_right = 850.0
+offset_bottom = 370.0
+script = ExtResource("10_vpgi1")
+
+[node name="Back" type="Control" parent="Books" unique_id=450774995]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 420.0
+offset_right = 220.0
+offset_bottom = 504.0
+script = ExtResource("9_shvf0")
+text = "戻る"
+action = "Back"
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=1430364905]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Menu" unique_id=1469606777]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 0.7)
+
+[node name="Buttons" type="VBoxContainer" parent="Menu" unique_id=35422211]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -252.0
+offset_right = 260.0
+offset_bottom = 252.0
+theme_override_constants/separation = 20
+
+[node name="Back" type="Control" parent="Menu/Buttons" unique_id=603381951]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "続ける"
+action = "Back"
+
+[node name="Save" type="Control" parent="Menu/Buttons" unique_id=469267436]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "セーブ"
+action = "Open Screen"
+screen = "Save"
+
+[node name="Load" type="Control" parent="Menu/Buttons" unique_id=115619279]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "ロード"
+action = "Open Screen"
+screen = "Load"
+needs_bookmark = true
+
+[node name="Config" type="Control" parent="Menu/Buttons" unique_id=756226419]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "コンフィグ"
+action = "Open Screen"
+screen = "Config"
+
+[node name="Title" type="Control" parent="Menu/Buttons" unique_id=1196776070]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "タイトルへ"
+action = "Title"
+question = "タイトルに戻りますか？"
+
+[node name="Config" type="CanvasLayer" parent="." unique_id=1180173228]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Config" unique_id=946339199]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 0.96)
+
+[node name="Name" type="Label" parent="Config" unique_id=1823120714]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -500.0
+offset_right = 800.0
+offset_bottom = -410.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 56
+text = "コンフィグ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Volumes" type="GridContainer" parent="Config" unique_id=771635667]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -820.0
+offset_top = -390.0
+offset_right = -60.0
+offset_bottom = 390.0
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="MasterLabel" type="Label" parent="Config/Volumes" unique_id=1821353655]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "全体"
+vertical_alignment = 1
+
+[node name="Master" type="Control" parent="Config/Volumes" unique_id=1039863459]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+
+[node name="BGMLabel" type="Label" parent="Config/Volumes" unique_id=1313422909]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "BGM"
+vertical_alignment = 1
+
+[node name="BGM" type="Control" parent="Config/Volumes" unique_id=923570150]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+kind = "BGM"
+
+[node name="AmbientLabel" type="Label" parent="Config/Volumes" unique_id=1045296058]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "環境音"
+vertical_alignment = 1
+
+[node name="Ambient" type="Control" parent="Config/Volumes" unique_id=96484919]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+kind = "Ambient"
+
+[node name="VoiceLabel" type="Label" parent="Config/Volumes" unique_id=280158921]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "声"
+vertical_alignment = 1
+
+[node name="Voice" type="Control" parent="Config/Volumes" unique_id=1495067829]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+kind = "Voice"
+
+[node name="SELabel" type="Label" parent="Config/Volumes" unique_id=356444948]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "効果音"
+vertical_alignment = 1
+
+[node name="SE" type="Control" parent="Config/Volumes" unique_id=32777384]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+kind = "SE"
+
+[node name="VideoLabel" type="Label" parent="Config/Volumes" unique_id=17837308]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "動画"
+vertical_alignment = 1
+
+[node name="Video" type="Control" parent="Config/Volumes" unique_id=1403207323]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("11_d63qm")
+kind = "Video"
+
+[node name="Reading" type="GridContainer" parent="Config" unique_id=489794325]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 60.0
+offset_top = -390.0
+offset_right = 820.0
+offset_bottom = 390.0
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="TextSpeedLabel" type="Label" parent="Config/Reading" unique_id=2066697776]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "文字の速さ"
+vertical_alignment = 1
+
+[node name="TextSpeed" type="Control" parent="Config/Reading" unique_id=759965347]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("12_ias4r")
+
+[node name="SpeedLabel" type="Label" parent="Config/Reading" unique_id=1172304070]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "再生の速さ"
+vertical_alignment = 1
+
+[node name="Speed" type="Control" parent="Config/Reading" unique_id=1563810419]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("13_q2qc5")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+
+[node name="LanguageLabel" type="Label" parent="Config/Reading" unique_id=1508067837]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "言語"
+vertical_alignment = 1
+
+[node name="Language" type="Control" parent="Config/Reading" unique_id=2130950811]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("14_nw4jq")
+
+[node name="QuakeLabel" type="Label" parent="Config/Reading" unique_id=896551466]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "本文の揺れ"
+vertical_alignment = 1
+
+[node name="Quake" type="Control" parent="Config/Reading" unique_id=486842452]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("15_c5u1q")
+setting = "Override"
+
+[node name="FullscreenLabel" type="Label" parent="Config/Reading" unique_id=344710242]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 32
+text = "全画面"
+vertical_alignment = 1
+
+[node name="Fullscreen" type="Control" parent="Config/Reading" unique_id=2028698555]
+custom_minimum_size = Vector2(520, 76)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("15_c5u1q")
+
+[node name="Buttons" type="HBoxContainer" parent="Config" unique_id=1912710322]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 420.0
+offset_right = 500.0
+offset_bottom = 504.0
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Reset" type="Control" parent="Config/Buttons" unique_id=333075754]
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "初期設定に戻す"
+action = "Reset Settings"
+question = "すべての設定を初めの状態に戻しますか？"
+
+[node name="Back" type="Control" parent="Config/Buttons" unique_id=1096951250]
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+script = ExtResource("9_shvf0")
+text = "戻る"
+action = "Back"
+
+[node name="Save" type="CanvasLayer" parent="." unique_id=1455291216]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Save" unique_id=1689177612]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 0.96)
+
+[node name="Name" type="Label" parent="Save" unique_id=1077539873]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -510.0
+offset_right = 800.0
+offset_bottom = -420.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 56
+text = "セーブ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Save" unique_id=1514297409]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -900.0
+offset_top = -415.0
+offset_right = 900.0
+offset_bottom = 385.0
+script = ExtResource("16_2ulkq")
+mode = "Save"
+
+[node name="Back" type="Control" parent="Save" unique_id=2110515045]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 420.0
+offset_right = 220.0
+offset_bottom = 504.0
+script = ExtResource("9_shvf0")
+text = "戻る"
+action = "Back"
+
+[node name="Load" type="CanvasLayer" parent="." unique_id=571101963]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Load" unique_id=1714391422]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.09, 0.17, 0.96)
+
+[node name="Name" type="Label" parent="Load" unique_id=1986833377]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -510.0
+offset_right = 800.0
+offset_bottom = -420.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 56
+text = "ロード"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Load" unique_id=1495524565]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -900.0
+offset_top = -415.0
+offset_right = 900.0
+offset_bottom = 385.0
+script = ExtResource("16_2ulkq")
+
+[node name="Back" type="Control" parent="Load" unique_id=1353335804]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 420.0
+offset_right = 220.0
+offset_bottom = 504.0
+script = ExtResource("9_shvf0")
+text = "戻る"
+action = "Back"
+
+[node name="Delete" type="Control" parent="Load" unique_id=273102006]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 540.0
+offset_top = 420.0
+offset_right = 900.0
+offset_bottom = 504.0
+script = ExtResource("9_shvf0")
+text = "データを削除する"
+action = "Delete Mode"
+
+[node name="StoryButtons" type="CanvasLayer" parent="." unique_id=1170196356]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+role = "Story"
+
+[node name="Menu" type="Control" parent="StoryButtons" unique_id=7713611]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 280.0
+offset_bottom = 106.0
+script = ExtResource("9_shvf0")
+text = "メニュー"
+action = "Open Screen"
+screen = "Menu"
+
+[node name="Loading" type="CanvasLayer" parent="." unique_id=676488841]
+layer = 130
+visible = false
+script = ExtResource("5_6u7tu")
+
+[node name="Background" type="ColorRect" parent="Loading" unique_id=2023813893]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Text" type="Label" parent="Loading" unique_id=184766285]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_fonts/font = ExtResource("7_ouq1v")
+theme_override_font_sizes/font_size = 48
+text = "読み込み中"
+horizontal_alignment = 1
+vertical_alignment = 1

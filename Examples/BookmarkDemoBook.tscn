@@ -1,0 +1,899 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_cji7m"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_7bhj2"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_gwlxw"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_1l30j"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_ahh42"]
+[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="6_ee1ly"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom2.png" id="7_ngoqn"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Group.gd" id="8_gifmg"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Route.gd" id="9_jhltl"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom3.png" id="10_8hjbh"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/genkan.png" id="11_wput6"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="12_yuxak"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="13_un06v"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="14_o7ush"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="15_voqlt"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="16_2nosh"]
+
+[sub_resource type="Resource" id="Resource_du4sg"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "ここは、ブックマークの見本だよ。"
+speaker = "エーコ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_e44d8"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_yfp0v"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_m0xhk"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "左上のメニューで、いつでも保存できるんだって。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+quake_enabled = true
+q_duration_x = 0.0
+q_duration_y = 0.6
+q_gain_x = 0.0
+q_gain_y = 24.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_l78sm"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_4vwxq"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_kp8y5"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "これから、どこへ行く？"
+speaker = "エーコ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_ei0l3"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_h8sps"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_or0fu"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "図書室は静かだね。ここからはクリックで進むよ。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_6icy3"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_a5fc1"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_jrw62"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "途中で保存すると、この台詞から始まるの。"
+speaker = "エーコ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_qukqb"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_pespq"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_bk5q4"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "本を一冊見つけた。今は{score}点。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_0o36g"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_qmxcp"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_ea2yg"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "もう帰るの？　ここからはクリックで進むよ。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_f1n3o"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_oq3tv"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_uvywn"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "忘れ物をした！"
+speaker = "エーコ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+quake_enabled = true
+q_duration_x = 0.0
+q_duration_y = 0.6
+q_gain_x = 0.0
+q_gain_y = 24.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_4glko"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_y23q6"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_k71e0"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "気をつけてね。今は{score}点。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_bmfsa"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_v5vqb"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_vxc4j"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "おしまい。点数は{score}点。"
+speaker = "エーコ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_r0boo"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_qomww"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_81eq6"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "最後まで読んだのは、{clears}回目だよ。"
+speaker = "スウ"
+font = ExtResource("6_ee1ly")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_0ohfv"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_jdccd"]
+resource_local_to_scene = true
+script = ExtResource("5_ahh42")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[node name="BookmarkDemoBook" type="Control" unique_id=1745572733]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_cji7m")
+book_id = "736d0ae8191345fd"
+first_section_id = "8412dc7aaea4ec19"
+title = "ブックマークのサンプル"
+memo = "BookmarkDemo.tscnから再生します。"
+variable_definitions = [{
+"initial": 0,
+"name": "score",
+"save_in": "Bookmark",
+"type": "Number"
+}, {
+"initial": "",
+"name": "place",
+"save_in": "Bookmark",
+"type": "Text"
+}, {
+"initial": 0,
+"name": "clears",
+"save_in": "System",
+"type": "Number"
+}]
+variable_source = "# ブックマークごとに残す。はじめからで初期値に戻る
+bookmark:
+  score: 0
+  place: \"\"
+
+# ゲーム全体で残す
+system:
+  clears: 0
+"
+text_data_directory = "res://Books/BookmarkDemo"
+text_subdirectory = "BookmarkDemo"
+text_sync_hashes = {
+"Book.json": "0c5deb0d086a372609e268c514569c2ea7932f2617e82d2529861ff245e2b082",
+"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
+"Database/Windows.json": "13996c17daceb7d6a041e64e1f0a066be783e1357d5f6c47cdca8be661af4233",
+"Direction/Blocks.json": "9960e5d5bf4a224f210f782291dc21fdf1adcc6f55e5aaae6120a6cf02994289",
+"UI.tscn": "c366a5501b94f55ee3df1ec9a09338399f6acf35ceac967f8bd96bb09978000b",
+"Variables.yaml": "b5a35ee6bd28163a7582cac1947cc10b0e7d6ba1458dbb367e794826ffb3dbd6",
+"放課後.txt": "c1c94b9a59f342a7466b9fcfee7578c91a752b2a7edc16dbbf546625acd44dc0"
+}
+text_window_defaults = {
+"Main": {
+"flip_h": false,
+"flip_v": false,
+"font": {
+"$type": "Asset",
+"path": "res://Resources/mplus-1c-regular.ttf"
+},
+"font_color": {
+"$type": "Color",
+"value": [1.0, 1.0, 1.0, 1.0]
+},
+"font_size": 40.0,
+"horizontal_alignment": 0.0,
+"layer": 20.0,
+"obj_pos_x": 0.0,
+"obj_pos_y": 0.0,
+"obj_rotation": 0.0,
+"obj_scale": 1.0,
+"speaker_align_to_text": false,
+"speaker_image": null,
+"speaker_offset_x": 0.0,
+"speaker_text_visible": true,
+"window_color": {
+"$type": "Color",
+"value": [0.047058824, 0.0901960805058479, 0.168627455830574, 0.949019610881805]
+},
+"window_image": null,
+"window_position": {
+"$type": "Vector2",
+"value": [240.0, 780.0]
+},
+"window_rect_visible": true,
+"window_size": {
+"$type": "Vector2",
+"value": [1440.0, 260.0]
+}
+}
+}
+
+[node name="放課後" type="Control" parent="." unique_id=1357704782]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_7bhj2")
+section_id = "8412dc7aaea4ec19"
+title = "放課後"
+
+[node name="Segment1" type="Control" parent="放課後" unique_id=1133030035]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+audio_controls = [{
+"action": "Play",
+&"asset": "res://Resources/Assets/Audio/BGM1.ogg",
+"block_id": "3f2af4b5d1c53dcc",
+"fade_duration": 1.0,
+&"loop": true,
+&"loop_end": 0.0,
+&"loop_start": 0.0,
+"offset": 0.0,
+"track": "BGM",
+&"volume": 0.35,
+"wait_for_completion": false
+}]
+segment_id = "3b164fd19419a67b"
+chapter = "放課後の教室"
+
+[node name="Block1" type="Control" parent="放課後/Segment1" unique_id=793645311]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "3f2af4b5d1c53dcc"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_du4sg"), SubResource("Resource_e44d8"), SubResource("Resource_yfp0v")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_ngoqn")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="放課後/Segment1" unique_id=615819208]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "55d8752960a40c62"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_m0xhk"), SubResource("Resource_l78sm"), SubResource("Resource_4vwxq")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_ngoqn")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Segment2" type="Control" parent="放課後" unique_id=496618455]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+on_end = [{
+"action": "Wait Input",
+"ask_again": false,
+"input": "Choice",
+"time_limit": 0.0,
+"timeout_value": "",
+"variable": "place"
+}]
+segment_id = "bf99b32be2616d6b"
+
+[node name="Block1" type="Control" parent="放課後/Segment2" unique_id=1645123773]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "7547c70130951686"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_kp8y5"), SubResource("Resource_ei0l3"), SubResource("Resource_h8sps")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_ngoqn")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Group1" type="Control" parent="放課後" unique_id=1411858357]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("8_gifmg")
+
+[node name="RouteA" type="Control" parent="放課後/Group1" unique_id=632045631]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9_jhltl")
+condition = "place == \"library\""
+
+[node name="Segment1" type="Control" parent="放課後/Group1/RouteA" unique_id=1856094334]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+on_start = [{
+"action": "Update Variable",
+"expression": "10",
+"operation": "Add",
+"run_again": false,
+"variable": "score"
+}]
+segment_id = "061b8b33c85f8d15"
+advance_mode = "Click"
+chapter = "図書室"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteA/Segment1" unique_id=1610973168]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "5b594658b9ae6d03"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_or0fu"), SubResource("Resource_6icy3"), SubResource("Resource_a5fc1")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("10_8hjbh")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="放課後/Group1/RouteA/Segment1" unique_id=1071646115]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "417787822ca819c7"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_jrw62"), SubResource("Resource_qukqb"), SubResource("Resource_pespq")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("10_8hjbh")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block3" type="Control" parent="放課後/Group1/RouteA/Segment1" unique_id=1265394368]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "a96cc4b1da578638"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_bk5q4"), SubResource("Resource_0o36g"), SubResource("Resource_qmxcp")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("10_8hjbh")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="RouteB" type="Control" parent="放課後/Group1" unique_id=1454682851]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9_jhltl")
+
+[node name="Segment1" type="Control" parent="放課後/Group1/RouteB" unique_id=1407384675]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "22045c30876b8389"
+advance_mode = "Click"
+chapter = "玄関"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteB/Segment1" unique_id=240645290]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "d81582ad129b3265"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_ea2yg"), SubResource("Resource_f1n3o"), SubResource("Resource_oq3tv")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("11_wput6")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="放課後/Group1/RouteB/Segment1" unique_id=745892068]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "d759c0bd757ae7ef"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_uvywn"), SubResource("Resource_4glko"), SubResource("Resource_y23q6")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("11_wput6")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block3" type="Control" parent="放課後/Group1/RouteB/Segment1" unique_id=1311259951]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "8857e49eaf16ff6a"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_k71e0"), SubResource("Resource_bmfsa"), SubResource("Resource_v5vqb")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("11_wput6")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Segment3" type="Control" parent="放課後" unique_id=999125472]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+on_start = [{
+"action": "Update Variable",
+"expression": "1",
+"operation": "Add",
+"run_again": false,
+"variable": "clears"
+}]
+segment_id = "06cbb2b76d30cfdd"
+advance_mode = "Click"
+chapter = "おわり"
+
+[node name="Block1" type="Control" parent="放課後/Segment3" unique_id=967032576]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "abd046c89f49b729"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_vxc4j"), SubResource("Resource_r0boo"), SubResource("Resource_qomww")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_ngoqn")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="放課後/Segment3" unique_id=884405729]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_1l30j")
+block_id = "888a65c2eb0409b3"
+objects = Array[ExtResource("5_ahh42")]([SubResource("Resource_81eq6"), SubResource("Resource_0ohfv"), SubResource("Resource_jdccd")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_ngoqn")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1028705479]
+layer = 128
+script = ExtResource("12_yuxak")
+
+[node name="Root" type="Control" parent="UILayer" unique_id=1963812904]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=1345430086]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+max_value = 1.0
+
+[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1227598084]
+anchors_preset = 0
+offset_left = 1000.0
+offset_top = 16.0
+offset_right = 1280.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("13_un06v")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+
+[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=1151900855]
+anchors_preset = 0
+offset_left = 1312.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("14_o7ush")
+
+[node name="ClickMark" type="Control" parent="UILayer/Root" unique_id=135887610]
+anchors_preset = 0
+offset_left = 1612.0
+offset_top = 992.0
+offset_right = 1644.0
+offset_bottom = 1016.0
+mouse_filter = 2
+script = ExtResource("15_voqlt")
+
+[node name="Choice" type="Control" parent="UILayer/Root" unique_id=1972665452]
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 480.0
+offset_right = 1460.0
+offset_bottom = 592.0
+mouse_filter = 2
+script = ExtResource("16_2nosh")
+options = "図書室 | \"library\"
+玄関 | \"entrance\""

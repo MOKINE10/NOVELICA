@@ -12,7 +12,7 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - [Groupの分岐](Interaction.md)は未確定の間だけ仮のSegment数を使う。未確定地点以降でバーを離すと再生位置に戻る。作者指定ジャンプで飛ばしたGroupはその区間だけシークできない。Routeが開くとバーを再分割する。
 - 現在のSectionのSegment1〜Nに対応する。Sectionの経路は任意・循環可能なため、Book全体の通し番号にはしない。
 - バーの長さをSegment数Nで等分する。Segment1は左端、Segment2は1/N、Segment3は2/Nというように、Segment切り替え時だけ1区間ずつ離散的に進む。Segment内の経過時間やBlock切り替えでは動かない。最後のSegment完了時は右端、Section切り替え時は左端へ移る。
-- ドラッグ中はBookの自動進行を一時停止し、離した時に選択Segmentの先頭へ移動する。クリックとキーボードによる変更にも対応する。
+- ドラッグ中はBookの自動進行を一時停止し（BGMとAmbientは流れ続ける）、離した時に選択Segmentの先頭へ移動する。クリックとキーボードによる変更にも対応する。
 - ドラッグもSegment境界にスナップし、シーク先は選んだSegmentの先頭。右端を選ぶと最後のSegmentの先頭へ移動する。Segment途中の秒数へのシークは行わない。
 - 移動前の演出を停止して、移動先の最初のBlockから再生する。過去のSegmentにも移動できる。Section終了後はNext Section設定に従う。
 - BgはSection開始時の状態と先行Blockから復元する。UIはそのSectionへ入った時点の状態に、先行BlockのUI Controlの完了状態を適用して復元する。
@@ -80,7 +80,7 @@ UI Controlsで親や部品を非表示にすると、答えられないまま待
 | `NovelicaClickMark` | [クリックを待っている](Segment.md#クリックで読み進める)間だけ▼を出す。**Image** で画像に、**Movement** で動く幅を変えられる |
 | `NovelicaSkipButton` | [動画を飛ばせる](Block.md#動画を飛ばす)間だけ現れ、押すと次へ進む。置かなくても画面のクリックで飛ばせる |
 
-ボタンの文字はInspectorで変えられます。見た目には入力部品と同じTheme（`InputButton`、`InputSlider`、`InputLabel`）を使います。決定キーで誤って押さないよう、キーボードでは選択できません。表示の切り替えにはUI Controlsを使います。
+ボタンの文字はInspectorで変えられます。音量や画面の移動の部品は[ゲームの画面](Game.md#画面の部品)を参照してください。見た目には入力部品と同じTheme（`InputButton`、`InputSlider`、`InputLabel`）を使います。再生中の画面では、決定キーで誤って押さないよう、キーボードでは選択できません。表示の切り替えにはUI Controlsを使います。
 
 ## BlockのUI Controls
 

@@ -14,6 +14,8 @@ var entry_durations: Array[float] = []
 var _changes := {}
 # {index: {"start", "duration"}} of the texts shown one character after another.
 var _typing := {}
+# {index: data} of objects shown differently. The timing stays as authored.
+var _shown := {}
 var elapsed := 0.0
 var duration := 0.0
 var _data: Dictionary = {}
@@ -27,6 +29,7 @@ func start(data: Dictionary) -> void:
 	hold_start = _data.bg_duration
 	_changes = _data.get("changes", {}).duplicate()
 	_typing = _data.get("typing", {})
+	_shown = _data.get("shown", {})
 	gaps.clear()
 	entry_durations.clear()
 	var spans := []
@@ -84,7 +87,7 @@ func advance(delta: float) -> Dictionary:
 		if entry == null or _objects[i].started: continue
 		if entry.offset <= elapsed + 0.000001:
 			_objects[i].started = true
-			_objects[i].state = _evaluate(entry, _objects[i], 0.0)
+			_objects[i].state = _evaluate(_shown.get(i, entry), _objects[i], 0.0)
 			frame.started.append({"index": i, "block_id": _data.block_id,
 				"label": entry.label, "offset": entry.offset})
 	for i in _data.objects.size():
@@ -92,7 +95,7 @@ func advance(delta: float) -> Dictionary:
 		var entry: Dictionary = _data.objects[i]
 		var runtime: Dictionary = _objects[i]
 		runtime.time += minf(delta, maxf(0.0, elapsed - entry.offset))
-		runtime.state = _evaluate(entry, runtime, runtime.time)
+		runtime.state = _evaluate(_shown.get(i, entry), runtime, runtime.time)
 		if _typing.has(i): runtime.state.typed = typed_share(_typing[i], runtime.time)
 		if frame.transitions.has(i): runtime.state.alpha = frame.transitions[i].incoming
 		frame.objects.append({"index": i, "block_id": _data.block_id,

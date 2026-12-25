@@ -27,7 +27,7 @@ func _build() -> void:
 	_slider.tick_count = Speed.LIMIT * 2 + 1
 	_slider.ticks_on_borders = true
 	_slider.custom_minimum_size.y = 44.0
-	_slider.focus_mode = FOCUS_NONE
+	_slider.focus_mode = _screen_focus()
 	_style(_slider, &"InputSlider")
 	_slider.value_changed.connect(_choose)
 	_body.add_child(_slider)

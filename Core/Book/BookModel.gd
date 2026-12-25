@@ -35,11 +35,12 @@ static func preview_index(data: Dictionary) -> int:
 
 # Restore commands in authored Segment/Block order, then stable start-time order
 # within each Block. Each item carries the captured command, including its target.
-static func seek_commands(section: Dictionary, index: int) -> Array:
+# Within the destination itself, Blocks before the given one count as well.
+static func seek_commands(section: Dictionary, index: int, block := 0) -> Array:
 	var result: Array = []
-	for i in range(section.get('head', 0), index):
+	for i in range(section.get('head', 0), index + (1 if block > 0 else 0)):
 		var blocks: Array = section.segments[i].blocks
-		for j in blocks.size():
+		for j in (blocks.size() if i < index else mini(block, blocks.size())):
 			var commands: Array = blocks[j].get("ui_commands", [])
 			var ordered: Array = []
 			for k in commands.size():

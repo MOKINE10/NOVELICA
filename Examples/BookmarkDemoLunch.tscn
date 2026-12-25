@@ -1,0 +1,516 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_s0ph2"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_aiuy6"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_fxp3i"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_p1i3c"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_bgbft"]
+[ext_resource type="FontFile" path="res://Resources/mplus-1c-regular.ttf" id="6_74mix"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/hirumeshi.png" id="7_watdy"]
+[ext_resource type="Texture2D" path="res://Resources/Assets/Bg/classroom1.png" id="8_jcigr"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="9_jqaux"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="10_vhgxa"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="11_44yay"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="12_75hch"]
+
+[sub_resource type="Resource" id="Resource_mam5t"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "お弁当がない！"
+speaker = "エーコ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+quake_enabled = true
+q_duration_x = 0.0
+q_duration_y = 0.6
+q_gain_x = 0.0
+q_gain_y = 24.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_ci2l0"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_72r7o"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_1n3uh"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "朝はあったの？"
+speaker = "スウ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_76lor"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_hid62"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_8lph3"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "うん。机の横に掛けておいたのに。"
+speaker = "エーコ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_wt3we"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_1ox6l"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_3tvpa"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "教室に戻ってみたら、これが落ちてたよ。"
+speaker = "スウ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_a2eqp"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_nmko2"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_ogfy6"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "「二時間目のあとに食べた」……私の字だ。"
+speaker = "エーコ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_t17ts"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_05urw"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_ti5sl"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "事件、解決だね。"
+speaker = "スウ"
+font = ExtResource("6_74mix")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_foe6t"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Su"
+kind = "character"
+layer = 1
+character_id = "su"
+base_name = "su"
+expression_name = "su_kyoton"
+obj_pos_x = -81.0
+obj_pos_y = 222.0
+obj_scale = 0.65
+
+[sub_resource type="Resource" id="Resource_i4l51"]
+resource_local_to_scene = true
+script = ExtResource("5_bgbft")
+display_name = "Eiko"
+kind = "character"
+layer = 2
+character_id = "eiko"
+base_name = "eiko"
+expression_name = "eiko_yeah"
+obj_pos_x = 81.0
+obj_pos_y = 218.0
+obj_scale = 0.65
+
+[node name="BookmarkDemoLunch" type="Control" unique_id=1918697471]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_s0ph2")
+book_id = "a4d5e70d4130fde0"
+first_section_id = "e537230d95d626a2"
+title = "消えたお弁当"
+memo = "BookmarkDemo.tscnから再生します。"
+text_data_directory = "res://Books/BookmarkDemoLunch"
+text_subdirectory = "BookmarkDemoLunch"
+text_sync_hashes = {
+"Book.json": "6a64fa4aa71e3fe5d31f384f7bc45360c0df72103097c94d2583b87abd5b379f",
+"Database/Characters.json": "db568e2771d2852e5cbdcfb3e4bfb1d410176d781a4a97618373025652e55859",
+"Database/Windows.json": "13996c17daceb7d6a041e64e1f0a066be783e1357d5f6c47cdca8be661af4233",
+"Direction/Blocks.json": "802b598dbb5d23e5921e0c8f6e35382456ae110e6b43640949a8f589208b869d",
+"UI.tscn": "97b474ab6ba53ddfca7a6613b61666fbac88ee2ee5171e819021d2776dfe0476",
+"昼休み.txt": "d0414ad5e025718c8c19e94305f2950ae7c8f30f8350f4a667f6753c61667891",
+"種明かし.txt": "95aa8f139abe8feddb775606839378ea1d90fd5e3c99e420fc8f58f424a0d8dc"
+}
+text_window_defaults = {
+"Main": {
+"flip_h": false,
+"flip_v": false,
+"font": {
+"$type": "Asset",
+"path": "res://Resources/mplus-1c-regular.ttf"
+},
+"font_color": {
+"$type": "Color",
+"value": [1.0, 1.0, 1.0, 1.0]
+},
+"font_size": 40.0,
+"horizontal_alignment": 0.0,
+"layer": 20.0,
+"obj_pos_x": 0.0,
+"obj_pos_y": 0.0,
+"obj_rotation": 0.0,
+"obj_scale": 1.0,
+"speaker_align_to_text": false,
+"speaker_image": null,
+"speaker_offset_x": 0.0,
+"speaker_text_visible": true,
+"window_color": {
+"$type": "Color",
+"value": [0.047058824, 0.0901960805058479, 0.168627455830574, 0.949019610881805]
+},
+"window_image": null,
+"window_position": {
+"$type": "Vector2",
+"value": [240.0, 780.0]
+},
+"window_rect_visible": true,
+"window_size": {
+"$type": "Vector2",
+"value": [1440.0, 260.0]
+}
+}
+}
+
+[node name="昼休み" type="Control" parent="." unique_id=405756930]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_aiuy6")
+section_id = "e537230d95d626a2"
+next_section_id = "c347f0c86d7c8741"
+title = "昼休み"
+
+[node name="Segment1" type="Control" parent="昼休み" unique_id=1267839985]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_fxp3i")
+audio_controls = [{
+"action": "Play",
+&"asset": "res://Resources/Assets/Audio/Riano.ogg",
+"block_id": "629ef5e0ffa7a962",
+"fade_duration": 1.0,
+&"loop": true,
+&"loop_end": 0.0,
+&"loop_start": 0.0,
+"offset": 0.0,
+"track": "BGM",
+&"volume": 0.35,
+"wait_for_completion": false
+}]
+segment_id = "8565e81eedd9c226"
+chapter = "昼休み"
+
+[node name="Block1" type="Control" parent="昼休み/Segment1" unique_id=710144810]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "629ef5e0ffa7a962"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_mam5t"), SubResource("Resource_ci2l0"), SubResource("Resource_72r7o")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_watdy")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="昼休み/Segment1" unique_id=1833702712]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "85d3a68b0f488682"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_1n3uh"), SubResource("Resource_76lor"), SubResource("Resource_hid62")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_watdy")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block3" type="Control" parent="昼休み/Segment1" unique_id=139511840]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "f1866737c840982f"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_8lph3"), SubResource("Resource_wt3we"), SubResource("Resource_1ox6l")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("7_watdy")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="種明かし" type="Control" parent="." unique_id=1489642657]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_aiuy6")
+section_id = "c347f0c86d7c8741"
+title = "種明かし"
+
+[node name="Segment1" type="Control" parent="種明かし" unique_id=882590993]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_fxp3i")
+segment_id = "8d7202b36d3c2cac"
+advance_mode = "Click"
+chapter = "種明かし"
+
+[node name="Block1" type="Control" parent="種明かし/Segment1" unique_id=795716174]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "802f1b69c3808775"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_3tvpa"), SubResource("Resource_a2eqp"), SubResource("Resource_nmko2")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("8_jcigr")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block2" type="Control" parent="種明かし/Segment1" unique_id=456762259]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "ce13810917f31700"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_ogfy6"), SubResource("Resource_t17ts"), SubResource("Resource_05urw")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("8_jcigr")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="Block3" type="Control" parent="種明かし/Segment1" unique_id=463427728]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_p1i3c")
+block_id = "d721d19defb96c31"
+objects = Array[ExtResource("5_bgbft")]([SubResource("Resource_ti5sl"), SubResource("Resource_foe6t"), SubResource("Resource_i4l51")])
+inspector_order = PackedInt32Array(0, 1, 2)
+bg_image = ExtResource("8_jcigr")
+bg_duration = 0.3
+wait = 1.6
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1910780752]
+layer = 128
+script = ExtResource("9_jqaux")
+
+[node name="Root" type="Control" parent="UILayer" unique_id=214413033]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=2107135539]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+max_value = 1.0
+
+[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1702216107]
+anchors_preset = 0
+offset_left = 1000.0
+offset_top = 16.0
+offset_right = 1280.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("10_vhgxa")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+
+[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=749207259]
+anchors_preset = 0
+offset_left = 1312.0
+offset_top = 28.0
+offset_right = 1896.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("11_44yay")
+
+[node name="ClickMark" type="Control" parent="UILayer/Root" unique_id=300553808]
+anchors_preset = 0
+offset_left = 1612.0
+offset_top = 992.0
+offset_right = 1644.0
+offset_bottom = 1016.0
+mouse_filter = 2
+script = ExtResource("12_75hch")

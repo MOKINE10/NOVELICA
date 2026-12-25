@@ -76,7 +76,8 @@ GodotのInspectorで演出を設定し、**Block Timeline** でバーを左右�
 | 入力待ちや条件分岐を作る | [Function・Group・Route](Interaction.md) |
 | 文字に色やルビを付ける | [文字の装飾](TextDecoration.md) |
 | クリックで読み進める場面を作る | [クリックで読み進める](Segment.md#クリックで読み進める) |
-| 言語や文字速度を読む人が選べるようにする | [プレイヤーの設定](Settings.md) |
+| タイトル、コンフィグ、セーブとロードを付ける | [ゲームの画面とブックマーク](Game.md) |
+| 音量や文字速度を読む人が選べるようにする | [プレイヤーの設定](Settings.md) |
 | 複数の言語で表示する | [翻訳](Translation.md) |
 | 点数や選択を覚えて、台詞や分岐に使う | [変数の使い方](Variables.md) |
 | 会話の順番や進行を決める | [Section](Section.md) · [Segment](Segment.md) |

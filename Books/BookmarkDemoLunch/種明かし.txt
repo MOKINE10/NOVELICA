@@ -1,0 +1,32 @@
+****************************************
+[Segment 8d7202b36d3c2cac]
+****************************************
+[Block 802f1b69c3808775]
+[スウ]
+[W Main]
+教室に戻ってみたら、これが落ちてたよ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block ce13810917f31700]
+[エーコ]
+[W Main]
+「二時間目のあとに食べた」……私の字だ。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6
+****************************************
+[Block d721d19defb96c31]
+[スウ]
+[W Main]
+事件、解決だね。
+[/W] [FI]0.14 [FT]Linear
+[Bg]res://Resources/Assets/Bg/classroom1.png [BM]"" [BD]0.3 [BS]0.05 [BMC]Luminance
+[O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
+[O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
+[Wait]1.6

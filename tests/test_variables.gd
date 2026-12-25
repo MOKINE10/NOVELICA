@@ -29,7 +29,7 @@ func entry(kind: String, text: String, layer: int) -> Entry:
 func fixture() -> Book:
 	var book := Book.new()
 	book.autoplay = false
-	book.variable_definitions = [{"name":"Result","type":"Number","initial":0,"reset":true}, {"name":"player","type":"Text","initial":"スウ","reset":false}]
+	book.variable_definitions = [{"name":"Result","type":"Number","initial":0,"save_in":"Bookmark"}, {"name":"player","type":"Text","initial":"スウ","save_in":"System"}]
 	var section := Section.new()
 	section.name = "Main"
 	book.add_child(section)
@@ -169,11 +169,11 @@ func check_folder() -> void:
 	write(path, "reset:\n  score: 0  # 点数\n")
 	check(not io.save_book(book, folder) and FileAccess.get_file_as_string(path).contains("点数"), "Never overwrite a new file")
 	var loaded = io.load_book(folder)
-	check(loaded != null and loaded.variable_definitions == [{"name":"score","type":"Number","initial":0,"reset":true}], "Read a file written by hand " + io.error)
+	check(loaded != null and loaded.variable_definitions == [{"name":"score","type":"Number","initial":0,"save_in":"Bookmark"}], "Read a file written by hand " + io.error)
 	loaded.variable_definitions = loaded.variable_definitions + list
 	check(io.save_book(loaded, folder), "Save " + io.error)
 	var text := FileAccess.get_file_as_string(path)
-	check(text == "reset:\n  score: 0  # 点数\n  Result: 0\n\n# 値を残す\nkeep:\n  player: \"スウ\"\n", "Keep the comment and add the rest " + text)
+	check(text == "bookmark:\n  score: 0  # 点数\n  Result: 0\n\n# ゲーム全体で残す\nsystem:\n  player: \"スウ\"\n", "Keep the comment and add the rest " + text)
 	check(io.save_book(loaded, folder) and FileAccess.get_file_as_string(path) == text, "Save again without a change " + io.error)
 	write(path, text.replace("スウ\"", "スウ"))
 	check(io.load_book(folder) == null and io.error.contains("Variables.yaml:7"), "Report the line " + io.error)

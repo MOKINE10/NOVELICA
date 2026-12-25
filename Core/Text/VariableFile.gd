@@ -6,9 +6,11 @@ extends RefCounted
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const PATH := "Variables.yaml"
-# In the order in which a new file lists them. The value is "reset".
-const GROUPS := {"reset": true, "keep": false}
-const HEADINGS := {"reset": "# 再生のたびに初期値へ戻す", "keep": "# 値を残す"}
+# In the order in which a new file lists them. The value is Save In.
+const GROUPS := {"bookmark": "Bookmark", "system": "System"}
+# Names in older files. They change when the list is next edited.
+const FORMER := {"reset": "bookmark", "keep": "system"}
+const HEADINGS := {"bookmark": "# ブックマークごとに残す。はじめからで初期値に戻る", "system": "# ゲーム全体で残す"}
 const NUMBER := "^[-+]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][-+]?[0-9]+)?$"
 
 var error := ""
@@ -51,8 +53,9 @@ func _read(text: String) -> Array:
 		var name := content.left(colon).strip_edges()
 		var rest := content.substr(colon + 1)
 		if indent == 0:
+			name = FORMER.get(name, name)
 			if not GROUPS.has(name):
-				_fail(number, "Expected \"reset:\" or \"keep:\". Indent variables with two spaces.")
+				_fail(number, "Expected \"bookmark:\" or \"system:\". Indent variables with two spaces.")
 				return []
 			if groups.any(func(group): return group.name == name):
 				_fail(number, "\"%s:\" is listed twice." % name)
@@ -63,7 +66,7 @@ func _read(text: String) -> Array:
 			groups.append({"name": name, "lead": pending, "line": line, "indent": "  ", "entries": []})
 		else:
 			if groups.is_empty():
-				_fail(number, "Write \"reset:\" or \"keep:\" above the variables.")
+				_fail(number, "Write \"bookmark:\" or \"system:\" above the variables.")
 				return []
 			var group: Dictionary = groups[-1]
 			if group.entries.is_empty(): group.indent = " ".repeat(indent)
@@ -84,7 +87,7 @@ func _read(text: String) -> Array:
 			if not error.is_empty(): return []
 			var type: String = {TYPE_STRING: "Text", TYPE_BOOL: "Bool"}.get(typeof(value.value), "Number")
 			group.entries.append({"lead": pending, "line": line, "comment": value.comment,
-				"item": {"name": name, "type": type, "initial": value.value, "reset": GROUPS[group.name]}})
+				"item": {"name": name, "type": type, "initial": value.value, "save_in": GROUPS[group.name]}})
 		pending = []
 	_tail = pending
 	return groups
@@ -152,7 +155,7 @@ func write(items: Array, former := "") -> String:
 	items = Variables.normalized(items)
 	if not former.is_empty() and Variables.normalized(before) == items: return former
 	for name in GROUPS:
-		var wanted := items.filter(func(item): return item.reset == GROUPS[name])
+		var wanted := items.filter(func(item): return item.save_in == GROUPS[name])
 		var found := groups.filter(func(group): return group.name == name)
 		if found.is_empty() and not wanted.is_empty():
 			var lead := [HEADINGS[name]]
@@ -170,8 +173,10 @@ func write(items: Array, former := "") -> String:
 	for group in groups:
 		result.append_array(orphans + group.lead)
 		orphans = []
+		for name in FORMER:
+			if group.line.begins_with(name): group.line = FORMER[name] + group.line.substr(name.length())
 		result.append(group.line)
-		var wanted := items.filter(func(item): return item.reset == GROUPS[group.name])
+		var wanted := items.filter(func(item): return item.save_in == GROUPS[group.name])
 		var used := {}
 		var matches := []
 		for i in wanted.size():

@@ -34,6 +34,8 @@ func run() -> void:
 		restored.free()
 	sample.free()
 	check(Session.source("res://Resources/../Tap.wav") == null, "Restrict audio folder")
+	# The buses of the kinds stay once they are made.
+	preload("res://Runtime/Godot/Audio/Mixer.gd").bus("SE")
 	var buses := AudioServer.bus_count
 	var book := Book.new()
 	book.autoplay = false

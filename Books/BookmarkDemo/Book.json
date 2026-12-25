@@ -1,0 +1,349 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"autoplay": false,
+		"book_id": "736d0ae8191345fd",
+		"clip_contents": true,
+		"first_section_id": "8412dc7aaea4ec19",
+		"grow_horizontal": 2,
+		"grow_vertical": 2,
+		"layout_mode": 3,
+		"memo": "BookmarkDemo.tscnから再生します。",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "ブックマークのサンプル"
+	},
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "放課後",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "8412dc7aaea4ec19",
+				"title": "放課後"
+			},
+			"scenario": "放課後.txt",
+			"segments": {
+				"061b8b33c85f8d15": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"chapter": "図書室",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_start": [
+						{
+							"action": "Update Variable",
+							"expression": "10",
+							"operation": "Add",
+							"run_again": false,
+							"variable": "score"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "061b8b33c85f8d15"
+				},
+				"06cbb2b76d30cfdd": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"chapter": "おわり",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_start": [
+						{
+							"action": "Update Variable",
+							"expression": "1",
+							"operation": "Add",
+							"run_again": false,
+							"variable": "clears"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "06cbb2b76d30cfdd"
+				},
+				"22045c30876b8389": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"chapter": "玄関",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "22045c30876b8389"
+				},
+				"3b164fd19419a67b": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"$type": "Dictionary",
+							"value": [
+								[
+									"track",
+									"BGM"
+								],
+								[
+									"action",
+									"Play"
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									"block_id",
+									"3f2af4b5d1c53dcc"
+								],
+								[
+									"wait_for_completion",
+									false
+								],
+								[
+									"fade_duration",
+									1.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									0.35
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "asset"
+									},
+									"res://Resources/Assets/Audio/BGM1.ogg"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop"
+									},
+									true
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop_start"
+									},
+									0.0
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "loop_end"
+									},
+									0.0
+								]
+							]
+						}
+					],
+					"autoplay": false,
+					"chapter": "放課後の教室",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "3b164fd19419a67b"
+				},
+				"bf99b32be2616d6b": {
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Wait Input",
+							"ask_again": false,
+							"input": "Choice",
+							"time_limit": 0.0,
+							"timeout_value": "",
+							"variable": "place"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "bf99b32be2616d6b"
+				}
+			}
+		}
+	]
+}

@@ -5,6 +5,7 @@ const Functions = preload("res://Core/Interaction/Functions.gd")
 var functions := Functions.new()
 var variables := {}
 var variable_types := {}
+var system_variables := {}
 var answers := {}
 var wait_elapsed := 0.0
 var _gate := ""
@@ -43,13 +44,15 @@ var _time_offset := 0.0
 var total_elapsed: float:
 	get: return elapsed + wait_elapsed + _time_offset
 
-func start(data: Dictionary) -> bool:
+# A bookmark may start at a later Block. On Start has already run then.
+func start(data: Dictionary, block := 0) -> bool:
 	stop()
 	last_error = Model.validate(data)
 	if not last_error.is_empty(): return false
+	block = clampi(block, 0, maxi(0, data.blocks.size() - 1))
 	_data = data.duplicate(true)
-	current_index = -1
-	elapsed = 0.0
+	current_index = block - 1
+	elapsed = _data.audio_plan.blocks[block].at if block > 0 and _data.has("audio_plan") else 0.0
 	_block_elapsed = 0.0
 	_remaining = 0.0
 	playing = true
@@ -59,13 +62,14 @@ func start(data: Dictionary) -> bool:
 	_phase = "start"
 	reading.start([])
 	_leaving = false
-	_begin_gate("on_start")
+	if block == 0: _begin_gate("on_start")
 	return true
 
 func _begin_gate(key: String) -> void:
 	if _data.get(key, []).is_empty(): return
 	functions.answers = answers
 	functions.types = variable_types
+	functions.system = system_variables
 	functions.start(_data[key], _data.segment_id + "/" + key)
 	_gate = key
 

@@ -7,7 +7,7 @@ const Rules = preload("res://Core/Interaction/InputRules.gd")
 const DEFAULT_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
 const PROBES := {
 	&"InputButton": "normal", &"InputToggle": "normal", &"InputField": "normal",
-	&"InputSlider": "slider", &"InputBar": "background", &"InputTimer": "background",
+	&"InputSlider": "slider", &"BookmarkCard": "normal", &"BookmarkDeleteCard": "normal", &"InputBar": "background", &"InputTimer": "background",
 }
 
 var _outer: VBoxContainer
@@ -43,7 +43,7 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 		_styled.erase(child)
-		for nested in child.get_children(): _styled.erase(nested)
+		for nested in child.find_children("*", "", true, false): _styled.erase(nested)
 	_build()
 	_update_theme()
 
@@ -58,7 +58,7 @@ func _style(control: Control, type: StringName) -> Control:
 func _update_theme() -> void:
 	for control in _styled:
 		var type: StringName = _styled[control]
-		var themed := has_theme_color("font_color", type) if type == &"InputLabel" else has_theme_stylebox(PROBES[type], type)
+		var themed := has_theme_color("font_color", type) if type in [&"InputLabel", &"BookmarkLabel", &"BookTitle"] else has_theme_stylebox(PROBES[type], type)
 		var next: Theme = null if themed else DEFAULT_THEME
 		if control.theme != next: control.theme = next
 	_body.add_theme_constant_override("separation", get_theme_constant("separation", &"InputList") if has_theme_constant("separation", &"InputList") else DEFAULT_THEME.get_constant("separation", &"InputList"))
@@ -91,6 +91,18 @@ func _bar(type: StringName = &"InputBar", height := 14.0) -> ProgressBar:
 	bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	_style(bar, type)
 	return bar
+
+# The NovelicaGame around this part, or null.
+func _find_game() -> Node:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("open_screen"): parent = parent.get_parent()
+	return parent
+
+# During the story the confirm key must read on instead of pressing a button.
+func _screen_focus() -> FocusMode:
+	var parent := get_parent()
+	while parent != null and not parent.has_method("is_screen"): parent = parent.get_parent()
+	return FOCUS_ALL if parent != null and parent.role == "Screen" else FOCUS_NONE
 
 func _find_book() -> Node:
 	var layer := get_parent()

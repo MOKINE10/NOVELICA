@@ -1,0 +1,8 @@
+# ブックマークごとに残す。はじめからで初期値に戻る
+bookmark:
+  score: 0
+  place: ""
+
+# ゲーム全体で残す
+system:
+  clears: 0
