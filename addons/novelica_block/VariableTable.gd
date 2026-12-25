@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
 var book: Control
@@ -95,7 +96,7 @@ func _row(table: Control, i: int) -> void:
 	var place := OptionButton.new()
 	for key in Variables.PLACES: place.add_item(key)
 	place.select(Variables.PLACES.find(item.save_in))
-	place.tooltip_text = "Bookmark: starts with the Initial Value, and every bookmark keeps its own. System: one value for the whole game, such as a video which has been seen."
+	place.tooltip_text = "Bookmark: starts with the Initial Value, and every bookmark keeps its own. System: one value for the whole game, such as a video which has been seen. Shared: as System, but every Book of the game which lists the name has the same value."
 	place.item_selected.connect(func(index): _edit(i, "save_in", Variables.PLACES[index]))
 	table.add_child(place)
 	var remove := Button.new()
@@ -156,6 +157,7 @@ static func unlisted(target: Node) -> Array:
 	var read := {}
 	var known := Variables.types(target.variable_definitions)
 	var prefixes := []
+	var characters := []
 	for section in target.get_sections():
 		for route in section.find_children("*", "", true, false):
 			if route is Route and not route.condition.strip_edges().is_empty(): _expression(route.condition, read)
@@ -168,10 +170,16 @@ static func unlisted(target: Node) -> Array:
 			for block in segment.get_blocks():
 				for entry in block.objects:
 					if entry != null and entry.kind == "video" and entry.skip == "Condition": _expression(entry.skip_condition, read)
+					if entry != null and entry.kind == "character": characters.append(entry)
 					if entry == null or entry.kind not in ["main_text", "sub_text"]: continue
 					var texts := [entry.text, entry.speaker] if entry.kind == "main_text" else [entry.text]
 					for text in texts:
 						for name in Inline.names(text): read[name] = true
+	var database: Resource = target.get_character_database()
+	for entry in characters:
+		var profile: Resource = database.find_character(entry.character_id) if database != null else null
+		if profile == null: continue
+		for name in Catalog.names(profile.core_data(), {"base_name": entry.base_name, "expression_name": entry.expression_name, "accessory_name": entry.accessory_name}): read[name] = true
 	return read.keys().filter(func(name): return not known.has(name) and not prefixes.any(func(prefix): return name.begins_with(prefix)))
 
 static func _expression(source: String, read: Dictionary) -> void:

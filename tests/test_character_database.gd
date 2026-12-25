@@ -38,6 +38,11 @@ func run() -> void:
 	conditional.condition = "   \n"
 	check(profile.resolve_material("ex", "Smile") == conditional.material, "Whitespace condition must be true and first match wins")
 	conditional.condition = "future_flag"
+	check(profile.resolve_material("ex", "Smile", {"future_flag": true}) == conditional.material, "A true condition wins")
+	check(profile.resolve_material("ex", "Smile", {"future_flag": 1}) == fallback.material, "Only a bool is true, as for Routes")
+	conditional.condition = "score >= 3 and"
+	check(profile.resolve_material("ex", "Smile", {"score": 9}) == fallback.material and not profile.Catalog.condition_error(conditional.condition).is_empty() and profile.Catalog.condition_error(" ").is_empty(), "A broken condition is skipped and reported")
+	conditional.condition = "future_flag"
 	fallback.condition = "also_undefined"
 	later.condition = "undefined_too"
 	check(profile.resolve_material("ex", "Smile").is_empty(), "No eligible row must hide the part")

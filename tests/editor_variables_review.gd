@@ -51,6 +51,12 @@ func _run() -> void:
 	table._edit(2, "save_in", "System")
 	await settle()
 	check(book.variable_definitions[2].save_in == "System", "One name for the whole game")
+	var pose: Resource = block.objects.filter(func(item): return item.kind == "character")[0]
+	var profile: Resource = book.get_character_database().find_character(pose.character_id)
+	profile.base[0].label_name = pose.base_name
+	profile.base[0].condition = "raining"
+	check(table.unlisted(book) == ["raining"], "Conditions of the pictures %s" % [table.unlisted(book)])
+	profile.base[0].condition = ""
 	await picture("variables-list")
 	EditorInterface.edit_node(segment)
 	await settle(12)

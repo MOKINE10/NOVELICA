@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const VideoFile = preload("res://Runtime/Godot/Display/VideoFile.gd")
 const UiCommand = preload("res://Core/UI/UiCommand.gd")
 
 # Authoring Resources and NodePaths stop at this boundary.
@@ -24,7 +25,7 @@ static func video_length(stream: VideoStream) -> float:
 	var cached: Dictionary = _video_lengths.get(key, {})
 	if cached.get("modified", -1) == modified: return cached.duration
 	var probe := VideoStreamPlayer.new()
-	probe.stream = stream
+	probe.stream = VideoFile.playable(stream)
 	var duration := probe.get_stream_length()
 	probe.free()
 	if not is_finite(duration) or duration <= 0.0: return 0.0

@@ -243,6 +243,72 @@ func run() -> void:
 	check(TranslationServer.get_locale() == "en", "Language of the screens")
 	game.settings.reset()
 	check(TranslationServer.get_locale() == game._locale, "And back")
+	# Only the picture, until the next click.
+	var texts: Array = game.book._shown_block().main_texts()
+	check(not texts.is_empty(), "A text to hide")
+	button(game, "StoryButtons/Hide")
+	check(game.book.interface_hidden and game.book.paused and not game.book.get_ui_layer().visible and not game.get_node("StoryButtons").visible and not texts[0].visible, "Only the picture is left")
+	check(not game.book.audio_session.players.BGM.node.stream_paused, "The music goes on")
+	for quiet in [KEY_SHIFT, KEY_META]:
+		var key := InputEventKey.new()
+		key.keycode = quiet
+		key.pressed = true
+		root.push_input(key)
+	check(game.book.interface_hidden, "Keys of the system do not count")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_RIGHT
+	click.pressed = true
+	root.push_input(click)
+	check(not game.book.interface_hidden and not game.book.paused and game.book.get_ui_layer().visible and game.get_node("StoryButtons").visible and texts[0].visible and game.current_screen() == "", "Back, without opening the menu")
+	game.book.pause()
+	game.book.hide_interface()
+	game.book.show_interface()
+	check(game.book.paused, "The player had stopped it before")
+	game.book.resume()
+	game.book.hide_interface()
+	game.open_screen("Menu")
+	check(not game.book.interface_hidden and game.current_screen() == "Menu", "A screen ends it")
+	game.back()
+	check(not game.book.paused, "And the story goes on")
+	game.book.hide_interface()
+	check(game.save_bookmark("5") and game.bookmarks.read("5").state.ui == game.book.capture_bookmark().ui, "Saved while it is hidden")
+	check(game.book.restart_segment() and game.book.playing and not game.book.interface_hidden and game.book.get_ui_layer().visible, "Moving ends it")
+	game.book.set_process(false)
+
+	# One value for all Books decides which of them can be chosen.
+	var entry: Resource = game.books[1]
+	entry.condition = "cleared_first"
+	entry.locked_description = "最初の作品を読み終えると選べます。"
+	game.open_screen("Books")
+	var offer = game.get_node("Books/List")
+	offer._process(0.0)
+	check(offer._cards.size() == 2 and offer._cards[1].disabled and not offer._cards[0].disabled, "Locked")
+	check(offer._cards[1].find_children("*", "Label", true, false).any(func(label): return label.text == entry.locked_description), "What to do for it")
+	entry.while_locked = "Hidden"
+	offer._process(0.0)
+	check(offer._cards.size() == 1, "Hidden")
+	game.back()
+	game.book.variable_definitions = game.book.variable_definitions + [{"name":"cleared_first","type":"Bool","initial":false,"save_in":"Shared"}]
+	game.book.set_variable("cleared_first", true)
+	game.show_title()
+	await settle(game)
+	game.open_screen("Books")
+	offer._process(0.0)
+	check(game.shared == {"cleared_first": true} and offer._cards.size() == 2 and not offer._cards[1].disabled, "Open %s" % game.shared)
+	check(not game._system.values().any(func(values): return values.has("cleared_first")), "Kept in one place")
+	game.queue_free()
+	await process_frame
+	game = open()
+	await settle(game)
+	check(game.shared == {"cleared_first": true}, "Still there after the next start")
+	game.new_game(game.books[1])
+	await settle(game)
+	check(not game.book.variables.has("cleared_first"), "Not for a Book which does not list it")
+	game.new_game(game.books[0])
+	await settle(game)
+	entry.condition = ""
+	entry.while_locked = "Disabled"
+
 	# Escape opens the menu and leaves it.
 	game._unhandled_input(cancel)
 	check(game.current_screen() == "Menu", "Escape")

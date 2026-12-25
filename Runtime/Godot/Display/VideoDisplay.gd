@@ -3,6 +3,7 @@ extends VideoStreamPlayer
 
 # Decode normally between Block updates. Seek only on entry or large clock jumps.
 const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
+const VideoFile = preload("res://Runtime/Godot/Display/VideoFile.gd")
 const DRIFT_LIMIT := 0.12
 var _started := false
 var _ended := false
@@ -12,7 +13,7 @@ func configure(source: VideoStream, muted: bool) -> void:
 	bus = Mixer.bus("Video")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	volume = 0.0 if muted else 1.0
-	stream = source
+	stream = VideoFile.playable(source)
 	if stream == null or get_stream_length() <= 0.0: return
 	if stream.is_class("NativeVideoStream"):
 		_present_native_frame(0.0)

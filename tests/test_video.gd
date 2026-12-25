@@ -6,6 +6,7 @@ const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Scenario = preload("res://Runtime/Godot/Text/Scenario.gd")
 const OGV := "res://Resources/Assets/Video/Motion.ogv"
+const VideoFile = preload("res://Runtime/Godot/Display/VideoFile.gd")
 const MP4 := "res://Resources/Assets/Video/MotionAudio.mp4"
 var failures := 0
 
@@ -89,5 +90,15 @@ func run() -> void:
 	var parsed := parser.parse("[Segment]\n[Block]\n[O Movie] [Type]Video [Video]%s\n" % token, "Video.txt")
 	check(parsed.size() == 1 and parsed[0].get_blocks()[0].objects[0].video == clip, "Short path " + parser.error)
 	for node in parsed: node.free()
+	# An exported game plays a copy, because the decoder cannot read its pack.
+	var folder := "user://test_video_cache_%d" % OS.get_process_id()
+	var unpacked := VideoFile.unpack(MP4, folder)
+	check(FileAccess.get_md5(unpacked) == FileAccess.get_md5(MP4) and VideoFile.unpack(MP4, folder) == unpacked, "Same bytes, once")
+	var stale := unpacked.get_base_dir().path_join(unpacked.get_file().get_slice("-", 0) + "-1-old.mp4")
+	DirAccess.rename_absolute(unpacked, stale)
+	check(VideoFile.unpack(MP4, folder) == unpacked and not FileAccess.file_exists(stale), "Another version takes its place")
+	check(VideoFile.playable(clip) == clip, "A project folder needs no copy")
+	for name in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 	print("Video ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

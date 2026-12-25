@@ -11,6 +11,7 @@ const Bookmark = preload("res://Core/Book/Bookmark.gd")
 const Bookmarks = preload("res://Runtime/Godot/Game/Bookmarks.gd")
 const BookEntry = preload("res://Runtime/Godot/Game/BookEntry.gd")
 const DEFAULT_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
+const Variables = preload("res://Core/Interaction/Variables.gd")
 const Screen = preload("res://Runtime/Godot/Game/Screen.gd")
 
 ## In the order in which the player sees them.
@@ -55,6 +56,8 @@ var _busy := false
 var _new_story := false
 # {book_id: {variable: value}} with Save In System.
 var _system := {}
+# {variable: value} with Save In Shared, for the conditions of the Books.
+var shared := {}
 var _unsaved := false
 var _music := AudioStreamPlayer.new()
 var _music_screen := ""
@@ -67,7 +70,9 @@ var _locale := ""
 func _ready() -> void:
 	settings.keep(save_folder.path_join("settings.json"))
 	bookmarks = Bookmarks.new(save_folder.path_join("bookmarks"))
-	var saved: Variant = DataFile.read(save_folder.path_join("system.json")).get("books")
+	var file := DataFile.read(save_folder.path_join("system.json"))
+	if file.get("shared") is Dictionary: shared = Bookmark.decode(file.shared)
+	var saved: Variant = file.get("books")
 	if saved is Dictionary:
 		for id in saved:
 			if saved[id] is Dictionary: _system[id] = Bookmark.decode(saved[id])
@@ -88,6 +93,8 @@ func _ready() -> void:
 	add_child(layer, false, INTERNAL_MODE_BACK)
 	books = books.filter(func(entry): return entry != null and not entry.path().is_empty())
 	if books.is_empty(): push_warning("NovelicaGame has no Books.")
+	for entry in books:
+		if entry._formula != null and not entry._formula.error.is_empty(): push_warning("%s: %s" % [entry.title, entry._formula.error])
 	# The only one can be loaded before the player asks for it.
 	if books.size() == 1: ResourceLoader.load_threaded_request(books[0].path())
 	_stack = [first_screen if _screen(first_screen) != null else title_screen]
@@ -127,9 +134,12 @@ func current_screen() -> String:
 func in_story() -> bool:
 	return is_instance_valid(book)
 
-func _refresh() -> void:
+func _show_screens() -> void:
 	for screen in _screens():
-		screen.set_open(str(screen.name) == current_screen() if screen.role == "Screen" else _stack.is_empty() and in_story())
+		screen.set_open(str(screen.name) == current_screen() if screen.role == "Screen" else _stack.is_empty() and in_story() and not book.interface_hidden)
+
+func _refresh() -> void:
+	_show_screens()
 	_update_music()
 	screen_changed.emit(current_screen())
 
@@ -158,6 +168,7 @@ func open_screen(title: String) -> void:
 		push_warning("NovelicaGame has no screen named " + title)
 		return
 	if _stack.is_empty() and in_story():
+		book.show_interface()
 		_was_paused = book.paused
 		_take_picture()
 		_save_picture()
@@ -303,7 +314,11 @@ func _open_book(entry: BookEntry) -> bool:
 	book.autoplay = false
 	add_child(_story)
 	move_child(_story, 0)
-	book.restore_system_variables(_system.get(book.book_id, {}))
+	var kept: Dictionary = _system.get(book.book_id, {}).duplicate()
+	for variable in book.shared_variables():
+		if shared.has(variable): kept[variable] = shared[variable]
+	book.restore_system_variables(kept)
+	book.interface_hidden_changed.connect(func(_value): _show_screens())
 	book.variable_changed.connect(_variable_changed)
 	book.checkpoint_reached.connect(_checkpoint_reached)
 	book.book_finished.connect(func(_id): _finish.call_deferred())
@@ -353,14 +368,17 @@ func _variable_changed(variable: String, _value: Variant) -> void:
 
 func _remember_system() -> void:
 	var now: Dictionary = book.capture_system_variables()
-	if now == _system.get(book.book_id, {}): return
+	var before := shared.duplicate()
+	for variable in Variables.share(shared, now, book.shared_variables()):
+		push_warning("%s has another type in this Book. Its shared value stays as it was." % variable)
+	if now == _system.get(book.book_id, {}) and shared == before: return
 	_system[book.book_id] = now
 	_unsaved = true
 
 func _save_system() -> void:
 	if not _unsaved: return
 	_unsaved = false
-	DataFile.write(save_folder.path_join("system.json"), {"version": 1, "books": Bookmark.encode(_system)})
+	DataFile.write(save_folder.path_join("system.json"), {"version": 1, "books": Bookmark.encode(_system), "shared": Bookmark.encode(shared)})
 
 func _take_picture() -> void:
 	_picture = null

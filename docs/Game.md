@@ -41,6 +41,25 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 - 物語が終わると **Ending Screen** の画面へ移ります。スタッフロールなどに変えられます。
 - 最初、タイトル、メニューの画面名と、暗転の長さはルートのInspectorで変えられます。
 
+### 絵だけを見る
+
+左上の **隠す** を押すと、本文のウィンドウ、UI、メニューが消え、背景とキャラクターだけになります。クリックか右クリック、キー、ゲームパッドのボタンで元に戻ります。このときは次の文へ進まず、メニューも開きません。
+
+- 隠している間は物語が止まり、BGMとAmbientは流れ続けます。先に一時停止していた場合は、戻しても止まったままです。
+- Sub TextとGeneralのシーンは絵の一部として残ります。
+- ShiftやCommandと組み合わせたキーでは戻らないので、画面を撮影できます。
+- 部品は `NovelicaHideButton` です。既存のゲームでは、`StoryButtons` か、BookのUILayerの `Root` 以下に置いてください。
+
+### 条件で選べるようにする
+
+一つ目の作品を読み終えたら二つ目を選べる、という形は次のように作ります。
+
+1. 一つ目のBookに、Boolの変数 `cleared_first` を **Save In** がSharedで追加します。
+2. そのBookの最後のSegmentで、**On End** にUpdate Variableを追加し、`cleared_first` を `true` にします。
+3. ゲームのルートで、二つ目の `NovelicaBookEntry` の **Condition** に `cleared_first` と書きます。
+
+選べない間の見え方は **While Locked** で決めます。`Disabled` は暗く表示し、`Hidden` は一覧から外します。**Locked Description** に書いた文は、選べない間だけ説明の代わりに出ます。Conditionで使えるのは[Shared](Variables.md#変数の一覧)の変数だけです。値のない変数はfalseとして扱います。条件は一覧から始めるときだけに働き、保存済みのデータの読み込みは妨げません。
+
 ### 画面の部品
 
 | ノード | 役割 |
@@ -75,7 +94,7 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 - 場面はIDで探します。台詞を直しても読み込めます。Blockが消えていれば同じ順番のBlock、Segmentが消えていればそのSectionの先頭から始めます。Sectionが消えていると読み込めません。
 - 残らないもの：Blockの途中の位置、Generalのシーンやゲームのスクリプトが持つ状態。
 
-変数は[Save In](Variables.md#変数の一覧)で保存先が決まります。**System** の変数は、古いブックマークを読み込んでも戻りません。どちらの変数もBookごとに別で、同じ名前でもほかのBookには引き継ぎません。同じBookの中なら、Sectionが変わっても残ります。
+変数は[Save In](Variables.md#変数の一覧)で保存先が決まります。**System** の変数は、古いブックマークを読み込んでも戻りません。どちらの変数もBookごとに別で、同じ名前でもほかのBookには引き継ぎません。Bookをまたいで使う値は **Shared** にします。同じBookの中なら、Sectionが変わっても残ります。
 
 ## 保存場所
 
@@ -88,6 +107,19 @@ Bookが一つだけのゲームでは、タイトルの「話を選ぶ」ボタ�
 | `bookmarks/<番号>.json`、`.jpg` | ブックマークと画像。`auto` は自動保存 |
 
 Godotの **Project → Open User Data Folder** で開けます。フォルダを消すと、初めて遊ぶ状態に戻ります。壊れたファイルは読み飛ばします。
+
+## 書き出す
+
+1. Project SettingsのMain Sceneに、ゲームのシーンを指定します。
+2. **Project → Export** で環境を選びます。初めてのときは、案内に従ってExport Templatesを入れます。macOSの設定は `export_presets.cfg` に入っているので、配布する前に **Bundle Identifier** を自分の作品の名前に変えてください。ほかの環境は **Add…** で追加します。
+3. **Resources** は初期値の `Export all resources` のままで動きます。
+4. **Export Project…** を押します。macOSでは `build/NOVELICA.app` にできます。`build/` はGitの対象外です。
+5. 書き出したゲームで、起動、保存と再開、動画を確かめます。
+
+- Macのアプリには、Project Settingsの **Rendering → Textures → VRAM Compression → Import ETC2 ASTC** が必要です。このプロジェクトでは有効にしてあります。
+- 台本はBookのシーンに入っています。書き出したゲームは `Books/` の台本などの編集用ファイルを読みません。
+- MP4は、書き出したファイルの中から直接には再生できません。初めて使うSectionに入るときに `user://video_cache/` へ取り出し、次からはそれを使います。その分の空き容量が要ります。大きな動画では、最初の一度だけ待ち時間が出ることがあります。OGVは取り出さずに再生します。
+- ゲームを更新して動画が変わると、古い取り出し分は入れ替わります。
 
 ## スクリプトから使う
 
@@ -106,7 +138,8 @@ func _ready() -> void:
 | `save_bookmark(枠)` | 今の場面を保存する。画面を開いている間に使う |
 | `open_screen(名前)`、`back()`、`show_title()` | 画面を移る |
 | `ask(質問, 処理)`、`say(文)` | 確認か、お知らせの窓を出す |
-| `book` | 再生中のBook。タイトルではnull |
+| `book` | 再生中のBook。タイトルではnull。`book.hide_interface()` と `book.show_interface()` で本文とUIを隠す、戻す |
+| `shared` | [Shared](Variables.md#変数の一覧)の変数の辞書。読み取り用 |
 | シグナル `story_ready(book)`、`story_ended`、`screen_changed(名前)` | 開始の直前、最後まで読んだとき、画面が変わったとき |
 
 独自のセーブ画面を作るときは、Bookを直接使えます。`capture_bookmark()` はJSONに保存できる辞書を返し、`restore_bookmark(辞書)` はそこから再生します。読めなければfalseを返し、理由を `last_error` に残して、再生中の物語には触れません。ファイルに書くときは、`JSON.stringify(辞書, "", false, true)` のように、並び順と小数の精度を保ってください。

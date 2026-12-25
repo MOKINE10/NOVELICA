@@ -31,7 +31,7 @@ Inspectorの **Objects** で種類を選び、**+ Add Object** を押します�
 | `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Resources/Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
 | `.ogv` | Theora | Vorbis | [Motion.ogv](../Resources/Assets/Video/Motion.ogv)（無音） |
 
-MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
+MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。書き出したゲームでは、初めて使うときに[動画を取り出して](Game.md#書き出す)から再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
 
 このプロジェクトではGodot 4.6.1のForward+を使います。macOSではMetal、WindowsではMedia Foundation、LinuxではGStreamerなど、環境ごとに必要な機能が異なります。OpenGLのCompatibilityレンダラーは拡張の対象外です。[対応環境と制約](../addons/native_video/README.md#known-limitations)も参照してください。
 
@@ -143,10 +143,24 @@ Timelineのバーの長さは、そのオブジェクトで最も長い演出の
 素材欄の **Choose…** から選べる範囲はBgが `Resources/Assets/Bg/`、Imageが `Resources/Assets/Image/`、Videoが `Resources/Assets/Video/`、キャラクターが `Resources/Assets/Fg/` です。フォント、マスク、話者画像、ウィンドウ画像、Generalのシーンは `Resources/` 以下から選びます。
 
 1. 下部の **Character Settings → Scan Fg** でキャラクターごとの `base`、`ex`、`ac` にあるPNGを登録します。初期ラベルは拡張子を除いたファイル名です。再走査しても既存のラベルや並び順は維持します。
-2. 各リストの **Label / Material / Condition** で名前、素材、条件を設定します。同名ラベルは上から調べ、条件が空欄の最初の行を選びます。条件式を入力して保存できますが、評価処理は未実装です。
+2. 各リストの **Label / Material / Condition** で名前、素材、条件を設定します。同名ラベルは上から調べ、[条件](#素材を条件で変える)が成り立つ最初の行を選びます。条件が空欄の行はいつでも成り立ちます。
 3. BlockのCharacterで人物と各パーツのラベルを選びます。`[clear]` はそのパーツを隠します。**Set Current as Defaults** で拡大率、回転、Y位置、パーツの組み合わせを登録できます。Xの初期値は中央です。
 
 Book固有のデータベースがあれば優先し、未指定時は共通の `Resources/CharacterSettings.tres` を使います。既定値は人物を選んだときに反映されます。
+
+### 素材を条件で変える
+
+同じラベルの行を複数作ると、変数によって絵を変えられます。台本とBlockは変えずに済むので、雨に濡れた服や、途中で外した眼鏡などに使えます。
+
+| Label | Material | Condition |
+| --- | --- | --- |
+| su | su_wet.png | `rain` |
+| su | su.png | |
+
+- 書き方はRouteのConditionと[同じ式](Variables.md#条件と計算式)です。上の行から調べるので、条件のない行は最後に置きます。
+- 絵はBlockが始まるときに決まり、表示中に変数が変わっても次のBlockまで変わりません。変わったときは[自動切り替え](#キャラの自動切り替え)で滑らかに替わります。
+- 編集中のプレビューでは、変数の初期値で決まります。
+- どの行も成り立たないと、そのパーツは表示されません。書き間違えた式の行は飛ばし、一覧でオレンジ色にします。
 
 ## キャラの自動切り替え
 

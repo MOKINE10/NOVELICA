@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/LanguageButtons.gd" id="11_k33t2"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SettingToggle.gd" id="12_ms1bm"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/BookmarkList.gd" id="13_7cs2r"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/HideButton.gd" id="14_hide1"]
 
 [sub_resource type="Resource" id="Resource_l0o8e"]
 script = ExtResource("2_dse75")
@@ -640,6 +641,15 @@ script = ExtResource("6_0gt82")
 text = "メニュー"
 action = "Open Screen"
 screen = "Menu"
+
+[node name="Hide" type="Control" parent="StoryButtons" unique_id=1604417283]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 296.0
+offset_top = 30.0
+offset_right = 456.0
+offset_bottom = 106.0
+script = ExtResource("14_hide1")
 
 [node name="Loading" type="CanvasLayer" parent="." unique_id=1830895069]
 layer = 130

@@ -4,6 +4,7 @@ extends VBoxContainer
 const Database = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 const Profile = preload("res://Runtime/Godot/Character/CharacterProfile.gd")
 const MaterialRow = preload("res://Runtime/Godot/Character/CharacterMaterial.gd")
+const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const AssetPicker = preload("res://addons/novelica_block/AssetPicker.gd")
 const DEFAULT_PARTS := {"base_name": "base", "expression_name": "ex", "accessory_name": "ac"}
 
@@ -110,7 +111,7 @@ func _ready() -> void:
 		box.add_child(table)
 		_tables[part] = table
 	var note := Label.new()
-	note.text = "First matching row wins. Blank Condition = true. Other conditions are reserved and skipped."
+	note.text = "The first row whose Condition is true wins. Blank = true. Conditions read the variables of the Book when a Block begins, for example met_eiko or score >= 3."
 	add_child(note)
 	_status = Label.new()
 	add_child(_status)
@@ -209,6 +210,9 @@ func _refresh() -> void:
 			item.set_text(1, row.material.get_file() if not row.material.is_empty() else "Choose…")
 			item.set_tooltip_text(1, row.material)
 			item.set_text(2, row.condition)
+			var problem := Catalog.condition_error(row.condition)
+			item.set_tooltip_text(2, problem + " This row is skipped." if not problem.is_empty() else row.condition)
+			if not problem.is_empty(): item.set_custom_color(2, Color.SANDY_BROWN)
 			item.set_editable(0, true)
 			item.set_editable(2, true)
 			item.add_button(1, get_theme_icon("Load", "EditorIcons"), 0, false, "Choose Material")

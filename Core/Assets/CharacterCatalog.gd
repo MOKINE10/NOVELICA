@@ -1,6 +1,8 @@
 @tool
 extends RefCounted
 
+const Formula = preload("res://Core/Interaction/Formula.gd")
+
 const PARTS := ["base", "ex", "ac"]
 const FIELDS := {"base": "base_name", "ex": "expression_name", "ac": "accessory_name"}
 const CLEAR := "[clear]"
@@ -22,21 +24,39 @@ static func labels(rows: Array) -> Array:
 		if not label.is_empty() and not result.has(label): result.append(label)
 	return result
 
+static var _formulas := {}
+
+static func _formula(condition: String) -> Formula:
+	if not _formulas.has(condition): _formulas[condition] = Formula.new(condition)
+	return _formulas[condition]
+
+static func condition_error(condition: String) -> String:
+	return "" if condition.strip_edges().is_empty() else _formula(condition).error
+
 # The index is valid for this profile snapshot only. The host owns the actual
 # material, including an explicitly empty one on the first matching row.
-static func material_index(rows: Array, label: String) -> int:
+# Conditions read the variables as those of Routes do. A broken one never matches.
+static func material_index(rows: Array, label: String, variables := {}) -> int:
 	if label == CLEAR or label.is_empty(): return -1
 	for index in rows.size():
 		var row: Variant = rows[index]
 		if row == null or row.get("label_name", "") != label: continue
-		# Until a condition language exists, only blank conditions are eligible.
-		if row.get("condition", "").strip_edges().is_empty(): return index
+		var condition: String = row.get("condition", "")
+		if condition.strip_edges().is_empty() or _formula(condition).matches(variables): return index
 	return -1
 
-static func layers(rows: Dictionary, selection: Dictionary) -> Dictionary:
+# The variables which decide between the rows of the selected labels.
+static func names(rows: Dictionary, selection: Dictionary) -> Array:
+	var result := []
+	for part in PARTS:
+		for row in rows.get(part, []):
+			if row != null and row.get("label_name", "") == selection[FIELDS[part]] and not row.get("condition", "").strip_edges().is_empty(): result.append_array(_formula(row.condition).names())
+	return result
+
+static func layers(rows: Dictionary, selection: Dictionary, variables := {}) -> Dictionary:
 	var indices := {}
 	for part in PARTS:
-		indices[part] = material_index(rows.get(part, []), selection[FIELDS[part]])
+		indices[part] = material_index(rows.get(part, []), selection[FIELDS[part]], variables)
 	return indices
 
 static func entry_error(entry: Dictionary, profile: Dictionary) -> String:

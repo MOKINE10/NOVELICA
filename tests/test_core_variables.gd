@@ -115,7 +115,25 @@ func check_steps() -> void:
 	run_steps(functions, [after], variables, "c")
 	check(variables.before == 10 and variables.score == 5, "Calculate again behind the new answer")
 
+func check_shared() -> void:
+	var items := []
+	for place in ["Shared", "System", "Bookmark"]: items.append(Variables.define(place.to_lower()).merged({"save_in": place}, true))
+	items = Variables.normalized(items)
+	check(items.map(func(item): return item.save_in) == Variables.PLACES and Variables.validate(items).is_empty(), "Order of the places")
+	check(Variables.system(items) == {"system": true, "shared": true} and Variables.shared(items) == {"shared": true}, "Both outlive a run")
+	var store := Variables.new()
+	store.definitions = items
+	store.begin()
+	for name in ["shared", "system", "bookmark"]: store.set_value(name, 5)
+	store.begin(true)
+	check(store.values == {"shared": 5, "system": 5, "bookmark": 0}, "A new run keeps them %s" % store.values)
+	var everyone := {"clears": 1}
+	var values := {"clears": 2, "name": "スウ", "own": 3}
+	check(Variables.share(everyone, values, {"clears": true, "name": true, "missing": true}).is_empty() and everyone == {"clears": 2, "name": "スウ"} and values == {"own": 3}, "Hand over to all Books")
+	check(Variables.share(everyone, {"clears": "two"}, {"clears": true}) == ["clears"] and everyone.clears == 2, "Never change the type for the others")
+
 func _init() -> void:
+	check_shared()
 	check_store()
 	check_formula()
 	check_inline()

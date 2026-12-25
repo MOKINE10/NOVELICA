@@ -201,10 +201,10 @@ Main Textの静的デフォルトはWindows.jsonでウィンドウ名別に保�
 
 Fade／Slide／Quake／Window Fadeの有効化はTXTが正本。対応する開始・時間タグを削除すれば無効になり、Blocks.jsonの古いEnabled値で復活しない。無効な演出のInspector設定値は詳細JSONに保持する。
 
-Character Settingsは保存時点の設定をJSONへ格納する。読み戻し後はBookの`Character Database`を使用し、Character Settingsパネル・キャラ選択もこのBookのデータを編集する。プロジェクト共通の`Resources/CharacterSettings.tres`は自動上書きしない。Book固有の設定がない場合は共通設定を使う。キャラ素材はラベルが一致し、条件を空白除去すると空になる最初の行を採用する。該当行がない場合はそのパーツを非表示にする。
+Character Settingsは保存時点の設定をJSONへ格納する。読み戻し後はBookの`Character Database`を使用し、Character Settingsパネル・キャラ選択もこのBookのデータを編集する。プロジェクト共通の`Resources/CharacterSettings.tres`は自動上書きしない。Book固有の設定がない場合は共通設定を使う。キャラ素材はラベルが一致し、[条件](Block.md#素材を条件で変える)が空欄か、今の変数で成り立つ最初の行を採用する。該当行がない場合はそのパーツを非表示にする。
 
 ## 読み込みの制約
 
-条件式の評価と、外部編集との自動マージには対応していません。独自のResource型を保存できない場合は、外部アセットとして参照してください。
+外部編集との自動マージには対応していません。独自のResource型を保存できない場合は、外部アセットとして参照してください。
 
 [互換性](CorePortingLog.md) · [Bookの構造](core/CoreBookManifest.md) · [台本の解析と合成](core/CoreScenario.md)

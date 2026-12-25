@@ -12,6 +12,7 @@
 | 台詞、話者名、Sub Textに出す | 本文に `{score}` と書く |
 | ゲージや数値を画面に出し続ける | UILayerの[NovelicaGauge](Interaction.md#変数を画面に表示する) |
 | 値によって話を分ける | Routeの **Condition** |
+| 値によって立ち絵を変える | Character Settingsの[Condition](Block.md#素材を条件で変える) |
 | 値が条件を満たすまで待つ | Segmentの **Wait Until** |
 | ゲームのスクリプトとやり取りする | [ゲームの窓口](#ゲームから使う) |
 
@@ -46,6 +47,9 @@ On Startの計算はBlockが現れる前に終わるので、同じSegmentの本
 | --- | --- | --- | --- |
 | **Bookmark**（初期値） | 初期値に戻る | 保存したときの値に戻る | 点数、選択、物語の中で入力した名前 |
 | **System** | 残る | 変わらない | 動画を見たか、クリア回数 |
+| **Shared** | 残る | 変わらない | ほかのBookでも使う値。最初の作品を読み終えたか |
+
+Sharedは、[NovelicaGame](Game.md)にまとめた複数のBookで同じ値を使うための設定です。それぞれのBookに、同じ名前と型でSharedとして登録します。登録していないBookには届きません。初期値がBookごとに違うときは、先に開いたBookの値を使います。型が違うBookでは、共有の値を変えずに警告を出します。
 
 - 登録した変数には、型の合わない値を入れられません。元の値が残り、エラーになります。
 - 本文や条件で使っているのに、登録も代入もされていない名前は一覧の下に表示します。**Add Missing Variables** でまとめて登録できます。ゲームだけが値を入れる変数なら、表示されたままでも再生できます。
@@ -67,9 +71,13 @@ bookmark:
 # ゲーム全体で残す
 system:
   song_seen: false
+
+# ゲームのすべてのBookで共有する
+shared:
+  cleared_first: false
 ```
 
-- `bookmark:` と `system:` はSave Inの値です。型は値で決まり、`0` はNumber、`false` はBool、`"スウ"` はTextです。以前の `reset:` と `keep:` も同じ意味で読み、一覧を編集したときに新しい名前へ変わります。数字を文字として扱うには `"85"` と書きます。
+- `bookmark:`、`system:`、`shared:` はSave Inの値です。使わないものは省けます。型は値で決まり、`0` はNumber、`false` はBool、`"スウ"` はTextです。以前の `reset:` と `keep:` も同じ意味で読み、一覧を編集したときに新しい名前へ変わります。数字を文字として扱うには `"85"` と書きます。
 - 外で編集したら、Inspectorの **Reload TXT** で読み込みます。書き間違いは行番号付きで知らせます。
 - `#` のコメントと空行は、Inspectorで編集して保存しても残ります。変数を消すと、同じ行のコメントも消えます。
 - 使えるのは上の書き方だけです。リスト、入れ子、複数行の文字列など、YAMLのほかの機能には対応しません。
@@ -123,8 +131,8 @@ ConditionとExpressionでは次のものを使えます。
 - Systemの変数は、巻き戻しやブックマークから同じUpdate VariableやWait Inputをもう一度通っても、値を変えません。Run Againがオンの計算は毎回行います。
 - `restore_variables()` で戻した値と、停止中に再生パネルの **Variables** で入れた値は、次の再生に一度だけそのまま使います。
 - シークバーで飛ばしたSegmentのUpdate Variableは実行しません。
-- 変数はBookごとに別です。複数のBookをまとめたゲームでも、同じ名前の値はほかのBookに引き継ぎません。
-- [NovelicaGame](Game.md)を使うと、Systemの変数はゲームを閉じても残り、Bookmarkの変数はブックマークに入ります。Bookだけのゲームでは、閉じると消えます。残すには下の窓口の結果をゲーム側で保存します。
+- Shared以外の変数はBookごとに別です。複数のBookをまとめたゲームでも、同じ名前の値はほかのBookに引き継ぎません。Sharedの値は、巻き戻しや最初からの再生ではSystemと同じ扱いです。
+- [NovelicaGame](Game.md)を使うと、SystemとSharedの変数はゲームを閉じても残り、Bookmarkの変数はブックマークに入ります。Bookだけのゲームでは、閉じると消えます。残すには下の窓口の結果をゲーム側で保存します。
 
 ## ゲームから使う
 
@@ -149,7 +157,7 @@ func _on_variable_changed(variable: String, value: Variant) -> void:
 | `evaluate(式)` | Conditionと同じ式を今の値で計算する。計算できなければnullを返す |
 | `reset_variables()` | Save Inに関係なく、すべて初期値に戻す |
 | `capture_variables()`、`restore_variables(状態)` | すべての値を辞書で取り出す、戻す |
-| `capture_system_variables()`、`restore_system_variables(状態)` | Systemの変数だけを取り出す、戻す |
+| `capture_system_variables()`、`restore_system_variables(状態)` | SystemとSharedの変数だけを取り出す、戻す |
 | `play_new()` | 一覧にない変数も消して、最初から再生する |
 | シグナル `variable_changed(名前, 値)` | ゲームと作品のどちらが変えても一度ずつ届く。変数が消えたときの値はnull |
 

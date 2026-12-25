@@ -96,8 +96,8 @@ func _settings() -> Dictionary:
 func labels(part: String) -> PackedStringArray:
 	return PackedStringArray(Catalog.labels(core_rows(part)))
 
-func resolve_material(part: String, label_name: String) -> String:
-	return material_at(part, Catalog.material_index(core_rows(part), label_name))
+func resolve_material(part: String, label_name: String, variables := {}) -> String:
+	return material_at(part, Catalog.material_index(core_rows(part), label_name, variables))
 
 func material_at(part: String, index: int) -> String:
 	if index < 0 or part not in PARTS: return ""

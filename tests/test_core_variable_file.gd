@@ -30,6 +30,10 @@ func check_write() -> void:
 	var text := file.write(items)
 	check(text == "# ブックマークごとに残す。はじめからで初期値に戻る\nbookmark:\n  score: 0\n  ratio: 0.25\n  text: \"85\\n\\\"a\\\" \\\\ #\"\n  on_: true\n\n# ゲーム全体で残す\nsystem:\n  player: \"スウ\"\n", "New file " + text)
 	check(file.parse(text) == items and file.write(items, text) == text, "Round trip")
+	items = [item("score", 0), item("player", "スウ", false), item("cleared", false).merged({"save_in": "Shared"}, true)]
+	var three := file.write(items)
+	check(three.ends_with("\n\n# ゲームのすべてのBookで共有する\nshared:\n  cleared: false\n") and file.parse(three) == items, "Shared group " + three)
+	check(file.write([items[2], items[0], items[1]], three) == three, "Three groups in a fixed order")
 	check(file.write([]) == "" and file.write([], text) == "", "No variables, no file")
 	for value in [1e20, -0.000001, 123456789012, "\t", "：", "null", "'"]:
 		check(file.parse(file.write([item("a", value)])) == Variables.normalized([item("a", value)]), "Round trip %s %s" % [value, file.write([item("a", value)])])

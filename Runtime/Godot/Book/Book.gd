@@ -39,12 +39,17 @@ var music_paused := false:
 		if music_paused == value: return
 		music_paused = value
 		_apply_halt()
+# True while only the picture is shown. See hide_interface().
+var interface_hidden := false
+var _hidden := []
+var _paused_before := false
 # The last place where a bookmark can continue, with its values.
 var _checkpoint := {}
 
 # Sent once for every change, also those made by the script. Null means removed.
 signal variable_changed(variable: String, value: Variant)
 signal paused_changed(value: bool)
+signal interface_hidden_changed(value: bool)
 signal configuration_changed
 signal window_defaults_changed
 signal playback_changed
@@ -61,7 +66,7 @@ signal playback_failed(message: String)
 @export var autoplay := false
 @export var play_trigger := false
 @export var reset_trigger := false
-# {"name", "type": Number / Text / Bool, "initial", "save_in": Bookmark / System}. Saved in Variables.yaml.
+# {"name", "type": Number / Text / Bool, "initial", "save_in": Bookmark / System / Shared}. Saved in Variables.yaml.
 @export_storage var variable_definitions: Array = []:
 	set(value):
 		variable_definitions = Variables.normalized(value)
@@ -294,7 +299,7 @@ func restore_variables(state: Dictionary) -> bool:
 	_notify_variables()
 	return true
 
-# {name: value} of the variables with Save In System, for the whole game.
+# {name: value} of the variables with Save In System or Shared.
 func capture_system_variables() -> Dictionary:
 	return _store.capture_part(true)
 
@@ -304,6 +309,10 @@ func restore_system_variables(state: Dictionary) -> void:
 
 func is_system_variable(variable: String) -> bool:
 	return Variables.system(variable_definitions).has(variable)
+
+# {name: true} of those which all Books of a game have in common.
+func shared_variables() -> Dictionary:
+	return Variables.shared(variable_definitions)
 
 # Shows one property of all objects of a kind differently, for example
 # set_override("main_text", "quake_enabled", false). Shared by all Books.
@@ -398,7 +407,46 @@ func pause() -> void:
 	if can_pause(): _set_paused(true)
 
 func resume() -> void:
-	_set_paused(false)
+	_paused_before = false
+	if interface_hidden: show_interface()
+	else: _set_paused(false)
+
+# Leaves only the picture: hides the Main Texts and the UILayer. The story waits
+# until the next click or key, which brings them back and does nothing else.
+func hide_interface() -> bool:
+	if not playing or interface_hidden or Engine.is_editor_hint(): return false
+	_paused_before = paused
+	pause()
+	_hidden = [_ui_layer] if is_instance_valid(_ui_layer) else []
+	var block := _shown_block()
+	if block != null: _hidden.append_array(block.main_texts())
+	_hidden = _hidden.filter(func(item): return item.visible)
+	for item in _hidden: item.hide()
+	interface_hidden = true
+	interface_hidden_changed.emit(true)
+	return true
+
+func show_interface() -> void:
+	if not interface_hidden: return
+	interface_hidden = false
+	for item in _hidden:
+		if is_instance_valid(item): item.show()
+	_hidden = []
+	if not _paused_before: _set_paused(false)
+	interface_hidden_changed.emit(false)
+
+func _input(event: InputEvent) -> void:
+	if not interface_hidden or not _brings_back(event): return
+	get_viewport().set_input_as_handled()
+	show_interface()
+
+# Keys for the system, such as the ones which take a picture of the screen, do not count.
+static func _brings_back(event: InputEvent) -> bool:
+	if not event.is_pressed() or event.is_echo(): return false
+	if event is InputEventMouseButton: return event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
+	if event is InputEventScreenTouch: return not Input.emulate_mouse_from_touch
+	if event is InputEventKey: return event.keycode not in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_PRINT] and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed)
+	return event is InputEventJoypadButton
 
 func _set_paused(value: bool) -> void:
 	if value == paused: return
@@ -684,6 +732,8 @@ func advance(delta: float) -> void:
 	_notify_variables()
 
 func stop() -> void:
+	_paused_before = true
+	show_interface()
 	# Nothing may sound again on the way, so the pause ends after the stop.
 	var was_paused := paused
 	_core_playback.stop()
@@ -763,7 +813,7 @@ func _ensure_ui() -> void:
 		_ui_layer=UILayerScene.instantiate()
 		add_child(_ui_layer)
 		if Engine.is_editor_hint():
-			var scene_root := EditorInterface.get_edited_scene_root()
+			var scene_root: Node = Engine.get_singleton(&"EditorInterface").get_edited_scene_root()
 			if scene_root == self or (scene_root != null and scene_root.is_ancestor_of(self)):
 				_ui_layer.owner=scene_root
 	_ui_layer.book=self

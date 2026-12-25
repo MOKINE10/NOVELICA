@@ -28,6 +28,11 @@
 | [プレイヤーの設定](#プレイヤーの設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
 | [音量と演出の上書き](#音量と演出の上書き) | 種類ごとの音量と、演出の一時的な差し替えを設定に持つ。作品と時間は変えない |
 | [ブックマークと変数の保存先](#ブックマークと変数の保存先) | 場面をIDで記録して途中から再開し、変数をブックマークかゲーム全体に保存する |
+| [Bookをまたぐ変数](#bookをまたぐ変数) | 複数のBookで同じ値を使い、選べるBookを条件で決める |
+| [素材の条件](#素材の条件) | キャラクターの素材の行を、変数の条件で選ぶ |
+| [本文とUIを隠す](#本文とuiを隠す) | 絵だけを表示する。作品とブックマークには残さない |
+| [書き出したゲームのMP4](#書き出したゲームのmp4) | 書き出したファイルの中の動画を取り出してから再生する |
+| [アプリ形式の書き出し](#アプリ形式の書き出し) | エディタだけの機能への参照を除き、macOSのアプリで再生できるようにする |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -75,7 +80,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 ## MP4の直接再生
 
 - **実装**　[Native Video v0.4.1](https://github.com/claytercek/godot-native-video/releases/tag/v0.4.1) のデスクトップ向け公式配布物を `addons/native_video/` に同梱しました。配布ZIPのSHA-256は `667c2b594aa2e60388f7c71db10ec37519ec4043032590762e2c65c3c24ec6e9` です。[Inspector](../addons/novelica_block/AssetPicker.gd)は登録済みのOGVとMP4を表示し、選択時に動画の長さを確認します。[VideoDisplay](../Runtime/Godot/Display/VideoDisplay.gd)はネイティブ再生時の先頭と最終フレームを描画します。
-- **保存と移植**　schema 1とCoreの時刻計算は共通です。MP4は `[Video]MotionAudio.mp4` のように拡張子まで指定します。拡張子を省略した既存の短い素材名は引き続きOGVに解決します。別環境でも動画ファイルをデコーダーから読み取れる場所に配置し、再生位置、消音、停止中の画像を復元してください。動画を含む配布版はパッケージ内の参照を含めて別途確認が必要です。
+- **保存と移植**　schema 1とCoreの時刻計算は共通です。MP4は `[Video]MotionAudio.mp4` のように拡張子まで指定します。拡張子を省略した既存の短い素材名は引き続きOGVに解決します。別環境でも動画ファイルをデコーダーから読み取れる場所に配置し、再生位置、消音、停止中の画像を復元してください。書き出したゲームでの扱いは[書き出したゲームのMP4](#書き出したゲームのmp4)を参照してください。
 - **確認**　macOSのApple M1、Godot 4.6.1、Forward+とMetalでH.264＋AACの動画を使い、選択、Undo／Redo、Duration、プレビュー、Reset、シーンとTXTの再読込を確認しました。ゲーム実行時にはHEVC Main＋AACも再生し、両形式の音声出力とMuteを確認しました。OGVの既存テストも通過しました。Windows、Linux、Web、配布ビルド、長尺・高解像度、HEVC Main10は未検証です。
 - **再検証**　インポート済みのプロジェクトコピーで `godot --path . --script tests/test_video.gd -- --mp4` を実行します。`--mp4` を省くとOGVを使います。[エディタ検証](../tests/editor_video_review.gd)も同じ引数で素材を切り替えます。
 
@@ -190,7 +195,45 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Resources/Asset
 - **既存作品**　再生結果は変わりません。以前のResetがオフの変数はSystemになり、巻き戻して同じ計算をもう一度通ったときに、前の結果へ戻さず今の値を保ちます。
 - **Core**　[Bookmark](../Core/Book/Bookmark.gd)が形式、検査、場面の検索を担います。詳細は[ブックマーク](core/CoreBookmark.md)を参照してください。
 - **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Game.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
-- **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。長い作品での読み込み時間、ゲームパッドの実機、書き出したゲーム、macOS以外の環境は未確認です。
+- **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。書き出したpckでも、別々に起動した2回で保存と再開を確認しました。長い作品での読み込み時間、ゲームパッドの実機、macOS以外の環境は未確認です。
+
+## Bookをまたぐ変数
+
+- **保存**　変数の `save_in` に `Shared` を加え、`Variables.yaml` に `shared:` の見出しを加えました。使わない作品のファイルは変わりません。`shared:` のある作品は、この変更より前の版では読めません。値はゲームの `system.json` の `shared` に入り、`version` は1のままです。以前のファイルもそのまま読めます。`NovelicaBookEntry` には `condition`、`while_locked`、`locked_description` を加えました。
+- **既存作品**　再生も保存内容も変わりません。SystemからSharedに変えた変数は、そのBookで残っていた値を引き継ぎます。
+- **Core**　[Variables](../Core/Interaction/Variables.gd)の `system()` はSystemとSharedの両方を返し、巻き戻しでの扱いも同じです。`share()` が値を共有側へ移します。型の違う値では共有の値を書き換えません。
+- **移植**　別のRuntimeでは、Bookを開くときに、そのBookがSharedとして登録した名前だけに共有の値を入れます。値が変わったときと、Bookを閉じるときに書き戻します。
+- **確認**　Godot 4.6.1のコピー上で[変数](../tests/test_core_variables.gd)、[ファイル](../tests/test_core_variable_file.gd)、[ゲーム](../tests/test_game.gd)を確認しました。選べないBookの表示は実際のゲーム画面でも確認しました。
+
+## 素材の条件
+
+- **保存**　`condition` の形式は変わりません。これまでは空欄以外の行を常に飛ばしていました。
+- **既存作品**　条件を書いた行がある作品では、条件が真になると、その行の素材に変わります。同梱の作品に該当する行はなく、再生は変わりません。
+- **Core**　[CharacterCatalog](../Core/Assets/CharacterCatalog.gd)に変数を渡し、Routeの条件と同じ式で評価します。
+- **移植**　Blockの表示を作る時点の変数で決め、選んだ素材をBlockが終わるまで保ちます。前のBlockとの比較にも、その時に表示していた素材を使います。同じラベルでも素材が変われば自動切り替えが働きます。
+- **確認**　[データベース](../tests/test_character_database.gd)、[切り替え](../tests/test_character_transition.gd)、[エディタの未登録変数](../tests/editor_variables_review.gd)を確認しました。Sectionの途中で値が変わり、ほかに演出も待ち時間もないBlockでは、切り替えの0.25秒だけ、先に計算した音声の予定とずれる可能性があります。
+
+## 本文とUIを隠す
+
+- **保存**　ありません。隠している間に保存したブックマークも、表示中と同じ内容です。
+- **既存作品**　変わりません。`NovelicaHideButton` はゲームのテンプレートとBookmarkDemoにだけ加えました。
+- **移植**　Coreに変更はありません。物語を一時停止し、Main TextとUILayerを隠します。最初の入力は表示を戻すことだけに使い、物語や画面には渡しません。シーク、読み込み、停止では先に表示を戻します。
+- **確認**　[ゲーム](../tests/test_game.gd)と実際のゲーム画面で、表示、BGMの継続、戻した後に読み進まないことを確認しました。タッチとゲームパッドの実機は未確認です。
+
+## 書き出したゲームのMP4
+
+- **原因**　Native Videoは動画をディスクから直接開くため、書き出したファイル（pck）の中のMP4を読めず、動画の長さも0秒になっていました。
+- **対応**　[VideoFile](../Runtime/Godot/Display/VideoFile.gd)が `user://video_cache/` に取り出し、その写しを再生します。プロジェクトのフォルダから動かすときは取り出しません。同梱の拡張は変更していません。
+- **既存作品**　保存内容とエディタでの再生は変わりません。
+- **移植**　デコーダーがパッケージの中を読める環境では不要です。
+- **確認**　macOS、Godot 4.6.1で、コピーを `--export-pack` で書き出し、プロジェクトの外から起動しました。InteractionDemoのMP4が2秒の長さで再生され、2回目は取り出し済みの写しを使いました。取り出しと入れ替えは[動画のテスト](../tests/test_video.gd)で確認しています。macOSのアプリ形式でも再生できました。大きな動画の待ち時間、Windows、Linuxは未確認です。
+
+## アプリ形式の書き出し
+
+- **原因**　RuntimeのBookとCharacterDatabaseが `EditorInterface` を直接参照していました。書き出したゲームにはこの名前がなく、スクリプト全体が読み込めないため、物語が始まりませんでした。
+- **対応**　エディタの中だけで `Engine.get_singleton()` から取得します。macOSのアプリに必要な `import_etc2_astc` も `project.godot` で有効にしました。
+- **既存作品**　保存内容と再生は変わりません。
+- **確認**　Godot 4.6.1の公式Export Templatesで、macOSのreleaseのアプリを書き出し、起動、再生、MP4、保存を確認しました。Core、Runtime、Examplesの全スクリプトがアプリの中で読み込めます。[構成のテスト](../tests/test_project_layout.gd)は、CoreとRuntimeでのエディタ専用の名前を検出します。公証、ダウンロードしたアプリの起動、Windows、Linuxは未確認です。
 
 ## 翻訳
 

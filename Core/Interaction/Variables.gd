@@ -7,8 +7,9 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const TYPES := {"Number": 0, "Text": "", "Bool": false}
 # Bookmark: starts with the initial value and belongs to one run through the
-# story. System: one value for the whole game, which no run takes back.
-const PLACES := ["Bookmark", "System"]
+# story. System: one value for the whole game, which no run takes back. Shared:
+# as System, but the same for every Book of a game which lists the name.
+const PLACES := ["Bookmark", "System", "Shared"]
 const OPERATIONS := ["Set", "Add", "Subtract", "Multiply", "Divide"]
 
 # Shared by reference with Sections, Segments and the game.
@@ -55,15 +56,15 @@ static func _usable(items: Array) -> Array:
 # Whole initial values are integers. Bookmark variables come first, as in the
 # file. Older lists have "reset" in place of Save In.
 static func normalized(items: Array) -> Array:
-	var first := []
-	var last := []
+	var places := {}
+	for place in PLACES: places[place] = []
 	for item in items.duplicate(true):
 		if item is Dictionary:
 			if item.get("initial") is float and is_finite(item.initial): item.initial = Rules.number(item.initial)
 			if not item.has("save_in"): item.save_in = "System" if is_same(item.get("reset"), false) else "Bookmark"
 			item.erase("reset")
-		(last if item is Dictionary and item.save_in == "System" else first).append(item)
-	return first + last
+		places[item.save_in if item is Dictionary and item.save_in in PLACES else "Bookmark"].append(item)
+	return places.Bookmark + places.System + places.Shared
 
 # Variables outside the list have no type and accept every scalar.
 static func problem(known: Dictionary, name: String, value: Variant) -> String:
@@ -85,12 +86,30 @@ static func combine(operation: String, current: Variant, value: Variant) -> Vari
 		"Divide": return null if value == 0 else current / value
 	return null
 
-# {name: true} of the variables which belong to the whole game.
+# {name: true} of the variables which outlive one run through the story.
 static func system(items: Array) -> Dictionary:
 	var result := {}
 	for item in _usable(items):
-		if item.save_in == "System": result[item.name] = true
+		if item.save_in != "Bookmark": result[item.name] = true
 	return result
+
+static func shared(items: Array) -> Dictionary:
+	var result := {}
+	for item in _usable(items):
+		if item.save_in == "Shared": result[item.name] = true
+	return result
+
+# Moves the values of one Book to those of all Books. A value never changes its
+# type here, so that a Book which lists it differently cannot break the others.
+# Returns the names which were left out.
+static func share(everyone: Dictionary, values: Dictionary, names: Dictionary) -> Array:
+	var refused := []
+	for name in names:
+		if not values.has(name): continue
+		if everyone.has(name) and not TYPES.keys().any(func(type): return fits(type, everyone[name]) and fits(type, values[name])): refused.append(name)
+		else: everyone[name] = values[name]
+		values.erase(name)
+	return refused
 
 # Adds what is missing. A fresh start also returns the Bookmark variables.
 func begin(fresh := false) -> void:
@@ -100,7 +119,7 @@ static func start(state: Dictionary, items: Array, fresh: bool) -> void:
 	state.merge(initial(items))
 	if fresh: state.merge(initial(items.filter(func(item): return item is Dictionary and item.get("save_in") == "Bookmark")), true)
 
-# The values for a bookmark, or those of the whole game.
+# The values for a bookmark, or those which outlive it.
 func capture_part(whole_game: bool) -> Dictionary:
 	var names := system(definitions)
 	var result := {}

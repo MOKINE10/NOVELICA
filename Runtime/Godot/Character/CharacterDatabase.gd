@@ -26,8 +26,9 @@ static func for_node(node: Node) -> Resource:
 		current = current.get_parent()
 	return project_database()
 
+# An exported game does not know the name EditorInterface and would reject the script.
 static func editor_database() -> Resource:
-	return for_node(EditorInterface.get_edited_scene_root()) if Engine.is_editor_hint() else project_database()
+	return for_node(Engine.get_singleton(&"EditorInterface").get_edited_scene_root()) if Engine.is_editor_hint() else project_database()
 
 func _refresh_profiles() -> void:
 	for profile in _connected_profiles:

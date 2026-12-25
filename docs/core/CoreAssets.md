@@ -55,7 +55,7 @@ if registered:
 `BookManifest.parse()` は schema_version 1 の `characters` と併せて `catalog` を返す。`Core/Text/CharacterData.gd` はレコードの型を確認し、記載されたスクリプトを実行しない。外部 Resource の場合は Godot が復元してから `core_catalog(true)` で検証する。
 
 - `Core/Assets/CharacterCatalog.gd` は CID ごとに既定値、キャラ名、base / ex / ac のラベル一覧と順序付きの候補行を持つ。各行の選択に必要なのはラベルと条件だけ。素材のフォルダや実パスは選択結果に含めない。
-- `layers(rows, selection)` はパーツごとに同名のラベルから条件が空または空白だけの最初の行を選び、0始まりの行番号を返す。条件式は実行しない。該当なしと `[clear]` は -1。行番号はその時点のプロフィール内だけで使い、永続 ID として保存しない。
+- `layers(rows, selection, variables)` はパーツごとに同名のラベルから、条件が空か空白だけ、または渡された変数で真になる最初の行を選び、0始まりの行番号を返す。式はRouteの条件と同じ `Formula` で評価し、読めない式の行は飛ばす。`names()` は選択に関わる変数名を返す。該当なしと `[clear]` は -1。行番号はその時点のプロフィール内だけで使い、永続 ID として保存しない。
 - `Runtime/Godot/Block/Block.gd` が同じプロフィールの `material_at()` で行番号を素材に変換する。選択行の素材が空欄なら後続行に進まず非表示にする。`Runtime/Godot/Obj/NodeObjFg.gd` が透明画像を選び、DB 自体がない場合に限って旧パスを組み立てる。
 - `Runtime/Godot/Character/CharacterDatabase.gd` の `material_paths()` が空欄を除いたパスを初出順にまとめる。Godot はインポート時に条件付きの行も含めて存在を確認する。
 - 編集中の未入力行は行番号を保つ。同じ ID は最初のプロフィールを使う。取込時は空・重複 ID、空ラベルを拒否する。Book 固有 DB が優先され、通常の編集・再生では未指定時に共通 DB を使用する。

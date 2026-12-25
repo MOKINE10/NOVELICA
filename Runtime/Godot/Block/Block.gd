@@ -287,6 +287,8 @@ func _build_display() -> void:
 		# Shallow copy preserves asset resources but isolates every animated property.
 		var snapshot := entry.duplicate() as Entry
 		_snapshots.append(snapshot)
+		# The pictures stay the same until the next Block, also as its previous pose.
+		if entry.kind == "character" and _character_database != null: snapshot.set_meta(Transition.PICTURES, character_paths(entry))
 		var obj = MainTextObj.new() if entry.kind == "main_text" else ObjScene.instantiate()
 		obj.name = "Obj_%d" % _instances.size()
 		obj.transient_display = true
@@ -502,12 +504,13 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 
 # {part: path} of the pictures which make up a character.
 func character_paths(entry: Entry) -> Dictionary:
+	if entry.has_meta(Transition.PICTURES): return entry.get_meta(Transition.PICTURES)
 	var paths := {}
 	if _character_database == null: return paths
 	var profile: Resource = _character_database.find_character(entry.character_id)
 	var rows: Dictionary = profile.core_data() if profile != null else {}
 	var indices := Catalog.layers(rows, {"base_name": entry.base_name,
-		"expression_name": entry.expression_name, "accessory_name": entry.accessory_name})
+		"expression_name": entry.expression_name, "accessory_name": entry.accessory_name}, _variables())
 	for part in Catalog.PARTS:
 		paths[part] = profile.material_at(part, indices[part]) if profile != null else ""
 	return paths
@@ -574,7 +577,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 	_bg.configure(_localized_asset(previous_bg), _localized_asset(bg_image), bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
 	_ui_layer = _find_ui_layer()
 	if previous_entries == null: previous_entries = _preview_previous_entries()
-	var changes := Transition.changes(_snapshots, previous_entries, _character_database)
+	var changes := Transition.changes(_snapshots, previous_entries, _character_database, _variables())
 	var commands: Array = ui_controls if _ui_layer != null else []
 	_core_playback = CorePlayback.new()
 	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots), _looks))
@@ -594,7 +597,7 @@ func get_playback_duration() -> float:
 	return _timing.duration if _timing != null else 0.0
 
 func sequence_timing(previous_bg: Texture2D, previous: Array) -> Timing:
-	var changes := Transition.changes(objects, previous, _character_database)
+	var changes := Transition.changes(objects, previous, _character_database, _variables())
 	return Timing.new(objects, bg_duration if bg_image != previous_bg else 0.0,
 		ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(objects))
 
@@ -606,7 +609,7 @@ func timeline_timing(drag_index := -1, drag_offset := 0.0) -> Timing:
 		entries = objects.duplicate()
 		entries[drag_index] = objects[drag_index].duplicate()
 		entries[drag_index].offset = drag_offset
-	var changes := Transition.changes(entries, _preview_previous_entries(), _character_database)
+	var changes := Transition.changes(entries, _preview_previous_entries(), _character_database, _variables())
 	return Timing.new(entries, bg_duration if bg_image != null else 0.0, ui_controls if _find_ui_layer() != null else [], playback_wait(), changes, null, _typing(entries))
 
 func get_bg_image() -> Texture2D:
@@ -652,6 +655,9 @@ func advance(delta: float) -> void:
 	for event in frame.started:
 		object_started.emit(event.index, event.offset)
 	# Deliberately no Block finished event, auto-hide or next-Block logic.
+
+func main_texts() -> Array:
+	return _instances.filter(func(obj): return is_instance_valid(obj) and obj is MainTextObj)
 
 func get_object(index: int) -> Control:
 	return _instances[index] if index >= 0 and index < _instances.size() else null

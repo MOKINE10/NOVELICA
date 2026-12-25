@@ -1,16 +1,16 @@
 @tool
 extends RefCounted
 
-# Variables.yaml: two groups of "name: initial value". Only this small part of
+# Variables.yaml: groups of "name: initial value". Only this small part of
 # YAML is read. The type of a variable follows from its value.
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const PATH := "Variables.yaml"
 # In the order in which a new file lists them. The value is Save In.
-const GROUPS := {"bookmark": "Bookmark", "system": "System"}
+const GROUPS := {"bookmark": "Bookmark", "system": "System", "shared": "Shared"}
 # Names in older files. They change when the list is next edited.
 const FORMER := {"reset": "bookmark", "keep": "system"}
-const HEADINGS := {"bookmark": "# ブックマークごとに残す。はじめからで初期値に戻る", "system": "# ゲーム全体で残す"}
+const HEADINGS := {"bookmark": "# ブックマークごとに残す。はじめからで初期値に戻る", "system": "# ゲーム全体で残す", "shared": "# ゲームのすべてのBookで共有する"}
 const NUMBER := "^[-+]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][-+]?[0-9]+)?$"
 
 var error := ""
@@ -55,7 +55,7 @@ func _read(text: String) -> Array:
 		if indent == 0:
 			name = FORMER.get(name, name)
 			if not GROUPS.has(name):
-				_fail(number, "Expected \"bookmark:\" or \"system:\". Indent variables with two spaces.")
+				_fail(number, "Expected \"bookmark:\", \"system:\" or \"shared:\". Indent variables with two spaces.")
 				return []
 			if groups.any(func(group): return group.name == name):
 				_fail(number, "\"%s:\" is listed twice." % name)
@@ -66,7 +66,7 @@ func _read(text: String) -> Array:
 			groups.append({"name": name, "lead": pending, "line": line, "indent": "  ", "entries": []})
 		else:
 			if groups.is_empty():
-				_fail(number, "Write \"bookmark:\" or \"system:\" above the variables.")
+				_fail(number, "Write \"bookmark:\", \"system:\" or \"shared:\" above the variables.")
 				return []
 			var group: Dictionary = groups[-1]
 			if group.entries.is_empty(): group.indent = " ".repeat(indent)

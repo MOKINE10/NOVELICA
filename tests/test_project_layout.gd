@@ -56,7 +56,22 @@ func check_book(scene_path: String, folder: String) -> void:
 			check(exported.has(key) and not str(exported[key]).contains("res://Runtime/Godot/"), "Stable schema 1 type IDs in " + key)
 		restored.free()
 
+# An exported game has no editor classes. One such name keeps the whole script from loading.
+func check_scripts(folder: String) -> void:
+	var names := RegEx.create_from_string("\\b(EditorInterface|Editor(Plugin|Script|Settings|FileDialog|FileSystem|Inspector|InspectorPlugin|Property|Selection|UndoRedoManager|ResourcePicker|ResourcePreview))\\b")
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != "gd": continue
+		var number := 0
+		for line in FileAccess.get_file_as_string(folder.path_join(file)).split("\n"):
+			number += 1
+			if line.strip_edges().begins_with("#"): continue
+			for found in names.search_all(line):
+				check(line.substr(maxi(0, found.get_start() - 2), 2) == "&\"", "Use Engine.get_singleton() for %s in %s:%d" % [found.get_string(), folder.path_join(file), number])
+	for child in DirAccess.get_directories_at(folder): check_scripts(folder.path_join(child))
+
 func _initialize() -> void:
+	check_scripts("res://Core")
+	check_scripts("res://Runtime")
 	check_book("res://Examples/BookDemo.tscn", "res://Books/BookDemo")
 	check_book("res://Examples/InteractionDemo.tscn", "res://Books/InteractionDemo")
 	check_book("res://Examples/InputKitDemo.tscn", "res://Books/InputKitDemo")

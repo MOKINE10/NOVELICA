@@ -22,7 +22,12 @@ func _entries() -> Array:
 	return books.filter(func(entry): return entry != null) if books is Array else []
 
 func _signature() -> Array:
-	return _entries().map(func(entry): return [entry.title, entry.description, entry.picture])
+	return _entries().map(func(entry): return [entry.title, entry.description, entry.picture, entry.while_locked, entry.locked_description, _open(entry)])
+
+# The editor shows every Book as it is once it can be chosen.
+func _open(entry: Resource) -> bool:
+	var game := _find_game()
+	return Engine.is_editor_hint() or game == null or entry.is_open(game.shared)
 
 func _build() -> void:
 	_cards.clear()
@@ -40,7 +45,7 @@ func _build() -> void:
 	flow.add_theme_constant_override("h_separation", 32)
 	flow.add_theme_constant_override("v_separation", 32)
 	scroll.add_child(flow)
-	var entries := _entries()
+	var entries := _entries().filter(func(entry): return entry.while_locked != "Hidden" or _open(entry))
 	for i in entries.size():
 		var card := _card(entries[i])
 		card.pressed.connect(_press.bind(entries[i]))
@@ -51,12 +56,15 @@ func _build() -> void:
 
 func _card(entry: Resource) -> Button:
 	var button := _button("", &"BookmarkCard")
+	var open := _open(entry)
+	button.disabled = not open
 	button.focus_mode = _screen_focus()
 	button.size_flags_horizontal = SIZE_FILL
 	button.size_flags_vertical = SIZE_FILL
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 18)
 	button.add_child(margin)
+	if not open: margin.modulate.a = 0.4
 	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
@@ -73,10 +81,10 @@ func _card(entry: Resource) -> Button:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
 	var description := Label.new()
-	description.text = entry.description
+	description.text = entry.description if open or entry.locked_description.is_empty() else entry.locked_description
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.visible = not entry.description.is_empty()
+	description.visible = not description.text.is_empty()
 	_style(description, &"BookmarkLabel")
 	column.add_child(description)
 	# Every press belongs to the card, which grows with its texts.
@@ -93,4 +101,4 @@ func _press(entry: Resource) -> void:
 	if game != null and not Engine.is_editor_hint(): game.new_game(entry)
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() and _signature() != _shown: _rebuild()
+	if _signature() != _shown: _rebuild()
