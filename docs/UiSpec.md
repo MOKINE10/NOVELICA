@@ -378,7 +378,7 @@ Startup（起動画面）→ Title（タイトル）
 
 ### 保存
 
-`Assets/UI/Screens.json` に保存します。
+`Assets/UI/Screens.json` に保存します。ゲームを増やすときは、別のフォルダに別の名前で置けます。
 
 ```json
 {

@@ -1,0 +1,22 @@
+{
+	"ui_version": 1,
+	"designs": {
+		"Button1": {
+			"button": {
+				"sound": "Audio/Tap.wav",
+				"look": {"font_size": 28, "padding": [14, 8, 14, 8]}
+			}
+		},
+		"PlaybackButtons1": {
+			"body": {"gap": 12},
+			"previous": {"size": [96, 64]},
+			"restart": {"size": [150, 64]},
+			"pause": {"size": [200, 64]},
+			"next": {"size": [96, 64]}
+		},
+		"Slider1": {
+			"slider": {"size": [280, 44]},
+			"submit": {"size": [280, 64]}
+		}
+	}
+}

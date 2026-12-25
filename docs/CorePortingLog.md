@@ -279,6 +279,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **Function**　`Open Screen`（`screen` に画面の名前）が加わりました。[Functions](../Core/Interaction/Functions.gd)が `screen` のコマンドを一度返し、受け手が `hold_screen(true)` を呼ぶと、`hold_screen(false)` まで待ちます。呼ばなければ進みます。v3.0.0-alpha.3以前は、このFunctionを含む作品を開けません。
 - **右クリック**　画面を開いている間の右クリックは、部品が受け取ってしまい戻れませんでした。以前からある `BookmarkDemo` を含めて直しました。
 - **移植**　別のランタイムは、返された画面を部品で組み立て、ボタンの行き先を実装します。Godotでは[ScreenBuilder](../Runtime/Godot/Game/ScreenBuilder.gd)が担います。`scene` はGodotだけの項目です。[画面を選ぶシーン](../addons/novelica_block/Screens.gd)はエディタだけの道具で、移植は不要です。
+- **最初に開くゲーム**　`Assets/UI/Screens.json` は `NovelicaProject.tscn` のデータになり、GameDemoのデータは `Assets/UI/GameDemo/GameDemo.json` に移りました。形式は同じです。`Style.json` の `BookList1` のカードは、3枚が横に収まるように幅を590から568に縮めました。標準のデザインを使う話の一覧は、カードが22px狭くなります。
 - **確認**　Godot 4.6.1のコピー上で、[画面のテスト](../tests/test_screens.gd)、[編集のテスト](../tests/editor_screens_review.gd)、[Functionの編集のテスト](../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。マウスでの編集の操作感、ゲームパッドでの操作とスクロール、別のランタイムでの再現は未確認です。
 
 ## UIのデータ

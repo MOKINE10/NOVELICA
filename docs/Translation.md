@@ -86,7 +86,7 @@ NovelicaSettings.shared().language = ""     # 元の言語
 - 元の文字を直すと、同じ場所の訳を引き継いで `要確認` にします。
 - 「オン」や「まだありません」のように、部品が自分で出す文字も載ります。
 - ゲームの言語を変えると、画面の文字もすぐ変わります。設定画面の **Language** の言語名は訳しません。
-- 見本の[GameDemo](../Examples/GameDemo.tscn)には英語の訳が入っています。
+- [NovelicaProject.tscn](../NovelicaProject.tscn) と見本の[GameDemo](../Examples/GameDemo.tscn)には英語の訳が入っています。
 
 ## ファイル
 

@@ -52,8 +52,9 @@ func check_file() -> void:
 		plan(bad)
 		check(not last.is_empty(), "Reject " + bad)
 	Screens.new().read("[")
-	var source := FileAccess.get_file_as_string(Builder.STANDARD)
-	check(Screens.write(JSON.parse_string(source)) == source, "The standard file is in its usual form")
+	for file in [Builder.STANDARD, "res://Assets/UI/GameDemo/GameDemo.json"]:
+		var source := FileAccess.get_file_as_string(file)
+		check(Screens.write(JSON.parse_string(source)) == source, "The usual form of " + file)
 	check(Screens.files(plan('"books": [{"book": "A", "picture": "Img/a.png"}], "screens": {"Title": {"music": "Audio/b.ogg"}}')) == [["books/1/picture", "Img/a.png"], ["screens/Title/music", "Audio/b.ogg"]], "The files a game needs")
 	check(SettingsList.order(5, 2) == [0, 3, 1, 4, 2] and SettingsList.order(4, 3) == [0, 2, -1, 1, 3] and SettingsList.order(3, 1) == [0, 1, 2], "Settings read down the columns: %s" % [SettingsList.order(4, 3)])
 
@@ -194,6 +195,36 @@ func check_contents() -> void:
 	book.queue_free()
 	await process_frame
 
+# What F5 and an exported game begin with.
+func check_opening() -> void:
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://NovelicaProject.tscn", "The first scene")
+	# The window has 64 pixels without a display.
+	var before := root.size
+	root.size = Vector2i(1920, 1080)
+	var game = load("res://NovelicaProject.tscn").instantiate()
+	game.save_folder = folder
+	root.add_child(game)
+	game.transition = 0.0
+	await settle(game)
+	await game.show_title()
+	check(game.books.map(func(entry): return entry.title) == ["スウかわいい", "放課後の行き先", "消えたお弁当"], "Stories to choose from")
+	check(ScreenTranslations.new().entries(Builder.STANDARD, "en").has("screen:スウかわいい"), "Also in English")
+	press(game, "Title", "Start")
+	check(game.current_screen() == "Books", "One press is enough")
+	var list := find(game, "Books", "List")
+	await process_frame
+	check(list._cards.all(func(card): return list.get_global_rect().encloses(card.get_global_rect())) and list.size.x <= 1800.0, "Three cards fit side by side")
+	find(game, "Books", "List")._cards[0].pressed.emit()
+	await settle(game)
+	check(game.in_story() and game.book.name == "SuKawaii", "The first one")
+	var ui: Control = game.book.get_ui_layer().ui_root
+	check(ui.has_node("SpeedSlider") and ui.has_node("PlaybackButtons"), "With the playback controls")
+	var menu := find(game, "StoryButtons", "Buttons").get_global_rect()
+	check(not menu.intersects(ui.get_node("SpeedSlider").get_global_rect()), "Nothing covers the menu")
+	game.queue_free()
+	await process_frame
+	root.size = before
+
 func check_title() -> void:
 	var game := open()
 	await settle(game)
@@ -287,6 +318,7 @@ func run() -> void:
 	check_function()
 	await check_contents()
 	await check_title()
+	await check_opening()
 	await check_languages()
 	var game := open()
 	await settle(game)

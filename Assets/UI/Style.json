@@ -795,7 +795,7 @@
 			"card": {
 				"direction": "column",
 				"gap": 12,
-				"size": [590, 424],
+				"size": [568, 424],
 				"look": {
 					"padding": 18,
 					"normal": {"border": 2, "border_color": "#ffffff59", "color": "#0d172beb", "radius": 12},

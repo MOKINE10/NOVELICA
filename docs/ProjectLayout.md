@@ -6,17 +6,18 @@
 | --- | --- |
 | [Assets](../Assets/) | 作品の要素すべて。台本と演出、背景、立ち絵、画像、動画、音声、フォント |
 | [Assets/Books](../Assets/Books/) | 作品ごとの台本、演出、キャラクター設定（TXT・JSON・YAML） |
+| [NovelicaProject.tscn](../NovelicaProject.tscn) | F5と書き出したアプリで最初に開く[ゲーム](Game.md#最初に開くゲーム) |
 | [Books](../Books/) | Godotで編集するシーンと、作品ごとのUIのシーン |
 | [Templates](../Templates/) | UIを備えた空のBookと、画面一式を備えた[ゲーム](Game.md) |
-| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn)、再生速度と一時停止を試す [PlaybackDemo](../Examples/PlaybackDemo.tscn)、タイトルから保存と再開まで試す [BookmarkDemo](../Examples/BookmarkDemo.tscn)、同じ内容を `Screens.json` から作る [GameDemo](../Examples/GameDemo.tscn) |
+| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn)、窓・地図・フォームを試す [UiPartsDemo](../Examples/UiPartsDemo.tscn)、再生速度と一時停止を試す [PlaybackDemo](../Examples/PlaybackDemo.tscn)、タイトルから保存と再開まで試す [BookmarkDemo](../Examples/BookmarkDemo.tscn)、同じ内容を画面のデータから作る [GameDemo](../Examples/GameDemo.tscn) |
 
 ### Assetsに入れるもの
 
 `Assets` だけを持ち出せば、他のランタイムでも作品を再生できる形を目指しています。どのランタイムでも読めるものは `Assets` に、Godotのシーンやリソースのように取り出せないものは外に置きます。`Assets` の中のファイルは、素材を `Bg/genkan.png` のように `Assets` から見た場所で書き、`res://` を使いません。
 
-`Assets` の下では、作品の中で見せる絵を `Bg`（背景）、`Fg`（立ち絵）、`Img`（その他の画像。単色と透明の画像も含む）に分けます。音と動画は `Audio` と `Video`、フォントは `Font`、残りの画像は `Others` に入れます。画像の横の `.import` はGodotの取り込み設定で、他のランタイムでは要りません。 `UI` には、標準の見た目と並べ方を書いた `Style.json`、[ゲームの画面](Game.md#用意された画面から選ぶ)を書いた `Screens.json`、ボタンやウィンドウなどUI用の画像を置きます。
+`Assets` の下では、作品の中で見せる絵を `Bg`（背景）、`Fg`（立ち絵）、`Img`（その他の画像。単色と透明の画像も含む）に分けます。音と動画は `Audio` と `Video`、フォントは `Font`、残りの画像は `Others` に入れます。画像の横の `.import` はGodotの取り込み設定で、他のランタイムでは要りません。`UI` には、標準の見た目と並べ方を書いた `Style.json`、[ゲームの画面](Game.md#用意された画面から選ぶ)を書いた `Screens.json`、ボタンやウィンドウなどUI用の画像を置きます。
 
-UIの部品、位置、見た目は[UIの仕様](UiSpec.md)の形で `Assets` に入ります。描画と入力は各ランタイムが実装します。`UI.tscn` はGodotの画面そのものなので外に残ります。`Designs/` には、[デザインを編集する](UI.md#デザインを編集する)シーンと、ゲームの画面を選ぶ `Screens.tscn` を置きます。値は `Assets/UI` の `Style.json` と `Screens.json` に保存され、ゲームでは使いません。
+UIの部品、位置、見た目は[UIの仕様](UiSpec.md)の形で `Assets` に入ります。描画と入力は各ランタイムが実装します。`UI.tscn` はGodotの画面そのものなので外に残ります。`Designs/` には、[デザインを編集する](UI.md#デザインを編集する)シーンと、ゲームの画面を選ぶ `Screens.tscn` を置きます。値は `Assets/UI` の `Style.json` と `Screens.json` に保存されます。見本のGameDemoの画面は `GameDemo.tscn` で選び、`Assets/UI/GameDemo` に保存します。`Designs/` のシーンは編集用で、ゲームでは使いません。
 
 ### シーンと保存フォルダ
 

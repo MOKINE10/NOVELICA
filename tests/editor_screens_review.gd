@@ -4,17 +4,19 @@ extends "res://tests/editor_block_review.gd"
 const Links = preload("res://addons/novelica_block/DesignLinks.gd")
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 
+# The sample, with every option. The opening game has the standard file.
+const FILE := "res://Assets/UI/GameDemo/GameDemo.json"
 const TITLE := ["Start | 話を選ぶ", "Load | つづきから", "Gallery | ギャラリー", "Encyclopedia | 図鑑", "HowTo | 遊び方", "Config | コンフィグ", "Quit | 終了"]
 
-func text() -> String: return FileAccess.get_file_as_string(Builder.STANDARD)
+func text() -> String: return FileAccess.get_file_as_string(FILE)
 func data() -> Dictionary: return JSON.parse_string(text())
 
 func _run() -> void:
 	var before := text()
-	Links.open_screens(Builder.STANDARD)
+	Links.open_screens(FILE)
 	await settle(20)
 	var root: Control = EditorInterface.get_edited_scene_root()
-	check(root.scene_file_path == "res://Designs/Screens.tscn" and root.problem.is_empty(), "Open: " + root.problem)
+	check(root.scene_file_path == "res://Designs/GameDemo.tscn" and root.problem.is_empty(), "Open: " + root.problem)
 	check(root.books.size() == 2 and root._preview != null, "Books and a preview")
 	EditorInterface.save_scene()
 	await settle()
@@ -44,9 +46,9 @@ func _run() -> void:
 	check(root._preview.find_children("*", "Button", true, false).any(func(b): return b.text == "Settings"), "Preview in English")
 	languages = find_panel(EditorInterface.get_inspector(), "res://addons/novelica_block/ScreenTranslationTools.gd")
 	languages._preview("")
-	check(languages.update("ko") and root.problem.is_empty() and FileAccess.file_exists("res://Assets/UI/Translations/ko.csv"), "A new language")
+	check(languages.update("ko") and root.problem.is_empty() and FileAccess.file_exists("res://Assets/UI/GameDemo/Translations/ko.csv"), "A new language")
 	languages._remove("ko")
-	check(languages._languages() == ["en"] and FileAccess.file_exists("res://Assets/UI/Translations/ko.csv"), "Removed, the table stays")
+	check(languages._languages() == ["en"] and FileAccess.file_exists("res://Assets/UI/GameDemo/Translations/ko.csv"), "Removed, the table stays")
 	# Leaving out a screen takes its buttons with it.
 	root.set("config/slots", 3)
 	root.set("load/slots", 6)
@@ -92,9 +94,9 @@ func _run() -> void:
 	check(root.problem.contains("Album") and root.get("title/buttons") == PackedStringArray(["Album"]), "Shown: " + root.problem)
 	check(not root.save_file().is_empty() and text() == before, "Not saved")
 	root.set("title/buttons", PackedStringArray(["Start"]))
-	FileAccess.open(Builder.STANDARD, FileAccess.WRITE).store_string(before + " ")
+	FileAccess.open(FILE, FileAccess.WRITE).store_string(before + " ")
 	check(root.save_file().contains("outside") and text() == before + " ", "A change from outside is not lost")
-	FileAccess.open(Builder.STANDARD, FileAccess.WRITE).store_string(before)
+	FileAccess.open(FILE, FileAccess.WRITE).store_string(before)
 	EditorInterface.edit_node(root)
 	await settle()
 	check(find_panel(EditorInterface.get_inspector(), "res://addons/novelica_block/DesignLinks.gd") != null, "Design buttons")

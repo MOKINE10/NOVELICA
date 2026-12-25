@@ -15,17 +15,23 @@ BookをF6で単独再生する方法はこれまでと変わりません。
 
 [GameDemo](../Examples/GameDemo.tscn) をF6で再生すると、一通り試せます。画面の種類と移り方は決まっていて、使う画面、文字、背景、曲、デザインを選びます。
 
-1. [GameDemo.tscn](../Examples/GameDemo.tscn) を選び、Inspectorの **Edit Screens** を押します。`Designs/Screens.tscn` が開きます。
+1. [GameDemo.tscn](../Examples/GameDemo.tscn) を選び、Inspectorの **Edit Screens** を押します。`Designs/GameDemo.tscn` が開きます。
 2. **Book List** に `NovelicaBookEntry` を加え、Bookのシーン、題名、説明、絵を設定します。
 3. **Show Screen** で画面を切り替え、2D画面で見た目を確かめながら、下の画面ごとの項目を変えます。
-4. シーンを保存すると `Assets/UI/Screens.json` に書き込まれます。GameDemoを再生して確かめます。
+4. シーンを保存すると `Assets/UI/GameDemo/GameDemo.json` に書き込まれます。GameDemoを再生して確かめます。
 
 - **Used** をオフにした画面は出ません。その画面へ行くボタンも消えます。
 - **Buttons** と **Items** は、並べ替え、削除、文字の変更ができます。1行に `Load | 続きから遊ぶ` のように書きます。名前だけなら標準の文字です。
 - タイトルの **Press Twice** をオンにすると、一度目の押下で選び、二度目で決まります。**Icons** の絵の一つが、選んだボタンの横に出ます。**Select Sound** は一度目の音です。
 - **Design** は画面の枠、**List Design** は中の一覧の番号です。見た目そのものは **Edit Shared Design** から[デザインを編集](UI.md#デザインを編集する)します。タイトルとメニューは `Menu`、ほかの画面の枠は `Screen`、コンフィグの中身は `Settings` です。
-- 自分のゲームには、GameDemo.tscnを複製して使います。保存先が見本と重ならないよう、**Save Folder** を変えてください。
+- 自分のゲームは、次の[最初に開くゲーム](#最初に開くゲーム)を変えて作ります。ゲームを別に増やすときは、`NovelicaProject.tscn` と画面のデータのJSONをそれぞれ複製し、**Screens File** に複製したJSONを選び、**Save Folder** を変えます。訳はJSONと同じ場所の `Translations` に入るので、JSONはゲームごとに別のフォルダに置きます。`Designs` のシーンはJSONのファイル名で作られるので、ファイル名も変えてください。
 - 間違いがあると、2D画面に理由が出て保存されません。
+
+### 最初に開くゲーム
+
+F5を押したときと、書き出したアプリを起動したときは、[NovelicaProject.tscn](../NovelicaProject.tscn) が開きます。**話を選ぶ** に「スウかわいい」、「放課後の行き先」、「消えたお弁当」が並びます。
+
+画面のデータは `Assets/UI/Screens.json` にあります。`NovelicaProject.tscn` の **Edit Screens** で `Designs/Screens.tscn` を開き、Bookの一覧、題名、タイトルの曲（**Title** の **Music**）などを変えます。GameDemoとはデータも保存先も別なので、片方を変えてももう片方は変わりません。物語のFunctionで画面の名前を選ぶときの候補は、このファイルから出ます。
 
 ### ギャラリー、図鑑、ページ
 

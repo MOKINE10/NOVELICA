@@ -1,19 +1,9 @@
 {
 	"ui_version": 1,
 	"books": [
-		{"book": "BookmarkDemo", "title": "放課後の行き先", "description": "図書室と玄関、どちらへ行く？", "picture": "Bg/classroom2.png", "scene": "res://Examples/BookmarkDemoBook.tscn"},
-		{"book": "BookmarkDemoLunch", "title": "消えたお弁当", "description": "昼休みに起きた、小さな事件。", "picture": "Bg/hirumeshi.png", "scene": "res://Examples/BookmarkDemoLunch.tscn"}
-	],
-	"pages": [
-		{
-			"name": "HowTo",
-			"title": "遊び方",
-			"text": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
-			"parts": [
-				{"picture": "Bg/classroom2.png", "text": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"}
-			]
-		},
-		{"name": "Staff", "title": "スタッフ", "text": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。", "design": 2, "list_design": 2}
+		{"book": "SuKawaii", "title": "スウかわいい", "description": "朝の教室。ノートに夢中なスウに、声をかけてみた。", "picture": "Bg/classroom1.png"},
+		{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn", "title": "放課後の行き先", "description": "図書室と玄関、どちらへ行く？", "picture": "Bg/classroom2.png"},
+		{"book": "BookmarkDemoLunch", "scene": "res://Examples/BookmarkDemoLunch.tscn", "title": "消えたお弁当", "description": "昼休みに起きた、小さな事件。", "picture": "Bg/hirumeshi.png"}
 	],
 	"ending_page": "Staff",
 	"screens": {
@@ -23,15 +13,7 @@
 				{"text": "この作品はフィクションです。\n実在の人物や団体とは関係ありません。", "design": 2}
 			]
 		},
-		"Title": {
-			"title": "ゲームの見本",
-			"background": "Bg/classroom2.png",
-			"music": "Audio/BGM1.ogg",
-			"music_volume": 30,
-			"press_twice": true,
-			"icons": ["UI/Face1.svg", "UI/Face2.svg", "UI/Face3.svg"],
-			"select_sound": "Audio/Tap.wav"
-		},
+		"Title": {"title": "NOVELICA", "background": "Bg/classroom2.png", "music_volume": 30},
 		"Load": {},
 		"Save": {},
 		"Gallery": {
@@ -51,5 +33,16 @@
 		},
 		"Config": {},
 		"Loading": {}
-	}
+	},
+	"pages": [
+		{
+			"name": "HowTo",
+			"title": "遊び方",
+			"text": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
+			"parts": [
+				{"picture": "Bg/classroom2.png", "text": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"}
+			]
+		},
+		{"name": "Staff", "title": "スタッフ", "text": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。", "design": 2, "list_design": 2}
+	]
 }

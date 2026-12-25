@@ -7,7 +7,8 @@
 			"source": "NOVELICA",
 			"text": "NOVELICA",
 			"places": [
-				"screens/Startup/slides/1/text"
+				"screens/Startup/slides/1/text",
+				"screens/Title/title"
 			]
 		},
 		{
@@ -16,14 +17,6 @@
 			"text": "This is a work of fiction.\nIt has no relation to real people or groups.",
 			"places": [
 				"screens/Startup/slides/2/text"
-			]
-		},
-		{
-			"key": "screen:ゲームの見本",
-			"source": "ゲームの見本",
-			"text": "Sample Game",
-			"places": [
-				"screens/Title/title"
 			]
 		},
 		{
@@ -396,6 +389,22 @@
 			"text": "Story  NOVELICA\n\nArt  NOVELICA\n\nMusic  NOVELICA\n\n\nThank you for reading.",
 			"places": [
 				"screens/Staff/text"
+			]
+		},
+		{
+			"key": "screen:スウかわいい",
+			"source": "スウかわいい",
+			"text": "Suu Is So Cute",
+			"places": [
+				"books/SuKawaii/title"
+			]
+		},
+		{
+			"key": "screen:朝の教室。ノートに夢中なスウに、声をかけてみた。",
+			"source": "朝の教室。ノートに夢中なスウに、声をかけてみた。",
+			"text": "Morning in the classroom. Suu is lost in her notebook, so I say hello.",
+			"places": [
+				"books/SuKawaii/description"
 			]
 		},
 		{

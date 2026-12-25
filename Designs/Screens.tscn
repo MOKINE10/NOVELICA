@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://udfx4u1bmhvh"]
 
-[ext_resource type="Script" path="res://addons/novelica_block/Screens.gd" id="1_nlb2g"]
+[ext_resource type="Script" uid="uid://c7m0ihffe4dt6" path="res://addons/novelica_block/Screens.gd" id="1_nlb2g"]
 
 [node name="Screens" type="Control" unique_id=308531163]
 layout_mode = 3

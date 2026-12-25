@@ -11,5 +11,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_game1")
-screens_file = "res://Assets/UI/Screens.json"
+screens_file = "res://Assets/UI/GameDemo/GameDemo.json"
 save_folder = "user://novelica_game_demo"

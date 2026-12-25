@@ -10,7 +10,42 @@
 				"height": 24,
 				"design": 1,
 				"preview": true,
-				"preview_width": 320
+				"preview_width": 320,
+				"number_place": "Center",
+				"knob_zoom": 2.6
+			}
+		},
+		{
+			"name": "SpeedSlider",
+			"type": "SpeedSlider",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1006, 28, 1286, 156]
+			},
+			"settings": {
+				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
+				"icons": ["UI/Speed1.svg", "UI/Speed2.svg", "UI/Speed3.svg", "UI/Speed4.svg", "UI/Speed5.svg", "UI/Speed6.svg", "UI/Speed7.svg"],
+				"hide_after": 4,
+				"sizing": "Design",
+				"design": 1
+			}
+		},
+		{
+			"name": "PlaybackButtons",
+			"type": "PlaybackButtons",
+			"place": {
+				"anchor": [0, 0, 0, 0],
+				"offset": [1318, 28, 1896, 92]
+			},
+			"settings": {
+				"previous_text": "≪",
+				"restart_text": "Again",
+				"pause_text": "一時停止",
+				"resume_text": "再開",
+				"next_text": "≫",
+				"pause_only": false,
+				"sizing": "Design",
+				"design": 1
 			}
 		}
 	]
