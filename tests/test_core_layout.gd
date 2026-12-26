@@ -41,6 +41,8 @@ func _initialize() -> void:
 	var regions := Text.regions([400, 180], 23)
 	check(regions.pivot == [200.0, 90.0] and regions.body_position == [28.0, 68.0] and regions.body_size == [344.0, 92.0], "Window layout")
 	check(regions.speaker_position == [28.0, 14.0] and regions.speaker_size == [344.0, 48.0] and regions.speaker_font_size == 18, "Speaker bounds and rounded font size")
+	var wide := Text.regions([400, 180], 23, [157.0, 20.0, 40.0, 10.0])
+	check(wide.speaker_position == [157.0, 20.0] and wide.body_position == [157.0, 74.0] and wide.body_size == [203.0, 96.0], "Padding of its own")
 	var small := Text.regions([30, 50], 8)
 	check(small.body_size == [1.0, 1.0] and small.speaker_font_size == 16, "Small-window limits")
 	var saved := {"speaker_align_to_text": true, "speaker_offset_x": 5.0, "horizontal_alignment": 0,

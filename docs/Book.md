@@ -14,6 +14,8 @@ Book
 └── UILayer                  シークバーやボタン
 ```
 
+一つのSectionには、Segmentを100〜200個ほど入れるのが目安です。これより多くても少なくても[シークバーが使いにくくなる](Section.md#章の区切り方)ので、章を分けるときの参考にしてください。
+
 ## 最初の場面を作る
 
 1. [Templates/Book.tscn](../Templates/Book.tscn) を開き、たとえば `Books/Classroom.tscn` として別名保存します。設定や台本は `Assets/Books/Classroom/` に保存されます。
@@ -48,6 +50,8 @@ Book
 | 作品の表示名 | BookのTitle | 作品タイトル |
 | 保存フォルダ名 | Rename Book… | Script Rootの下に置くフォルダ |
 | 章の名前 | Sectionのノード名 | SectionごとのTXTファイル名 |
+| 背景の合わせ方 | [Bg Fit](Block.md#bg) | 画面と比率の違う背景を、切るか、全体を収めるか、引き伸ばすか |
+| 画面に対する表示 | [Screen Fit](Game.md#画面の大きさに合わせる) | ゲーム全体を、どの大きさや縦横比の画面でどう見せるか |
 | 読む順番 | First SectionとNext Section | Section間の経路 |
 
 TXTは作品の一部です。詳細設定、UI、画像やフォントも復元に必要です。別の作業環境で編集するときは[保存一式](BookTextSync.md#保存一式)と参照素材を揃えてください。

@@ -42,12 +42,12 @@ func run() -> void:
 	command.fade_duration = 0.5
 	command.sync_text_window_appearance = true
 	first.ui_controls.assign([command])
-	first.wait = 1.04
+	first.wait = 1.004
 	last.wait = 0.5
 	root.add_child(book)
 	book.set_process(false)
 	for i in 3: await process_frame
-	check(first.wait == 1.0 and first.timeline_timing().hold_start == 1.5, "Preview uses the synchronized UI endpoint and tenth-second Wait")
+	check(first.wait == 1.0 and first.timeline_timing().hold_start == 1.5, "Preview uses the synchronized UI endpoint and Wait in hundredths")
 	check(book.play(), "Book starts")
 	book.advance(2.4)
 	check(segment.get_current_block() == first and first.get_playback_duration() == 2.5, "Wait follows Window and UI animation")
@@ -77,6 +77,8 @@ func run() -> void:
 	restored = io.import_files(files)
 	check(restored != null and restored.get_sections()[0].get_segments()[0].get_blocks()[0].wait == 0.0, "Removing Wait restores old behavior")
 	if restored != null: restored.free()
+	first.wait = 0.98
+	check(first.wait == 0.98, "Wait has two decimal places")
 	first.wait = 12.5
 	last.wait = -1.0
 	check(first.wait == 12.5 and last.wait == 0.0, "Wait allows long holds and clamps negative input")

@@ -385,6 +385,34 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		window_size = value.max(Vector2.ONE)
 		emit_changed()
 
+## The edge of the screen from which Position is measured when the screen has
+## another shape than 1920 x 1080. Auto takes the nearest one.
+@export_enum("Auto", "Top Left", "Top", "Top Right", "Left", "Center", "Right", "Bottom Left", "Bottom", "Bottom Right") var window_reference: String = "Auto":
+	set(value):
+		window_reference = value
+		emit_changed()
+
+## Distance from the edges of the window to the speaker and the text.
+@export_range(0, 400, 1, "or_greater", "suffix:px") var window_padding_left: float = 28.0:
+	set(value):
+		window_padding_left = maxf(0.0, value)
+		emit_changed()
+
+@export_range(0, 400, 1, "or_greater", "suffix:px") var window_padding_top: float = 14.0:
+	set(value):
+		window_padding_top = maxf(0.0, value)
+		emit_changed()
+
+@export_range(0, 400, 1, "or_greater", "suffix:px") var window_padding_right: float = 28.0:
+	set(value):
+		window_padding_right = maxf(0.0, value)
+		emit_changed()
+
+@export_range(0, 400, 1, "or_greater", "suffix:px") var window_padding_bottom: float = 20.0:
+	set(value):
+		window_padding_bottom = maxf(0.0, value)
+		emit_changed()
+
 @export var window_image: Texture2D:
 	set(value):
 		window_image = value
@@ -414,6 +442,9 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 	set(value):
 		window_fade_duration = maxf(0.0, value) if is_finite(value) else 0.0
 		emit_changed()
+
+func window_padding() -> Array:
+	return [window_padding_left, window_padding_top, window_padding_right, window_padding_bottom]
 
 const TRANSFORM_PROPERTIES := ["obj_pos_x", "obj_pos_y", "obj_scale", "obj_rotation", "flip_h", "flip_v"]
 const ANIMATION_PROPERTIES := [
@@ -466,7 +497,7 @@ func _validate_property(property: Dictionary) -> void:
 		show = kind == "image"
 	elif key in ["typewriter", "text_speed", "append"]:
 		show = kind == "main_text"
-	elif key in ["text", "font", "font_size", "font_color"] or key in Style.TEXT_STYLE:
+	elif key in ["text", "font", "font_size", "font_color"] or (key in Style.TEXT_STYLE and not key.begins_with("window_")):
 		show = kind in ["sub_text", "main_text"]
 	elif key == "horizontal_alignment" or key == "speaker" or key.begins_with("speaker_") or key.begins_with("window_"):
 		show = kind == "main_text"

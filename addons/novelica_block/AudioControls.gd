@@ -68,7 +68,9 @@ func _edit(value: Variant, i: int, field: String) -> void:
 	if field == "block_id" and value == "":
 		ops[i].wait_for_completion = false
 		ops[i].offset = maxf(0.0, ops[i].get("offset", 0.0))
-	# Loop points belong to one file.
+	# Points in time belong to one file.
+	if field == "asset" and value != ops[i].get("asset", ""):
+		for key in ["play_from", "play_to"]: ops[i].erase(key)
 	if field == "asset" and value != ops[i].get("asset", "") and Plan.persistent(ops[i].track):
 		ops[i].loop_start = 0.0
 		ops[i].loop_end = 0.0
@@ -143,8 +145,14 @@ func _loop_range(body: Node, i: int, op: Dictionary, length: float) -> void:
 	var tip := "Plays from the head of the file to Loop End, then repeats from Loop Start. A Loop End of 0 is the end of the file."
 	for row in details.get_children(): row.tooltip_text = tip
 
+func _part_range(body: Node, i: int, op: Dictionary, length: float) -> void:
+	var first := body.get_child_count()
+	_number(body, "Play From", i, op, "play_from", 0.001, 0, maxf(length, 0.001), "s")
+	if not Plan.persistent(op.track): _number(body, "Play To", i, op, "play_to", 0.001, 0, maxf(length, 0.001), "s")
+	for row in body.get_children().slice(first): row.tooltip_text = "Seconds in the file. A Play To of 0 is its end."
+
 func _card(i: int, raw: Dictionary) -> void:
-	var op := Plan.create(raw.track, raw.action).merged(raw, true)
+	var op := Plan.create(raw.track, raw.action).merged(raw, true).merged(Plan.ADDED)
 	var panel := PanelContainer.new()
 	_cards.add_child(panel)
 	var column := VBoxContainer.new()
@@ -171,8 +179,10 @@ func _card(i: int, raw: Dictionary) -> void:
 		file.tooltip_text = op.asset
 		if op.has("loop"):
 			_check(body, "Loop", op.loop, _edit.bind(i, "loop"))
+			_part_range(body, i, op, stream.get_length() if stream != null else 0.0)
 			if op.loop: _loop_range(body, i, op, stream.get_length() if stream != null else 0.0)
 		else:
+			_part_range(body, i, op, stream.get_length() if stream != null else 0.0)
 			_number(body, "Pitch", i, op, "pitch", 0.01, 0.01, 2)
 			_number(body, "Pan", i, op, "pan", 0.01, -1, 1)
 	if op.has("volume"): _number(body, "Volume", i, op, "volume", 0.1, 0, 100, "%")

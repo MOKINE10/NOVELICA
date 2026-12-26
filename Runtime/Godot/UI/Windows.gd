@@ -29,9 +29,11 @@ static func question(styles: RefCounted, design: int, around: Control, message: 
 	label.text = message
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	styles.dress(label, frame.text.drawn, around)
+	label.set_meta(PartBox.PART, "text")
 	column.add_child(label)
 	var row := PartBox.new()
 	row.rules = frame.buttons
+	row.set_meta(PartBox.PART, "buttons")
 	column.add_child(row)
 	for item in buttons:
 		var button := Button.new()

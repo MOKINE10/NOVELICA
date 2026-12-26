@@ -17,7 +17,7 @@ func snapshot(text: String, details := {}) -> Dictionary:
 	for segment in segments:
 		var item := {"id": segment.segment_id, "blocks": []}
 		for block in segment.get_blocks():
-			var data := codec.properties(block, ["objects", "play_trigger", "reset_trigger"])
+			var data := codec.properties(block, ["wait_for_click", "objects", "play_trigger", "reset_trigger"])
 			data.objects = []
 			for entry in block.objects:
 				var properties := codec.properties(entry)

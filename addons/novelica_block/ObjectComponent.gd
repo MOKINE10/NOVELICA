@@ -24,7 +24,7 @@ const PROPERTY_LABELS := {
 	"horizontal_alignment": "Horizontal Alignment", "speaker_align_to_text": "Align to Text Start",
 	"speaker_offset_x": "Offset X", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
 	"window_rect_visible": "Rect Visible",
-	"window_position": "Position", "window_size": "Size", "window_image": "Image", "window_color": "Color",
+	"window_position": "Position", "window_reference": "Position From", "window_size": "Size", "window_padding_left": "Padding Left", "window_padding_top": "Padding Top", "window_padding_right": "Padding Right", "window_padding_bottom": "Padding Bottom", "window_image": "Image", "window_color": "Color",
 	"fade_enabled": "Enabled", "fade_in": "Direction",
 	"window_fade_enabled": "Fade Enabled", "window_fade_type": "Fade Easing", "window_fade_in": "Direction", "window_fade_duration": "Fade Duration",
 	"slide_enabled": "Enabled", "quake_enabled": "Enabled"

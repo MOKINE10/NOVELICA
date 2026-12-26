@@ -3,7 +3,7 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 # The settings of the player, each with its name in one row. They fill the
 # first column from the top, then the next one.
 const VOLUMES := ["Master", "BGM", "Ambient", "Voice", "SE", "Video"]
-const FILES := {"TextSpeed": "TextSpeedSlider", "Speed": "SpeedSlider", "Language": "LanguageButtons", "Quake": "SettingToggle", "Fullscreen": "SettingToggle"}
+const FILES := {"TextSpeed": "TextSpeedSlider", "Speed": "SpeedSlider", "Language": "LanguageButtons", "Quake": "SettingToggle", "Fullscreen": "SettingToggle", "UIScale": "UiScaleSlider"}
 
 # [{"item", "text"}] as in UiScreens.
 var items := []
@@ -78,6 +78,7 @@ func _row(item: Dictionary, names: Array) -> Control:
 	control.design = int(rules.get("design", 1))
 	control.custom_minimum_size = Vector2(rules.size[0], rules.size[1])
 	control.set_meta(PartBox.RULES, {"align_self": "center"})
+	control.set_meta(PartBox.PART, "toggle" if item.item in ["Language", "Quake", "Fullscreen"] else "slider")
 	row.add_child(control)
 	return row
 

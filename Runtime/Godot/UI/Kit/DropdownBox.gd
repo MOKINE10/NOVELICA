@@ -2,6 +2,7 @@
 extends Button
 # A button which offers a list and keeps what has been chosen. Drawn by one of
 # the designs Dropdown1 to 4. The list lies over everything else of its layer.
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const PartBox = preload("res://Runtime/Godot/UI/Kit/PartBox.gd")
 const UiSound = preload("res://Runtime/Godot/Audio/UiSound.gd")
 # The list takes at most this share of the screen before it scrolls.
@@ -55,7 +56,7 @@ func open() -> void:
 	if parent != null and parent.follow_focus:
 		_held = parent
 		_held.follow_focus = false
-	var room := get_viewport_rect().size
+	var room := ScreenView.room(self)
 	_shade.global_position = Vector2.ZERO
 	_shade.size = room
 	var panel := PanelContainer.new()

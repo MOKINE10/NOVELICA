@@ -101,7 +101,7 @@ func enter(plan: Dictionary, time: float) -> void:
 	start(plan)
 	advance_to(time)
 	for key in tracks.keys():
-		if not tracks[key].persistent and tracks[key].get("head", 0.0) + 1e-6 < time and tracks[key].position > 1e-6: tracks.erase(key)
+		if not tracks[key].persistent and tracks[key].get("head", 0.0) + 1e-6 < time and tracks[key].position > tracks[key].get("from", 0.0) + 1e-6: tracks.erase(key)
 	for key in kept:
 		# The planned volume, at the place which is really heard.
 		var planned: Dictionary = tracks[key]
@@ -164,12 +164,13 @@ func _apply(event: Dictionary) -> void:
 			state.erase("resuming")
 		else:
 			serial += 1
-			state = {"asset": event.asset, "length": event.length, "position": 0.0,
+			state = {"asset": event.asset, "length": event.length, "position": event.get("play_from", 0.0),
 				"volume": 0.0, "serial": serial, "loop": event.loop, "pitch": event.pitch,
 				"loop_start": event.loop_start, "loop_end": event.loop_end,
 				"pan": event.pan, "persistent": event.persistent}
 			# Leads into the Block which begins then.
 			if event.get("offset", 0.0) < 0.0: state.head = event.at - event.offset
+			if not event.persistent and state.position > 0.0: state.from = state.position
 			tracks[key] = state
 	elif state.is_empty():
 		return
@@ -203,7 +204,7 @@ func advance_to(time: float) -> void:
 func hold(delta: float) -> void:
 	_drifted = true
 	for key in tracks.keys():
-		_step_track(key, tracks[key], delta, delta)
+		_step_track(key, tracks[key], delta * rate if follows_story(key) else delta, delta)
 
 # The story is paused, but its music is not.
 func play_on(delta: float) -> void:
@@ -221,7 +222,7 @@ func skip_to(time: float, cut_from := -1.0) -> void:
 	time = minf(time, _duration)
 	for key in tracks.keys():
 		var state: Dictionary = tracks[key]
-		var recent: bool = cut_from >= 0.0 and not state.persistent and state.position / state.pitch <= elapsed - cut_from + 1e-6
+		var recent: bool = cut_from >= 0.0 and not state.persistent and (state.position - state.get("from", 0.0)) / state.pitch <= elapsed - cut_from + 1e-6
 		if (follows_story(key) or recent) and state.get("head", 0.0) + 1e-6 < time: tracks.erase(key)
 	while _next < _events.size() and _events[_next].at + 1e-9 < time:
 		var event: Dictionary = _events[_next]

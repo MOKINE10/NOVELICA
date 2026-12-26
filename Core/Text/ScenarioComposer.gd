@@ -143,5 +143,5 @@ static func compose_block(block: Dictionary, detail: Dictionary, context: Dictio
 		if indices.has(label): order.append(indices[label])
 	var background := compose_background(bg, detail.background)
 	if background.has("error"): return background
-	return {"id": block.id, "wait": block.get("wait", 0.0), "background": background,
+	return {"id": block.id, "wait": block.get("wait", 0.0), "wait_for_click": block.get("wait_for_click", false), "background": background,
 		"objects": objects, "inspector_order": order}

@@ -28,7 +28,11 @@ var segment_panel: VBoxContainer
 var _editing_segment := false
 var character_settings: VBoxContainer
 const UiStyles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
+const ScreensEditor = preload("res://addons/novelica_block/Screens.gd")
 var inspector: EditorInspectorPlugin
+# The shape of the screen in which the Blocks are shown.
+var _shape: OptionButton
 
 func _enter_tree() -> void:
 	TextPaths.register()
@@ -62,8 +66,23 @@ func _enter_tree() -> void:
 	character_settings = CharacterSettings.new()
 	character_settings.history = get_undo_redo()
 	add_control_to_bottom_panel(character_settings, "Character Settings")
+	_shape = OptionButton.new()
+	_shape.tooltip_text = "Shows the pictures and the text window of a Block as on a screen of this shape."
+	_shape.add_item("Screen: As Edited")
+	for name_of in ScreensEditor.SHAPES: _shape.add_item("Screen: " + name_of)
+	_shape.item_selected.connect(_show_shape)
+	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 	scene_changed.connect(_scene_changed)
 	playback_guard.call_deferred("remember_loaded", EditorInterface.get_edited_scene_root())
+
+# Nothing in the scene changes.
+func _show_shape(index: int) -> void:
+	if index == 0:
+		ScreenView.shared().show_preview(Vector2.ZERO)
+		return
+	var display := ScreenView.standard_display()
+	var area: Array = ScreenView.Fit.layout(ScreensEditor.SHAPES.values()[index - 1], display).area
+	ScreenView.shared().show_preview(Vector2(area[0], area[1]), display)
 
 func _handles(object: Object) -> bool:
 	return object is FreeMap or object is BlockScript or object is Entry or object is Segment or object is Section or object is Book
@@ -161,6 +180,10 @@ func _exit_tree() -> void:
 	var filesystem := EditorInterface.get_resource_filesystem()
 	if filesystem.filesystem_changed.is_connected(UiStyles.refresh): filesystem.filesystem_changed.disconnect(UiStyles.refresh)
 	if is_instance_valid(playback_guard): playback_guard.free()
+	if is_instance_valid(_shape):
+		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
+		_shape.queue_free()
+		ScreenView.shared().show_preview(Vector2.ZERO)
 	if inspector != null:
 		remove_inspector_plugin(inspector)
 		inspector = null

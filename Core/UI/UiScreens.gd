@@ -6,6 +6,8 @@ extends RefCounted
 
 const Formula = preload("res://Core/Interaction/Formula.gd")
 
+const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
+
 const VERSION := 1
 const PATH := "Screens.json"
 
@@ -34,7 +36,9 @@ const STORY := {"Menu": "メニュー", "Hide": "隠す"}
 const CORNERS := ["top_left", "top_right", "bottom_left", "bottom_right"]
 # The settings of the player, in their order.
 const ITEMS := {"Master": "全体", "BGM": "BGM", "Ambient": "環境音", "Voice": "声", "SE": "効果音", "Video": "動画",
-	"TextSpeed": "文字の速さ", "Speed": "再生の速さ", "Language": "言語", "Quake": "本文の揺れ", "Fullscreen": "全画面", "Reset": "初期設定に戻す"}
+	"TextSpeed": "文字の速さ", "Speed": "再生の速さ", "Language": "言語", "Quake": "本文の揺れ", "Fullscreen": "全画面", "UIScale": "文字とボタンの大きさ", "Reset": "初期設定に戻す"}
+# A game shows these only when its file names them.
+const EXTRA_ITEMS := ["UIScale"]
 const LANGUAGES := [{"name": "日本語", "code": ""}, {"name": "English", "code": "en"}]
 const LOCKED := ["Disabled", "Hidden"]
 # Unknown shows only that there is something.
@@ -54,7 +58,7 @@ const SETTINGS := {
 	"Menu": {"design": 2, "buttons": []},
 	"Loading": {"design": 2, "text": "読み込み中"},
 }
-const TOP := {"books": [], "pages": [], "ending_page": "", "story_buttons": {}, "dialog": {}, "autosave": true, "transition": 0.6, "screens": {}}
+const TOP := {"display": {}, "books": [], "pages": [], "ending_page": "", "story_buttons": {}, "dialog": {}, "autosave": true, "transition": 0.6, "screens": {}}
 const DIALOG := {"design": 1, "yes": "はい", "no": "いいえ", "close": "閉じる", "failed": "この場面を開けませんでした。"}
 const STORY_BUTTONS := {"design": 1, "corner": "top_left", "distance": [40, 30], "buttons": []}
 # scene is only for Godot. Another runtime finds the work by the name in book.
@@ -69,7 +73,7 @@ const ENTRY := {"name": "", "title": "", "category": "", "picture": "", "text": 
 const ACTIONS := {"ShowImage": "picture", "Open": "target", "OpenLink": "link"}
 const UiActions = preload("res://Core/UI/UiActions.gd")
 # Texts which name a file in Assets.
-const FILES := ["background", "music", "picture", "select_sound", "icons"]
+const FILES := ["background", "music", "picture", "select_sound", "icons", "bars_image"]
 const DESIGNS := 2
 
 var error := ""
@@ -94,6 +98,7 @@ func resolve(data: Variant) -> Dictionary:
 	rest.erase("ui_version")
 	var result := _filled(rest, TOP, "")
 	if not error.is_empty(): return {}
+	result.display = _display(result.display)
 	result.dialog = _filled(result.dialog, DIALOG, "dialog")
 	result.books = _list(result.books, BOOK, "books")
 	result.pages = _list(result.pages, PAGE, "pages")
@@ -139,6 +144,15 @@ func _filled(data: Variant, defaults: Dictionary, where: String) -> Dictionary:
 		if not defaults.has(key): _fail("%s: unknown entry. Known are %s" % [place, ", ".join(defaults.keys())]); return result
 		_check(data[key], defaults[key], key, place)
 		result[key] = data[key]
+	return result
+
+# How the game fits into its window. The words are those of ScreenFit.
+func _display(data: Dictionary) -> Dictionary:
+	for key in data:
+		if not ScreenFit.DISPLAY.has(key): _fail("display/%s: unknown entry. Known are %s" % [key, ", ".join(ScreenFit.DISPLAY.keys())])
+	var result := ScreenFit.DISPLAY.merged(data, true).duplicate(true)
+	var problem := ScreenFit.problem(result)
+	if not problem.is_empty(): _fail("display/" + problem)
 	return result
 
 func _check(value: Variant, like: Variant, key: String, place: String) -> void:
@@ -197,7 +211,7 @@ func _finish_screen(name: String, all: Dictionary, given: Dictionary) -> void:
 				if str(screen.entries[i].name).is_empty(): _fail("%s/entries/%d: name is missing" % [where, i + 1])
 		"Config":
 			screen.languages = _list(screen.languages, {"name": "", "code": ""}, where + "/languages")
-			screen.items = _named(screen.items if given.has("items") else ITEMS.keys(), "item", ITEMS, where + "/items")
+			screen.items = _named(screen.items if given.has("items") else ITEMS.keys().filter(func(item): return item not in EXTRA_ITEMS), "item", ITEMS, where + "/items")
 
 func _locked(screen: Dictionary, where: String) -> void:
 	if screen.while_locked not in LOCKED_ITEMS: _fail("%s/while_locked must be one of %s" % [where, ", ".join(LOCKED_ITEMS)])

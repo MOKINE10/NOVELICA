@@ -41,6 +41,8 @@
 | [フォームの場面選びと音、画面の翻訳](#フォームの場面選びと音画面の翻訳) | フォーム、音、見た目の設定を `UI.json`・`Style.json`・`Screens.json` に、画面の訳を `Assets/UI/Translations` に持つ |
 | [立ち絵の先読みと書き出しの高速化](#立ち絵の先読みと書き出しの高速化) | 次に出る立ち絵を裏で読み込み、保存と再生前の確認を速くする。保存内容と再生結果は変えない |
 | [題の長いフォームの大きさ](#題の長いフォームの大きさ) | ページを切り替えても、フォームが置いた大きさのままになるようにする。保存内容は変えない |
+| [背景の合わせ方とA01で足りなかった設定](#背景の合わせ方とa01で足りなかった設定) | 背景の縦横比を保つ。Autoの途中のクリック待ち、窓の余白、音の区間、UIの文字の変数を加える |
+| [画面の大きさと、部品の位置の基準](#画面の大きさと部品の位置の基準) | ゲーム全体の合わせ方と倍率を `Screens.json` に、並び順、位置の基準、重なりの順を `Style.json` に持つ |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -335,6 +337,27 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存と既存作品**　保存形式、保存内容、再生結果は変わりません。
 - **移植**　Coreは変わりません。別のランタイムでも、文字の幅が決まってから高さを計算してください。
 - **確認**　Godot 4.6.1のコピー上で、[フォームのテスト](../tests/test_story_parts.gd)を含む114件が通りました。追加したテストは、変更前の処理では失敗します。詳細は[作業記録](worklog/2026-12-26-form-size.md)にあります。
+
+## 背景の合わせ方とA01で足りなかった設定
+
+- **背景**　[PictureFit](../Core/Layout/PictureFit.gd)が、絵と画面の大きさから、見せる範囲を割合で返します。Bookの `bg_fit` は `Cover`（初期値）、`Contain`、`Stretch` で、初期値以外のときだけBook.jsonに入ります。切り替えのマスクは今までどおり画面の全体に広げます。
+- **クリック待ち**　Blockの `wait_for_click` を、TXTに `[Wait]1.0 [Click]true` と書きます。Block全体を選んだ速度で再生し、終わりの直前で時計を止めます。次のBlockの音は、クリックの後に始まります。
+- **Wait**　0.1秒単位から0.01秒単位になりました。
+- **窓の余白**　Main Textの `window_padding_left`、`_top`、`_right`、`_bottom`。初期値は28、14、28、20で、初期値以外のときだけBlocks.jsonとWindows.jsonに入ります。
+- **音の区間**　Playの `play_from` と、VoiceとSEの `play_to`（秒）。0なら書きません。待ち時間は区間の長さで計算します。
+- **UI**　`Text` の `{変数}` は再生中に値へ置き換え、保存する文字は変えません。`SpeedSlider` の `names` は `ui:<場所>:names:<番号>` のキーで訳せます。
+- **既存作品**　画面と比率の違う背景は、引き伸ばしから、中央を残して切る表示に変わります。元の表示に戻すには `bg_fit` を `Stretch` にします。比率が同じ背景は変わりません。手書きのTXTの `[Wait]1.54` は1.5秒でなく1.54秒になります。UIの `Text` に変数と同じ名前を `{ }` で書いていた作品は、値の表示に変わります。ほかの保存内容と再生結果は変わりません。
+- **移植**　Coreの範囲の計算、時計、音の開始位置と長さをそのまま使います。画面の大きさが変わったら範囲を計算し直し、切り替え中は前後の絵を別々に合わせてください。
+- **確認**　[背景](../tests/test_bg_fit.gd)と[ほかの設定](../tests/test_block_details.gd)のテストを加えました。詳細と未確認事項は[作業記録](worklog/2026-12-26-responsive-bg.md)にあります。
+
+## 画面の大きさと、部品の位置の基準
+
+- **対象**　計算は[ScreenFit](../Core/Layout/ScreenFit.gd)、検査は[UiScreens](../Core/UI/UiScreens.gd)と[UiStyle](../Core/UI/UiStyle.gd)、表示は[ScreenView](../Runtime/Godot/Game/ScreenView.gd)、編集は `Screens.gd`、`Design.gd`、`plugin.gd` にあります。
+- **保存**　`Screens.json` に任意の[`display`](UiSpec.md#画面の大きさ)。`Style.json` のデザインに任意の `order` と[`screen`](UiSpec.md#枠組みと配置ルール)。Main Textの `window_reference` は初期値の `Auto` 以外のときだけBlocks.jsonとWindows.jsonに入ります。プレイヤーの倍率は設定の `ui_scale` です。どれも初期値なら書きません。
+- **既存作品**　初期値の `Contain` は、16:9の画面で以前と同じ配置です。デザイン68通りの部品の位置と大きさが、変更前と一致することを確かめました。
+- **移植**　`layout` で画面の広さを決め、絵は `pictures`、本文のウィンドウと部品は `texts` と `moved` で置きます。部品の基準は、一つずつではなく `anchors` でまとめて決めてください。倍率は `roomy` で抑えます。画面かプレイヤーの倍率が変わるたびに計算し直します。
+- **重なり**　`layer` は描く順だけでなく、押したときに受け取る順にも使います。
+- **確認**　[計算と表示](../tests/test_screen_fit.gd)と[エディタでの保存](../tests/editor_display_review.gd)のテストを加えました。詳細と未確認事項は[作業記録](worklog/2026-12-26-responsive-bg.md)にあります。
 
 ## Groupの終了音声
 

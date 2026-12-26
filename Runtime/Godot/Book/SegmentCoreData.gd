@@ -23,6 +23,7 @@ static func capture(segment_id: String, blocks: Array, operations: Array = []) -
 		if block.objects.any(func(entry): return entry != null and entry.kind == "video" and entry.video != null):
 			item.fixed_speed = true
 		if block.waits_for_click(): item.click = true
+		if block.wait_for_click and not block.reads_by_click(): item.hold = true
 		result.append(item)
 	var data := {"segment_id": segment_id, "blocks": result}
 	if not operations.is_empty():

@@ -63,6 +63,7 @@ func refresh() -> void:
 	while layer != null and not "seek_bar_design" in layer: layer = layer.get_parent()
 	_frame = styles.design("SeekBar%d" % (layer.seek_bar_design if layer != null else 1))
 	_column.rules = _frame.preview
+	for item in [[_picture, "picture"], [_text, "number"], [_chapter, "chapter"]]: item[0].set_meta(PartBox.PART, item[1])
 	center_number.text = ""
 	for item in [[self, "preview"], [_text, "number"], [_chapter, "chapter"], [tag, "preview"], [_tag_text, "number"], [center_number, "center_number"]]:
 		styles.dress(item[0], _frame[item[1]].drawn, get_parent())

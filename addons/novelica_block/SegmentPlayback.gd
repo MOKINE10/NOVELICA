@@ -72,7 +72,7 @@ func _process(_delta: float) -> void:
 	var node = _current()
 	_variables.disabled = not is_instance_valid(segment)
 	var wait: Dictionary = node.waiting if node != null and node.playing else {}
-	var reading: bool = node != null and node.reads_by_click()
+	var reading: bool = node != null and (node.reads_by_click() or node.waiting_for_click())
 	var skipping: bool = node != null and node.can_skip_video()
 	_input_button.visible = reading or skipping or wait.get("action") in ["Wait Click", "Wait Button"]
 	_answers.visible = wait.get("action") == "Wait Input"

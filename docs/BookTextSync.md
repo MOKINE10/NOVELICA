@@ -171,7 +171,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 前のBlockの文に[続けて表示](Block.md#文字送りと追記)するには、ウィンドウの行に `[W Main] [Append]SameLine` または `[Append]NewLine` と書く。省略すると続けない。
 
-Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.1秒単位。省略時は0で、0なら書き出さない。
+Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.01秒単位。省略時は0で、0なら書き出さない。続けて `[Wait]1.5 [Click]true` と書くと、その後に[クリックを待つ](Block.md#wait)。
 
 Block内の間は各objの `[T]` で開始時刻を指定する。オレンジの帯は開始時刻と演出時間から自動計算する。
 
@@ -179,7 +179,7 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 
 | 対象 | タグと意味 |
 | --- | --- |
-| 構造 | `Segment`、`Block` で区切り、`Wait` で末尾の保持秒数を指定 |
+| 構造 | `Segment`、`Block` で区切り、`Wait` で末尾の保持秒数、続く `Click` でクリック待ちを指定 |
 | 本文 | `W` と `/W` で囲む。`Speaker` で個別に話者を指定 |
 | オブジェクト | `O` に名前、`Type` に Ch / Img / Video / Text / General を指定 |
 | 配置 | `T` 開始秒、`L` レイヤー、`X`・`Y` 位置、`S` 拡大率、`R` 回転、`FH`・`FV` 反転 |

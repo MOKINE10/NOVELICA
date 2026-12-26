@@ -15,6 +15,15 @@ static func rules(data: Dictionary) -> Dictionary:
 	return {"direction": data.get("direction", "column"), "columns": maxi(1, int(data.get("columns", 1))),
 		"gap": pair(data.get("gap", 0)), "align": pair(data.get("align", STRETCH)), "padding": sides(data.get("padding", 0))}
 
+# The places of the parts with these names, in the order of the rule "order".
+static func sorted(data: Dictionary, names: Array) -> Array:
+	var result := range(names.size())
+	var order: Array = data.get("order", [])
+	if order.is_empty(): return result
+	var rank := func(i): return order.find(names[i]) if names[i] in order else order.size()
+	result.sort_custom(func(a, b): return a < b if rank.call(a) == rank.call(b) else rank.call(a) < rank.call(b))
+	return result
+
 static func pair(value: Variant) -> Array:
 	return value if value is Array else [value, value]
 

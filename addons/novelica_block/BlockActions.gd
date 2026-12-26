@@ -75,7 +75,7 @@ static func clone_block(source: Block, mode: AddNewButton.Mode) -> Block:
 			if entry == null: continue
 			for key in Block.Entry.TIMING_PROPERTIES:
 				entry.set(key, defaults.get(key))
-		for key in ["bg_mask", "bg_mask_channel", "bg_softness", "ui_controls", "wait"]:
+		for key in ["bg_mask", "bg_mask_channel", "bg_softness", "ui_controls", "wait", "wait_for_click"]:
 			data.erase(key)
 		data.bg_duration = 0.0
 	_apply_copy(added, data)

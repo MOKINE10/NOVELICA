@@ -3,6 +3,7 @@ class_name NovelicaPanel
 extends Control
 ## Holds other elements and opens and closes with them. Place it under
 ## UILayer/Root and put the elements below it. The editor always shows it.
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
@@ -110,7 +111,7 @@ func _show() -> void:
 func _away() -> Vector2:
 	if not AWAY.has(motion): return Vector2.ZERO
 	var way: Vector2 = AWAY[motion]
-	var room := get_viewport_rect().size
+	var room := ScreenView.room(self)
 	if motion == "Up": return way * (_home.y + size.y)
 	if motion == "Down": return way * (room.y - _home.y)
 	return way * ((_home.x + size.x) if motion == "Left" else (room.x - _home.x))

@@ -14,6 +14,7 @@ const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Windows = preload("res://Runtime/Godot/UI/Windows.gd")
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Screen = preload("res://Runtime/Godot/Game/Screen.gd")
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 const ScreenTranslations = preload("res://Runtime/Godot/Text/ScreenTranslations.gd")
 
@@ -80,6 +81,8 @@ var _focused: Control
 # The dialog is a picture. The press which opened it gets its focus back.
 var _viewing := false
 var _return_focus: Control
+# How the game fits into its window, from Screens.json.
+var _display: Dictionary = ScreenView.Fit.DISPLAY
 var _locale := ""
 var _translation: Translation
 # The page after the story, which is closed to get to the title.
@@ -112,6 +115,7 @@ func _ready() -> void:
 	layer.add_child(_cover)
 	add_child(layer, false, INTERNAL_MODE_BACK)
 	var problem := _build_screens()
+	ScreenView.shared().start(get_tree().root, _display)
 	books = books.filter(func(entry): return entry != null and not entry.path().is_empty())
 	if books.is_empty(): push_warning("NovelicaGame has no Books.")
 	for entry in books:
@@ -131,6 +135,7 @@ func _build_screens() -> String:
 		push_error(builder.error)
 		return builder.error
 	var data := builder.data
+	_display = data.display
 	books = builder.books()
 	autosave = data.autosave
 	transition = data.transition
@@ -160,7 +165,13 @@ func _build_screens() -> String:
 	if _screen("StoryButtons") == null and not data.story_buttons.buttons.is_empty():
 		var over := _add_screen("StoryButtons")
 		over.role = "Story"
-		over.add_child(builder.story_buttons())
+		# These grow with the texts of the story.
+		var frame := Control.new()
+		frame.name = "Frame"
+		frame.mouse_filter = MOUSE_FILTER_IGNORE
+		over.add_child(frame)
+		frame.add_child(builder.story_buttons())
+		ScreenView.shared().hold(over, frame)
 	return ""
 
 func _add_screen(title: String) -> Screen:
