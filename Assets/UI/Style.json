@@ -705,6 +705,12 @@
 					"normal": {"border": 2, "border_color": "#ffffff59", "color": "#0d172beb", "radius": 12}
 				}
 			},
+			"frame": {
+				"look": {
+					"padding": 0,
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
 			"picture": {},
 			"number": {
 				"look": {
@@ -755,6 +761,12 @@
 				"look": {
 					"padding": [8, 8, 8, 6],
 					"normal": {"color": "#fffffff2", "border": 0, "border_color": "#ffffff00", "radius": 8}
+				}
+			},
+			"frame": {
+				"look": {
+					"padding": 0,
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
 				}
 			},
 			"picture": {},
@@ -2008,6 +2020,118 @@
 					"padding": 0,
 					"text_color": "#0d172b",
 					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			}
+		},
+		"Scene1": {
+			"body": {"direction": "column", "gap": 14},
+			"chapter": {
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 30,
+					"text_align": "start",
+					"padding": 0,
+					"text_color": "#ffffff",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"view": {
+				"direction": "row",
+				"gap": 24,
+				"look": {
+					"padding": [48, 36, 48, 36],
+					"normal": {"color": "#0d172beb", "border": 2, "border_color": "#ffffff59", "radius": 12}
+				}
+			},
+			"picture": {"min_size": [480, 270]},
+			"text": {
+				"grow": 1,
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 28,
+					"text_align": "start",
+					"padding": 0,
+					"text_color": "#ffffff",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"control": {"direction": "row", "gap": 24},
+			"value": {
+				"min_size": [100, 0],
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 30,
+					"text_align": "center",
+					"padding": 0,
+					"text_color": "#ffffff",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"slider": {"design": 1, "size": [900, 60], "grow": 1},
+			"ranks": {"direction": "row", "gap": 24},
+			"rank": {"design": 1, "size": [320, 76]},
+			"timer": {
+				"min_size": [0, 10],
+				"look": {
+					"track": {"color": "#0d172beb", "radius": 5, "border": 0, "border_color": "#ffffff00"},
+					"fill": {"color": "#ffbd66", "radius": 5, "border": 0, "border_color": "#ffffff00"},
+					"padding": 0
+				}
+			}
+		},
+		"Scene2": {
+			"body": {"direction": "column", "gap": 14},
+			"chapter": {
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 30,
+					"text_align": "start",
+					"padding": 0,
+					"text_color": "#0d172b",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"view": {
+				"direction": "row",
+				"gap": 24,
+				"look": {
+					"padding": [48, 36, 48, 36],
+					"normal": {"color": "#d9e1eaff", "border": 0, "border_color": "#ffffff", "radius": 16}
+				}
+			},
+			"picture": {"min_size": [480, 270]},
+			"text": {
+				"grow": 1,
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 28,
+					"text_align": "start",
+					"padding": 0,
+					"text_color": "#0d172b",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"control": {"direction": "row", "gap": 24},
+			"value": {
+				"min_size": [100, 0],
+				"look": {
+					"font": "Font/NotoSansCJKjp-Black.otf",
+					"font_size": 30,
+					"text_align": "center",
+					"padding": 0,
+					"text_color": "#0d172b",
+					"normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}
+				}
+			},
+			"slider": {"design": 2, "size": [900, 60], "grow": 1},
+			"ranks": {"direction": "row", "gap": 24},
+			"rank": {"design": 1, "size": [320, 76]},
+			"timer": {
+				"min_size": [0, 10],
+				"look": {
+					"track": {"color": "#ffffff40", "border": 0, "border_color": "#ffffff00", "radius": 5},
+					"fill": {"color": "#57e3c9", "border": 0, "border_color": "#ffffff00", "radius": 5},
+					"padding": 0
 				}
 			}
 		}

@@ -13,6 +13,7 @@ const PagePart = preload("res://Runtime/Godot/Game/PagePart.gd")
 const Page = preload("res://Runtime/Godot/Game/Page.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
+const ScreenLayout = preload("res://addons/novelica_block/ScreenLayout.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Translations = preload("res://Runtime/Godot/Text/ScreenTranslations.gd")
 const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
@@ -181,6 +182,9 @@ func _get_property_list() -> Array:
 	var group := func(title: String, prefix: String): result.append({"name": title, "type": TYPE_NIL, "hint_string": prefix, "usage": PROPERTY_USAGE_GROUP})
 	add.call("show_screen", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(UiScreens.SCREENS + [STORY] + _pages_named()))
 	add.call("show_shape", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(SHAPES.keys()))
+	if _can_be_free(shown):
+		add.call("free_layout", TYPE_BOOL)
+		if not _shown_entry().get("elements", []).is_empty(): add.call("open_layout", TYPE_CALLABLE, PROPERTY_HINT_TOOL_BUTTON, "Open Layout,Control")
 	if shown == "Startup": add.call("show_page", TYPE_INT, PROPERTY_HINT_RANGE, "1,%d" % maxi(1, _lists["startup/slides"].size()))
 	add.call("book_list", TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:NovelicaBookEntry" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE])
 	add.call("page_list", TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:NovelicaPage" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE])
@@ -196,6 +200,7 @@ func _get_property_list() -> Array:
 			var path: String = prefix + key
 			if key in ["icons", "select_sound"] and not _screen(name_of).get("press_twice", false): continue
 			if name_of in ["Startup", "Loading"] and key == "title" or name_of == "Startup" and key == "design": continue
+			if key == "elements": continue
 			if LISTS.has(path):
 				add.call(path, TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:%s" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, LISTS[path][3]])
 				continue
@@ -203,7 +208,7 @@ func _get_property_list() -> Array:
 				"while_locked": add.call(path, TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(UiScreens.LOCKED_ITEMS))
 				"background": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
 				"icons": add.call(path, TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:Texture2D" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE])
-				"press_twice": add.call(path, TYPE_BOOL)
+				"press_twice", "over": add.call(path, TYPE_BOOL)
 				"music", "select_sound": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
 				"music_volume": add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,100,1,suffix:%")
 				"design", "list_design": add.call(path, TYPE_INT, PROPERTY_HINT_RANGE, "1,%d" % UiScreens.DESIGNS)
@@ -235,6 +240,77 @@ func _get_property_list() -> Array:
 	add.call("game/transition", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,5,0.1,suffix:s")
 	return result
 
+# --- Screens whose elements the author places
+
+func _page_named(name_of: String) -> Page:
+	for page in pages:
+		if page != null and page.name == name_of: return page
+	return null
+
+func _can_be_free(name_of: String) -> bool: return name_of in UiScreens.FREE and _plan().get("screens", {}).has(name_of) or _page_named(name_of) != null
+
+# {"elements": ...} of the shown screen or page.
+func _shown_entry() -> Dictionary:
+	var page := _page_named(shown)
+	return {"elements": page.elements} if page != null else _screen(shown)
+
+var _unused_layouts := {}
+
+func set_free(value: bool) -> void:
+	var before: Array = _shown_entry().get("elements", [])
+	if value != before.is_empty(): return
+	var next := []
+	if value: next = _unused_layouts.get(shown, JSON.parse_string(JSON.stringify(UiScreens.starter(shown, _plan()))))
+	else: _unused_layouts[shown] = before
+	var page := _page_named(shown)
+	if page != null: page.elements = next
+	elif value: _entry("", shown).elements = next
+	else: _screen(shown).erase("elements")
+	notify_property_list_changed()
+
+# The scene in which the elements of the shown screen are placed.
+func open_layout() -> void:
+	var failed := save_file()
+	if not failed.is_empty():
+		push_error(failed)
+		return
+	var path := ScreenLayout.scene_path(shown)
+	if not FileAccess.file_exists(path):
+		DirAccess.make_dir_recursive_absolute(ScreenLayout.FOLDER)
+		var root := ScreenLayout.create(shown, file)
+		var packed := PackedScene.new()
+		packed.pack(root)
+		root.free()
+		ResourceSaver.save(packed, path)
+	var editor := Engine.get_singleton("EditorInterface")
+	if editor == null: return
+	editor.get_resource_filesystem().update_file(path)
+	editor.open_scene_from_path(path)
+
+static func _without_layouts(of: Dictionary) -> String:
+	var result := of.duplicate(true)
+	for entry in result.get("screens", {}).values() + result.get("pages", []): entry.erase("elements")
+	return JSON.stringify(result)
+
+# A layout scene has written its elements. Everything else stays as it is here.
+func _take_layouts() -> void:
+	if not _loaded or not FileAccess.file_exists(file): return
+	var now := FileAccess.get_file_as_string(file)
+	if now == _text: return
+	var before: Variant = JSON.parse_string(_text)
+	var next: Variant = JSON.parse_string(now)
+	if not before is Dictionary or not next is Dictionary or _without_layouts(before) != _without_layouts(next) or JSON.stringify(before) == JSON.stringify(next): return
+	_text = now
+	for name_of in next.get("screens", {}):
+		var elements: Array = next.screens[name_of].get("elements", [])
+		if not elements.is_empty() and elements != before.screens[name_of].get("elements", []): _entry("", name_of).elements = elements
+	for i in next.get("pages", []).size():
+		var elements: Array = next.pages[i].get("elements", [])
+		var page := _page_named(next.pages[i].name)
+		if page != null and not elements.is_empty() and elements != before.pages[i].get("elements", []): page.elements = elements
+
+var _read_at := 0
+
 func _display(key: String) -> Variant: return data.get("display", {}).get(key, ScreenFit.DISPLAY[key])
 
 # [the entry which holds a property, its key, its default], or nothing.
@@ -254,6 +330,8 @@ func _get(property: StringName) -> Variant:
 	if property == &"show_screen": return shown
 	if property == &"show_page": return slide + 1
 	if property == &"show_shape": return shape
+	if property == &"free_layout": return not _shown_entry().get("elements", []).is_empty()
+	if property == &"open_layout": return open_layout
 	if property == &"book_list": return books
 	if property == &"page_list": return pages
 	if not str(property).contains("/") or not _loaded: return null
@@ -292,6 +370,7 @@ func _set(property: StringName, value: Variant) -> bool:
 		return true
 	if property == &"show_page": slide = value - 1; return true
 	if property == &"show_shape": shape = value; return true
+	if property == &"free_layout": set_free(value); return true
 	if property == &"book_list":
 		books.assign(value)
 		notify_property_list_changed()
@@ -369,6 +448,10 @@ func _process(_delta: float) -> void:
 	if not _loaded:
 		_message.text = problem
 		return
+	var time := FileAccess.get_modified_time(file)
+	if time != _read_at:
+		_read_at = time
+		_take_layouts()
 	# The entries of Books and slides change without a word, so look at them.
 	var now := current()
 	var seen := JSON.stringify([now, shown, slide, language, shape])
@@ -436,6 +519,7 @@ func _notification(what: int) -> void:
 # Writes Screens.json. Returns what went wrong, or an empty text.
 func save_file() -> String:
 	if not _loaded: return problem
+	_take_layouts()
 	var before := FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 	if before != _text: return "%s was changed outside this scene. Close the scene without saving and open it again." % file
 	var now := current()

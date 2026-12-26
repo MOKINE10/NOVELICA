@@ -204,6 +204,16 @@ func _button(text: String, part := "button") -> Button:
 	_part(button, part)
 	return button
 
+# The text of a button which can be on, with the mark or the picture of its state.
+static func _mark_state(button: Button, rules: Dictionary, on: bool, text: String) -> void:
+	var state := 1 if on else 0
+	var next: String = rules.marks[state] + text
+	if button.text != next: button.text = next
+	if not rules.has("mark_images"): return
+	var picture := Styles.asset(rules.mark_images[state]) as Texture2D
+	if button.icon != picture: button.icon = picture
+	button.add_theme_constant_override("icon_max_width", int(rules.get("mark_size", 0)))
+
 func _label(text := "", part := "value") -> Label:
 	var label := Label.new()
 	label.text = text

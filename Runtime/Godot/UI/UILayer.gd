@@ -10,6 +10,7 @@ const SeekKnob = preload("res://Runtime/Godot/UI/SeekKnob.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiState = preload("res://Core/UI/UiState.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
+const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
 @export var follow_text_window := true
 @export var text_window_label: String = ""
@@ -61,7 +62,7 @@ func _ready() -> void:
 	Styles.store().changed.connect(_update_style)
 	_update_style()
 	if not Engine.is_editor_hint():
-		_sort_elements(ui_root)
+		Places.sort(ui_root)
 		if ScreenView.shared().active: _follow_screen()
 		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
 	seek_bar.value_changed.connect(func(value: float):
@@ -83,22 +84,6 @@ func _follow_screen() -> void:
 func _exit_tree() -> void:
 	if _bound != null: ScreenView.shared().set_elements(0.0)
 
-func _layer_of(node: Node) -> int:
-	return int(Styles.of(node).placing(node.design_name()).layer) if node.has_method("design_name") and not node.design_name().is_empty() else 0
-
-# Elements whose design has a higher layer lie further ahead, and take the
-# clicks. Those of the same layer keep the order of the scene.
-func _sort_elements(parent: Node) -> void:
-	var nodes := parent.get_children()
-	for node in nodes:
-		if node.get_class() == "Control" and node.get_script() == null: _sort_elements(node)
-	if parent is Container: return
-	var layers := nodes.map(_layer_of)
-	if layers.all(func(value): return value == 0): return
-	var order := range(nodes.size())
-	order.sort_custom(func(a, b): return a < b if layers[a] == layers[b] else layers[a] < layers[b])
-	for i in order.size(): parent.move_child(nodes[order[i]], i)
-
 # The place of the first text window of the Book.
 func _text_window() -> Array:
 	if not is_instance_valid(book): return []
@@ -112,8 +97,7 @@ func _text_window() -> Array:
 
 # Which edge the place of an element is measured from, as its design says.
 func _reference_of(node: Control) -> String:
-	if node == seek_bar or not node.has_method("design_name") or node.design_name().is_empty(): return ScreenView.Fit.AUTO
-	return Styles.of(node).placing(node.design_name()).reference
+	return ScreenView.Fit.AUTO if node == seek_bar else Places.reference_of(node)
 
 func _request_seek(value: float) -> void:
 	if not is_instance_valid(book): return

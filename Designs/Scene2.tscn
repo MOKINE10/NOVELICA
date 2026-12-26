@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/novelica_block/Design.gd" id="1_lmdyy"]
+
+[node name="Scene2" type="Control" unique_id=1391149670]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_lmdyy")
+design = "Scene2"
+
+[node name="Chapter" type="Label" parent="." unique_id=770443546]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "章の名前"
+vertical_alignment = 1
+
+[node name="View" type="Panel" parent="." unique_id=1143909053]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Text" type="Label" parent="." unique_id=1197926716]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="." unique_id=1156336416]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "50"
+vertical_alignment = 1
+
+[node name="Timer" type="ProgressBar" parent="." unique_id=897387400]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+value = 60.0
+show_percentage = false

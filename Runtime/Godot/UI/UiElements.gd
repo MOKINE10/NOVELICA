@@ -4,21 +4,23 @@ extends RefCounted
 # Godot knows stays in UI.tscn and is named in only_godot.
 const UiFile = preload("res://Core/UI/UiFile.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const KIT := "res://Runtime/Godot/UI/Kit/"
 const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderInput", "Toggle": "ToggleInput", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast"}
+	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
 const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
 	"Gauge.reveal_sound": null, "SpeedSlider.icons": [], "SpeedSlider.hide_after": 0.0, "Form.confirm_text": "", "Form.yes_text": "はい", "Form.no_text": "修正する", "Form.sent_text": "", "Form.close_text": "OK",
-	"Form.cancel_text": "", "Form.cancel_question": ""}
-# The same for a setting which every element has.
-const ADDED_TO_ALL := {"press_sound": null}
+	"Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "InputPanel.paged": false, "InputPanel.missing_element": "", "Button.area": false,
+	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0}
+# The same for a setting which many elements have.
+const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true}
 # Elements of the kit which hold others.
-const HOLDERS := ["Panel", "InputPanel", "List"]
+const HOLDERS := ["Panel", "InputPanel", "List", "Effect"]
 const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
 const UiAction = preload("res://Runtime/Godot/UI/Data/UiAction.gd")
 # The entries of a list in the settings.
@@ -39,7 +41,8 @@ const FITS := {"stretch": TextureRect.STRETCH_SCALE, "tile": TextureRect.STRETCH
 # Part of the place, or only of interest while editing.
 const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anchor_top", "anchor_right", "anchor_bottom", "offset_left", "offset_top", "offset_right", "offset_bottom",
 	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_"]
-const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color"}
+const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color",
+	"theme_override_constants/outline_size": "outline", "theme_override_colors/font_outline_color": "outline_color"}
 
 var error := ""
 var only_godot := PackedStringArray()
@@ -131,7 +134,8 @@ func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, pa
 			known = ["text", "horizontal_alignment", "vertical_alignment"] + LABEL_OVERRIDES.keys()
 			if node.autowrap_mode in [TextServer.AUTOWRAP_OFF, TextServer.AUTOWRAP_WORD_SMART]: known.append("autowrap_mode")
 			for key in LABEL_OVERRIDES:
-				if node.get(key) != null: settings[LABEL_OVERRIDES[key]] = _write(node.get(key), "", path)
+				if node.get(key) == null: continue
+				settings[LABEL_OVERRIDES[key]] = node.get(key) / float(Styles.OUTLINE_UNIT) if LABEL_OVERRIDES[key] == "outline" else _write(node.get(key), "", path)
 		"Image":
 			settings.image = _write(node.texture, "", path)
 			settings.fit = FITS.find_key(node.stretch_mode)
@@ -189,6 +193,17 @@ func _entry(item: Resource, path: String) -> Dictionary:
 		result[p.name] = _write(value, "", path)
 	return result
 
+# The same for the elements of a screen, which lie directly below root.
+func export_screen(root: Node) -> Array:
+	error = ""
+	only_godot.clear()
+	return _children(root, null, "")
+
+func build(root: Node, elements: Array) -> bool:
+	error = ""
+	_arrange(root, plain(elements), null, "")
+	return error.is_empty()
+
 # As the numbers of a file, so that two versions can be compared.
 static func plain(elements: Array) -> Array:
 	return JSON.parse_string(JSON.stringify(elements, "", false))
@@ -229,7 +244,11 @@ func _arrange(parent: Node, elements: Array, ui: Node, path: String) -> void:
 		if not SCRIPTS.has(item.type) or item.type in HOLDERS: _arrange(node, item.get("children", []), ui, place + "/")
 
 func _create(type: String) -> Control:
-	if SCRIPTS.has(type): return load(KIT + SCRIPTS[type] + ".gd").new()
+	if SCRIPTS.has(type):
+		var result: Control = load(KIT + SCRIPTS[type] + ".gd").new()
+		# Only what an author adds by hand begins with the size of its design.
+		if "sizing" in result: result.sizing = result.sizing
+		return result
 	if type == "SeekBar": return HSlider.new()
 	# The place of a custom part stays, so that UI Controls still find it.
 	var node: Control = ClassDB.instantiate(CLASSES.get(type, "Control"))
@@ -268,7 +287,7 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 	if item.type in UiFile.CONDITIONAL: node.condition = item.get("condition", "")
 	if item.type == "Button" and item.get("actions", []) != now.actions:
 		var actions: Array = item.get("actions", [])
-		if actions.size() != 1 or not DO.values().has(actions[0].do) or actions[0].has("condition"):
+		if actions.size() != 1 or not DO.values().has(actions[0].do) or actions[0].keys().any(func(key): return key not in ["do", "target", "question"]):
 			node.action = "Actions"
 			var steps: Array[UiAction] = []
 			steps.assign(_items(actions, "actions", path))
@@ -279,7 +298,9 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 		node.question = actions[0].get("question", "")
 
 func _set_kit(node: Control, type: String, key: String, value: Variant, path: String) -> void:
-	var property: Dictionary = _fields(node).filter(func(p): return p.name == key)[0]
+	var known := _fields(node).filter(func(p): return p.name == key)
+	if known.is_empty(): _fail("%s: unknown setting %s" % [path, key]); return
+	var property: Dictionary = known[0]
 	var word := "%s.%s" % [type, key]
 	if WORDS.has(word):
 		if value not in WORDS[word]: _fail("%s: %s must be one of %s" % [path, key, ", ".join(WORDS[word])]); return
@@ -351,7 +372,8 @@ func _set_basic(node: Control, ui: Node, type: String, key: String, value: Varia
 					node.horizontal_alignment = ALIGNS.find(value[0])
 					node.vertical_alignment = ALIGNS.find(value[1])
 				_:
-					var next: Variant = _read(value, {"font": TYPE_OBJECT, "font_size": TYPE_INT, "color": TYPE_COLOR}[key], where)
+					var next: Variant = _read(value, {"font": TYPE_OBJECT, "font_size": TYPE_INT, "color": TYPE_COLOR, "outline": TYPE_FLOAT, "outline_color": TYPE_COLOR}[key], where)
+					if key == "outline" and error.is_empty(): next = roundi(maxf(0.0, next) * Styles.OUTLINE_UNIT)
 					if error.is_empty(): node.set(LABEL_OVERRIDES.find_key(key), next)
 		"Image":
 			if key == "fit":

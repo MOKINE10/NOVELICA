@@ -7,6 +7,7 @@ const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const DropdownBox = preload("res://Runtime/Godot/UI/Kit/DropdownBox.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 const Pictures = preload("res://Runtime/Godot/UI/SeekPictures.gd")
+const SceneShow = preload("res://Runtime/Godot/UI/Kit/SceneShow.gd")
 const KeyScroll = preload("res://Runtime/Godot/UI/Kit/KeyScroll.gd")
 
 @export var pages: Array[NovelicaFormPage] = []
@@ -254,45 +255,12 @@ func _scene(q: Dictionary) -> Control:
 
 const SCENE_LINES := 2
 
-func _show_scene(view: Dictionary) -> void:
-	var index := int(view.slider.value) - 1
-	view.number.text = str(index + 1)
-	if index >= view.scenes.size():
-		if Engine.is_editor_hint(): view.text.text = "章の名前\n場面の最初の文章"
-		return
-	var info: Dictionary = _find_book().describe_segment(view.scenes[index])
-	view.text.text = "\n".join([info.chapter, info.text].filter(func(text): return not text.is_empty()))
-	view.shown = index
-	_draw_scene(view)
-
-# The pictures are drawn one after another, so they come a little later.
-func _draw_scene(view: Dictionary) -> void:
-	# The room for every text is kept, so that nothing moves with the slider.
-	var height: float = view.text.get_line_height() * SCENE_LINES
-	if view.text.custom_minimum_size.y != height: view.text.custom_minimum_size.y = height
-	if view.shown < 0: return
-	var book := _find_book()
-	var segment: Node = view.scenes[view.shown]
-	if book == null or not is_instance_valid(segment): return
-	if segment.seek_preview == "Image":
-		view.picture.texture = book.localized_asset(segment.seek_image) if segment.seek_image != null else null
-		return
-	if segment.seek_preview == "None":
-		view.picture.texture = null
-		return
-	if _pictures == null:
-		_pictures = Pictures.new()
-		add_child(_pictures, false, INTERNAL_MODE_BACK)
-		_pictures.refresh(book)
-	view.picture.texture = _pictures.picture(segment)
-	if view.picture.texture != null: return
-	var least: Array = _frame.picture.get("min_size", [0, 320])
-	var area: Vector2 = book.size.max(Vector2.ONE)
-	_pictures.want([segment], Pictures.frame(book, maxf(160.0, least[1] * area.x / area.y)))
+func _show_scene(view: Dictionary) -> void: SceneShow.show(self, view, SCENE_LINES, _frame.picture.get("min_size", [0, 320]))
+func _draw_scene(view: Dictionary) -> void: SceneShow.draw(self, view, SCENE_LINES, _frame.picture.get("min_size", [0, 320]))
 
 func _options(q: Dictionary) -> Control:
 	var box := _box("options")
-	var marks: Array = _styles.data.designs[_borrowed("option")].option.marks
+	var rules: Dictionary = _styles.data.designs[_borrowed("option")].option
 	var single: bool = q.type == "Choice"
 	var found := Rules.options(q.options) if single else Rules.toggles(q.options)
 	var buttons := []
@@ -301,7 +269,7 @@ func _options(q: Dictionary) -> Control:
 		for i in found.size():
 			var on: bool = i == chosen if single else values[q.name][i]
 			buttons[i].set_pressed_no_signal(on)
-			buttons[i].text = marks[1 if on else 0] + found[i].text
+			_mark_state(buttons[i], rules, on, found[i].text)
 	for i in found.size():
 		var button := _button("", "option")
 		button.toggle_mode = true

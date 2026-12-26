@@ -2,12 +2,13 @@
 extends RefCounted
 # Texts of the authored elements below UILayer/Root, and their translations.
 const Rules = preload("res://Core/Interaction/InputRules.gd")
+const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const PROPERTIES := ["text", "label", "title", "format", "placeholder", "placeholder_text", "previous_text", "restart_text",
 	"pause_text", "resume_text", "next_text", "submit_text", "back_text", "missing_text", "number_text", "unknown",
 	"confirm_text", "yes_text", "no_text", "sent_text", "close_text", "cancel_text", "cancel_question"]
 # Lists with one choice per line. Values and keys stay as they are.
-const LISTS := {"options": "value", "toggles": "key"}
+const LISTS := {"options": "value", "toggles": "key", "buttons": "key"}
 # Lists of plain texts. The place in the list belongs to the key.
 const ROWS := ["names"]
 # Lists of questions or places, whose element shows another language by itself.
@@ -24,7 +25,7 @@ static func _readable(value: Variant) -> bool:
 	return value is String and RegEx.create_from_string("\\p{L}").search(value.replace("{value}", "")) != null
 
 static func _lines(property: String, source: String) -> Array:
-	return Rules.options(source) if property == "options" else Rules.toggles(source)
+	return Rules.options(source) if property == "options" else FormRules.places(source) if property == "buttons" else Rules.toggles(source)
 
 static func _nodes(root: Node) -> Array:
 	var result := []
@@ -98,18 +99,25 @@ func remember(root: Node) -> void:
 	_find_filled(root)
 
 func _find_filled(root: Node) -> void:
-	_filled = _nodes(root).filter(func(node): return node is Label and node.text.contains("{")).map(func(node): return {"node": node, "text": node.text, "now": node.text})
+	_filled = _nodes(root).filter(func(node): return node is Label and node.text.contains("{")).map(func(node): return {"node": node, "text": node.text, "now": node.text, "pages": _pages_around(node)})
+
+# The Input Panel whose page a text can name.
+static func _pages_around(node: Node) -> Node:
+	var parent := node.get_parent()
+	while parent != null and not parent.has_method("page_values"): parent = parent.get_parent()
+	return parent
 
 # Writes the values into the texts. An unknown name stays as it is written, and
 # so does a text which a script has replaced.
 func fill(variables: Dictionary) -> void:
 	for item in _filled:
 		if not is_instance_valid(item.node) or item.node.text != item.now: continue
+		var known_values: Dictionary = variables if item.pages == null else variables.merged(item.pages.page_values(), true)
 		var next := ""
 		var from := 0
 		for found in _names.search_all(item.text):
-			var known: bool = variables.has(found.get_string(1))
-			next += item.text.substr(from, found.get_start() - from) + (Inline.value_text(variables[found.get_string(1)]) if known else found.get_string())
+			var known: bool = known_values.has(found.get_string(1))
+			next += item.text.substr(from, found.get_start() - from) + (Inline.value_text(known_values[found.get_string(1)]) if known else found.get_string())
 			from = found.get_end()
 		next += item.text.substr(from)
 		if next == item.now: continue

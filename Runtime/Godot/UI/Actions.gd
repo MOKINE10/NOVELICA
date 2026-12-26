@@ -14,6 +14,10 @@ static func run(list: Array, from: Control) -> void:
 	for action in list:
 		if not is_instance_valid(from) or not from.is_inside_tree(): return
 		if not allowed(action, from): continue
+		# Nothing is asked while an answer is still missing.
+		if action.do == "Submit" and not action.has("value"):
+			var panel := _around(from, "ready_to_submit")
+			if panel == null or not panel.ready_to_submit(): return
 		var question: String = _spoken(action.get("question", ""), from)
 		var link := ""
 		if action.do == "OpenLink":
@@ -32,9 +36,21 @@ static func allowed(action: Dictionary, from: Control) -> bool:
 # share. story_paused tells whether the player has stopped the story.
 static func values(from: Control) -> Dictionary:
 	var book: Node = from._find_book()
-	if book != null: return {"story_paused": book.paused}.merged(book.variables, true)
+	if book != null:
+		var panel := _around(from, "page_values")
+		return {"story_paused": book.paused}.merged(book.variables, true).merged(panel.page_values() if panel != null else {}, true)
 	var game: Node = from._find_game()
 	return game.shared if game != null else {}
+
+# What holds the elements around a control: the UI of a Book, or a screen.
+static func root_of(from: Control) -> Node:
+	var layer := _layer(from)
+	return layer.ui_root if layer != null else _around(from, "is_element_root")
+
+static func panel_at(from: Control, path: String) -> Node:
+	var root := root_of(from)
+	var found: Node = root.get_node_or_null(NodePath(path)) if root != null and not path.is_empty() else null
+	return found if found != null and found.has_method("open_by_player") else null
 
 static func _layer(from: Control) -> Node:
 	var layer := from.get_parent()
@@ -78,7 +94,7 @@ static func _do(action: Dictionary, link: String, from: Control) -> void:
 		"NewGame", "Continue", "Back", "Title", "ResetSettings", "Quit":
 			if game == null: return
 			match action.do:
-				"NewGame": game.new_game()
+				"NewGame": game.new_game(null, action)
 				"Continue": game.continue_game()
 				"Back": game.back()
 				"Title": game.show_title()
@@ -88,17 +104,20 @@ static func _do(action: Dictionary, link: String, from: Control) -> void:
 			var list: Node = from._list() if from.has_method("_list") else null
 			if list != null: list.deleting = not list.deleting
 		"Open":
-			var panel: Node = layer.ui_root.get_node_or_null(NodePath(action.target)) if layer != null else null
-			if panel != null and panel.has_method("open_by_player"): panel.open_by_player()
+			var panel := panel_at(from, action.target)
+			if panel != null: panel.open_by_player()
 			elif game != null: game.open_screen(action.target)
 			else: push_warning("There is no Panel or screen " + action.target)
 		"Close":
 			var target: String = action.get("target", "")
-			var panel: Node = layer.ui_root.get_node_or_null(NodePath(target)) if layer != null and not target.is_empty() else _around(from, "close_by_player")
-			if panel != null and panel.has_method("close_by_player"): panel.close_by_player()
+			var panel := panel_at(from, target) if not target.is_empty() else _around(from, "close_by_player")
+			if panel != null: panel.close_by_player()
 		"Submit":
 			var panel := _around(from, "submit")
-			if panel != null: panel.submit(action.value)
+			if panel != null: panel.submit(action.value if action.has("value") else panel.collected())
+		"NextPage", "PreviousPage":
+			var panel := _around(from, "turn_page")
+			if panel != null: panel.turn_page(1 if action.do == "NextPage" else -1)
 		"SetVariable":
 			if book == null: return
 			var value: Variant = book.evaluate(action.expression)

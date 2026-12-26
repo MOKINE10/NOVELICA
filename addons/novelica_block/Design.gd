@@ -20,7 +20,7 @@ const TREES := {
 	"Gauge": ["body", "name", "bar", "value"],
 	"Choice": ["", ["options", "option*"], "timer"],
 	"PlaybackButtons": ["body", "previous", "restart", "pause", "next"],
-	"SeekBar": ["", ["preview", "picture", "number", "chapter"], "bar", "center_number"],
+	"SeekBar": ["", ["preview", "picture", "number", "chapter"], "bar", "center_number", "frame+"],
 	"BookList": ["cards", ["card*", "picture", "name", "text"]],
 	"BookmarkList": ["body", "guide", ["cards", ["card*", ["main", "picture", ["info", "name", "chapter", "time"]], "text"]], "delete_card+"],
 	"Dialog": ["window", "text", ["buttons", "button", "button"]],
@@ -38,7 +38,13 @@ const TREES := {
 		"missing", ["buttons", "cancel", "back", "progress", "next"]], "timer"],
 	"FreeMap": ["", ["card*", "label"], "picture", "timer"],
 	"Toast": ["toasts", ["toast*", "text"]],
+	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
+const SEEK_CORNER := 48
+const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "corner": [SEEK_CORNER, SEEK_CORNER]}
+const LATER := {"SeekBar": ["frame"]}
+# What lies directly behind them.
+const LATER_BEHIND := {"frame": "preview"}
 const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定", "value": "50", "name": "名前", "field": "入力した文字", "guide": "読み込むデータを選んでください", "previous": "≪", "restart": "Again",
 	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください　▼", "lines": "", "cancel": "同意しない", "rank": "1位"}
 # Frames which take all the room a screen gives them.
@@ -84,21 +90,25 @@ static func create(name_of_design: String) -> Control:
 	# What holds others lies behind them.
 	var order := kinds.keys().filter(func(part): return CLASSES.has(kinds[part]))
 	for part in order:
-		var node: Control = ClassDB.instantiate(CLASSES[kinds[part]])
-		node.name = node_name(part)
-		if node is Label or node is Button or node is LineEdit: node.text = "" if part.ends_with("card") else _sample_of(UiStyle.frame_of(name_of_design), part)
-		if part == "name" and name_of_design.begins_with("Book"): node.text = "題名"
-		if node is Button: node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if node is Label:
-			node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			node.mouse_filter = MOUSE_FILTER_IGNORE
-		if node is ProgressBar: node.show_percentage = false
-		if node is Range: node.value = 60.0
-		node.position = START
-		node.size = RESTING
+		var node := _new_node(name_of_design, part)
 		result.add_child(node)
 		node.owner = result
 	return result
+
+static func _new_node(name_of_design: String, part: String) -> Control:
+	var node: Control = ClassDB.instantiate(CLASSES[UiStyle.PARTS[UiStyle.frame_of(name_of_design)][part]])
+	node.name = node_name(part)
+	if node is Label or node is Button or node is LineEdit: node.text = "" if part.ends_with("card") else _sample_of(UiStyle.frame_of(name_of_design), part)
+	if part == "name" and name_of_design.begins_with("Book"): node.text = "題名"
+	if node is Button: node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if node is Label:
+		node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		node.mouse_filter = MOUSE_FILTER_IGNORE
+	if node is ProgressBar: node.show_percentage = false
+	if node is Range: node.value = 60.0
+	node.position = START
+	node.size = RESTING
+	return node
 
 func frame() -> String: return UiStyle.frame_of(design)
 func folder() -> String: return Data.book_folder(scene_file_path)
@@ -112,6 +122,13 @@ func _is_box(tree: Array, part: String) -> bool:
 func _ready() -> void:
 	for part in UiStyle.PARTS[frame()]:
 		if CLASSES.has(kind(part)): _nodes[part] = get_node_or_null(node_name(part))
+	# A scene made before the frame had this part.
+	for part in LATER.get(frame(), []):
+		if _nodes[part] != null: continue
+		_nodes[part] = _new_node(design, part)
+		add_child(_nodes[part])
+		move_child(_nodes[part], _nodes[LATER_BEHIND[part]].get_index() + 1)
+		_nodes[part].owner = self
 	if not _loaded and not _nodes.values().has(null): show_design(Styles.at(folder()))
 
 # Shows a design with values which belong to this scene alone.
@@ -122,7 +139,7 @@ func show_design(styles: Styles) -> void:
 		var type := Styles.type_of([design, part])
 		var looks: Dictionary = source[part].get("look", {})
 		for item in _items(part):
-			var value: Variant = _shown(item, styles.theme, type)
+			var value: Variant = _shown(item, styles.theme, type) if part != "frame" or not looks.is_empty() else StyleBoxEmpty.new()
 			node.set(item, value)
 		var align := Data.ALIGNS.find(looks.get("text_align", "center"))
 		if node is Label: node.horizontal_alignment = align
@@ -142,7 +159,11 @@ func show_design(styles: Styles) -> void:
 	for part in UiStyle.PARTS[frame()]:
 		if UiStyle.BORROWED.has(kind(part)): rules[part] = {"design": source[part].get("design", 1), "size": source[part].get("size", [0, 0])}
 		elif kind(part) == "Picture" and frame() != "SeekBar" or kind(part) == "Label" and source[part].has("min_size"): rules[part] = {"min_size": source[part].min_size}
-		elif kind(part) == "Toggle": rules[part] = {"marks": source[part].marks}
+		elif kind(part) == "Toggle":
+			rules[part] = {"marks": source[part].marks}
+			if part == "option": rules[part].merge({"mark_images": source[part].get("mark_images", ["", ""]), "mark_size": source[part].get("mark_size", 0)})
+	if frame() == "PlaybackButtons": rules.pause.paused_design = source.pause.get("paused_design", 0)
+	if frame() == "SeekBar": rules.preview.corner = source.preview.get("corner", [SEEK_CORNER, SEEK_CORNER])
 	for part in UiStyle.PARTS[frame()]:
 		if kind(part) in UiStyle.PRESSED: rules.get_or_add(part, {}).sound = source[part].get("sound", "")
 	for part in UiStyle.ORDERS.get(frame(), {}):
@@ -157,8 +178,9 @@ func show_design(styles: Styles) -> void:
 func _items(part: String) -> Array:
 	var type := kind(part)
 	var result: Array = Styles.BOXES[type].keys().map(func(item): return "theme_override_styles/" + item)
+	if type == "Slider": result.append("theme_override_constants/grabber_offset")
 	if type in ["Bar", "Slider", "Panel"] or part.ends_with("card"): return result
-	result.append_array(["theme_override_fonts/font", "theme_override_font_sizes/font_size"])
+	result.append_array(["theme_override_fonts/font", "theme_override_font_sizes/font_size", "theme_override_constants/outline_size", "theme_override_colors/font_outline_color"])
 	var colors: Array = Styles.TEXT_COLORS[type].keys() if Styles.TEXT_COLORS.has(type) else ["font_color"]
 	if type == "Field":
 		colors.append_array(Styles.FIELD_COLORS.keys())
@@ -189,7 +211,11 @@ func _get_property_list() -> Array:
 				"direction": add.call(path, TYPE_INT, PROPERTY_HINT_ENUM, "Column,Row,Grid")
 				"columns":
 					if rules[part].direction == "grid": add.call(path, TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
-				"gap", "size", "min_size": add.call(path, TYPE_VECTOR2)
+				"gap", "size", "min_size", "corner": add.call(path, TYPE_VECTOR2)
+				"mark_size": add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,1,or_greater,suffix:px")
+				"mark_images":
+					for state in ["off", "on"]: add.call("%s/image_%s" % [part, state], TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
+				"paused_design": add.call(path, TYPE_INT, PROPERTY_HINT_ENUM, ",".join(["Same:0"] + range(1, UiStyle.DESIGNS.Button + 1).map(func(i): return "Button %d:%d" % [i, i])))
 				"order": add.call(path, TYPE_PACKED_STRING_ARRAY)
 				"sound": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
 				"design":
@@ -222,12 +248,13 @@ func _get(property: StringName) -> Variant:
 		return float(knob.get(rule, 0))
 	if not rules.has(part): return null
 	if rule in ["horizontal", "vertical"] and rules[part].has("align"): return UiStyle.ALIGNS.find(rules[part].align[0 if rule == "horizontal" else 1])
-	if rule.begins_with("mark_"): return rules[part].marks[1 if rule == "mark_on" else 0]
+	if rule.begins_with("image_") and rules[part].has("mark_images"): return Styles.asset(rules[part].mark_images[1 if rule == "image_on" else 0]) as Texture2D
+	if rule in ["mark_on", "mark_off"]: return rules[part].marks[1 if rule == "mark_on" else 0]
 	var value: Variant = rules[part].get(rule)
 	if rule == "sound": return UiSound.from(value)
 	if rule == "order" and value != null: return PackedStringArray(value)
 	if rule == "direction": return DIRECTIONS.find(value)
-	if rule in ["gap", "size", "min_size"]:
+	if rule in ["gap", "size", "min_size", "corner"]:
 		var pair := Layout.pair(value)
 		return Vector2(pair[0], pair[1])
 	return int(value) if value is float else value
@@ -255,7 +282,11 @@ func _set(property: StringName, value: Variant) -> bool:
 		return true
 	if rule == "order": rules[part].order = Array(value)
 	elif rule == "sound": rules[part].sound = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
-	elif rule.begins_with("mark_"):
+	elif rule.begins_with("image_"):
+		var images: Array = rules[part].mark_images.duplicate()
+		images[1 if rule == "image_on" else 0] = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
+		rules[part].mark_images = images
+	elif rule in ["mark_on", "mark_off"]:
 		var marks: Array = rules[part].marks.duplicate()
 		marks[1 if rule == "mark_on" else 0] = value
 		rules[part].marks = marks
@@ -327,7 +358,7 @@ func _least(item: Variant, all: Dictionary) -> Vector2:
 			var source := _source(part)
 			if wanted[0] == 0 and wanted[1] == 0: wanted = Styles.at(folder()).data.designs[source[0]][source[1]].size
 			return Vector2(wanted[0], wanted[1])
-		"Picture": return Vector2(320, 180) if frame() == "SeekBar" else Vector2(rules[part].min_size[0], rules[part].min_size[1])
+		"Picture": return Vector2(320, 180) + _nodes.frame.get_theme_stylebox("panel").get_minimum_size() if frame() == "SeekBar" else Vector2(rules[part].min_size[0], rules[part].min_size[1])
 		"Label":
 			var least: Array = rules.get(part, {}).get("min_size", [0, 0])
 			return _nodes[part].get_combined_minimum_size().max(Vector2(least[0], least[1]))
@@ -396,6 +427,12 @@ func _show(part: String, area: Rect2, count: int) -> void:
 			picture.color = Color("#8fa3b8")
 			picture.position = area.position
 			picture.size = area.size
+			if frame() != "SeekBar": return
+			var around: StyleBox = _nodes.frame.get_theme_stylebox("panel")
+			picture.position += around.get_offset()
+			picture.size -= around.get_minimum_size()
+			_nodes.frame.position = area.position
+			_nodes.frame.size = area.size
 		_:
 			var node: Control = _nodes[part]
 			if count > 0:
@@ -441,7 +478,7 @@ func _show_states(top: float) -> void:
 		var x := START.x
 		var shown := Vector2(clampf(node.size.x, 160, 340), minf(node.size.y, 120))
 		# This one has no place in the frame, so that it is edited here.
-		if part + "+" in TREES[frame()]:
+		if part + "+" in TREES[frame()] and part != "frame":
 			shown = Vector2(260, 90)
 			node.position = Vector2(x, top)
 			node.size = shown
@@ -515,6 +552,12 @@ func save_design() -> String:
 		# The usual order is not written.
 		if rules[part].has("order") and not source[part].has("order") and rules[part].order == UiStyle.ORDERS[frame()][part]: result[part].erase("order")
 	if not placing.is_empty() and (source.has(UiStyle.SCREEN) or placing != UiStyle.PLACING): result[UiStyle.SCREEN] = placing.duplicate()
+	for part in result:
+		for rule in USUAL:
+			# Newer rules are only written when they say something.
+			if result[part].has(rule) and not source.get(part, {}).has(rule) and result[part][rule] == USUAL[rule]: result[part].erase(rule)
+			elif rule == "paused_design" and result[part].get(rule) == 0: result[part].erase(rule)
+	if result.has("frame") and not source.frame.has("look") and _nodes.frame.get_theme_stylebox("panel") is StyleBoxEmpty: result.erase("frame")
 	for child in find_children("*", "", true, true):
 		if child not in _nodes.values(): data.unsaved.append("the node " + str(child.name))
 	for part in rules:

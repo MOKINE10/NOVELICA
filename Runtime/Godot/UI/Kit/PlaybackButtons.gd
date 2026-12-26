@@ -34,6 +34,7 @@ var _previous: Button
 var _restart: Button
 var _pause: Button
 var _next: Button
+var _looks_paused := false
 
 func _element() -> String: return "PlaybackButtons"
 
@@ -42,6 +43,7 @@ func _build() -> void:
 	_restart = _operation("restart", restart_text, func(book): book.restart_segment())
 	_pause = _operation("pause", pause_text, func(book): book.resume() if book.paused else book.pause())
 	_next = _operation("next", next_text, func(book): book.next_segment())
+	_looks_paused = false
 	for button in [_previous, _restart, _next]: _show_part(button, not pause_only)
 
 func _operation(part: String, text: String, action: Callable) -> Button:
@@ -65,3 +67,11 @@ func _process(_delta: float) -> void:
 	_pause.disabled = not book.playing
 	var text: String = resume_text if book.paused else pause_text
 	if _pause.text != text: _pause.text = text
+	if book.paused != _looks_paused: _look_paused(book.paused)
+
+# The design may name another button for the time while the story stands still.
+func _look_paused(value: bool) -> void:
+	_looks_paused = value
+	if not _frame.pause.has("paused_design"): return
+	_look(_pause, ["Button%d" % _frame.pause.paused_design, "button"] if value else _frame.pause.drawn)
+	_styles.dress(_pause, _styled[_pause], self)

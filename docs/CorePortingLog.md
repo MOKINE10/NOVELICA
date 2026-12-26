@@ -43,6 +43,7 @@
 | [題の長いフォームの大きさ](#題の長いフォームの大きさ) | ページを切り替えても、フォームが置いた大きさのままになるようにする。保存内容は変えない |
 | [背景の合わせ方とA01で足りなかった設定](#背景の合わせ方とa01で足りなかった設定) | 背景の縦横比を保つ。Autoの途中のクリック待ち、窓の余白、音の区間、UIの文字の変数を加える |
 | [画面の大きさと、部品の位置の基準](#画面の大きさと部品の位置の基準) | ゲーム全体の合わせ方と倍率を `Screens.json` に、並び順、位置の基準、重なりの順を `Style.json` に持つ |
+| [画面の部品の自由な配置と、まとめて答える窓](#画面の部品の自由な配置とまとめて答える窓) | `Screens.json` の画面に部品を並べ、下の画面に重ねる。縁取り、現れ方、文末の印、`InputPanel` のページを加える |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -358,6 +359,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **移植**　`layout` で画面の広さを決め、絵は `pictures`、本文のウィンドウと部品は `texts` と `moved` で置きます。部品の基準は、一つずつではなく `anchors` でまとめて決めてください。倍率は `roomy` で抑えます。画面かプレイヤーの倍率が変わるたびに計算し直します。
 - **重なり**　`layer` は描く順だけでなく、押したときに受け取る順にも使います。
 - **確認**　[計算と表示](../tests/test_screen_fit.gd)と[エディタでの保存](../tests/editor_display_review.gd)のテストを加えました。詳細と未確認事項は[作業記録](worklog/2026-12-26-responsive-bg.md)にあります。
+
+## 画面の部品の自由な配置と、まとめて答える窓
+
+- **対象**　検査は[UiFile](../Core/UI/UiFile.gd)の `check_screen`、[UiScreens](../Core/UI/UiScreens.gd)、[UiStyle](../Core/UI/UiStyle.gd)、[UiActions](../Core/UI/UiActions.gd)、濃さの計算は[UiMotion](../Core/UI/UiMotion.gd)、表示は[ScreenElements](../Runtime/Godot/Game/ScreenElements.gd)と[Kit](../Runtime/Godot/UI/Kit/)、編集は `ScreenLayout.gd`、`Screens.gd`、`Design.gd` にあります。
+- **保存**　`Screens.json` の画面とページに[`elements` と `over`](UiSpec.md#部品を自由に置く)。`UI.json` に部品 `Effect`、`ScenePicker`、機能 `NextPage`、`PreviousPage` と、`area`、`close_after`、`answer_name`、`required`、`paged`、`missing_element`、`knob_icon`、`name_place`、`place_at`、`gap`、`image_last`、`pulse_from`、`pulse_to`、`outline`、`outline_color`。`NewGame` に `music_fade`、`transition`。`Submit` の `value` は省略できます。`Style.json` にフレーム `Scene`、`SeekBar` の `frame`、`outline`、`outline_color`、`knob_offset`、`mark_images`、`mark_size`、`paused_design`、`corner`。`Scene` と `frame` 以外は、初期値なら書きません。
+- **既存作品**　再生結果、保存内容、見た目は変わりません。`Style.json` に `Scene` がなければ `Form` の見た目を使い、`frame` がなければ枠を描きません。使った作品は、これより前の版では開けません。
+- **移植**　重ねた画面は、下のものを描いたまま、入力だけを止めてください。`Effect` の濃さは描くときにだけ掛け、UI Controlsが変える部品の色とは別に持ちます。文末の印は、見えている最後の文字の右端と、その行の中央に置きます。`image_last` は、同じ窓に続きの文字がないときに使います。まとめた答えの検査と形は[FormRules](../Core/Interaction/FormRules.gd)で、フォームと同じです。
+- **確認**　[画面](../tests/test_screen_elements.gd)、[窓と文末の印](../tests/test_input_panel.gd)、[画面の編集](../tests/editor_screens_review.gd)、[デザインの編集](../tests/editor_design_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-26-a01-screens.md)にあります。
 
 ## Groupの終了音声
 

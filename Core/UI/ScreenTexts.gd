@@ -3,6 +3,10 @@ extends RefCounted
 # The texts of the screens of a game, for the translation. A text is its own
 # key, so that every place which says the same needs one translation.
 const TEXTS := ["title", "description", "locked_description", "text", "label", "category", "back", "guide", "delete", "unknown", "question", "yes", "no", "close", "failed"]
+# The settings of elements which hold a text, and those which hold several.
+const ELEMENT_TEXTS := ["text", "active_text", "format", "at_once_text", "on_text", "off_text", "save_guide", "load_guide", "delete_guide", "auto_text", "empty_text",
+	"overwrite_question", "load_question", "delete_question"]
+const ELEMENT_LISTS := ["names"]
 const LEAVE := "外部のページを開きますか？"
 const RESET := "すべての設定を初めの状態に戻しますか？"
 # What the parts of a screen say by themselves.
@@ -39,9 +43,24 @@ static func _walk(value: Variant, place: String, each: Callable) -> Variant:
 		var here: String = part if place.is_empty() else "%s/%s" % [place, part]
 		# A language is always named in itself, and actions show no text.
 		if part in ["languages", "actions"]: result[part] = value[part]
+		elif part == "elements": result[part] = _walk_elements(value[part], here, each)
 		elif value[part] is String and (part in TEXTS or part == "name" and place.begins_with("screens/Encyclopedia/")): result[part] = each.call(here, value[part])
 		else: result[part] = _walk(value[part], here, each)
 	return result
+
+static func _walk_elements(list: Array, place: String, each: Callable) -> Array:
+	return list.map(func(item):
+		var result: Dictionary = item.duplicate(true)
+		var here := "%s/%s" % [place, item.name]
+		var settings: Dictionary = result.get("settings", {})
+		for key in settings:
+			if key in ELEMENT_TEXTS and settings[key] is String: settings[key] = each.call("%s/%s" % [here, key], settings[key])
+			elif key in ELEMENT_LISTS and settings[key] is Array: settings[key] = settings[key].map(func(text): return each.call("%s/%s" % [here, key], text))
+		for action in result.get("actions", []):
+			if not action.get("question", "").is_empty(): action.question = each.call(here + "/question", action.question)
+			elif action.do == "OpenLink": each.call(here + "/question", LEAVE)
+		if result.has("children"): result.children = _walk_elements(result.children, here, each)
+		return result)
 
 # data: as UiScreens gives it. The items are those of Core/Text/Localization.gd.
 static func items(data: Dictionary) -> Array:

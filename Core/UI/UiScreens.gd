@@ -40,6 +40,10 @@ const ITEMS := {"Master": "全体", "BGM": "BGM", "Ambient": "環境音", "Voice
 # A game shows these only when its file names them.
 const EXTRA_ITEMS := ["UIScale"]
 const LANGUAGES := [{"name": "日本語", "code": ""}, {"name": "English", "code": "en"}]
+# Screens on which an author can put elements freely, besides the pages.
+const FREE := ["Title", "Menu", "Books", "Load", "Save", "Config", "Loading"]
+# Screens which can show the one below them.
+const OVER := ["Menu", "Books", "Load", "Save", "Gallery", "Encyclopedia", "Config"]
 const LOCKED := ["Disabled", "Hidden"]
 # Unknown shows only that there is something.
 const LOCKED_ITEMS := ["Unknown", "Disabled", "Hidden"]
@@ -65,7 +69,7 @@ const STORY_BUTTONS := {"design": 1, "corner": "top_left", "distance": [40, 30],
 const BOOK := {"book": "", "title": "", "description": "", "picture": "", "condition": "", "while_locked": "Disabled", "locked_description": "", "scene": ""}
 const SLIDE := {"text": "", "picture": "", "design": 1}
 # text comes first, then the parts, each with its picture above its text.
-const PAGE := {"name": "", "title": "", "text": "", "parts": [], "design": 1, "list_design": 1, "back": "戻る", "background": "", "music": "", "music_volume": 100}
+const PAGE := {"name": "", "title": "", "text": "", "parts": [], "design": 1, "list_design": 1, "back": "戻る", "background": "", "music": "", "music_volume": 100, "over": false, "elements": []}
 const PART := {"picture": "", "text": ""}
 # Without actions a press shows the picture of the item.
 const ITEM := {"label": "", "picture": "", "condition": "", "actions": []}
@@ -74,12 +78,18 @@ const ACTIONS := {"ShowImage": "picture", "Open": "target", "OpenLink": "link"}
 const UiActions = preload("res://Core/UI/UiActions.gd")
 # Texts which name a file in Assets.
 const FILES := ["background", "music", "picture", "select_sound", "icons", "bars_image"]
+# The same within the elements of a screen.
+const ELEMENT_FILES := ["image", "font", "press_sound", "sound"]
+const UiFile = preload("res://Core/UI/UiFile.gd")
 const DESIGNS := 2
 
 var error := ""
 
 static func initial(screen: String) -> Dictionary:
-	return COMMON.merged(SETTINGS[screen], true).duplicate(true)
+	var result := COMMON.merged(SETTINGS[screen], true).duplicate(true)
+	if screen in OVER: result.over = false
+	if screen in FREE: result.elements = []
+	return result
 
 # The whole game as it is to be built, with every value which the file leaves out.
 func read(text: String) -> Dictionary:
@@ -128,6 +138,7 @@ func resolve(data: Variant) -> Dictionary:
 	if result.books.size() < 2: result.screens.erase("Books")
 	for name in SCREENS:
 		if result.screens.has(name): _finish_screen(name, result, given.get(name, {}))
+	for name in result.screens: _check_elements(name, result)
 	result.story_buttons = _story(result.story_buttons)
 	return result if error.is_empty() else {}
 
@@ -213,6 +224,54 @@ func _finish_screen(name: String, all: Dictionary, given: Dictionary) -> void:
 			screen.languages = _list(screen.languages, {"name": "", "code": ""}, where + "/languages")
 			screen.items = _named(screen.items if given.has("items") else ITEMS.keys().filter(func(item): return item not in EXTRA_ITEMS), "item", ITEMS, where + "/items")
 
+func _check_elements(name: String, all: Dictionary) -> void:
+	if all.screens[name].get("elements", []).is_empty(): return
+	var file := UiFile.new()
+	file.check_screen(all.screens[name].elements, ("pages/%s/elements" if name in all.pages else "screens/%s/elements") % name, all.screens.keys())
+	if not file.error.is_empty(): _fail(file.error)
+
+# Elements with which an author can begin: the title and the buttons which the
+# frame of the screen has.
+static func starter(name: String, all: Dictionary) -> Array:
+	var screen: Dictionary = all.screens[name]
+	var result := [{"name": "Back", "type": "Box", "place": {"anchor": [0, 0, 1, 1], "offset": [0, 0, 0, 0]}, "settings": {"color": "#0d172beb"}}]
+	if not screen.background.is_empty(): result = []
+	if not screen.get("title", "").is_empty():
+		result.append({"name": "Title", "type": "Text", "place": {"offset": [160, 120, 1760, 240]}, "settings": {"text": screen.title, "align": ["center", "center"], "font_size": 72, "color": "#ffffff"}})
+	if name == "Books": result.append({"name": "List", "type": "BookList", "place": {"offset": [160, 260, 1760, 900]}, "settings": {"sizing": "Design"}})
+	elif name in ["Load", "Save"]: result.append({"name": "List", "type": "BookmarkList", "place": {"offset": [100, 240, 1820, 900]}, "settings": {"sizing": "Design", "mode": name, "slots": screen.slots}})
+	elif name == "Config": result.append_array(_setting_elements(screen))
+	elif name in all.pages: result.append({"name": "Text", "type": "Text", "place": {"offset": [160, 260, 1760, 900]}, "settings": {"text": screen.text, "wrap": true, "font_size": 32, "color": "#ffffff"}})
+	var buttons: Array = screen.get("buttons", [])
+	if buttons.is_empty() and name != "Loading": buttons = [{"open": "Back", "text": screen.get("back", "戻る")}]
+	for i in buttons.size():
+		var open: String = buttons[i].open
+		var action := {"do": "Open", "target": open}
+		if open == "Start": action = {"do": "Open", "target": "Books"} if all.screens.has("Books") else {"do": "NewGame"}
+		elif open in ["Back", "Title", "Quit"]: action = {"do": open}
+		if not buttons[i].get("question", "").is_empty(): action.question = buttons[i].question
+		var top := 1080.0 - 110.0 * (buttons.size() - i) - 30.0
+		result.append({"name": open + "Button", "type": "Button", "place": {"offset": [700, top, 1220, top + 84]}, "settings": {"sizing": "Design", "text": buttons[i].text, "needs_bookmark": open == "Load"}, "actions": [action]})
+	return result
+
+const SETTING_ELEMENTS := {"TextSpeed": "TextSpeedSlider", "Speed": "SpeedSlider", "Language": "LanguageButtons", "Quake": "SettingToggle", "Fullscreen": "SettingToggle"}
+
+static func _setting_elements(screen: Dictionary) -> Array:
+	var result := []
+	var items: Array = screen.items.filter(func(item): return item.item not in ["Reset", "UIScale"])
+	for i in items.size():
+		var left := 120.0 + 860.0 * (i / 6)
+		var top := 250.0 + 110.0 * (i % 6)
+		result.append({"name": items[i].item + "Name", "type": "Text", "place": {"offset": [left, top, left + 220, top + 80]}, "settings": {"text": items[i].text, "align": ["start", "center"], "font_size": 28, "color": "#ffffff"}})
+		var settings := {}
+		match items[i].item:
+			"Language": settings.languages = "\n".join(screen.languages.map(func(entry): return "%s | %s" % [entry.name, entry.code]))
+			"Quake": settings.setting = "Override"
+			"Fullscreen", "TextSpeed", "Speed": pass
+			_: settings.kind = items[i].item
+		result.append({"name": items[i].item, "type": SETTING_ELEMENTS.get(items[i].item, "VolumeSlider"), "place": {"offset": [left + 240, top, left + 760, top + 80]}, "settings": settings})
+	return result
+
 func _locked(screen: Dictionary, where: String) -> void:
 	if screen.while_locked not in LOCKED_ITEMS: _fail("%s/while_locked must be one of %s" % [where, ", ".join(LOCKED_ITEMS)])
 
@@ -271,18 +330,20 @@ func _story(data: Dictionary) -> Dictionary:
 	return result
 
 # Every file in Assets which the game shows or plays, with its place in the data.
-static func files(value: Variant, where := "") -> Array:
+static func files(value: Variant, where := "", known := FILES) -> Array:
 	var result := []
 	if value is Array:
-		for i in value.size(): result.append_array(files(value[i], "%s/%d" % [where, i + 1]))
+		for i in value.size(): result.append_array(files(value[i], "%s/%d" % [where, i + 1], known))
 	elif value is Dictionary:
 		for key in value:
 			var place: String = key if where.is_empty() else "%s/%s" % [where, key]
-			if key in FILES and value[key] is String:
+			if key == "elements": known = FILES + ELEMENT_FILES
+			if key in known and value[key] is String:
 				if not value[key].is_empty(): result.append([place, value[key]])
-			elif key in FILES and value[key] is Array:
-				for file in value[key]: result.append([place, file])
-			else: result.append_array(files(value[key], place))
+			elif key in known and value[key] is Array:
+				for file in value[key]:
+					if not str(file).is_empty(): result.append([place, file])
+			else: result.append_array(files(value[key], place, known))
 	return result
 
 static func write(data: Dictionary) -> String: return _write(data, "") + "\n"

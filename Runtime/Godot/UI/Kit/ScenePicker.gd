@@ -1,0 +1,99 @@
+@tool
+class_name NovelicaScenePicker
+extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
+## Lets the player pick scenes of the story with a slider, and a button for each
+## place takes the number of the shown one. It belongs into an Input Panel.
+const FormRules = preload("res://Core/Interaction/FormRules.gd")
+const SceneShow = preload("res://Runtime/Godot/UI/Kit/SceneShow.gd")
+const Pictures = preload("res://Runtime/Godot/UI/SeekPictures.gd")
+const LINES := 3
+
+## One button per line, as "Text" or "Text | key", such as "1st".
+@export_multiline var buttons := "1位\n2位\n3位":
+	set(value):
+		buttons = value
+		_changed()
+## The names of the Sections whose Segments are offered, one per line. Empty offers
+## all of the Book. Those from the running one on are left out.
+@export_multiline var sections := ""
+
+var _pictures: Pictures
+var _view := {}
+var _picked := []
+var _ranks := []
+
+func _init() -> void: sizing = DESIGN
+func _element() -> String: return "ScenePicker"
+func _can_be_held() -> bool: return true
+
+func _build() -> void:
+	var book := _find_book() if not Engine.is_editor_hint() else null
+	_view = {"scenes": book.scenes(sections) if book != null and _open else [], "shown": -1}
+	_view.chapter = _long_text("", "chapter")
+	_body.add_child(_view.chapter)
+	var panel := PanelContainer.new()
+	_part(panel, "view")
+	_body.add_child(panel)
+	var row := PartBox.new()
+	row.rules = _frame.view
+	panel.add_child(row)
+	_view.picture = _picture(null)
+	row.add_child(_view.picture)
+	_view.text = _long_text("", "text")
+	_view.text.max_lines_visible = LINES
+	_view.text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(_view.text)
+	for part in ["chapter", "text"]:
+		var align: Variant = _styles.look(design_name(), part).get("text_align")
+		if align != null: _view[part].horizontal_alignment = Styles.ALIGNS.find(align)
+	var control := _box("control")
+	_body.add_child(control)
+	_view.number = _label("", "value")
+	control.add_child(_view.number)
+	_view.slider = HSlider.new()
+	_view.slider.min_value = 1
+	_view.slider.max_value = maxi(2, _view.scenes.size())
+	_view.slider.editable = _view.scenes.size() > 1
+	_part(_view.slider, "slider")
+	_view.slider.value_changed.connect(func(_value): SceneShow.show(self, _view, LINES, _least()))
+	control.add_child(_view.slider)
+	var places := _box("ranks")
+	_body.add_child(places)
+	_ranks.clear()
+	var found := FormRules.places(buttons)
+	if _picked.size() != found.size(): _picked = found.map(func(_item): return null)
+	for i in found.size():
+		var button := _button("", "rank")
+		button.disabled = _view.scenes.is_empty() and not Engine.is_editor_hint()
+		button.pressed.connect(_take.bind(i))
+		places.add_child(button)
+		_ranks.append(button)
+	_write()
+	SceneShow.show(self, _view, LINES, _least())
+
+func _least() -> Array: return _frame.picture.get("min_size", [480, 270])
+
+# A second press takes it back.
+func _take(i: int) -> void:
+	var number := int(_view.slider.value)
+	_picked[i] = null if _picked[i] == number else number
+	_write()
+
+func _write() -> void:
+	var found := FormRules.places(buttons)
+	for i in _ranks.size(): _ranks[i].text = found[i].text + ("" if _picked[i] == null else "　%d" % _picked[i])
+
+func _reset() -> void:
+	# Another language or other variables may have come since the last time.
+	if _pictures != null: _pictures.queue_free()
+	_pictures = null
+	_picked = []
+	_rebuild()
+
+func _tick(_delta: float) -> void: SceneShow.draw(self, _view, LINES, _least())
+func held_question() -> Dictionary: return super().merged({"type": "Scene", "options": buttons}, true)
+func held_value() -> Variant: return _picked
+func _focus_target() -> Control: return _view.get("slider")
+func _problem() -> String:
+	var problem := FormRules.validate_places(buttons)
+	return problem if not problem.is_empty() else "" if is_held() else "Put it into an Input Panel and enter an Answer Name."

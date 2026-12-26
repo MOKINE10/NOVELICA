@@ -33,8 +33,9 @@ func follow(bar: HSlider, held: bool, zoom: float, count: int, styled: String, d
 		_made = key
 		texture = _large(usual, zoom, styled)
 	size = usual.get_size() * _zoom
-	var center := Vector2(Model.knob_center(bar.value, bar.size.x, usual.get_width(), count), bar.size.y * 0.5)
-	position = bar.position + center - size * 0.5
+	var lower := float(bar.get_theme_constant("grabber_offset"))
+	var center := Vector2(Model.knob_center(bar.value, bar.size.x, usual.get_width(), count), bar.size.y * 0.5 + lower)
+	position = bar.position + center - Vector2(size.x * 0.5, Model.knob_above(usual.get_height(), size.y, lower))
 	modulate = bar.modulate
 
 # Drawn anew at the full size, so that the edge stays sharp.

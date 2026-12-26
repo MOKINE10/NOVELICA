@@ -45,6 +45,13 @@ func close() -> void:
 	super()
 	if _box_node != null: _box_node.close()
 
+func close_held() -> void:
+	super()
+	_box_node.close()
+
+func _can_be_held() -> bool: return true
+func held_question() -> Dictionary: return super().merged({"type": "Dropdown", "options": options}, true)
+
 func current_value() -> Variant:
 	return Rules.options(options)[_box_node.selected].value if _box_node.selected >= 0 else null
 
