@@ -29,7 +29,7 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 
 | 項目 | 内容 |
 | --- | --- |
-| Chapter | ここから始まる章の名前。次にChapterを書いたSegmentまで続く。Sectionが変わると引き継がない |
+| Chapter | ここから始まる区切りの見出し。[章の中](Section.md#章を構成する)の話題や場面の変わり目に付ける。次にChapterを書いたSegmentまで続く。Sectionが変わると引き継がない |
 | Seek Label | 番号の代わりに出す文字。歌の区間なら `Song` など |
 | Seek Preview | **Auto** は画像を自動で作る。**Image** は指定した画像を使う。**None** は画像を出さない |
 | Seek Image | Imageのときに使う画像 |
