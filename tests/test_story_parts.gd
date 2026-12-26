@@ -29,6 +29,7 @@ func run() -> void:
 	await check_game()
 	await check_panel()
 	await check_form()
+	await check_form_size()
 	await check_lists()
 	await check_scene_question()
 	await check_sounds()
@@ -324,6 +325,34 @@ func check_panel() -> void:
 	root.push_input(click)
 	check(not panel.is_open(), "A click beside it")
 	box.free()
+
+# Pages with a long title stay in the frame, also when they are as tall as the one before.
+func check_form_size() -> void:
+	for text in ["題", "授業を受けて分かったことと、まだよく分からなかったこと", "授業を受けて分かったことと、まだよく分からなかったことを、それぞれ教えてください。どんなことでもかまいません。"]:
+		var form := NovelicaForm.new()
+		# With this button the pages need the same width, too.
+		form.cancel_text = "答えずに進む"
+		for i in 3:
+			var page := NovelicaFormPage.new()
+			page.title = text
+			var question := NovelicaFormQuestion.new()
+			question.name = "q%d" % i
+			question.type = "Text"
+			question.required = false
+			page.questions.append(question)
+			form.pages.append(page)
+		form.offset_right = 1600
+		form.offset_bottom = 960
+		root.add_child(form)
+		for time in 2:
+			form.open()
+			for i in 3:
+				await frames()
+				var next: Button = buttons(form).back()
+				check(form._outer.size == Vector2(1600, 960) and form.size == Vector2(1600, 960) and form.get_global_rect().encloses(next.get_global_rect()), "Page %d with %d letters stays in the frame: %s %s" % [i + 1, text.length(), form._outer.size, next.get_global_rect()])
+				if i < 2: form._turn(1)
+			form._reset()
+		form.free()
 
 func check_form() -> void:
 	var form := NovelicaForm.new()

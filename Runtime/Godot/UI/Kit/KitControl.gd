@@ -32,6 +32,7 @@ const DESIGN := "Design"
 
 var _sizing_known := false
 var _outer: PartBox
+var _measuring := false
 var _body: PartBox
 var _styles: Styles
 var _frame := {}
@@ -84,6 +85,23 @@ func _place() -> void:
 		_outer.grow_vertical = GROW_DIRECTION_BOTH
 	else: _outer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
+# A new text which wraps counts as very tall until it has its width. Godot keeps
+# a size taken over in between when the frame then needs as much room as before,
+# for example on the next page. So it is measured again once the width is known.
+func _measure_later() -> void:
+	if _measuring: return
+	_measuring = true
+	_measure.call_deferred()
+
+func _measure() -> void:
+	_measuring = false
+	if not is_inside_tree(): return
+	_place()
+	# Any change of the direction makes Godot work out the size of the node.
+	var grow := grow_vertical
+	grow_vertical = GROW_DIRECTION_BOTH if grow != GROW_DIRECTION_BOTH else GROW_DIRECTION_END
+	grow_vertical = grow
+
 # Settings of the node which stand above the rules, while it fills its place.
 func _adjust(_rules: Dictionary) -> void: pass
 # The part which holds the others.
@@ -130,6 +148,7 @@ func _part(control: Control, part: String) -> Control:
 	if rules.has("min_size"): control.custom_minimum_size = Vector2(rules.min_size[0], rules.min_size[1])
 	if rules.has("drawn"): _look(control, rules.drawn)
 	if rules.get("hidden", false): control.hide()
+	if control is Label or control is Button: control.resized.connect(_measure_later)
 	if control is BaseButton and not control.has_meta(&"sounds"):
 		control.set_meta(&"sounds", true)
 		control.connect(_sounds_on(), func(): _sound(part))
