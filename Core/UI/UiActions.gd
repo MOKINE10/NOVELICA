@@ -5,14 +5,16 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 const Variables = preload("res://Core/Interaction/Variables.gd")
 
 # {name: {field: what it holds, with ? when it may be left out}}
-const FIELDS := {"NewGame": {}, "Continue": {}, "Open": {"target": "text"}, "Close": {"target": "text?"}, "Back": {}, "Title": {}, "DeleteMode": {}, "ResetSettings": {}, "Quit": {},
-	"SetVariable": {"variable": "name", "operation": "operation?", "expression": "formula"}, "Submit": {"value": "value"}, "GoTo": {"segment": "text"},
+const FIELDS := {"NewGame": {"music_fade": "number?", "transition": "number?"}, "Continue": {}, "Open": {"target": "text"}, "Close": {"target": "text?"}, "Back": {}, "Title": {}, "DeleteMode": {}, "ResetSettings": {}, "Quit": {},
+	"SetVariable": {"variable": "name", "operation": "operation?", "expression": "formula"}, "Submit": {"value": "value?"}, "NextPage": {}, "PreviousPage": {}, "GoTo": {"segment": "text"},
 	"ShowImage": {"picture": "text"}, "PlaySound": {"sound": "text", "volume": "number?"}, "OpenLink": {"link": "link"},
 	"SendMessage": {"message": "text", "payload": "object?"}, "Toast": {"text": "text"}}
 # Any action can have these. question is asked first, condition skips the action.
 const COMMON := {"question": "text?", "condition": "formula?"}
 # Only a game around the Book can do them.
 const GAME := ["NewGame", "Continue", "Back", "Title", "DeleteMode", "ResetSettings", "Quit"]
+# Only a Book can do them.
+const STORY := ["SetVariable", "Submit", "NextPage", "PreviousPage", "GoTo", "SendMessage", "Toast"]
 # Nothing after one of these is done, because the place has been left.
 const LEAVING := ["NewGame", "Continue", "Back", "Title", "Quit", "GoTo"]
 const LINKS := ["https://", "http://", "mailto:"]

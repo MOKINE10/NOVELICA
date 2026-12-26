@@ -11,18 +11,23 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast"}
+	"Panel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker"}
 # Frames which hold other elements.
 const HOLDERS := ["Panel", "InputPanel"]
 # Custom stands for something which only one runtime has.
-const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Text", "Image", "Box", "Custom"]
+const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Custom"]
 const FIELDS := ["name", "type", "place", "min_size", "visible", "condition", "settings", "actions", "children"]
 # Elements which can appear while a condition is true.
 const CONDITIONAL := ["Panel", "Button"]
+# What a screen of Screens.json can have. The others belong to a story.
+const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Button", "Panel", "SpeedSlider", "TextSpeedSlider", "VolumeSlider",
+	"SettingToggle", "LanguageButtons", "BookList", "BookmarkList"]
 const Actions = preload("res://Core/UI/UiActions.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 
 var error := ""
+# The elements are those of a screen.
+var _on_screen := false
 
 static func write(elements: Array) -> String:
 	return _line({"ui_version": VERSION, "elements": elements}, "") + "\n"
@@ -53,6 +58,31 @@ func read(text: String) -> Array:
 		if error.is_empty() and not data.elements.any(func(item): return item.name == SEEK_BAR and item.type == SEEK_BAR): _fail("The SeekBar is missing")
 	return data.elements if error.is_empty() else []
 
+# The elements of a screen. opens: the names of the screens and pages there are.
+func check_screen(elements: Variant, where: String, opens: Array) -> void:
+	error = ""
+	_on_screen = true
+	if not elements is Array: _fail(where + " must be a list")
+	else: _check(elements, where)
+	_on_screen = false
+	if not error.is_empty(): return
+	var panels := paths(elements, "Panel")
+	for item in all(elements):
+		for action in item[1].get("actions", []):
+			if action.do == "Open" and action.target not in opens and action.target not in panels: _fail("%s/%s: there is no Panel, screen or page %s to open" % [where, item[0], action.target])
+			elif action.do == "Close" and not action.get("target", "").is_empty() and action.target not in panels: _fail("%s/%s: there is no Panel %s to close" % [where, item[0], action.target])
+
+# [[path, element]] with everything in it.
+static func all(elements: Array, parent := "") -> Array:
+	var result := []
+	for item in elements:
+		result.append([parent + item.name, item])
+		result.append_array(all(item.get("children", []), parent + item.name + "/"))
+	return result
+
+static func paths(elements: Array, type: String) -> Array:
+	return all(elements).filter(func(item): return item[1].type == type).map(func(item): return item[0])
+
 func _fail(message: String) -> void:
 	if error.is_empty(): error = message
 
@@ -70,6 +100,7 @@ func _check(elements: Array, parent: String) -> void:
 			if key not in FIELDS: _fail("%s: unknown entry %s" % [where, key]); return
 		var type: Variant = item.get("type")
 		if not type is String or not (type in BASIC or FRAMES.has(type)): _fail("%s: unknown type %s" % [where, type]); return
+		if _on_screen and type not in ON_SCREENS: _fail("%s: %s is not for a screen. Known are %s" % [where, type, ", ".join(ON_SCREENS)]); return
 		if type == SEEK_BAR and where != SEEK_BAR: _fail(where + ": the SeekBar stands directly below the UI"); return
 		_check_place(item.get("place", {}), where)
 		if item.has("min_size") and not _numbers(item.min_size, 2): _fail(where + ": min_size needs 2 numbers")
@@ -94,4 +125,7 @@ func _check_place(place: Variant, where: String) -> void:
 
 func _check_actions(actions: Variant, where: String) -> void:
 	var problem := Actions.validate(actions)
+	if problem.is_empty() and _on_screen:
+		for action in actions:
+			if action.do in Actions.STORY: problem = action.do + " needs a story, and is not for a screen"
 	if not problem.is_empty(): _fail("%s: %s" % [where, problem])

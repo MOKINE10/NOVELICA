@@ -22,6 +22,7 @@ var knob_zoom := 1.0
 var picture_place := Model.KNOB
 var _column := PartBox.new()
 var _picture := TextureRect.new()
+var _picture_frame := PanelContainer.new()
 var _text := Label.new()
 var _chapter := Label.new()
 var _frame := {}
@@ -42,7 +43,9 @@ func _init() -> void:
 	_picture.mouse_filter = MOUSE_FILTER_IGNORE
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_column.add_child(_picture)
+	_picture_frame.mouse_filter = MOUSE_FILTER_IGNORE
+	_picture_frame.add_child(_picture)
+	_column.add_child(_picture_frame)
 	for label in [_text, _chapter, _tag_text]:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -63,7 +66,11 @@ func refresh() -> void:
 	while layer != null and not "seek_bar_design" in layer: layer = layer.get_parent()
 	_frame = styles.design("SeekBar%d" % (layer.seek_bar_design if layer != null else 1))
 	_column.rules = _frame.preview
-	for item in [[_picture, "picture"], [_text, "number"], [_chapter, "chapter"]]: item[0].set_meta(PartBox.PART, item[1])
+	for item in [[_picture_frame, "picture"], [_text, "number"], [_chapter, "chapter"]]: item[0].set_meta(PartBox.PART, item[1])
+	if _frame.frame.get("hidden", false) or styles.look("SeekBar%d" % (layer.seek_bar_design if layer != null else 1), "frame").is_empty(): _picture_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		_picture_frame.remove_theme_stylebox_override("panel")
+		styles.dress(_picture_frame, _frame.frame.drawn, get_parent())
 	center_number.text = ""
 	for item in [[self, "preview"], [_text, "number"], [_chapter, "chapter"], [tag, "preview"], [_tag_text, "number"], [center_number, "center_number"]]:
 		styles.dress(item[0], _frame[item[1]].drawn, get_parent())
@@ -115,7 +122,7 @@ func show_at(bar: HSlider, tick: int, book: Node, width: float, delta: float) ->
 		drawable = pictures.can_draw(segments[info.index])
 	# Keep the space while a picture is on its way.
 	_picture.texture = image
-	_picture.visible = (image != null or drawable) and not _frame.picture.get("hidden", false)
+	_picture_frame.visible = (image != null or drawable) and not _frame.picture.get("hidden", false)
 	var wanted := []
 	if _rested >= REST:
 		for next in [tick, tick + 1, tick - 1]:
@@ -123,9 +130,10 @@ func show_at(bar: HSlider, tick: int, book: Node, width: float, delta: float) ->
 			if index >= 0 and data[index].mode == Model.AUTO: wanted.append(segments[index])
 	pictures.want(wanted, frame)
 	# Nothing to tell beside the number in the middle.
-	visible = _text.visible or _chapter.visible or _picture.visible
+	visible = _text.visible or _chapter.visible or _picture_frame.visible
 	reset_size()
-	position = Vector2(Model.MARGIN, Model.MARGIN) if apart else _at_knob(size, bar, tick, section)
+	var corner: Array = _frame.preview.get("corner", [Model.MARGIN, Model.MARGIN])
+	position = Vector2(corner[0], corner[1]) if apart else _at_knob(size, bar, tick, section)
 
 # The number alone, just after the player has moved to a Segment.
 func show_moved(bar: HSlider, tick: int, book: Node, strength: float) -> void:

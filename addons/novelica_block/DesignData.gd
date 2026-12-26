@@ -88,10 +88,12 @@ func look(node: Control, kind: String, part: String, knobs := {}) -> Dictionary:
 		var colors: Dictionary = Styles.TEXT_COLORS.get(kind, {})
 		for item in colors: result[colors[item]].text_color = color(node.get_theme_color(item))
 		if kind == "Field": result.normal.text_color = color(node.get_theme_color("font_color"))
-		if node.get_theme_constant("outline_size") > 0: unsaved.append(node.name + " Outline Size")
+		result.outline = number(node.get_theme_constant("outline_size") / float(Styles.OUTLINE_UNIT))
+		result.outline_color = color(node.get_theme_color("font_outline_color"))
 	if kind == "Slider":
 		for item in Styles.KNOBS:
 			if node.has_theme_icon_override(item) and not node.get_theme_icon(item).has_meta("knob"): unsaved.append("%s %s (use Knob of the root)" % [node.name, item.capitalize()])
+		result.knob_offset = node.get_theme_constant("grabber_offset")
 		result.merge(knobs)
 	for property in ["icon", "flat", "clip_text", "theme"]:
 		if node.get(property): unsaved.append("%s %s" % [node.name, property.capitalize()])
@@ -128,6 +130,7 @@ func save(folder: String, name: String, design: Dictionary) -> bool:
 	var full: Dictionary = Styles.at(folder).data.designs[name].duplicate(true)
 	for part in design:
 		var rules: Dictionary = full.get(part, {})
+		if design[part].has("look"): _drop_unused(design[part].look, rules.get("look", {}))
 		for rule in design[part]:
 			# What has not changed keeps its form in the file.
 			rules[rule] = _kept(rules.get(rule), design[part][rule])
@@ -156,6 +159,13 @@ func save(folder: String, name: String, design: Dictionary) -> bool:
 	file.close()
 	Styles.renew()
 	return true
+
+# Settings which came later are only written when they say something.
+static func _drop_unused(look_now: Dictionary, before: Dictionary) -> void:
+	if look_now.get("outline") == 0 and not before.has("outline"):
+		look_now.erase("outline")
+		if not before.has("outline_color"): look_now.erase("outline_color")
+	if look_now.get("knob_offset") == 0 and not before.has("knob_offset"): look_now.erase("knob_offset")
 
 static func _kept(before: Variant, now: Variant) -> Variant:
 	if before is Dictionary and now is Dictionary:

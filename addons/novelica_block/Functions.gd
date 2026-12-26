@@ -161,7 +161,7 @@ func _ui_root() -> Control:
 
 func _inputs(node: Node) -> Array:
 	if node == null: return []
-	var result := [node] if node.has_signal("submitted") else []
+	var result := [node] if node.has_signal("submitted") and not (node.has_method("is_held") and node.is_held()) else []
 	for child in node.get_children(): result.append_array(_inputs(child))
 	return result
 

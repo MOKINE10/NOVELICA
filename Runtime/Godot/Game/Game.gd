@@ -161,6 +161,7 @@ func _build_screens() -> String:
 		var screen := _add_screen(title)
 		screen.music = Builder.asset(data.screens[title].music) as AudioStream
 		screen.music_volume = data.screens[title].music_volume
+		screen.over = data.screens[title].get("over", false)
 		Builder._fill(screen, builder.make(title))
 	if _screen("StoryButtons") == null and not data.story_buttons.buttons.is_empty():
 		var over := _add_screen("StoryButtons")
@@ -228,8 +229,16 @@ func in_story() -> bool:
 
 func _show_screens() -> void:
 	if _backdrop != null: _backdrop.visible = not in_story()
+	# The one on top, and those which can be seen behind it.
+	var seen := []
+	for i in range(_stack.size() - 1, -1, -1):
+		var screen := _screen(_stack[i])
+		seen.append(_stack[i])
+		if screen == null or not screen.over: break
 	for screen in _screens():
-		screen.set_open(str(screen.name) == current_screen() if screen.role == "Screen" else _stack.is_empty() and in_story() and not book.interface_hidden)
+		var depth: int = seen.find(str(screen.name))
+		if screen.role == "Screen": screen.layer = SCREEN_LAYER + (seen.size() - 1 - depth if depth >= 0 else 0)
+		screen.set_open(depth >= 0, depth > 0) if screen.role == "Screen" else screen.set_open( _stack.is_empty() and in_story() and not book.interface_hidden)
 
 func _refresh() -> void:
 	_show_screens()
@@ -323,27 +332,43 @@ func _open_wanted(from: Node) -> void:
 
 func show_title() -> void: await go_to(title_screen)
 
-func _change(action: Callable) -> void:
+# seconds: to black and back, or negative for those of the game.
+func _change(action: Callable, seconds := -1.0) -> void:
+	if seconds < 0.0: seconds = transition
 	_busy = true
-	if transition > 0.0:
+	if seconds > 0.0:
 		_cover.show()
-		await _fade(1.0)
+		await _fade(1.0, seconds)
 	await action.call()
 	_busy = false
-	if transition > 0.0:
-		await _fade(0.0)
+	if seconds > 0.0:
+		await _fade(0.0, seconds)
 		if not _busy: _cover.hide()
 
-func _fade(alpha: float) -> void:
+func _fade(alpha: float, seconds: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(_cover, "color:a", alpha, transition * 0.5)
+	tween.tween_property(_cover, "color:a", alpha, seconds * 0.5)
 	await tween.finished
 
+# Lets the music of the screens end before something else begins.
+func _end_music(seconds: float) -> void:
+	if seconds <= 0.0 or not _music.playing: return
+	_busy = true
+	if _music_fade != null: _music_fade.kill()
+	_music_fade = create_tween()
+	_music_fade.tween_property(_music, "volume_linear", 0.0, seconds)
+	await _music_fade.finished
+	_music.stop()
+	# It begins anew if the screens stay.
+	_music_screen = ""
+	_busy = false
+
 # Starts a Book from the beginning, by default the first one.
-func new_game(entry: BookEntry = null) -> void:
+# leaving: {"music_fade", "transition"} in seconds, how the screens go away.
+func new_game(entry: BookEntry = null, leaving := {}) -> void:
 	await _start([entry] if entry != null else books.slice(0, 1), "", func():
 		_new_story = true
-		return book.play_new())
+		return book.play_new(), leaving)
 
 func can_continue() -> bool:
 	return not bookmarks.newest().is_empty()
@@ -374,8 +399,9 @@ func save_bookmark(slot: String) -> bool:
 	return in_story() and bookmarks.write(slot, book.capture_bookmark(), _describe(), _picture)
 
 # Plays from one of the entries. The id picks the right Book for a bookmark.
-func _start(entries: Array, book_id: String, action: Callable) -> void:
+func _start(entries: Array, book_id: String, action: Callable, leaving := {}) -> void:
 	if _busy: return
+	await _end_music(leaving.get("music_fade", 0.0))
 	await _change(func():
 		var running: bool = in_story() and (book.book_id == book_id if not book_id.is_empty() else _entry in entries)
 		if not running:
@@ -401,7 +427,7 @@ func _start(entries: Array, book_id: String, action: Callable) -> void:
 			_leave_story()
 			if _screen(title_screen) != null and (running or _stack.is_empty()): _stack = [title_screen] as Array[String]
 		_refresh()
-		say(failed_text))
+		say(failed_text), leaving.get("transition", -1.0))
 
 func _open_book(entry: BookEntry) -> bool:
 	var path := entry.path()

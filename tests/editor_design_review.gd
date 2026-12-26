@@ -15,7 +15,7 @@ func opened(frame: String, folder: String) -> Control:
 
 func _run() -> void:
 	# Saving without a change leaves every file as it is.
-	for frame in ["Button1", "Toggle4", "Slider1", "TextInput3", "Gauge2", "Choice1", "PlaybackButtons2", "SeekBar1", "BookList2", "BookmarkList1", "Dialog2", "Menu1", "Screen2", "Settings1", "Slides2", "StoryButtons2", "Page1", "Gallery2", "Encyclopedia1"]:
+	for frame in ["Button1", "Toggle4", "Slider1", "TextInput3", "Gauge2", "Choice1", "PlaybackButtons2", "SeekBar1", "BookList2", "BookmarkList1", "Dialog2", "Menu1", "Screen2", "Settings1", "Slides2", "StoryButtons2", "Page1", "Gallery2", "Encyclopedia1", "Scene1"]:
 		var scene := Data.scene_path(frame, "")
 		var before := [text(Styles.STANDARD), text(scene)]
 		var root: Control = await opened(frame, "")
@@ -130,5 +130,40 @@ func _run() -> void:
 		EditorInterface.edit_node(object) if object != root else null
 		await settle()
 		if object != root: check(find_panel(inspector, "res://addons/novelica_block/DesignLinks.gd") != null, "Design buttons in the Inspector")
+	# What came later: an outline, the place of a knob, the paused look, and the seek bar.
+	root = await opened("Button3", "")
+	root.part_node("button").add_theme_constant_override("outline_size", 12)
+	root.part_node("button").add_theme_color_override("font_outline_color", Color("#112233"))
+	EditorInterface.save_scene()
+	await settle()
+	var look: Dictionary = Styles.standard().data.designs.Button3.button.look
+	check(look.outline == 3 and Color.html(look.outline_color) == Color("#112233"), "Outline")
+	root = await opened("Slider2", "")
+	root.part_node("slider").add_theme_constant_override("grabber_offset", -14)
+	EditorInterface.save_scene()
+	await settle()
+	check(Styles.standard().data.designs.Slider2.slider.look.knob_offset == -14, "Knob above the line")
+	root = await opened("PlaybackButtons1", "")
+	root.set("pause/paused_design", 3)
+	EditorInterface.save_scene()
+	await settle()
+	check(Styles.standard().data.designs.PlaybackButtons1.pause.paused_design == 3, "Paused look")
+	root = await opened("SeekBar2", "")
+	root.set("preview/corner", Vector2(20, 24))
+	var around := StyleBoxFlat.new()
+	around.set_content_margin_all(6)
+	around.set_border_width_all(2)
+	root.part_node("frame").add_theme_stylebox_override("panel", around)
+	EditorInterface.save_scene()
+	await settle()
+	var seek: Dictionary = Styles.standard().data.designs.SeekBar2
+	check(seek.preview.corner == [20.0, 24.0] and seek.frame.look.normal.border == 2 and seek.frame.look.padding == 6, "Corner and frame: %s" % [seek.frame])
+	root = await opened("Toggle2", "")
+	root.set("option/image_on", load("res://Assets/UI/Face1.svg"))
+	root.set("option/mark_size", 40)
+	EditorInterface.save_scene()
+	await settle()
+	check(Styles.standard().data.designs.Toggle2.option.mark_images == ["", "UI/Face1.svg"] and Styles.standard().data.designs.Toggle2.option.mark_size == 40, "Pictures of a toggle")
+	check(Styles.standard().error.is_empty() if "error" in Styles.standard() else true, "Readable")
 	print("DESIGN REVIEW ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)

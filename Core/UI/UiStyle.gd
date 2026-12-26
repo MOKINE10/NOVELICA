@@ -12,7 +12,7 @@ const PATH := "Style.json"
 const DESIGNS := {"Button": 4, "Toggle": 4, "Slider": 4, "TextInput": 4, "Gauge": 4,
 	"Choice": 2, "PlaybackButtons": 2, "SeekBar": 2, "BookList": 2, "BookmarkList": 2, "Dialog": 2,
 	"Menu": 2, "Screen": 2, "Settings": 2, "Slides": 2, "StoryButtons": 2, "Page": 2, "Gallery": 2, "Encyclopedia": 2,
-	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2}
+	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2, "Scene": 2}
 # The frame which draws an element of UI.json.
 const ELEMENTS := {"Choice": "Choice", "Press": "Button", "Slider": "Slider", "Toggle": "Toggle", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "Slider", "TextSpeedSlider": "Slider", "VolumeSlider": "Slider",
@@ -20,7 +20,7 @@ const ELEMENTS := {"Choice": "Choice", "Press": "Button", "Slider": "Slider", "T
 	"BookList": "BookList", "BookmarkList": "BookmarkList",
 	"Menu": "Menu", "Screen": "Screen", "Settings": "Settings", "Slides": "Slides", "StoryButtons": "StoryButtons",
 	"Page": "Page", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia",
-	"Dropdown": "Dropdown", "Panel": "Panel", "InputPanel": "Panel", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast"}
+	"Dropdown": "Dropdown", "Panel": "Panel", "InputPanel": "Panel", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "Scene"}
 # Frames which cover the whole screen.
 const FULL := ["Menu", "Screen", "Slides"]
 # Parts which one of the designs of a smaller frame draws, and the part of it.
@@ -36,7 +36,7 @@ const PARTS := {
 	"Gauge": {"body": "Box", "name": "Label", "bar": "Bar", "value": "Label"},
 	"Choice": {"options": "Box", "option": "Button", "timer": "Bar"},
 	"PlaybackButtons": {"body": "Box", "previous": "Design", "restart": "Design", "pause": "Design", "next": "Design"},
-	"SeekBar": {"bar": "Slider", "preview": "Panel", "picture": "Picture", "number": "Label", "chapter": "Label", "center_number": "Label"},
+	"SeekBar": {"bar": "Slider", "preview": "Panel", "frame": "Panel", "picture": "Picture", "number": "Label", "chapter": "Label", "center_number": "Label"},
 	"BookList": {"body": "Box", "cards": "Box", "card": "Button", "picture": "Picture", "name": "Label", "text": "Label"},
 	"BookmarkList": {"body": "Box", "guide": "Label", "cards": "Box", "card": "Button", "delete_card": "Button", "main": "Box", "picture": "Picture",
 		"info": "Box", "name": "Label", "chapter": "Label", "time": "Label", "text": "Label"},
@@ -56,6 +56,7 @@ const PARTS := {
 		"scene": "Box", "ranks": "Box", "rank": "Design", "buttons": "Box", "cancel": "Design", "back": "Design", "progress": "Label", "next": "Design", "timer": "Bar"},
 	"FreeMap": {"card": "Button", "picture": "Picture", "label": "Label", "timer": "Bar"},
 	"Toast": {"toasts": "Box", "toast": "Panel", "text": "Label"},
+	"Scene": {"body": "Box", "chapter": "Label", "view": "Panel", "picture": "Picture", "text": "Label", "control": "Box", "value": "Label", "slider": "SliderDesign", "ranks": "Box", "rank": "Design", "timer": "Bar"},
 }
 # The placement of a design which Style.json does not mention.
 const PLACEMENT := {
@@ -66,7 +67,7 @@ const PLACEMENT := {
 	"Gauge": {"body": {"direction": "row", "gap": 24}, "name": {}, "bar": {"size": [360, 22]}, "value": {}},
 	"Choice": {"options": {"direction": "column", "columns": 2, "gap": 24}, "option": {"size": [720, 96]}, "timer": {"min_size": [0, 10]}},
 	"PlaybackButtons": {"body": {"direction": "row", "gap": 24}, "previous": {"design": 1, "size": [140, 80]}, "restart": {"design": 1, "size": [180, 80]}, "pause": {"design": 1, "size": [240, 80]}, "next": {"design": 1, "size": [140, 80]}},
-	"SeekBar": {"bar": {}, "preview": {"direction": "column", "gap": 4}, "picture": {}, "number": {}, "chapter": {}, "center_number": {}},
+	"SeekBar": {"bar": {}, "preview": {"direction": "column", "gap": 4}, "frame": {}, "picture": {}, "number": {}, "chapter": {}, "center_number": {}},
 	"BookList": {"body": {"direction": "column", "gap": 24}, "cards": {"direction": "grid", "columns": 3, "gap": 32, "align": ["center", "start"]}, "card": {"direction": "column", "gap": 12, "size": [520, 420]}, "picture": {"min_size": [0, 280]}, "name": {}, "text": {}},
 	"BookmarkList": {"body": {"direction": "column", "gap": 16}, "guide": {}, "cards": {"direction": "grid", "columns": 4, "gap": [16, 14]}, "card": {"direction": "column", "gap": 4, "size": [420, 166]}, "delete_card": {},
 		"main": {"direction": "row", "gap": 14, "align": ["stretch", "start"]}, "picture": {"min_size": [192, 108]}, "info": {"direction": "column", "gap": 0, "grow": 1}, "name": {}, "chapter": {}, "time": {}, "text": {}},
@@ -89,6 +90,8 @@ const PLACEMENT := {
 		"buttons": {"direction": "row", "gap": 40, "align": "center"}, "cancel": {"design": 1, "size": [320, 80]}, "back": {"design": 1, "size": [320, 80]}, "progress": {"min_size": [160, 0]}, "next": {"design": 1, "size": [320, 80]}, "timer": {"min_size": [0, 10]}},
 	"FreeMap": {"card": {"direction": "column", "gap": 8, "size": [240, 72]}, "picture": {"min_size": [0, 140]}, "label": {}, "timer": {"min_size": [0, 10]}},
 	"Toast": {"toasts": {"direction": "column", "gap": 12, "align": ["end", "start"]}, "toast": {"direction": "column", "min_size": [420, 72], "align": ["stretch", "center"]}, "text": {}},
+	"Scene": {"body": {"direction": "column", "gap": 14}, "chapter": {}, "view": {"direction": "row", "gap": 24}, "picture": {"min_size": [480, 270]}, "text": {"grow": 1}, "control": {"direction": "row", "gap": 24}, "value": {"min_size": [100, 0]},
+		"slider": {"design": 1, "size": [900, 60], "grow": 1}, "ranks": {"direction": "row", "gap": 24}, "rank": {"design": 1, "size": [320, 76]}, "timer": {"min_size": [0, 10]}},
 }
 # What changes when an element fills its place instead of having the size of its
 # design, as in works made before the designs. By element.
@@ -132,6 +135,7 @@ const ORDERS := {
 	"Dropdown": {"body": ["button", "submit"]},
 	"Form": {"form": ["title", "questions", "missing", "buttons"], "buttons": ["cancel", "back", "progress", "next"]},
 	"FreeMap": {"card": ["picture", "label"]},
+	"Scene": {"body": ["chapter", "view", "control", "ranks"], "view": ["picture", "text"], "control": ["value", "slider"]},
 }
 # Not a part: where the whole element lies on a screen of another shape, and
 # whether it lies before or behind the others. A higher layer is further ahead.
@@ -139,15 +143,18 @@ const SCREEN := "screen"
 const PLACING := {"reference": ScreenFit.AUTO, "layer": 0}
 const LAYERS := 100
 # The frames which an author puts on the screen. The others have a fixed place.
-const PLACED := ["Button", "Toggle", "Slider", "TextInput", "Gauge", "Choice", "PlaybackButtons", "BookList", "BookmarkList", "Dropdown", "Panel", "Form", "FreeMap", "Toast"]
+const PLACED := ["Button", "Toggle", "Slider", "TextInput", "Gauge", "Choice", "PlaybackButtons", "BookList", "BookmarkList", "Dropdown", "Panel", "Form", "FreeMap", "Toast", "Scene"]
 
 # The states of a look, by what draws it.
 const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], "Toggle": ["normal", "hover", "on", "on_hover", "focus", "disabled"],
 	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"],
 	"Slider": ["track", "fill", "fill_hover", "knob", "knob_hover", "knob_disabled"]}
 const BOX := ["color", "border", "border_color", "radius", "image", "slice", "tint", "text_color"]
-const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color"]
-const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order"]
+const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "knob_offset"]
+# Only for a slider, and for a part with a text.
+const OF_SLIDER := ["knob_offset"]
+const OF_TEXT := ["outline", "outline_color"]
+const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design"]
 # Parts which can be pressed. Their sound is a file in Assets. A part which
 # another design draws has the sound of that design unless it names its own.
 const PRESSED := ["Button", "Toggle", "Design", "ToggleDesign", "DropdownDesign"]
@@ -279,6 +286,17 @@ func _check_rule(rule: String, value: Variant, kind: String, place: String) -> v
 			if not value is bool: _fail(place + " must be true or false")
 		"marks":
 			if kind != "Toggle" or not value is Array or value.size() != 2 or not value.all(func(item): return item is String): _fail(place + " needs 2 texts, for off and on")
+		"mark_images":
+			if kind != "Toggle" or not value is Array or value.size() != 2 or not value.all(func(item): return item is String): _fail(place + " needs 2 images, for off and on")
+		"mark_size":
+			if kind != "Toggle": _fail(place + ": only for a part which can be on")
+			else: _number(value, place)
+		"corner":
+			if not place.contains("/SeekBar") or not place.ends_with("/preview/corner") or not value is Array: _fail(place + ": only 2 numbers, for the preview of the seek bar")
+			else: _numbers(value, 2, place)
+		"paused_design":
+			if not place.contains("/PlaybackButtons") or not place.ends_with("/pause/paused_design"): _fail(place + ": only for pause")
+			else: _whole(value, 1, DESIGNS.Button, place)
 		"sound":
 			if kind not in PRESSED or not value is String: _fail(place + " must name a sound, for a part which can be pressed")
 		"order": pass
@@ -296,6 +314,7 @@ func _check_look(look: Variant, kind: String, where: String) -> void:
 				if field == "size" and key.begins_with("knob"): _number(look[key][field], place + "/size")
 				elif field not in BOX: _fail("%s: unknown setting %s" % [place, field])
 				else: _field(field, look[key][field], place + "/" + field)
+		elif key in OF_SLIDER and kind != "Slider" or key in OF_TEXT and kind not in ["Button", "Toggle", "Label", "Field"]: _fail(place + ": not for this part")
 		elif key in LOOK_FIELDS: _field(key, look[key], place)
 		else: _fail("%s: unknown setting %s" % [where, key])
 
@@ -307,6 +326,8 @@ func _field(field: String, value: Variant, place: String) -> void:
 	elif field == "text_align":
 		if value not in ["start", "center", "end"]: _fail(place + " must be start, center or end")
 	elif field in ["padding", "slice", "border", "radius"]: _numbers(value, 4, place)
+	elif field == "knob_offset":
+		if not (value is float or value is int): _fail(place + " must be a number")
 	else: _number(value, place)
 
 func _whole(value: Variant, least: int, most: int, place: String) -> void:

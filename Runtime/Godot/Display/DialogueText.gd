@@ -50,6 +50,10 @@ var _kept := 0
 var _revealed := -1
 # The own text can still fade in while the earlier one stays.
 var _added_alpha := 1.0
+# Counts the layouts, for end_point.
+var _laid_out := 0
+var _end_key := []
+var _end := Vector2.ZERO
 
 # padded reserves room around the text for edges and shadows. It is needed
 # where the size of the text also limits what is visible.
@@ -185,6 +189,7 @@ func _shape(value: String, face: Font, px: int) -> TextLine:
 	return line
 
 func _layout() -> void:
+	_laid_out += 1
 	_paragraphs.clear()
 	_texts.clear()
 	_spans.clear()
@@ -326,6 +331,30 @@ func get_line_count() -> int:
 	for paragraph in _paragraphs:
 		count += paragraph.get_line_count()
 	return count
+
+# Where the last shown character ends, on its baseline. It is looked for again
+# only when something has changed.
+func end_point() -> Vector2:
+	var key := [_revealed, _laid_out, size.x, horizontal_alignment]
+	if key == _end_key: return _end
+	_end_key = key
+	var server := TextServerManager.get_primary_interface()
+	var index := 0
+	_end = Vector2(_line_x(2.0 * _margin) + _margin, get_baseline(0) + _margin)
+	for i in _paragraphs.size():
+		var at := 0
+		for line in _paragraphs[i].get_line_count():
+			if _wrap and get_baseline(index) > size.y: return _end
+			var x := _line_x(_paragraphs[i].get_line_width(line) + 2.0 * _margin) + _margin
+			for glyph in server.shaped_text_get_glyphs(_paragraphs[i].get_line_rid(line)):
+				while at < _spans[i].size() - 1 and glyph.start >= _spans[i][at].end: at += 1
+				while at > 0 and glyph.start < _spans[i][at].start: at -= 1
+				var span: Dictionary = _spans[i][at]
+				if _revealed >= 0 and span.unit + (int(glyph.start - span.start) >> (1 if span.has("group") else 0)) >= _kept + _revealed: return _end
+				x += glyph.advance * glyph.repeat
+				_end = Vector2(x, get_baseline(index) + _margin)
+			index += 1
+	return _end
 
 func first_line_width() -> float:
 	return _paragraphs[0].get_line_width(0) if not _paragraphs.is_empty() else 0.0

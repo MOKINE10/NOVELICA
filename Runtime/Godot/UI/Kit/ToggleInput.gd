@@ -30,11 +30,10 @@ func _adjust(rules: Dictionary) -> void: rules.options.direction = "column" if v
 
 func _build() -> void:
 	_items.clear()
-	var marks: Array = _frame.option.marks
 	for item in Rules.toggles(toggles):
 		var button := _button("", "option")
 		button.toggle_mode = true
-		button.toggled.connect(func(on: bool): button.text = marks[1 if on else 0] + item.text)
+		button.toggled.connect(func(on: bool): _mark_state(button, _frame.option, on, item.text))
 		_body.add_child(button)
 		_items.append(button)
 	var submit := _button(submit_text, "submit")
@@ -48,6 +47,9 @@ func _reset() -> void:
 		_items[i].set_pressed_no_signal(found[i].on)
 		_items[i].toggled.emit(found[i].on)
 
+func _can_be_held() -> bool: return true
+func held_question() -> Dictionary: return super().merged({"type": "Toggle", "options": toggles}, true)
+func held_value() -> Variant: return _items.map(func(item): return item.button_pressed)
 func current_value() -> Variant:
 	return null if _items.is_empty() else Rules.toggle_answer(toggles, _items.map(func(item): return item.button_pressed))
 

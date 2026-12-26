@@ -58,6 +58,8 @@ func _reset() -> void:
 func _show_value(_value: float) -> void:
 	_readout.text = format.replace("{value}", str(current_value()))
 
+func _can_be_held() -> bool: return true
+func held_question() -> Dictionary: return super().merged({"type": "Slider", "min_value": min_value, "max_value": max_value}, true)
 func current_value() -> Variant: return Rules.number(_slider.value)
 
 func suggestions() -> Array:

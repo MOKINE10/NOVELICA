@@ -389,6 +389,21 @@ func _speaker(entry: Entry) -> String:
 static func _joint(entry: Entry) -> String:
 	return "\n" if entry.append == "New Line" else ""
 
+# Whether a text of this Block goes on in the window of the one before.
+func continues_text() -> bool:
+	return objects.any(func(entry): return _readable(entry) and not _continued(entry).is_empty())
+
+# The end of the last readable text on the screen, in the middle of its line, as
+# {"at", "scale"}. Empty without such a text.
+func text_end() -> Dictionary:
+	for i in range(_snapshots.size() - 1, -1, -1):
+		if not _readable(_snapshots[i]) or not is_instance_valid(_instances[i]) or not is_instance_valid(_instances[i]._obj_child): continue
+		var body: DialogueText = _instances[i]._obj_child.body
+		if not body.is_visible_in_tree(): continue
+		var place := body.get_global_transform_with_canvas()
+		return {"at": place * (body.end_point() - Vector2(0, body.font_size * (DialogueText.Layout.EM_TOP - 0.5))), "scale": place.get_scale().x}
+	return {}
+
 func _continued_texts(entry: Entry) -> Array:
 	return _continued(entry).map(func(part): return [_joint(part.entry), part.block._localized_text(part.entry)])
 

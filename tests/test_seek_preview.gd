@@ -64,7 +64,7 @@ func check_preview() -> void:
 	check(book.get_sections()[0].current_index == 0, "Dragging does not move")
 	bar.value = 81
 	await frames(2)
-	check(labels(preview) == ["Song", "エンディング"] and not preview._picture.visible, "A label without a picture")
+	check(labels(preview) == ["Song", "エンディング"] and not preview._picture_frame.visible, "A label without a picture")
 	bar.value = 10
 	await frames(2)
 	check(preview._picture.texture == load("res://Assets/Img/aka.png"), "The chosen picture")

@@ -93,6 +93,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | `FreeMap` | 2（一つの中でボタンの見た目は1種類） | 背景画像、ボタンの座標と文字、選んだときの値 | 対応済み |
 | `Form` | 2 | 番号、ページと質問、ボタンの文字 | 対応済み |
 | `Panel` `Toast` | 各2 | 番号、中の部品、動きと秒数 | 対応済み |
+| `Scene` | 2 | 番号、位置、順位のボタンの文字。部品の種類は `ScenePicker` | 対応済み |
 
 - デザインはフレームごとに独立しています。`Button1` を変えても選択肢は変わりません。例外は決定ボタンなど、フレームの中に付くボタンです。`Button1`〜`Button4` のどれを使うかをデザインで選びます。
 - 大きさはデザインが決めます。作品は、部品の中心を置く位置と中身だけを決めます。選択肢の数が変わっても、一つずつの大きさは同じです。一覧は置いた枠の中に出し、入りきらない分をスクロールします。
@@ -153,12 +154,26 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | `start_open` | 最初から開いておく |
 | `pauses_story` | プレイヤーが開いている間、物語を止める。初期値は `true` |
 | `closable` | 窓の外のクリック、右クリック、キャンセルキーでも閉じる |
+| `close_after` | プレイヤーが開いてから、中の部品を使わないままこの秒数がたつと閉じる。初期値は0で、閉じない。中を押している間は数えない。`condition` で開いた窓では働かない |
 | `motion` `duration` | 出入りの動きと秒数。`None`、`Fade`、`Up`、`Down`、`Left`、`Right`（その方向から出て、同じ方向へ戻る） |
 
 - `condition` を書くと、真になったとき自動で開き、偽になると閉じます。この間は物語を止めず、クリックやキーでも閉じません。
 - 後に書いた窓が手前に出ます。外のクリックやキーで閉じるのは、一番手前の窓です。
-- `InputPanel` は、[Wait Input](Interaction.md#選択肢で入力を受け取る)で待つ間だけ開く窓です。中の `Button` の `Submit` が答えになります。
+- `InputPanel` は、[Wait Input](Interaction.md#選択肢で入力を受け取る)で待つ間だけ開く窓です。中の `Button` の `Submit` が答えになります。[複数の入力をまとめる](#inputpanelで複数の入力をまとめる)こともできます。
 - `List` は中の部品を `direction` の向きに並べ、はみ出せばスクロールします。`begins_at` を `End` にすると、メッセージのように最後から見せます。見た目を持たないので、デザインの番号はありません。
+
+#### InputPanelで複数の入力をまとめる
+
+決まった並びの `Form` では足りないときに、入力部品を好きな位置に置き、答えを一度に受け取ります。
+
+- `InputPanel` の中の `TextInput`、`Dropdown`、`Toggle`、`Slider`、`ScenePicker` に `answer_name` を書くと、部品ごとの決定ボタンは出ず、`InputPanel` が開いている間は常に使えます。
+- 中の `Button` の `Submit` から `value` を省くと、すべての答えをまとめて渡します。変数の名前と値の決まりは[フォーム](#form)と同じで、`変数名_answer_name` に入ります。
+- `required` の初期値は `true` です。必須の答えが足りない間は渡しません。`Submit` の `question` も出しません。
+- `missing_element` に `InputPanel` の中の部品の道筋を書くと、答えが足りないまま進もうとしたときだけ、その部品を表示します。
+- `paged` を `true` にすると、直下の `Panel` をページとして一枚ずつ見せます。`NextPage` と `PreviousPage` でめくります。次へ進むには、そのページの必須の答えが要ります。戻るときは要りません。`Submit` で前のページの答えが足りなければ、そのページに戻ります。
+- ページのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、条件式の `page`、`pages` に、今のページと枚数が入ります。`"condition": "page == pages"` で、最後のページだけのボタンになります。
+
+`ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。
 
 #### Form
 
@@ -354,6 +369,36 @@ Startup（起動画面）→ Title（タイトル）
 
 どの画面にも背景、曲、デザインの番号を設定できます。題名と下のボタンを持つ `Screen` の番号は `design`、中の一覧の番号は `list_design` です。`Startup` は一枚ごとに番号を選びます。
 
+### 部品を自由に置く
+
+枠に収まらない画面は、`elements` に部品を並べて作ります。書き方は[UI.json](#部品の書き方)と同じです。空か省略なら、これまでの枠で描きます。背景、曲、`press_twice`、`icons`、`select_sound` は、`elements` を書いてもそのまま使います。
+
+```json
+{
+  "screens": {
+    "Title": {
+      "background": "Bg/classroom2.png",
+      "elements": [
+        {"name": "Glow", "type": "Effect", "settings": {"appear": 1.0}, "children": [
+          {"name": "Logo", "type": "Text", "place": {"offset": [300, 120, 1620, 300]}, "settings": {"text": "題名", "font_size": 110, "outline": 6, "outline_color": "#d0407a"}}
+        ]},
+        {"name": "Start", "type": "Button", "place": {"offset": [760, 800, 1160, 890]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame", "music_fade": 1.5, "transition": 0}]}
+      ]
+    }
+  }
+}
+```
+
+| 項目 | 内容 |
+| --- | --- |
+| 書ける画面 | `Title`、`Menu`、`Books`、`Load`、`Save`、`Config`、`Loading` と、すべてのページ |
+| 使える部品 | `Group`、`Row`、`Column`、`Grid`、`List`、`Effect`、`Text`、`Image`、`Box`、`Button`、`Panel`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`SettingToggle`、`LanguageButtons`、`BookList`、`BookmarkList` |
+| 使える機能 | 物語に働く `SetVariable`、`Submit`、`NextPage`、`PreviousPage`、`GoTo`、`SendMessage`、`Toast` 以外 |
+
+- `Open` で開けるのは、画面、ページ、同じ画面の中の `Panel` です。ない名前を書くと、読み込むときに知らせます。
+- 画面を閉じると、中の `Panel` と選んだボタンは最初の状態に戻ります。
+- `Menu`、`Books`、`Load`、`Save`、`Gallery`、`Encyclopedia`、`Config`、ページに `"over": true` を書くと、下の画面や物語を隠さず、その上に重ねます。下に見えている画面は操作できません。
+
 ### 省き方
 
 - 使わない画面を書かなければ、その画面へ行くボタンも出ません。
@@ -452,8 +497,9 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 | --- | --- | --- | --- |
 | `Panel` | 部品をまとめる枠。開閉できる | 開閉の動き、開いている間に物語を止めるか | `NovelicaPanel` |
 | `Image` | 画像 | 画像、収め方 | Godotのノード |
-| `Text` | 文字。`答え {score}` のように書くと変数の今の値を表示する。値のない名前は書いたまま残る | 文字、揃え方 | Godotのノード |
-| `Button` | 押すと機能を行う | 文字、[機能](#機能) | `NovelicaMenuButton` |
+| `Text` | 文字。`outline`（px）と `outline_color` で縁取りを付けられる。`答え {score}` のように書くと変数の今の値を表示する。値のない名前は書いたまま残る | 文字、揃え方 | Godotのノード |
+| `Button` | 押すと機能を行う。`area` を `true` にすると何も描かず、`place` の範囲全体で押下を受け取る。キーボードでは選べない | 文字、[機能](#機能)、`area` | `NovelicaMenuButton` |
+| `Effect` | 中の部品を、出るたびに薄い状態から現す。または明るさをゆっくり往復させる。自分では何も描かない | `appear`（現れる秒数）、`delay`（始めるまでの秒数）、`pulse_from`、`pulse_to`（濃さ。0〜1）、`pulse_seconds`（往復の秒数） | `NovelicaEffect` |
 | `Row` `Column` `Grid` | 横、縦、格子に並べる | 間隔、列数 | Godotのノード |
 | `List` | 同じ形の項目を並べ、はみ出せばスクロールする | 向き、間隔、最初に見せる端 | `NovelicaList` |
 
@@ -468,7 +514,8 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 | `Slider` | 数値 | `NovelicaSlider` |
 | `Toggle` | オン／オフ | `NovelicaToggle` |
 | `TextInput` | 文字か数値 | `NovelicaTextInput` |
-| `InputPanel` | 中のボタンの `Submit` が渡した値。スマホの返信などに使う | `NovelicaInputPanel` |
+| `InputPanel` | 中のボタンの `Submit` が渡した値か、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)。スマホの返信などに使う | `NovelicaInputPanel` |
+| `ScenePicker` | 選んだ場面の番号。`InputPanel` の中だけで使う | `NovelicaScenePicker` |
 | `Dropdown` | 一覧から選んだ値 | `NovelicaDropdown` |
 | `FreeMap` | 選んだ場所の値 | `NovelicaFreeMap` |
 | `Form` | すべての質問の答え | `NovelicaForm` |
@@ -479,8 +526,8 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 | --- | --- | --- |
 | `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。プレイヤーがボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる | `UILayer/Root/SeekBar` |
 | `PlaybackButtons` | 前、やり直し、一時停止、次。並び順はデザインの `order` で決める | `NovelicaPlaybackButtons` |
-| `SpeedSlider` `TextSpeedSlider` | 再生と文字の速さ。`SpeedSlider` の `icons` は7段階それぞれの絵。`hide_after` に秒数を書くと、ボタンだけを見せ、押すとスライダーが出て、使わないまま時間がたつと消える | 同名の部品 |
-| `ClickMark` | クリック待ちの印 | `NovelicaClickMark` |
+| `SpeedSlider` `TextSpeedSlider` | 再生と文字の速さ。`SpeedSlider` の `icons` は7段階それぞれの絵。`hide_after` に秒数を書くと、ボタンだけを見せ、押すとスライダーが出て、使わないまま時間がたつと消える。`knob_icon` を `true` にすると絵がつまみになり、`name_place` を `Knob` にすると、名前がつまみの下に付いて動く | 同名の部品 |
+| `ClickMark` | クリック待ちの印。`place_at` を `Text End` にすると、最後の文字の右に `gap` だけ離して出す。`image_last` は、次のクリックで本文の窓が替わるときの絵で、省くと `image` のまま。`pulse_from` と `pulse_to` で、`period` ごとに濃さを往復させる | `NovelicaClickMark` |
 | `HideButton` `SkipButton` | 絵だけにする、動画を飛ばす | 同名の部品 |
 | `Gauge` | 変数をバーや値で見せる。`reveal` で、出たときに数え上げるか、でたらめな数を見せてから止める。でたらめな数の間、バーは空のままにし、止まってから伸ばす。`reveal_sound` は止まったときに鳴る音 | `NovelicaGauge` |
 | `Toast` | 短い知らせを出す場所 | `NovelicaToast` |
@@ -570,6 +617,9 @@ BookmarkList
 | `hidden` | その部分を表示しない |
 | `design` | フレームの中に付くボタンが使う `Button` の番号。`Settings` と `Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う |
 | `marks` | トグルの文字の前に付ける印。`[オフ, オン]` |
+| `mark_images` `mark_size` | トグルの文字の前に付ける絵 `[オフ, オン]` と、その幅の上限。0なら絵の大きさのまま |
+| `paused_design` | `PlaybackButtons` の `pause` だけ。一時停止の間に使う `Button` の番号 |
+| `corner` | `SeekBar` の `preview` だけ。`picture_place` が `Top Left` のときの左上の位置。初期値は `[48, 48]` |
 | `sound` | 押したときに鳴る音。`Audio/Tap.wav` のように書く。押せる部分だけに書ける。中に付くボタンは、省くと使うデザインの音になる。作品の `Style.json` に空の文字を書くと、標準の音を消す |
 | `order` | 中の部分の並び順。`["next", "pause", "restart", "previous"]` のように名前を並べる。使える部分と初期の順は[UiStyle](../Core/UI/UiStyle.gd)の `ORDERS` にある。書かなかった部分は後ろに続く |
 | `look` | [見た目](#見た目) |
@@ -619,14 +669,15 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | `Open` `Close` | `target` の `Panel` か、用意された[ゲームの画面](#ゲームの画面)を開く、閉じる。`Close` の `target` を省くと、ボタンを囲む `Panel` を閉じる | ある |
 | `Back` | 一つ前の画面へ戻る | ある |
 | `SetVariable` | `expression` の値を `variable` に入れる。`operation` はUpdate Variableと同じ | ある |
-| `Submit` | `value` を `InputPanel` の答えにする | ある |
+| `Submit` | `value` を `InputPanel` の答えにする。省くと、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)をまとめて渡す | ある |
+| `NextPage` `PreviousPage` | `InputPanel` のページをめくる | ある |
 | `GoTo` | `segment` に書いたIDのSegmentへ移る | ある |
 | `ShowImage` | `picture` を全画面で見せ、押すと戻る | ある |
 | `PlaySound` | `sound` を一度鳴らす。`volume` は%で、効果音の音量設定も効く | ある |
 | `OpenLink` | URLを見せて確認してから `link` を開く。`https://`、`http://`、`mailto:` だけを使える。`{変数}` は値に置き換える | ある |
 | `SendMessage` | `message` と `payload` をゲームのプログラムへ知らせる | ある |
 | `Toast` | `text` を[知らせ](#toast)として出す。`{変数}` を使える | ある |
-| `NewGame` `Continue` `Title` `Quit` | ゲーム全体の移動 | ある |
+| `NewGame` `Continue` `Title` `Quit` | ゲーム全体の移動。`NewGame` には `music_fade`（画面の曲を小さくする秒数。終わってから始める）と `transition`（暗転の秒数。0なら暗転しない。−1か省略でゲームの設定）を書ける | ある |
 | `DeleteMode` `ResetSettings` | 削除モード、設定の初期化 | ある |
 
 `question` を書くと、行う前に確認の窓を出し、その間は物語を止めます。ゲーム全体の移動は、Bookを単独で再生しているときは何もしません。`SendMessage` の受け手はランタイムごとの拡張なので、受け手がなくても作品が止まらないように作ります。
@@ -661,10 +712,12 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | 文字、窓 | `normal` |
 | 入力欄 | `normal`、`focus`。`placeholder_color`、`caret_color`、`caret_width`、`selection_color` も書ける |
 | ゲージ、残り時間 | `track`、`fill` |
-| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size` |
+| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
 
 - 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob` を使います。
 - `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`radius` は一つの数か、左上から時計回りの4つの数です。
+- ボタン、トグル、文字、入力欄には `outline`（縁取りのpx）と `outline_color` を書けます。
+- `SeekBar` の `frame` は、プレビューの画像を囲む枠です。`padding` の分だけ画像の外側に広がります。
 - 背景は、色と枠で描くか、画像を使うかを選びます。`slice` は、伸ばさずに残す画像の端の幅（左、上、右、下）です。
 - 一覧の枠と窓の中身は、`padding` の分だけ内側に置きます。
 - 探す順は、作品の `Style.json`、標準の `UI/Style.json`、ランタイムの初期値です。項目ごとに重ねます。
@@ -707,6 +760,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 - 編集用のシーンにはデザインの値を残しません。開くたびに `Style.json` から読みます。Godotだけの道具なので、ほかのランタイムには要りません。
 - 影、傾きなど `Style.json` で表せない設定と、足したノードは、保存時に名前を知らせます。
 - `hidden` や `align` など編集用のシーンに出ないルールは、`Style.json` をテキストで編集します。シーンを保存しても残ります。
+- 部品を自由に置くゲームの画面は、`Designs/Layouts/` のシーンで配置します。保存すると、その画面の `elements` だけを書き換えます。[使い方](Game.md#部品を自由に置く)
 - クリック待ちの印は、画像と色を部品のInspectorで決めるため、デザインの番号を持ちません。
 - ノードに設定したGodotのThemeは、`Style.json` より優先します。ほかのランタイムには伝わりません。
 
@@ -735,7 +789,13 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | ボタンを押した音、点数が決まった音 | デザインの `sound`、`press_sound`、`Gauge` の `reveal_sound` |
 | 一度目で選び、二度目で決まるタイトル。選んだボタンの顔の絵 | `Title` の `press_twice`、`icons`、`select_sound` |
 | 絵の付いた速度のスライダー。使わないと消える | `SpeedSlider` の `icons` と `hide_after` |
-| つまむと大きくなるシークバーのつまみ | `SeekBar` の `knob_zoom` |
+| つまむと大きくなるシークバーのつまみ | `SeekBar` の `knob_zoom`、`knob_offset` |
+| 部品を自由に置いたタイトルとメニュー。物語の上に重なるメニュー | `Screens.json` の `elements` と `over` |
+| 縁取りの付いた文字、ゆっくり現れる部品、明滅する案内 | `outline`、`Effect` |
+| 画面の端を押すと出て、使わないと消える速度のスライダー | `Button` の `area`、`Panel` の `close_after`、`SpeedSlider` の `knob_icon` |
+| 文の終わりに出るクリック待ちの印。窓が替わる前は別の絵 | `ClickMark` の `place_at`、`image_last` |
+| 一時停止の間だけ変わるボタンの見た目、枠の付いたプレビュー | `paused_design`、`SeekBar` の `frame` と `corner` |
+| 独自の配置のアンケート | `InputPanel` の `paged` と `ScenePicker` |
 | 曲線で変わるBGMの音量 | 音声の[Fade Curve](Audio.md#操作とフェード) |
 | 英語の画面 | `Assets/UI/Translations` |
 | ホームページ、投稿、フォロー、メール | `OpenLink` |

@@ -12,7 +12,7 @@ const BUILT_IN_THEME = preload("res://Runtime/Godot/UI/Kit/InputTheme.tres")
 const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Button.timer": &"InputTimer", "Toggle.option": &"InputToggle", "Toggle.timer": &"InputTimer",
 	"Slider.value": &"InputLabel", "Slider.slider": &"InputSlider", "Slider.timer": &"InputTimer", "TextInput.field": &"InputField", "TextInput.timer": &"InputTimer",
 	"Gauge.name": &"InputLabel", "Gauge.bar": &"InputBar", "Gauge.value": &"InputLabel", "Choice.option": &"InputButton", "Choice.timer": &"InputTimer",
-	"SeekBar.bar": &"SeekBar", "SeekBar.preview": &"SeekPreview", "SeekBar.number": &"SeekPreviewLabel", "SeekBar.chapter": &"SeekPreviewLabel", "SeekBar.center_number": &"SeekCenterNumber",
+	"SeekBar.bar": &"SeekBar", "SeekBar.preview": &"SeekPreview", "SeekBar.frame": &"SeekPicture", "SeekBar.number": &"SeekPreviewLabel", "SeekBar.chapter": &"SeekPreviewLabel", "SeekBar.center_number": &"SeekCenterNumber",
 	"BookList.card": &"BookmarkCard", "BookList.name": &"BookTitle", "BookList.text": &"BookmarkLabel", "BookmarkList.guide": &"InputLabel",
 	"BookmarkList.card": &"BookmarkCard", "BookmarkList.delete_card": &"BookmarkDeleteCard", "BookmarkList.name": &"BookmarkLabel", "BookmarkList.chapter": &"BookmarkLabel",
 	"BookmarkList.time": &"BookmarkLabel", "BookmarkList.text": &"BookmarkLabel", "Dialog.window": &"GameDialog", "Dialog.text": &"InputLabel",
@@ -21,6 +21,7 @@ const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Bu
 	"Encyclopedia.entry": &"EncyclopediaEntry", "Encyclopedia.page": &"EncyclopediaPage", "Encyclopedia.title": &"EncyclopediaTitle", "Encyclopedia.text": &"PageText",
 	"Dropdown.button": &"DropdownButton", "Dropdown.list": &"DropdownList", "Dropdown.item": &"DropdownItem", "Dropdown.timer": &"InputTimer", "Panel.panel": &"UiPanel", "Panel.timer": &"InputTimer",
 	"Form.form": &"FormPage", "Form.title": &"FormTitle", "Form.text": &"FormText", "Form.label": &"FormLabel", "Form.value": &"FormLabel", "Form.missing": &"FormMissing", "Form.progress": &"FormLabel", "Form.timer": &"InputTimer",
+	"Scene.chapter": &"FormLabel", "Scene.view": &"FormPage", "Scene.text": &"FormText", "Scene.value": &"FormLabel", "Scene.timer": &"InputTimer",
 	"FreeMap.card": &"MapSpot", "FreeMap.label": &"MapSpotLabel", "FreeMap.timer": &"InputTimer", "Toast.toast": &"Toast", "Toast.text": &"ToastText"}
 const CLASSES := {"Button": &"Button", "Toggle": &"Button", "Label": &"Label", "Bar": &"ProgressBar", "Panel": &"PanelContainer", "Field": &"LineEdit", "Slider": &"HSlider"}
 # What tells whether a Theme draws such a control at all.
@@ -34,6 +35,11 @@ const TEXT_COLORS := {"Button": {"font_color": "normal", "font_hover_color": "ho
 	"Toggle": {"font_color": "normal", "font_hover_color": "hover", "font_pressed_color": "on", "font_hover_pressed_color": "on_hover", "font_focus_color": "focus", "font_disabled_color": "disabled"}}
 const FIELD_COLORS := {"font_placeholder_color": "placeholder_color", "caret_color": "caret_color", "selection_color": "selection_color"}
 const KNOBS := {"grabber": "knob", "grabber_highlight": "knob_hover", "grabber_disabled": "knob_disabled"}
+
+# Parts with a text, which can have an outline. Godot counts it in quarters of a
+# visible pixel.
+const WRITTEN := ["Button", "Toggle", "Label", "Field"]
+const OUTLINE_UNIT := 4
 
 # What has been read. The SceneTree keeps it, so that it goes when the game ends.
 class Store extends RefCounted:
@@ -97,6 +103,7 @@ func _load(path: String) -> void:
 	data = UiStyle.standard() if path == STANDARD else standard().data
 	theme = BUILT_IN_THEME if path == STANDARD else standard().theme
 	_built = path != STANDARD and standard()._built
+	if path == STANDARD: _lend(data)
 	if not FileAccess.file_exists(path): return
 	var reader := UiStyle.new()
 	var read := reader.read(FileAccess.get_file_as_string(path), data)
@@ -104,8 +111,19 @@ func _load(path: String) -> void:
 		push_error("%s: %s" % [path, reader.error])
 		return
 	data = read
+	_lend(data)
 	theme = _build(path)
 	_built = true
+
+# A style made before a frame was added has no look for its parts.
+const LENT := {"Scene": {"chapter": "label", "text": "text", "value": "value", "view": "form", "timer": "timer"}}
+static func _lend(style: Dictionary) -> void:
+	for frame in LENT:
+		for i in UiStyle.DESIGNS[frame]:
+			for part in LENT[frame]:
+				var rules: Dictionary = style.designs["%s%d" % [frame, i + 1]][part]
+				var source: Dictionary = style.designs["Form%d" % (i + 1)][LENT[frame][part]]
+				if not rules.has("look") and source.has("look"): rules.look = source.look.duplicate(true)
 
 # The rules of all parts of a design. "drawn" names the design and the part
 # which draws a part: a button inside another frame is one of Button1 to 4.
@@ -167,6 +185,9 @@ func _build(path: String) -> Theme:
 				if ResourceLoader.exists(font_path): result.set_font("font", type, load(font_path))
 				else: push_error("%s: Missing font for %s: %s" % [path, name, font_path])
 			if look.has("font_size"): result.set_font_size("font_size", type, int(look.font_size))
+			if kind in WRITTEN and look.has("outline"):
+				result.set_constant("outline_size", type, roundi(look.outline * OUTLINE_UNIT))
+				result.set_color("font_outline_color", type, _color(look, "outline_color", Color.BLACK))
 			for item in BOXES[kind]: result.set_stylebox(item, type, _box(_state(look, BOXES[kind][item]), look))
 			for item in TEXT_COLORS.get(kind, {}): result.set_color(item, type, _color(_state(look, TEXT_COLORS[kind][item]), "text_color", _color(look, "text_color", Color.WHITE)))
 			match kind:
@@ -179,6 +200,7 @@ func _build(path: String) -> Theme:
 					for item in FIELD_COLORS: result.set_color(item, type, _color(look, FIELD_COLORS[item], Color(1, 1, 1, 0.5)))
 					result.set_constant("caret_width", type, int(look.get("caret_width", 1)))
 				"Slider":
+					result.set_constant("grabber_offset", type, int(look.get("knob_offset", 0)))
 					for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item])))
 	return result
 
@@ -193,6 +215,11 @@ static func _color(entry: Dictionary, key: String, otherwise: Color) -> Color:
 
 static func _sides(value: Variant) -> Array:
 	return value if value is Array else [value, value, value, value]
+
+# A file in Assets, or null when there is none.
+static func asset(place: String) -> Resource:
+	var path := GodotAssets.runtime_path(place) if not place.is_empty() else ""
+	return load(path) if not path.is_empty() and ResourceLoader.exists(path) else null
 
 static func _picture(entry: Dictionary) -> Texture2D:
 	if not entry.has("image"): return null

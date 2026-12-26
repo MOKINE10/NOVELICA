@@ -68,7 +68,8 @@ UILayerの **Seek Preview** をオフにすると、プレビューを出しま�
 | `NovelicaDropdown` | 一覧から一つ選ぶ |
 | `NovelicaForm` | 複数の質問をページに分けて聞く |
 | `NovelicaFreeMap` | 絵の上の場所を選ぶ |
-| `NovelicaInputPanel` | 中のボタンで答える窓 |
+| `NovelicaInputPanel` | 中のボタンで答える窓。[複数の入力をまとめる](#複数の入力を一つの窓にまとめる)こともできる |
+| `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う |
 | `NovelicaGauge` | 変数をバーや値で表示する。入力は受け取らない |
 
 Gauge以外は、Wait Inputで待つ間だけ表示します。編集中は配置を確認できるよう常に表示し、プレビューの再生中はゲームと同じ条件で隠します。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
@@ -87,11 +88,14 @@ UI Controlsで親や部品を非表示にすると、答えられないまま待
    - **Submit** などの **Design**：決定ボタンなど、中に付くボタンに使うデザイン。**Size** を0にすると大きさも合わせます。
    - **Knob**：スライダーのつまみの大きさ、色、画像。
    - **Sound**：押したときに鳴る音。中に付くボタンは、選ばなければ使うデザインの音になります。
-   - **Mark Off**、**Mark On**：トグルの文字の前に付ける印。
+   - **Mark Off**、**Mark On**：トグルの文字の前に付ける印。**Image Off**、**Image On** で絵にもできる。
+   - **Paused Design**：一時停止の間に使うボタンのデザイン（再生ボタンの **Pause**）。
+   - **Corner**：左上に固定したプレビューの位置（シークバーの **Preview**）。
    - **Order**：中の部分の[並び順](#位置の基準と重なりの順)。
    - **Position From**、**Layer**：画面の中での[位置の基準と重なりの順](#位置の基準と重なりの順)。
    - **Preview Count**：シーンに並べる見本の数。保存されません。
-4. シーンを保存すると `Style.json` に書き込まれ、使っている部品すべてに反映されます。
+4. 縁取りは **Theme Overrides** の **Outline Size** と **Font Outline Color** で付けます。`Outline Size` の4が画面の1pxです。スライダーのつまみを線からずらすには **Grabber Offset**、シークバーのプレビューの画像に枠を付けるには `Frame` の **Panel** を変えます。
+5. シーンを保存すると `Style.json` に書き込まれ、使っている部品すべてに反映されます。
 
 #### 位置の基準と重なりの順
 
@@ -143,9 +147,22 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 - **Steps** は上から順に行います。変数の更新、Segmentへの移動、効果音、外部のページなどを組み合わせられます。使える機能は[UIの仕様](UiSpec.md#機能)にあります。
 - 窓を開いている間は物語が止まります。止めないときは **Pauses Story** をオフにします。
 - 窓とボタンの **Condition** に式を書くと、真の間だけ出ます。`story_paused` と書くと、プレイヤーが一時停止している間だけ出ます。
+- 使わないと消える窓は、**Close After** に秒数を入れます。**Area** をオンにしたボタンは見えないまま押せるので、画面の端に置いて窓を開くのに使えます。
+- 部品をゆっくり出す、明滅させるときは、`NovelicaEffect` の下に入れます。
 - 長い並びは `NovelicaList` に入れます。はみ出せばスクロールします。
 - プレイヤーが開いた窓は、シークすると閉じ、ブックマークにも残りません。
 - **Go To Segment** の行き先は、**Segment** の一覧から選びます。
+
+### 複数の入力を一つの窓にまとめる
+
+`NovelicaForm` は並びが決まっています。自分で配置したいときは、`NovelicaInputPanel` に入力部品を入れます。
+
+1. `Root` に `NovelicaInputPanel` を置き、その中に文字入力、一覧、トグル、スライダー、場面選びを置きます。
+2. それぞれの **Answer Name** に名前を入れます。答えは `Wait Inputの変数名_名前` に入ります。なくてもよい答えは **Required** をオフにします。
+3. 中に `NovelicaMenuButton` を置き、**Steps** を **Submit** にして、**Value** を空にします。
+4. 未入力のときに見せる文字を置き、その名前を窓の **Missing Element** に入れます。
+
+ページに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をページの数だけ置きます。ボタンの **Next Page** と **Previous Page** でめくります。文字に `{page} / {pages}` と書くと番号が出ます。
 
 ### 短い知らせを出す
 
@@ -158,9 +175,9 @@ SegmentのFunction **Show Toast** か、ボタンの **Show Toast** で出しま
 | ノード | 役割 |
 | --- | --- |
 | `NovelicaPlaybackButtons` | 前のSegment、やり直し、一時停止と再開、次のSegment。使えないボタンは無効になる。**Pause Only** で一時停止だけにできる |
-| `NovelicaSpeedSlider` | [再生速度](BookPlayback.md#再生速度と一時停止)を7段階から選ぶ。**Names** で各段階の名前を、**Icons** で絵を変えられる。**Hide After** を0より大きくすると、ふだんはボタンだけを見せ、押すとスライダーが出る |
+| `NovelicaSpeedSlider` | [再生速度](BookPlayback.md#再生速度と一時停止)を7段階から選ぶ。**Names** で各段階の名前を、**Icons** で絵を変えられる。**Hide After** を0より大きくすると、ふだんはボタンだけを見せ、押すとスライダーが出る。**Knob Icon** で絵をつまみにし、**Name Place** で名前をつまみの下に付けられる |
 | `NovelicaTextSpeedSlider` | [文字速度](Settings.md)を選ぶ。右端は一度に表示。**Slowest** と **Fastest** で範囲を変えられる |
-| `NovelicaClickMark` | [クリックを待っている](Segment.md#クリックで読み進める)間だけ▼を出す。**Image** で画像に、**Movement** で動く幅を変えられる |
+| `NovelicaClickMark` | [クリックを待っている](Segment.md#クリックで読み進める)間だけ▼を出す。**Image** で画像に、**Movement** で動く幅を変えられる。**Place At** を **Text End** にすると文の終わりに出る。**Image Last** は、次のクリックで窓が替わるときの絵 |
 | `NovelicaHideButton` | 本文とUIを隠して絵だけにする。次のクリックかキーで戻る。[ゲームの画面](Game.md#絵だけを見る)にも置ける |
 | `NovelicaSkipButton` | [動画を飛ばせる](Block.md#動画を飛ばす)間だけ現れ、押すと次へ進む。置かなくても画面のクリックで飛ばせる |
 

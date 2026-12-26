@@ -442,6 +442,13 @@ func skip_video() -> bool:
 func waiting_for_click() -> bool:
 	return _core_playback.waiting_for_click()
 
+# Whether the next click leaves the window of the text as it is, because more of
+# the text follows in it.
+func text_goes_on() -> bool:
+	if reads_by_click() and not _core_playback.reading.last_part(): return true
+	var next: Block = _blocks[current_index + 1] if current_index >= 0 and current_index + 1 < _blocks.size() else null
+	return next != null and next.continues_text()
+
 # Whether the current Block goes on by clicks.
 func reads_by_click() -> bool:
 	return playing and _core_playback.reading.active()

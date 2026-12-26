@@ -28,6 +28,12 @@ const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 @export var active_text := "削除をやめる"
 ## Asked before the action. Empty does it at once.
 @export var question := ""
+## Takes presses on the whole place of the node without being seen, for example
+## at an edge of the screen from which a Panel comes.
+@export var area := false:
+	set(value):
+		area = value
+		_changed()
 
 var _button_node: Button
 # Asked before a press does anything, when it is set.
@@ -46,23 +52,38 @@ func entries() -> Array:
 
 # The answers it can give to an Input Panel.
 func submits() -> Array:
-	return entries().filter(func(item): return item.do == "Submit").map(func(item): return item.value) if action == "Actions" else []
+	return entries().filter(func(item): return item.do == "Submit" and item.has("value")).map(func(item): return item.value) if action == "Actions" else []
+
+# An area is as large as its node.
+func _designed() -> bool: return super() and not area
 
 func _build() -> void:
-	_button_node = _button(text)
-	if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_button_node.focus_mode = _screen_focus()
+	if area:
+		_button_node = Button.new()
+		_button_node.flat = true
+		_button_node.add_theme_font_size_override("font_size", 1)
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]: _button_node.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		_button_node.set_meta(PartBox.RULES, {"grow": 1})
+		_button_node.pressed.connect(func(): _sound("button"))
+	else:
+		_button_node = _button(text)
+		if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_button_node.focus_mode = _screen_focus() if not area else FOCUS_NONE
+	queue_redraw()
 	_button_node.pressed.connect(press)
 	_body.add_child(_button_node)
 	if Engine.is_editor_hint(): return
 	# A page in a browser, or an app on a phone, is closed from outside.
 	if (action != "Actions" and _find_game() == null and _panel() == null) or (action == "Quit" and (OS.has_feature("web") or OS.has_feature("mobile"))): hide()
 
+# Only the editor shows where an area is.
+func _draw() -> void:
+	if not area or not Engine.is_editor_hint(): return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5), false, 2.0)
+
 # Open Screen also opens a Panel of the same UI.
-func _panel() -> Node:
-	var layer: Node = Actions._layer(self) if action == "Open Screen" and not screen.is_empty() else null
-	var found: Node = layer.ui_root.get_node_or_null(NodePath(screen)) if layer != null else null
-	return found if found != null and found.has_method("open_by_player") else null
+func _panel() -> Node: return Actions.panel_at(self, screen) if action == "Open Screen" else null
 
 func press() -> void:
 	if allow.is_valid() and not allow.call(): return
@@ -100,7 +121,7 @@ func _process(_delta: float) -> void:
 		_button_node.visible = list != null and not game.in_story()
 		_button_node.disabled = list == null or not list.can_delete()
 		var next := active_text if list != null and list.deleting and not active_text.is_empty() else text
-		if _button_node.text != next: _button_node.text = next
+		if not area and _button_node.text != next: _button_node.text = next
 
 # The list of bookmarks on the same screen.
 func _list() -> Node:

@@ -80,5 +80,8 @@ func _opened() -> void:
 	if _field is LineEdit: _field.edit()
 	else: _field.grab_focus()
 func current_value() -> Variant: return Rules.text_answer(_field.text, numeric, allow_empty)
+func _can_be_held() -> bool: return true
+func held_question() -> Dictionary: return super().merged({"type": "Text", "numeric": numeric}, true)
+func held_value() -> Variant: return _field.text
 func suggestions() -> Array: return []
 func _focus_target() -> Control: return _field

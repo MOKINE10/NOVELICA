@@ -239,7 +239,7 @@ static func bind(parent: Control, reference_of: Callable, window := [], base := 
 	for i in nodes.size():
 		var child: Control = nodes[i]
 		var whole := Fit.spans(rects[i])
-		if whole == [true, true] and child.get_class() == "Control" and child.get_script() == null: result.append_array(bind(child, reference_of, window, child.size))
+		if whole == [true, true] and child.get_class() == "Control" and (child.get_script() == null or child.has_method("is_group")): result.append_array(bind(child, reference_of, window, child.size))
 		elif base == Vector2(Fit.BASE[0], Fit.BASE[1]): result.append({"rect": rects[i], "share": shares[i]})
 		# Right and bottom first, which no anchor may lie beyond.
 		for side in [SIDE_RIGHT, SIDE_BOTTOM, SIDE_LEFT, SIDE_TOP]:

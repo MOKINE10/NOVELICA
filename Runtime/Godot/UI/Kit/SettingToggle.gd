@@ -81,9 +81,7 @@ func _choose(on: bool) -> void:
 func _follow() -> void:
 	var on := _is_on()
 	_toggle.set_pressed_no_signal(on)
-	var marks: Array = _frame.option.marks
-	var text: String = marks[1] + _said(on_text) if on else marks[0] + _said(off_text)
-	if _toggle.text != text: _toggle.text = text
+	_mark_state(_toggle, _frame.option, on, _said(on_text if on else off_text))
 
 func _process(_delta: float) -> void:
 	if not Engine.is_editor_hint(): _follow()

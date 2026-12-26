@@ -51,6 +51,11 @@ static func knob_scale(zoom: float, age: float) -> float:
 	var part := 0.625 * age / 0.083 if age < 0.083 else 0.625 + 0.375 * (age - 0.083) / 0.417
 	return 1.0 + (zoom - 1.0) * clampf(part, 0.0, 1.0)
 
+# How far a knob which has grown reaches above the middle of the usual one. One
+# which hangs from the bar grows down, and one which stands on it grows up.
+static func knob_above(usual: float, now: float, lower: float) -> float:
+	return usual * 0.5 if lower > 0.0 else now - usual * 0.5 if lower < 0.0 else now * 0.5
+
 # How strong the number still is, some time after the player has moved.
 static func strength(age: float) -> float: return clampf((STAY + FADE - age) / FADE, 0.0, 1.0)
 

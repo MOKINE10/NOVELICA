@@ -6,11 +6,49 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 signal submitted(value: Variant)
 
 @export_range(0.0, 2.0, 0.01, "or_greater", "suffix:s") var fade_duration := 0.15
+@export_group("Input Panel")
+## Inside an Input Panel: the answer is stored as variable_name, together with
+## the others, when a button of the Panel submits them.
+@export var answer_name := "":
+	set(value):
+		answer_name = value
+		notify_property_list_changed()
+		_changed()
+## The answers cannot be given while this one is missing.
+@export var required := true
+@export_group("")
 
 var _open := false
 var _hidden_by_author := false
 var _tween: Tween
 var _timer: ProgressBar
+
+func _validate_property(property: Dictionary) -> void:
+	super(property)
+	if property.name in ["answer_name", "required"] and not _can_be_held(): property.usage = PROPERTY_USAGE_NONE
+	elif property.name == "required" and answer_name.is_empty(): property.usage &= ~PROPERTY_USAGE_EDITOR
+
+# --- As one of several inputs of an Input Panel
+
+func _can_be_held() -> bool: return false
+
+# Whether the Input Panel around it asks for its answer.
+func is_held() -> bool:
+	if answer_name.is_empty() or not _can_be_held(): return false
+	var parent := get_parent()
+	while parent != null and not parent.has_method("collected"): parent = parent.get_parent()
+	return parent != null
+
+func open_held() -> void:
+	_open = true
+	_reset()
+
+func close_held() -> void:
+	_open = false
+
+# As in FormRules.QUESTION, and the value which goes with it.
+func held_question() -> Dictionary: return {"name": answer_name, "required": required}
+func held_value() -> Variant: return current_value()
 
 func _ready() -> void:
 	super()
@@ -19,11 +57,15 @@ func _ready() -> void:
 		_timer.hide()
 		_outer.add_child(_timer)
 		_update_theme()
-	_outer.visible = Engine.is_editor_hint()
+	_outer.visible = Engine.is_editor_hint() or is_held()
 
 func _rebuild() -> void:
 	super()
 	if _timer != null: _part(_timer, "timer")
+	if not is_held(): return
+	# The button of the Panel gives the answer.
+	for part in _body.get_children():
+		if part.get_meta(PartBox.PART, "") == "submit": part.hide()
 
 func is_open() -> bool:
 	return _open
@@ -71,10 +113,10 @@ func _tick(_delta: float) -> void: pass
 func _focus_target() -> Control: return null
 
 func _send(value: Variant) -> void:
-	if _open and value != null: submitted.emit(value)
+	if _open and value != null and not is_held(): submitted.emit(value)
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint(): _outer.visible = _open or _playing_segment() == null
+	if Engine.is_editor_hint(): _outer.visible = _open or is_held() or _playing_segment() == null
 	elif _open: _tick(delta)
 
 # Nothing is focused at first, so a held confirm key cannot answer by accident.

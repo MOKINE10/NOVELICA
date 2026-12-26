@@ -13,6 +13,8 @@ const SlidePage = preload("res://Runtime/Godot/UI/Kit/SlidePage.gd")
 const StoryButtons = preload("res://Runtime/Godot/UI/Kit/StoryButtons.gd")
 const BookList = preload("res://Runtime/Godot/UI/Kit/BookList.gd")
 const BookmarkList = preload("res://Runtime/Godot/UI/Kit/BookmarkList.gd")
+const ScreenElements = preload("res://Runtime/Godot/Game/ScreenElements.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const PageText = preload("res://Runtime/Godot/UI/Kit/PageText.gd")
 const Gallery = preload("res://Runtime/Godot/UI/Kit/Gallery.gd")
 const Encyclopedia = preload("res://Runtime/Godot/UI/Kit/Encyclopedia.gd")
@@ -37,6 +39,14 @@ func use(text: String, path: String) -> bool:
 			if not ResourceLoader.exists(GodotAssets.runtime_path(file[1])):
 				error = "%s: Missing asset: %s" % file
 				break
+	# A setting which no element has only shows when they are built.
+	if error.is_empty():
+		for name in data.screens:
+			if data.screens[name].get("elements", []).is_empty(): continue
+			var built := _elements(name)
+			if not built.error.is_empty(): error = "%s/elements/%s" % [name, built.error]
+			built.free()
+			if not error.is_empty(): break
 	if not error.is_empty(): error = "%s: %s" % [path, error]
 	return error.is_empty()
 
@@ -66,6 +76,11 @@ func make(name: String, slide := -1) -> Control:
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fill(result, picture)
+	if not settings.get("elements", []).is_empty():
+		var elements := _elements(name)
+		elements.name = "Elements"
+		_fill(result, elements)
+		return result
 	match name:
 		"Title", "Menu":
 			var page := MenuPage.new()
@@ -101,6 +116,17 @@ func make(name: String, slide := -1) -> Control:
 					if item.item == "Reset": page.buttons.Reset = [item.text, "Reset Settings", ScreenTexts.RESET]
 			page.buttons.Back = [settings.back, "Back", ""]
 			_page(result, page, settings.design)
+	return result
+
+func _elements(name: String) -> ScreenElements:
+	var settings: Dictionary = data.screens[name]
+	var result := ScreenElements.new()
+	result.press_twice = settings.get("press_twice", false)
+	result.icons = settings.get("icons", []).map(asset)
+	result.select_sound = asset(settings.get("select_sound", "")) as AudioStream
+	var size_of: Array = Styles.standard().design("Menu%d" % settings.design).icon.min_size
+	result.icon_size = Vector2(size_of[0], size_of[1])
+	result.build(settings.elements)
 	return result
 
 func story_buttons() -> Control:

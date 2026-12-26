@@ -35,6 +35,8 @@ const AWAY := {"Up": Vector2(0, -1), "Down": Vector2(0, 1), "Left": Vector2(-1, 
 @export var pauses_story := true
 ## Also a click beside it, the cancel key and a right click close it.
 @export var closable := true
+## Closes by itself after this time without use. 0 leaves it open.
+@export_range(0.0, 30.0, 0.1, "or_greater", "suffix:s") var close_after := 0.0
 ## The way on which it comes and goes. Up comes from above.
 @export_enum("None", "Fade", "Up", "Down", "Left", "Right") var motion := "Fade"
 @export_range(0.0, 2.0, 0.01, "or_greater", "suffix:s") var duration := 0.2
@@ -50,6 +52,11 @@ var _tween: Tween
 var _home := Vector2.ZERO
 var _alpha := 1.0
 var _formula: Formula
+# One of the pages of an Input Panel, which opens and closes it.
+var is_page := false
+var _idle := 0.0
+# The player holds something inside, such as the knob of a slider.
+var _held := false
 
 func design_count() -> int: return 2
 func design_name() -> String: return "Panel%d" % design
@@ -96,6 +103,8 @@ func close_by_player() -> void:
 
 func _show() -> void:
 	_stop_motion()
+	_idle = 0.0
+	_held = false
 	_open = true
 	show()
 	if motion != "None" and duration > 0.0 and not Engine.is_editor_hint():
@@ -165,6 +174,9 @@ func _process(_delta: float) -> void:
 		RenderingServer.canvas_item_set_visible(get_canvas_item(), visible and _in_preview())
 		return
 	if _tween == null: _open = visible
+	if close_after > 0.0 and _open and _by_player and condition.strip_edges().is_empty():
+		_idle = 0.0 if _held else _idle + _delta
+		if _idle >= close_after: close_by_player()
 	if condition.strip_edges().is_empty(): return
 	if _formula == null: _formula = Formula.new(condition)
 	var wanted: bool = _formula.matches(Actions.values(self))
@@ -178,18 +190,45 @@ func _in_preview() -> bool: return start_open or _playing_segment() == null
 
 func _is_top() -> bool:
 	var game := _find_game()
-	if game != null and (game.has_dialog() or not game.current_screen().is_empty()): return false
 	var layer := Actions._layer(self)
-	if layer == null: return true
-	var host: Node = layer.get_node_or_null("NovelicaActionHost")
+	var root := Actions.root_of(self)
+	if root == null: return true
+	# A Panel of a screen counts while that screen is the one on top.
+	var on_top: bool = game == null or game.current_screen().is_empty() if layer != null else game == null or game.current_screen() == str(_screen_around().name)
+	if game != null and game.has_dialog() or not on_top: return false
+	var host: Node = layer.get_node_or_null("NovelicaActionHost") if layer != null else null
 	if host != null and host.has_dialog(): return false
-	var others := layer.find_children("*", "Control", true, false).filter(func(node): return node.has_method("open_by_player") and node._closes())
+	var others := root.find_children("*", "Control", true, false).filter(func(node): return node.has_method("open_by_player") and node._closes())
 	return others.is_empty() or others.back() == self
 
-func _closes() -> bool: return _open and _by_player and closable and condition.strip_edges().is_empty()
+func _screen_around() -> Node:
+	var parent := get_parent()
+	while parent.get_parent() != null and not parent.has_method("is_screen"): parent = parent.get_parent()
+	return parent
+
+# As when the screen around it was opened for the first time.
+func begin_again() -> void:
+	_leave(0.0)
+	visible = start_open
+	_open = start_open
+
+func _closes() -> bool: return not is_page and _open and _by_player and closable and condition.strip_edges().is_empty()
+
+# Any use of what lies inside begins the time anew.
+func _notice_use(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var inside := get_global_rect().has_point(get_canvas_transform().affine_inverse() * event.position)
+		if event.pressed and inside: _held = event.button_index == MOUSE_BUTTON_LEFT or _held
+		elif not event.pressed and event.button_index == MOUSE_BUTTON_LEFT: _held = false
+		if inside: _idle = 0.0
+	elif (event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused != null and is_ancestor_of(focused): _idle = 0.0
 
 func _input(event: InputEvent) -> void:
-	if Engine.is_editor_hint() or not _closes(): return
+	if Engine.is_editor_hint(): return
+	if close_after > 0.0 and _open: _notice_use(event)
+	if not _closes(): return
 	var press: bool = event is InputEventMouseButton and event.pressed
 	var beside: bool = press and event.button_index == MOUSE_BUTTON_LEFT and not get_global_rect().has_point(get_canvas_transform().affine_inverse() * event.position)
 	if not (beside or press and event.button_index == MOUSE_BUTTON_RIGHT or event.is_action_pressed("ui_cancel")) or not _is_top(): return
