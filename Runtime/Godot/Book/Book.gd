@@ -635,11 +635,16 @@ func describe_scene() -> Dictionary:
 	return result
 
 func _first_text(block: Node) -> Dictionary:
+	var found := _texts(block)
+	return found[0] if not found.is_empty() else {}
+
+func _texts(block: Node) -> Array:
+	var result := []
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text" or entry.text.strip_edges().is_empty(): continue
-		return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
-			"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
-	return {}
+		result.append({"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
+			"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()})
+	return result
 
 # The Segments before the running one, on the path which has been taken.
 # names: of the Sections, one per line, or empty for all of them.
@@ -654,8 +659,9 @@ func scenes(names := "") -> Array:
 		if now: break
 	return result
 
-# The same as describe_scene(), for the first text of any Segment.
-func describe_segment(segment: Node) -> Dictionary:
+# The same as describe_scene(), for any Segment.
+# whole: every text of it, one after another, instead of the first.
+func describe_segment(segment: Node, whole := false) -> Dictionary:
 	var result := {"chapter": "", "speaker": "", "text": ""}
 	for section in _sections:
 		var segments: Array = section.path_segments()
@@ -663,9 +669,13 @@ func describe_segment(segment: Node) -> Dictionary:
 		if index < 0: continue
 		var data := segments.map(func(item): return {"chapter": item.chapter, "label": item.seek_label, "mode": item.seek_preview})
 		result.chapter = localized_seek_text(SeekModel.describe(data, range(data.size()), index).chapter)
+	var texts := PackedStringArray()
 	for block in segment.get_blocks():
-		var found := _first_text(block)
-		if not found.is_empty(): return result.merged(found, true)
+		for found in _texts(block):
+			if not whole: return result.merged(found, true)
+			if texts.is_empty(): result.speaker = found.speaker
+			texts.append(found.text)
+	result.text = " ".join(texts)
 	return result
 
 # Starts from the very beginning: also variables which are not listed go, and

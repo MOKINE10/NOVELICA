@@ -103,7 +103,8 @@ Timelineのバーの長さは、そのオブジェクトで最も長い演出の
 - 本文の **Horizontal Alignment** はLeft、Center、Rightから選びます。Speakerの **Align to Text Start** は保存した本文の先頭に横位置を合わせます。**Offset X** でそこから左右にずらせます。再生中の揺れや移動には追従しません。
 - Speakerの **Text Visible** と **Image**、Text Windowの **Rect Visible** と **Image** は独立しています。画像の上に名前を重ねたり、矩形を隠して画像だけにしたりできます。
 - 本文と話者名、Sub TextはFontを省略すると同梱のM+を使います。行の基準線と行送りは指定フォントと文字サイズで決まります。
-- Text Windowの **Padding Left**、**Top**、**Right**、**Bottom** は、ウィンドウの端から話者名と本文までの距離です。本文は話者名の54px下から始まります。初期値は28、14、28、20です。
+- Text Windowの **Padding Left**、**Top**、**Right**、**Bottom** は、ウィンドウの端から話者名と本文までの距離です。初期値は28、14、28、20です。
+- Speakerの **Font Size** は話者名の大きさで、0なら本文の0.8倍です。**Gap** は話者名の上端から本文の上端までの距離で、初期値は54です。
 - Text Windowの **Position From** は、ウィンドウの位置を画面のどこから測るかです。縦横比の違う画面で効きます。**Auto** は一番近い端か中央から測るので、下に置いたウィンドウは画面の下端に付いたままになります。
 - 同じデザインを使い回すには、ウィンドウ名ごとに[既定値を登録](BookTextSync.md#デフォルトと詳細設定)します。
 

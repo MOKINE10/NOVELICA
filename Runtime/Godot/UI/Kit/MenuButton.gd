@@ -74,7 +74,14 @@ func _build() -> void:
 	_body.add_child(_button_node)
 	if Engine.is_editor_hint(): return
 	# A page in a browser, or an app on a phone, is closed from outside.
-	if (action != "Actions" and _find_game() == null and _panel() == null) or (action == "Quit" and (OS.has_feature("web") or OS.has_feature("mobile"))): hide()
+	if action == "Quit" and (OS.has_feature("web") or OS.has_feature("mobile")): hide()
+	elif action == "Open Screen": _hide_unused.call_deferred()
+	else: _hide_unused()
+
+# Without a game there is nothing to do for most buttons. The Panel which one
+# opens may come after the button, so that it is looked for a little later.
+func _hide_unused() -> void:
+	if is_inside_tree() and action != "Actions" and _find_game() == null and _panel() == null: hide()
 
 # Only the editor shows where an area is.
 func _draw() -> void:

@@ -30,7 +30,7 @@ func configure(entry: Resource, variables := {}, names := {}, before := [], join
 	_destination["horizontal_alignment"] = entry.horizontal_alignment
 	_destination["padding_left"] = entry.window_padding_left
 	_destination["speaker_offset_x"] = entry.speaker_offset_x
-	var regions := Layout.regions(LayoutData.pair(entry.window_size), entry.font_size, entry.window_padding())
+	var regions := Layout.regions(LayoutData.pair(entry.window_size), entry.font_size, entry.window_padding(), entry.speaker_font_size, entry.speaker_gap)
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -102,7 +102,7 @@ func place(frame: Vector2) -> void:
 	var rect: Rect2 = view.text_window(Rect2(_entry.window_position, _entry.window_size), frame, _entry.window_reference.to_snake_case())
 	window.position = rect.position
 	if window.size == rect.size: return
-	var regions := Layout.regions(LayoutData.pair(rect.size), _entry.font_size, _entry.window_padding())
+	var regions := Layout.regions(LayoutData.pair(rect.size), _entry.font_size, _entry.window_padding(), _entry.speaker_font_size, _entry.speaker_gap)
 	window.size = rect.size
 	text_root.size = rect.size
 	text_root.pivot_offset = LayoutData.vector(regions.pivot)

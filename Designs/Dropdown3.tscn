@@ -16,7 +16,7 @@ offset_left = 60.0
 offset_top = 60.0
 offset_right = 360.0
 offset_bottom = 140.0
-text = "選んでください　▼"
+text = "選んでください"
 autowrap_mode = 3
 
 [node name="List" type="Panel" parent="." unique_id=585416286]

@@ -69,7 +69,7 @@ UILayerの **Seek Preview** をオフにすると、プレビューを出しま�
 | `NovelicaForm` | 複数の質問をページに分けて聞く |
 | `NovelicaFreeMap` | 絵の上の場所を選ぶ |
 | `NovelicaInputPanel` | 中のボタンで答える窓。[複数の入力をまとめる](#複数の入力を一つの窓にまとめる)こともできる |
-| `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う |
+| `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う。**Shown Text** を **All** にすると、場面のすべての文章を見せる |
 | `NovelicaGauge` | 変数をバーや値で表示する。入力は受け取らない |
 
 Gauge以外は、Wait Inputで待つ間だけ表示します。編集中は配置を確認できるよう常に表示し、プレビューの再生中はゲームと同じ条件で隠します。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
@@ -86,7 +86,9 @@ UI Controlsで親や部品を非表示にすると、答えられないまま待
 2. シーンの中の部品を選び、2D画面で大きさを変えます。色、枠、フォント、画像は、Inspectorの **Theme Overrides** で変えます。背景は **Styles** の Normal（通常）、Hover（重ねたとき）、Pressed（押したとき。トグルではオン）、Disabled（選べないとき）、Focus（キーボードで選んだとき）などに分かれています。画像を使うには、StylesにStyleBoxTextureを入れます。
 3. 並ぶ向きと間隔は、一番上のノードを選んで変えます。ほかに次の設定もここにあります。
    - **Submit** などの **Design**：決定ボタンなど、中に付くボタンに使うデザイン。**Size** を0にすると大きさも合わせます。
-   - **Knob**：スライダーのつまみの大きさ、色、画像。
+   - **Knob**：スライダーのつまみの大きさ、色、画像。**Knob Zoom** で、つまんでいる間だけ大きくできます。
+   - **Arrow**：一覧の右端の矢印の絵と大きさ。
+   - **Placeholder Italic**：入力欄の案内文だけを斜体にします。
    - **Sound**：押したときに鳴る音。中に付くボタンは、選ばなければ使うデザインの音になります。
    - **Mark Off**、**Mark On**：トグルの文字の前に付ける印。**Image Off**、**Image On** で絵にもできる。
    - **Paused Design**：一時停止の間に使うボタンのデザイン（再生ボタンの **Pause**）。

@@ -44,6 +44,7 @@
 | [背景の合わせ方とA01で足りなかった設定](#背景の合わせ方とa01で足りなかった設定) | 背景の縦横比を保つ。Autoの途中のクリック待ち、窓の余白、音の区間、UIの文字の変数を加える |
 | [画面の大きさと、部品の位置の基準](#画面の大きさと部品の位置の基準) | ゲーム全体の合わせ方と倍率を `Screens.json` に、並び順、位置の基準、重なりの順を `Style.json` に持つ |
 | [画面の部品の自由な配置と、まとめて答える窓](#画面の部品の自由な配置とまとめて答える窓) | `Screens.json` の画面に部品を並べ、下の画面に重ねる。縁取り、現れ方、文末の印、`InputPanel` のページを加える |
+| [話者名の大きさと、入力部品の細かな見た目](#話者名の大きさと入力部品の細かな見た目) | 話者名の大きさと本文との間、一覧の矢印、斜体の案内文、つまみの拡大、端末に合わせた最初の言語を加える |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -367,6 +368,15 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生結果、保存内容、見た目は変わりません。`Style.json` に `Scene` がなければ `Form` の見た目を使い、`frame` がなければ枠を描きません。使った作品は、これより前の版では開けません。
 - **移植**　重ねた画面は、下のものを描いたまま、入力だけを止めてください。`Effect` の濃さは描くときにだけ掛け、UI Controlsが変える部品の色とは別に持ちます。文末の印は、見えている最後の文字の右端と、その行の中央に置きます。`image_last` は、同じ窓に続きの文字がないときに使います。まとめた答えの検査と形は[FormRules](../Core/Interaction/FormRules.gd)で、フォームと同じです。
 - **確認**　[画面](../tests/test_screen_elements.gd)、[窓と文末の印](../tests/test_input_panel.gd)、[画面の編集](../tests/editor_screens_review.gd)、[デザインの編集](../tests/editor_design_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-26-a01-screens.md)にあります。
+
+## 話者名の大きさと、入力部品の細かな見た目
+
+- **対象**　話者名の位置は[TextLayout](../Core/Layout/TextLayout.gd)、最初の言語は[StartLanguage](../Core/Text/StartLanguage.gd)、検査は[UiStyle](../Core/UI/UiStyle.gd)、表示は[ArrowMark](../Runtime/Godot/UI/Kit/ArrowMark.gd)、[SeekKnob](../Runtime/Godot/UI/SeekKnob.gd)、[KitControl](../Runtime/Godot/UI/Kit/KitControl.gd)、編集は `Design.gd` にあります。
+- **保存**　Main Textの `speaker_font_size` と `speaker_gap` は、初期値の0と54以外のときだけBlocks.jsonとWindows.jsonに入ります。`UI.json` の `ScenePicker` に `shown_text` と `lines`、`Style.json` に `arrow`、`arrow_size`、`knob_zoom`、`placeholder_italic`。どれも初期値なら書きません。
+- **既存作品**　`Dropdown` の `▼` は、文字のすぐ後ろから欄の右端に移ります。トグルと、フォームの選択肢の表示に `\n` と書いてあれば、改行になります。ほかの見た目と再生結果は変わりません。新しい設定を使った作品は、これより前の版では開けません。
+- **移植**　トグルの `\n` は表示するときだけ改行に替え、値や翻訳の照合には書かれたままの文字を使います。つまみは部品の大きさを変えずに、上に重ねて描きます。
+- **不具合の修正**　Bookだけを再生したとき、`Panel` を開くボタンが消えていました（v3.0.0-alpha.7）。UIより先に部品の準備が終わり、開く相手を探せないためです。相手がいるかは、部品がすべて揃ってから調べます。
+- **確認**　[テスト](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)の項目を加えました。結果と未確認事項は[作業記録](worklog/2026-12-26-a01-small-gaps.md)にあります。
 
 ## Groupの終了音声
 

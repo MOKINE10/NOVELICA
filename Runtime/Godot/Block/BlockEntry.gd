@@ -181,6 +181,18 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		emit_changed()
 
 @export_group("Speaker")
+## 0 is 0.8 of the size of the text.
+@export_range(0, 200, 1, "or_greater", "suffix:px") var speaker_font_size: int = 0:
+	set(value):
+		speaker_font_size = maxi(0, value)
+		emit_changed()
+
+## From the top of the speaker to the top of the text.
+@export_range(0, 200, 1, "or_greater", "suffix:px") var speaker_gap: float = 54.0:
+	set(value):
+		speaker_gap = maxf(0.0, value)
+		emit_changed()
+
 @export var speaker_align_to_text: bool = false:
 	set(value):
 		speaker_align_to_text = value

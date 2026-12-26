@@ -22,7 +22,7 @@ const PROPERTY_LABELS := {
 	"bold": "Bold", "italic": "Italic", "edge": "Edge", "shadow": "Shadow", "line_spacing": "Line Spacing", "letter_spacing": "Letter Spacing", "ruby_size": "Ruby Size",
 	"typewriter": "Typewriter", "text_speed": "Text Speed", "append": "Append",
 	"horizontal_alignment": "Horizontal Alignment", "speaker_align_to_text": "Align to Text Start",
-	"speaker_offset_x": "Offset X", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
+	"speaker_offset_x": "Offset X", "speaker_font_size": "Font Size", "speaker_gap": "Gap", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
 	"window_rect_visible": "Rect Visible",
 	"window_position": "Position", "window_reference": "Position From", "window_size": "Size", "window_padding_left": "Padding Left", "window_padding_top": "Padding Top", "window_padding_right": "Padding Right", "window_padding_bottom": "Padding Bottom", "window_image": "Image", "window_color": "Color",
 	"fade_enabled": "Enabled", "fade_in": "Direction",

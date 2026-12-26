@@ -6,7 +6,6 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const SceneShow = preload("res://Runtime/Godot/UI/Kit/SceneShow.gd")
 const Pictures = preload("res://Runtime/Godot/UI/SeekPictures.gd")
-const LINES := 3
 
 ## One button per line, as "Text" or "Text | key", such as "1st".
 @export_multiline var buttons := "1位\n2位\n3位":
@@ -16,6 +15,16 @@ const LINES := 3
 ## The names of the Sections whose Segments are offered, one per line. Empty offers
 ## all of the Book. Those from the running one on are left out.
 @export_multiline var sections := ""
+## The first text of the scene, or all of its texts one after another.
+@export_enum("First", "All") var shown_text := "First":
+	set(value):
+		shown_text = value
+		_changed()
+## Room for the text. A longer one ends with an ellipsis.
+@export_range(1, 20) var lines := 3:
+	set(value):
+		lines = value
+		_changed()
 
 var _pictures: Pictures
 var _view := {}
@@ -28,7 +37,7 @@ func _can_be_held() -> bool: return true
 
 func _build() -> void:
 	var book := _find_book() if not Engine.is_editor_hint() else null
-	_view = {"scenes": book.scenes(sections) if book != null and _open else [], "shown": -1}
+	_view = {"scenes": book.scenes(sections) if book != null and _open else [], "shown": -1, "whole": shown_text == "All"}
 	_view.chapter = _long_text("", "chapter")
 	_body.add_child(_view.chapter)
 	var panel := PanelContainer.new()
@@ -40,7 +49,7 @@ func _build() -> void:
 	_view.picture = _picture(null)
 	row.add_child(_view.picture)
 	_view.text = _long_text("", "text")
-	_view.text.max_lines_visible = LINES
+	_view.text.max_lines_visible = lines
 	_view.text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(_view.text)
 	for part in ["chapter", "text"]:
@@ -55,7 +64,7 @@ func _build() -> void:
 	_view.slider.max_value = maxi(2, _view.scenes.size())
 	_view.slider.editable = _view.scenes.size() > 1
 	_part(_view.slider, "slider")
-	_view.slider.value_changed.connect(func(_value): SceneShow.show(self, _view, LINES, _least()))
+	_view.slider.value_changed.connect(func(_value): SceneShow.show(self, _view, lines, _least()))
 	control.add_child(_view.slider)
 	var places := _box("ranks")
 	_body.add_child(places)
@@ -69,7 +78,7 @@ func _build() -> void:
 		places.add_child(button)
 		_ranks.append(button)
 	_write()
-	SceneShow.show(self, _view, LINES, _least())
+	SceneShow.show(self, _view, lines, _least())
 
 func _least() -> Array: return _frame.picture.get("min_size", [480, 270])
 
@@ -90,7 +99,7 @@ func _reset() -> void:
 	_picked = []
 	_rebuild()
 
-func _tick(_delta: float) -> void: SceneShow.draw(self, _view, LINES, _least())
+func _tick(_delta: float) -> void: SceneShow.draw(self, _view, lines, _least())
 func held_question() -> Dictionary: return super().merged({"type": "Scene", "options": buttons}, true)
 func held_value() -> Variant: return _picked
 func _focus_target() -> Control: return _view.get("slider")

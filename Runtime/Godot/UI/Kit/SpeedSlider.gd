@@ -92,6 +92,8 @@ func _build() -> void:
 
 # The slider keeps the way of its knob, which is only drawn by the picture.
 func _use_icons() -> void:
+	# A picture does not grow.
+	if _slider.has_node("Knob"): _slider.get_node("Knob").free()
 	var size_of := Vector2(_frame.icon.min_size[0], _frame.icon.min_size[1])
 	var empty := GradientTexture2D.new()
 	empty.width = int(size_of.x)

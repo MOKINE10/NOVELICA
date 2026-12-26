@@ -138,6 +138,8 @@ func design(name: String) -> Dictionary:
 			var source: Array = UiStyle.BORROWED[kinds[part]]
 			var other := "%s%d" % [source[0], rules.get("design", 1)]
 			rules.drawn = [other, source[1]]
+			for rule in UiStyle.LENT:
+				if data.designs[other][source[1]].has(rule): rules[rule] = data.designs[other][source[1]][rule]
 			if rules.get("sound", "").is_empty(): rules.sound = data.designs[other][source[1]].get("sound", "")
 			if rules.get("size", [0, 0]) in [[0, 0], [0.0, 0.0]]: rules.size = data.designs[other][source[1]].size
 		elif UiStyle.STATES.has(kinds[part]): rules.drawn = [name, part]

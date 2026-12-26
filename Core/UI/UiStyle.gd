@@ -154,7 +154,9 @@ const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color"
 # Only for a slider, and for a part with a text.
 const OF_SLIDER := ["knob_offset"]
 const OF_TEXT := ["outline", "outline_color"]
-const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design"]
+const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design", "arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
+# Rules of a part which also count where another frame borrows it.
+const LENT := ["arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
 # Parts which can be pressed. Their sound is a file in Assets. A part which
 # another design draws has the sound of that design unless it names its own.
 const PRESSED := ["Button", "Toggle", "Design", "ToggleDesign", "DropdownDesign"]
@@ -297,11 +299,23 @@ func _check_rule(rule: String, value: Variant, kind: String, place: String) -> v
 		"paused_design":
 			if not place.contains("/PlaybackButtons") or not place.ends_with("/pause/paused_design"): _fail(place + ": only for pause")
 			else: _whole(value, 1, DESIGNS.Button, place)
+		"arrow":
+			if not _is_dropdown(place) or not value is String: _fail(place + " must name an image, for the button of a Dropdown")
+		"arrow_size":
+			if not _is_dropdown(place): _fail(place + ": only for the button of a Dropdown")
+			else: _number(value, place)
+		"knob_zoom":
+			if kind != "Slider" or place.contains("/SeekBar"): _fail(place + ": only for a slider. The seek bar has a setting of its own")
+			elif not (value is float or value is int) or value < 1.0: _fail(place + " must be a number from 1")
+		"placeholder_italic":
+			if kind != "Field" or not value is bool: _fail(place + " must be true or false, for a field")
 		"sound":
 			if kind not in PRESSED or not value is String: _fail(place + " must name a sound, for a part which can be pressed")
 		"order": pass
 		"look": _check_look(value, kind, place)
 		_: _fail("%s: unknown rule. Known are %s" % [place, ", ".join(RULES)])
+
+static func _is_dropdown(place: String) -> bool: return place.contains("/Dropdown") and place.get_slice("/", 2) == "button"
 
 func _check_look(look: Variant, kind: String, where: String) -> void:
 	if not STATES.has(kind): _fail(where + ": this part is not drawn by itself"); return

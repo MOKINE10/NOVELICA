@@ -173,7 +173,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 - `paged` を `true` にすると、直下の `Panel` をページとして一枚ずつ見せます。`NextPage` と `PreviousPage` でめくります。次へ進むには、そのページの必須の答えが要ります。戻るときは要りません。`Submit` で前のページの答えが足りなければ、そのページに戻ります。
 - ページのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、条件式の `page`、`pages` に、今のページと枚数が入ります。`"condition": "page == pages"` で、最後のページだけのボタンになります。
 
-`ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。
+`ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。`shown_text` を `All` にすると、場面の最初の文章だけでなく、すべての文章を空白でつないで見せます。`lines` は文章に空ける行数で、入りきらない文章は `…` で終わります。初期値は3です。
 
 #### Form
 
@@ -615,10 +615,13 @@ BookmarkList
 | `size` | `sizing` が `Design` のときの `[幅, 高さ]`。この部分は伸ばさず、並びの中央に置く |
 | `padding` | 内側の余白。一つの数か `[左, 上, 右, 下]` |
 | `hidden` | その部分を表示しない |
-| `design` | フレームの中に付くボタンが使う `Button` の番号。`Settings` と `Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う |
+| `design` | フレームの中に付くボタンが使う `Button` の番号。`Settings` と `Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う。`arrow`、`arrow_size`、`knob_zoom`、`placeholder_italic` は、いつも借りたデザインのものを使う |
 | `marks` | トグルの文字の前に付ける印。`[オフ, オン]` |
 | `mark_images` `mark_size` | トグルの文字の前に付ける絵 `[オフ, オン]` と、その幅の上限。0なら絵の大きさのまま |
 | `paused_design` | `PlaybackButtons` の `pause` だけ。一時停止の間に使う `Button` の番号 |
+| `arrow` `arrow_size` | `Dropdown` の `button` だけ。右端に置く矢印の絵と、その高さ。絵を書かなければ `▼`、高さが0なら文字と同じ大きさ |
+| `knob_zoom` | `Slider` の `slider` だけ。つまんでいる間のつまみの倍率。1で変えない。シークバーは部品の `knob_zoom` で決める |
+| `placeholder_italic` | `TextInput` の `field` だけ。`true` で案内文だけを斜体にする |
 | `corner` | `SeekBar` の `preview` だけ。`picture_place` が `Top Left` のときの左上の位置。初期値は `[48, 48]` |
 | `sound` | 押したときに鳴る音。`Audio/Tap.wav` のように書く。押せる部分だけに書ける。中に付くボタンは、省くと使うデザインの音になる。作品の `Style.json` に空の文字を書くと、標準の音を消す |
 | `order` | 中の部分の並び順。`["next", "pause", "restart", "previous"]` のように名前を並べる。使える部分と初期の順は[UiStyle](../Core/UI/UiStyle.gd)の `ORDERS` にある。書かなかった部分は後ろに続く |
@@ -796,6 +799,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | 文の終わりに出るクリック待ちの印。窓が替わる前は別の絵 | `ClickMark` の `place_at`、`image_last` |
 | 一時停止の間だけ変わるボタンの見た目、枠の付いたプレビュー | `paused_design`、`SeekBar` の `frame` と `corner` |
 | 独自の配置のアンケート | `InputPanel` の `paged` と `ScenePicker` |
+| 欄の右端の矢印、斜体の案内文、つまむと大きくなるスライダー | `arrow`、`placeholder_italic`、`knob_zoom` |
 | 曲線で変わるBGMの音量 | 音声の[Fade Curve](Audio.md#操作とフェード) |
 | 英語の画面 | `Assets/UI/Translations` |
 | ホームページ、投稿、フォロー、メール | `OpenLink` |
