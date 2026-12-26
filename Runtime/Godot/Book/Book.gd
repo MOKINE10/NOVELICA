@@ -2,6 +2,7 @@
 class_name NovelicaBook
 extends Control
 
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const CorePlayback = preload("res://Core/Book/BookPlayback.gd")
 const CoreModel = preload("res://Core/Book/BookModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/BookCoreData.gd")
@@ -108,6 +109,14 @@ var _ui_text := UiText.new()
 var _localized_assets := {}
 # The next start leaves restored values, or values entered for a test, alone.
 var keep_variables_once := false
+## How background pictures fill a screen of another shape. Cover keeps their shape
+## and cuts what does not fit, Contain shows them whole, Stretch distorts them.
+@export_enum("Cover", "Contain", "Stretch") var bg_fit := "Cover":
+	set(value):
+		bg_fit = value
+		if not is_node_ready(): return
+		var block := _shown_block()
+		if block != null and not block.playing: block.rebuild_preview(false)
 @export_group("Text Sync")
 @export_storage var text_data_directory := ""
 @export_storage var text_subdirectory := ""
@@ -146,6 +155,7 @@ func _notification(what: int) -> void:
 
 func _ready() -> void:
 	_ensure_ui()
+	if not Engine.is_editor_hint(): ScreenView.shared().start_alone(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not child_order_changed.is_connected(_queue_sync):
 		child_order_changed.connect(_queue_sync)
@@ -271,6 +281,14 @@ func _update_language() -> void:
 		if block.playing and block.get_parent().has_method("update_reading"): block.get_parent().update_reading()
 	# The editor shows and saves the authored elements themselves.
 	if not Engine.is_editor_hint() and is_instance_valid(_ui_layer): _ui_text.apply(_ui_layer.get_node("Root"), translation_entries())
+	fill_ui()
+
+# The elements show the values of the story as it stands.
+func fill_ui() -> void:
+	if Engine.is_editor_hint(): return
+	var section := get_current_section()
+	var segment := section.get_current_segment() if section != null else null
+	_ui_text.fill(segment.variables if segment != null and segment.playing else variables)
 
 func _definitions_changed() -> void:
 	_edited()

@@ -9,6 +9,7 @@
 | `language` | [言語コード](Translation.md)。空欄は元の言語 | 台詞、UI、画像、動画 |
 | `set_volume(種類, 値)` | 0〜100%。種類は `Master`、`BGM`、`Ambient`、`Voice`、`SE`、`Video` | 作者が決めた音量に掛ける。Masterはゲームの音すべて |
 | `fullscreen` | true、false | ゲームの窓 |
+| `ui_scale` | 80〜130% | 物語に重ねる本文のウィンドウとUIの大きさ。作者が決めた[UI Scale](Game.md#画面の大きさに合わせる)に掛ける |
 | `set_override(…)` | [演出の上書き](#演出の上書き) | 選んだ種類のオブジェクト |
 
 ```gdscript
@@ -17,7 +18,7 @@ settings.text_speed = 40.0
 settings.text_speed_changed.connect(func(characters): print(characters))
 ```
 
-シグナルは `text_speed_changed`、`speed_changed`、`language_changed`、`volume_changed`、`fullscreen_changed`、`overrides_changed` です。どれが変わっても `changed` が届きます。[画面の部品](Game.md#画面の部品)を置けば、スクリプトなしで変えられます。
+シグナルは `text_speed_changed`、`speed_changed`、`language_changed`、`volume_changed`、`fullscreen_changed`、`ui_scale_changed`、`overrides_changed` です。どれが変わっても `changed` が届きます。[画面の部品](Game.md#画面の部品)を置けば、スクリプトなしで変えられます。
 
 音の種類ごとに、`NOVELICA_BGM` のようなオーディオバスを再生時に作ります。エディタでは音量の設定を使いません。Generalのシーンが自分で鳴らす音には、Masterだけが効きます。
 

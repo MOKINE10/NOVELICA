@@ -105,7 +105,7 @@ func check_overlap() -> void:
 	item.quake_enabled = false
 	var clock := Playback.new()
 	clock.start({"block_id": "test", "objects": [item], "ui_commands": [], "bg_duration": 0.1,
-		"changes": changes, "wait": 0.84})
+		"changes": changes, "wait": 0.804})
 	changes.clear()
 	check(clock.gaps == [[0.1, 0.3]] and is_equal_approx(clock.hold_start, 0.55)
 		and is_equal_approx(clock.duration, 1.35), "Wait follows exact transition endpoint only once")

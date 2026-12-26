@@ -3,6 +3,7 @@ extends Control
 
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const Layout = preload("res://Core/Layout/TextLayout.gd")
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 
 var text_root: Control
@@ -10,6 +11,8 @@ var window: Control
 var body: DialogueText
 var speaker: DialogueText
 var speaker_image: TextureRect
+# The place in the window of the author, and on this screen.
+var _entry: Resource
 var _destination := {}
 var _block_size := Vector2.ZERO
 var _speaker_layout_queued := false
@@ -20,12 +23,14 @@ func _ready() -> void:
 
 # before and joint keep the text of earlier Blocks; see DialogueText.
 func configure(entry: Resource, variables := {}, names := {}, before := [], joint := "") -> void:
+	_entry = entry
 	_only_added = not before.is_empty() and entry.fade_in
 	_destination = LayoutData.transform_data(entry)
 	_destination["speaker_align_to_text"] = entry.speaker_align_to_text
 	_destination["horizontal_alignment"] = entry.horizontal_alignment
+	_destination["padding_left"] = entry.window_padding_left
 	_destination["speaker_offset_x"] = entry.speaker_offset_x
-	var regions := Layout.regions(LayoutData.pair(entry.window_size), entry.font_size)
+	var regions := Layout.regions(LayoutData.pair(entry.window_size), entry.font_size, entry.window_padding())
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -90,6 +95,20 @@ func set_dialogue_alpha(alpha: float) -> void:
 	text_root.modulate.a = alpha
 	speaker.modulate.a = alpha
 	speaker_image.modulate.a = alpha
+
+# Puts the window where it belongs in a frame of this size.
+func place(frame: Vector2) -> void:
+	var view := ScreenView.shared()
+	var rect: Rect2 = view.text_window(Rect2(_entry.window_position, _entry.window_size), frame, _entry.window_reference.to_snake_case())
+	window.position = rect.position
+	if window.size == rect.size: return
+	var regions := Layout.regions(LayoutData.pair(rect.size), _entry.font_size, _entry.window_padding())
+	window.size = rect.size
+	text_root.size = rect.size
+	text_root.pivot_offset = LayoutData.vector(regions.pivot)
+	body.size = LayoutData.vector(regions.body_size)
+	speaker.size = LayoutData.vector(regions.speaker_size)
+	_queue_speaker_layout()
 
 func set_block_size(value: Vector2) -> void:
 	if _block_size != value:

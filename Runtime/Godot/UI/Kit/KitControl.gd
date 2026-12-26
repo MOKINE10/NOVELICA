@@ -138,6 +138,9 @@ func _rebuild() -> void:
 	_build()
 	_update_theme()
 	_place()
+	# Only drawn so, because the scene would keep a Z Index. The game sorts the nodes.
+	if Engine.is_editor_hint() and design_count() > 0 and z_index == 0:
+		RenderingServer.canvas_item_set_z_index(get_canvas_item(), int(_styles.placing(design_name()).layer))
 
 func _build() -> void: pass
 
@@ -145,6 +148,7 @@ func _build() -> void: pass
 func _part(control: Control, part: String) -> Control:
 	var rules: Dictionary = _frame.get(part, {})
 	control.set_meta(PartBox.RULES, rules)
+	control.set_meta(PartBox.PART, part)
 	if rules.has("min_size"): control.custom_minimum_size = Vector2(rules.min_size[0], rules.min_size[1])
 	if rules.has("drawn"): _look(control, rules.drawn)
 	if rules.get("hidden", false): control.hide()
@@ -237,6 +241,7 @@ func _long_text(text: String, part := "text") -> Label:
 # The box of a part inside a scroll area which takes all the room.
 func _scrolled(scroll: ScrollContainer, part: String) -> PartBox:
 	scroll.set_meta(PartBox.RULES, {"grow": 1})
+	scroll.set_meta(PartBox.PART, part)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	var box := PartBox.new()
@@ -319,6 +324,7 @@ func _insert(control: Control, part: String, own_part: String) -> Control:
 	control.sized = {own_part: rules.size}
 	control.given_sound = rules.get("sound", "")
 	control.set_meta(PartBox.RULES, {"align_self": "center"})
+	control.set_meta(PartBox.PART, part)
 	control.visible = not rules.get("hidden", false)
 	return control
 

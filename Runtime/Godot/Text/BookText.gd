@@ -108,7 +108,7 @@ func export_files(book: Node) -> Dictionary:
 					objects[entry.display_name] = Composer.export_detail(codec.properties(entry), windows, initial)
 				var order := []
 				for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
-				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait"]),
+				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait", "wait_for_click"]),
 					"objects": objects, "inspector_order": order}
 				blocks.append({"id": block.block_id, "detail": detail})
 			var properties := props(segment, ["segment_id"])
@@ -121,6 +121,7 @@ func export_files(book: Node) -> Dictionary:
 	var core := Manifest.new()
 	var properties := props(book)
 	properties.erase("variable_definitions")
+	if properties.bg_fit == "Cover": properties.erase("bg_fit")
 	for key in ["text_colors", "text_fonts", "text_images"]:
 		if properties[key].is_empty(): properties.erase(key)
 	var result := core.build(properties, sections)

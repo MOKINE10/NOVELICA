@@ -3,6 +3,8 @@ extends Container
 # Places the parts of a UI frame by the rules of Style.json.
 const Layout = preload("res://Core/UI/UiLayout.gd")
 const RULES := &"part_rules"
+# The name of a part, for the rule "order".
+const PART := &"part_name"
 
 var rules := {}:
 	set(value):
@@ -20,7 +22,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 func _parts() -> Array:
-	return get_children(true).filter(func(child): return child is Control and child.visible and not child.top_level)
+	var parts := get_children(true).filter(func(child): return child is Control and child.visible and not child.top_level)
+	if not rules.has("order"): return parts
+	return Layout.sorted(rules, parts.map(func(part): return part.get_meta(PART, ""))).map(func(i): return parts[i])
 
 func _items(parts: Array) -> Array:
 	return parts.map(func(part):

@@ -60,6 +60,8 @@ const KNOB_NAMES := {"knob": "knob", "knob_hover": "knob_on_hover", "knob_disabl
 var rules := {}
 # {state: values} of the knob of a slider.
 var knobs := {}
+# Where the element lies on the screen, as UiStyle.PLACING.
+var placing := {}
 var preview_count := 3
 
 var _loaded := false
@@ -143,6 +145,9 @@ func show_design(styles: Styles) -> void:
 		elif kind(part) == "Toggle": rules[part] = {"marks": source[part].marks}
 	for part in UiStyle.PARTS[frame()]:
 		if kind(part) in UiStyle.PRESSED: rules.get_or_add(part, {}).sound = source[part].get("sound", "")
+	for part in UiStyle.ORDERS.get(frame(), {}):
+		if rules.has(part): rules[part].order = source[part].get("order", UiStyle.ORDERS[frame()][part]).duplicate()
+	placing = styles.placing(design) if frame() in UiStyle.PLACED else {}
 	for part in rules:
 		if rules[part].get("direction") == "grid": preview_count = maxi(2, int(rules[part].columns))
 	_loaded = true
@@ -174,6 +179,9 @@ static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
 func _get_property_list() -> Array:
 	var result := []
 	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): result.append({"name": name_of, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_EDITOR})
+	if not placing.is_empty():
+		add.call("screen/position_from", TYPE_INT, PROPERTY_HINT_ENUM, ",".join(UiStyle.references().map(func(item): return item.capitalize())))
+		add.call("screen/layer", TYPE_INT, PROPERTY_HINT_RANGE, "-%d,%d" % [UiStyle.LAYERS, UiStyle.LAYERS])
 	for part in rules:
 		for rule in rules[part]:
 			var path := "%s/%s" % [part, rule]
@@ -182,6 +190,7 @@ func _get_property_list() -> Array:
 				"columns":
 					if rules[part].direction == "grid": add.call(path, TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
 				"gap", "size", "min_size": add.call(path, TYPE_VECTOR2)
+				"order": add.call(path, TYPE_PACKED_STRING_ARRAY)
 				"sound": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
 				"design":
 					var other: String = UiStyle.BORROWED[kind(part)][0]
@@ -204,6 +213,7 @@ func _get(property: StringName) -> Variant:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": return preview_count
+	if part == UiStyle.SCREEN: return UiStyle.references().find(placing.get("reference")) if rule == "position_from" else int(placing.get("layer", 0))
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		var knob: Dictionary = knobs[state]
@@ -215,6 +225,7 @@ func _get(property: StringName) -> Variant:
 	if rule.begins_with("mark_"): return rules[part].marks[1 if rule == "mark_on" else 0]
 	var value: Variant = rules[part].get(rule)
 	if rule == "sound": return UiSound.from(value)
+	if rule == "order" and value != null: return PackedStringArray(value)
 	if rule == "direction": return DIRECTIONS.find(value)
 	if rule in ["gap", "size", "min_size"]:
 		var pair := Layout.pair(value)
@@ -225,6 +236,10 @@ func _set(property: StringName, value: Variant) -> bool:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": preview_count = value; return true
+	if part == UiStyle.SCREEN and not placing.is_empty():
+		if rule == "position_from": placing.reference = UiStyle.references()[value]
+		else: placing.layer = value
+		return true
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		if rule == "image":
@@ -238,7 +253,8 @@ func _set(property: StringName, value: Variant) -> bool:
 		align[0 if rule == "horizontal" else 1] = UiStyle.ALIGNS[value]
 		rules[part].align = align
 		return true
-	if rule == "sound": rules[part].sound = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
+	if rule == "order": rules[part].order = Array(value)
+	elif rule == "sound": rules[part].sound = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
 	elif rule.begins_with("mark_"):
 		var marks: Array = rules[part].marks.duplicate()
 		marks[1 if rule == "mark_on" else 0] = value
@@ -284,7 +300,8 @@ func _items_of(tree: Array) -> Array:
 	for item in tree.slice(1):
 		if str(item).ends_with("+") and item is String: continue
 		for i in (preview_count if str(item[0] if item is Array else item).ends_with("*") else 1): result.append(item)
-	return result
+	var part := _name_of(tree[0])
+	return Layout.sorted(rules.get(part, {}), result.map(_name_of)).map(func(i): return result[i])
 
 func _rules_of(part: String, all: Dictionary) -> Dictionary:
 	if part.is_empty(): return {"direction": "column", "gap": 4}
@@ -493,6 +510,11 @@ func save_design() -> String:
 		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
 		entry.look = data.look(node, kind(part), part, knobs if kind(part) == "Slider" else {})
+	var source: Dictionary = Styles.at(folder()).data.designs[design]
+	for part in rules:
+		# The usual order is not written.
+		if rules[part].has("order") and not source[part].has("order") and rules[part].order == UiStyle.ORDERS[frame()][part]: result[part].erase("order")
+	if not placing.is_empty() and (source.has(UiStyle.SCREEN) or placing != UiStyle.PLACING): result[UiStyle.SCREEN] = placing.duplicate()
 	for child in find_children("*", "", true, true):
 		if child not in _nodes.values(): data.unsaved.append("the node " + str(child.name))
 	for part in rules:

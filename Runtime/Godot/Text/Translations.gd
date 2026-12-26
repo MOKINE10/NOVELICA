@@ -182,7 +182,7 @@ static func _overflow(book: Node, entries: Dictionary) -> Array:
 					var key := Localization.dialogue_key(block.block_id, entry.display_name)
 					var text := Localization.text(entries, key, "")
 					if text.is_empty(): continue
-					var size := LayoutData.vector(Layout.regions(LayoutData.pair(entry.window_size), entry.font_size).body_size)
+					var size := LayoutData.vector(Layout.regions(LayoutData.pair(entry.window_size), entry.font_size, entry.window_padding()).body_size)
 					if label.fits(text, entry, size, values, book.text_names()): continue
 					var lines := label.get_line_count()
 					if not label.fits(entry.text, entry, size, values, book.text_names()) and lines <= label.get_line_count(): continue

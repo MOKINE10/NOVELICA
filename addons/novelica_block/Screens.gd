@@ -15,6 +15,9 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Translations = preload("res://Runtime/Godot/Text/ScreenTranslations.gd")
+const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
+# Shapes of screens for the preview, with the size of such a window.
+const SHAPES := {"16:9": [1920, 1080], "16:10": [1920, 1200], "4:3": [1440, 1080], "21:9": [2560, 1080]}
 const STORY := "StoryButtons"
 const NO_PAGE := "None"
 # The resources of lists, as they are edited, and what the file has for them.
@@ -35,6 +38,7 @@ var shared := {}
 # Which screen is shown.
 var shown := "Title"
 var slide := 0
+var shape := "16:9"
 # The language of the preview, empty for the original.
 var language := ""
 var problem := ""
@@ -176,6 +180,7 @@ func _get_property_list() -> Array:
 	var add := func(path: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): result.append({"name": path, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_EDITOR})
 	var group := func(title: String, prefix: String): result.append({"name": title, "type": TYPE_NIL, "hint_string": prefix, "usage": PROPERTY_USAGE_GROUP})
 	add.call("show_screen", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(UiScreens.SCREENS + [STORY] + _pages_named()))
+	add.call("show_shape", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(SHAPES.keys()))
 	if shown == "Startup": add.call("show_page", TYPE_INT, PROPERTY_HINT_RANGE, "1,%d" % maxi(1, _lists["startup/slides"].size()))
 	add.call("book_list", TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:NovelicaBookEntry" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE])
 	add.call("page_list", TYPE_ARRAY, PROPERTY_HINT_TYPE_STRING, "%d/%d:NovelicaPage" % [TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE])
@@ -214,17 +219,30 @@ func _get_property_list() -> Array:
 	add.call("story_buttons/distance", TYPE_VECTOR2)
 	group.call("Dialog", "dialog/")
 	for key in UiScreens.DIALOG: add.call("dialog/" + key, TYPE_INT if key == "design" else TYPE_STRING, PROPERTY_HINT_RANGE if key == "design" else PROPERTY_HINT_NONE, "1,%d" % UiScreens.DESIGNS if key == "design" else "")
+	group.call("Display", "display/")
+	add.call("display/fit", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join(ScreenFit.FITS))
+	add.call("display/ui_scale", TYPE_FLOAT, PROPERTY_HINT_RANGE, "%d,%d,1,suffix:%%" % ScreenFit.AUTHOR)
+	if _display("fit") == ScreenFit.RESPONSIVE:
+		add.call("display/narrowest", TYPE_VECTOR2)
+		add.call("display/widest", TYPE_VECTOR2)
+	if _display("fit") in [ScreenFit.CONTAIN, ScreenFit.RESPONSIVE]:
+		add.call("display/bars", TYPE_COLOR, PROPERTY_HINT_COLOR_NO_ALPHA)
+		add.call("display/bars_image", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
+	add.call("display/min_window", TYPE_VECTOR2)
 	group.call("Game", "game/")
 	add.call("game/autosave", TYPE_BOOL)
 	add.call("game/ending_page", TYPE_STRING, PROPERTY_HINT_ENUM, ",".join([NO_PAGE] + _pages_named()))
 	add.call("game/transition", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,5,0.1,suffix:s")
 	return result
 
+func _display(key: String) -> Variant: return data.get("display", {}).get(key, ScreenFit.DISPLAY[key])
+
 # [the entry which holds a property, its key, its default], or nothing.
 func _find(path: StringName) -> Array:
 	var part := path.get_slice("/", 0)
 	var key := path.get_slice("/", 1)
 	if part == "game" and key in ["autosave", "transition", "ending_page"]: return [data, key, UiScreens.TOP[key]]
+	if part == "display": return [data.get(part, {}), key, ScreenFit.DISPLAY[key]] if ScreenFit.DISPLAY.has(key) else []
 	if part in ["dialog", "story_buttons"]:
 		var defaults: Dictionary = UiScreens.DIALOG if part == "dialog" else UiScreens.STORY_BUTTONS
 		return [data.get(part, {}), key, defaults[key]] if defaults.has(key) else []
@@ -235,6 +253,7 @@ func _find(path: StringName) -> Array:
 func _get(property: StringName) -> Variant:
 	if property == &"show_screen": return shown
 	if property == &"show_page": return slide + 1
+	if property == &"show_shape": return shape
 	if property == &"book_list": return books
 	if property == &"page_list": return pages
 	if not str(property).contains("/") or not _loaded: return null
@@ -246,7 +265,9 @@ func _get(property: StringName) -> Variant:
 	if found.is_empty(): return null
 	var value: Variant = found[0].get(found[1], found[2])
 	match found[1]:
-		"background": return Builder.asset(value) as Texture2D
+		"background", "bars_image": return Builder.asset(value) as Texture2D
+		"bars": return Color.html(value)
+		"narrowest", "widest", "min_window": return Vector2(value[0], value[1])
 		"music", "select_sound": return Builder.asset(value) as AudioStream
 		"icons": return value.map(func(item): return Builder.asset(item))
 		"distance": return Vector2(value[0], value[1])
@@ -270,6 +291,7 @@ func _set(property: StringName, value: Variant) -> bool:
 		notify_property_list_changed()
 		return true
 	if property == &"show_page": slide = value - 1; return true
+	if property == &"show_shape": shape = value; return true
 	if property == &"book_list":
 		books.assign(value)
 		notify_property_list_changed()
@@ -302,9 +324,10 @@ func _set(property: StringName, value: Variant) -> bool:
 	var found := _find(property)
 	if found.is_empty(): return false
 	var next: Variant = value
-	if value is Resource or key in ["background", "music", "select_sound"]: next = _place(value)
+	if value is Resource or key in ["background", "music", "select_sound", "bars_image"]: next = _place(value)
 	elif key == "icons": next = value.filter(func(item): return item != null).map(_place)
 	elif value is Vector2: next = [value.x, value.y]
+	elif value is Color: next = "#" + value.to_html(false)
 	elif key == "languages":
 		next = Array(value.split("\n", false)).map(func(line): return {"name": line.get_slice("|", 0).strip_edges(), "code": line.get_slice("|", 1).strip_edges() if line.contains("|") else ""})
 	elif value is PackedStringArray: next = _read_lines(value, "item" if key == "items" else "open", property)
@@ -315,7 +338,7 @@ func _set(property: StringName, value: Variant) -> bool:
 		if _shown_lines(property) != value: entry[key] = next
 	elif UiScreens.write({"value": next}) == UiScreens.write({"value": found[2]}): entry.erase(key)
 	else: entry[key] = next
-	if key == "press_twice": notify_property_list_changed()
+	if key in ["press_twice", "fit"]: notify_property_list_changed()
 	return true
 
 var _unused := {}
@@ -323,7 +346,7 @@ var _unused := {}
 # The part of the file in which an entry is written.
 func _entry(part: String, name_of: String) -> Dictionary:
 	if part == "game": return data
-	if part in ["dialog", "story_buttons"]: return data.get_or_add(part, {})
+	if part in ["display", "dialog", "story_buttons"]: return data.get_or_add(part, {})
 	return data.get_or_add("screens", {}).get_or_add(name_of, {})
 
 func _read_lines(lines: PackedStringArray, key: String, property: StringName) -> Array:
@@ -348,7 +371,7 @@ func _process(_delta: float) -> void:
 		return
 	# The entries of Books and slides change without a word, so look at them.
 	var now := current()
-	var seen := JSON.stringify([now, shown, slide, language])
+	var seen := JSON.stringify([now, shown, slide, language, shape])
 	if seen == _seen: return
 	_seen = seen
 	if is_instance_valid(_preview):
@@ -367,10 +390,38 @@ func _process(_delta: float) -> void:
 	else:
 		_message.text = "%s is not used in this game." % shown
 		return
-	add_child(_preview, false, INTERNAL_MODE_FRONT)
-	if shown != STORY: _preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# The window of the chosen shape, as large as it can be shown here.
+	var window: Array = SHAPES[shape]
+	var layout := ScreenFit.layout(window, builder.data.display)
+	var zoom := minf(size.x / window[0], size.y / window[1])
+	_window = Rect2((size - Vector2(window[0], window[1]) * zoom) * 0.5, Vector2(window[0], window[1]) * zoom)
+	_game = Rect2(_window.position + Vector2(layout.rect[0], layout.rect[1]) * zoom, Vector2(layout.rect[2], layout.rect[3]) * zoom)
+	_bars = [Color.html(builder.data.display.bars), Builder.asset(builder.data.display.bars_image)]
+	var frame := Control.new()
+	var scale_of := Vector2(layout.scale[0], layout.scale[1]) * zoom
+	if shown == STORY: scale_of *= builder.data.display.ui_scale / 100.0
+	frame.scale = scale_of
+	frame.position = _game.position
+	frame.size = _game.size / scale_of
+	frame.clip_contents = true
+	frame.add_child(_preview)
+	_preview = frame
+	add_child(frame, false, INTERNAL_MODE_FRONT)
+	if shown != STORY: frame.get_child(0).set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	queue_redraw()
 
-func _draw() -> void: draw_rect(Rect2(Vector2.ZERO, size), Color("#4a6076") if shown == STORY else Color.BLACK)
+var _window := Rect2(0, 0, 1920, 1080)
+var _game := _window
+var _bars := [Color.BLACK, null]
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#202428"))
+	draw_rect(_window, _bars[0])
+	if _bars[1] != null:
+		var picture: Vector2 = _bars[1].get_size()
+		var part := _window.size / maxf(_window.size.x / picture.x, _window.size.y / picture.y)
+		draw_texture_rect_region(_bars[1], _window, Rect2((picture - part) * 0.5, part))
+	draw_rect(_game, Color("#4a6076") if shown == STORY else Color.BLACK)
 
 # --- Saving
 
@@ -388,7 +439,7 @@ func save_file() -> String:
 	var before := FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 	if before != _text: return "%s was changed outside this scene. Close the scene without saving and open it again." % file
 	var now := current()
-	for key in ["dialog", "story_buttons"]:
+	for key in ["display", "dialog", "story_buttons"]:
 		if now.has(key) and now[key].is_empty(): now.erase(key)
 	for entry in now.books:
 		if entry.book.is_empty(): return "Screens.json was not saved. Choose the scene of every Book."

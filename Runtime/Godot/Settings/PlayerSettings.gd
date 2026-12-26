@@ -6,6 +6,7 @@ extends RefCounted
 const Speed = preload("res://Core/Book/PlaybackSpeed.gd")
 const TextSpeed = preload("res://Core/Text/TextSpeed.gd")
 const Overrides = preload("res://Core/Block/Overrides.gd")
+const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
 const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
 const PATH := "user://novelica/settings.json"
@@ -28,6 +29,7 @@ signal text_speed_changed(characters: float)
 signal volume_changed(kind: String, percent: float)
 signal overrides_changed
 signal fullscreen_changed(value: bool)
+signal ui_scale_changed(percent: float)
 # After every one of the above.
 signal changed
 
@@ -72,6 +74,14 @@ var fullscreen := false:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if value else DisplayServer.WINDOW_MODE_WINDOWED)
 		fullscreen_changed.emit(value)
 		_note()
+# In percent of what the author has chosen for texts and buttons.
+var ui_scale := 100.0:
+	set(value):
+		value = clampf(value, ScreenFit.PLAYER[0], ScreenFit.PLAYER[1]) if is_finite(value) else 100.0
+		if value == ui_scale: return
+		ui_scale = value
+		ui_scale_changed.emit(value)
+		_note()
 var last_error := ""
 var _volumes := {}
 var _path := ""
@@ -107,6 +117,7 @@ func reset() -> void:
 	text_speed = authored_text_speed()
 	overrides = {}
 	fullscreen = _starts_fullscreen()
+	ui_scale = 100.0
 	for kind in Mixer.KINDS: set_volume(kind, initial("volume_" + kind))
 
 # The window has been changed by other means than this setting.
@@ -154,6 +165,7 @@ func capture() -> Dictionary:
 	for setting in ["text_speed", "speed_level", "language"]:
 		if get(setting) != initial(setting): result[setting] = get(setting)
 	if fullscreen != _starts_fullscreen(): result.fullscreen = fullscreen
+	if ui_scale != 100.0: result.ui_scale = ui_scale
 	var volumes := {}
 	for kind in Mixer.KINDS:
 		if get_volume(kind) != initial("volume_" + kind): volumes[kind] = get_volume(kind)
@@ -168,6 +180,7 @@ func restore(data: Dictionary) -> void:
 		if data.get(setting) is float or data.get(setting) is int: set(setting, type_convert(data[setting], typeof(get(setting))))
 	if data.get("language") is String: language = data.language
 	if data.get("fullscreen") is bool: fullscreen = data.fullscreen
+	if data.get("ui_scale") is float or data.get("ui_scale") is int: ui_scale = data.ui_scale
 	if data.get("volumes") is Dictionary:
 		for kind in data.volumes:
 			if data.volumes[kind] is float or data.volumes[kind] is int: set_volume(kind, data.volumes[kind])

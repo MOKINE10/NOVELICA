@@ -1,6 +1,7 @@
 @tool
 extends "res://Runtime/Godot/Obj/NodeObj.gd"
 
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const MainText = preload("res://Runtime/Godot/Display/MainTextDisplay.gd")
 var _window_fade_enabled := false
 var _window_fade_in := true
@@ -37,6 +38,13 @@ func stop_effects() -> void:
 	if is_instance_valid(_obj_child) and _obj_child is MainText:
 		_obj_child.set_dialogue_alpha(1.0)
 
+# Letters are drawn as large as they appear, and not enlarged afterwards.
+func _sync_render_size() -> void:
+	super._sync_render_size()
+	if not is_instance_valid(_viewport): return
+	var sharp: float = ScreenView.shared().sharpness(self)
+	if not is_equal_approx(sharp, 1.0): _viewport.size = Vector2i((Vector2(_viewport.size) * sharp).ceil()).maxi(2)
+
 func update_transform() -> void:
 	if _applying_effect_state or not is_instance_valid(_output):
 		return
@@ -48,6 +56,7 @@ func update_transform() -> void:
 		obj_texture_size = capture
 		_sync_render_size()
 	_obj_child.set_block_size(size)
+	_obj_child.place(size)
 	# Capture the Block area so moving text can extend outside the fixed window.
 	# Window Fade affects the final composite, including body and speaker.
 	_output.position = Vector2.ZERO

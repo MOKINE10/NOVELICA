@@ -72,7 +72,7 @@ Assets/
 | `actions` | 押したときなどに上から順に行う[機能](#機能) |
 | `children` | 中に置く部品。後に書いたものを手前に描く |
 
-画面の基準は1920×1080です。縦横比が違う画面では、比率を保って全体を収めます。`Row`、`Column`、`Grid`、`List` の中では、並べ方に従うため `place` の位置は使わず、大きさだけを最小の大きさとして使います。
+画面の基準は1920×1080です。縦横比が違う画面での見せ方は、`Screens.json` の [`display`](#画面の大きさ)で決めます。`Row`、`Column`、`Grid`、`List` の中では、並べ方に従うため `place` の位置は使わず、大きさだけを最小の大きさとして使います。
 
 ## フレームとデザイン
 
@@ -411,12 +411,34 @@ Startup（起動画面）→ Title（タイトル）
 ```
 
 - `buttons` を省くと、使う画面へのボタンを上の図の順に並べます。書いた画面を使わないゲームでは、そのボタンだけが消えます。`Start` は、Bookが一つなら最初から始め、二つ以上なら `Books` を開きます。
-- `Config` の `items` も同じ書き方で、名前は `Master`、`BGM`、`Ambient`、`Voice`、`SE`、`Video`、`TextSpeed`、`Speed`、`Language`、`Quake`、`Fullscreen`、`Reset` です。一列目を上から埋め、次の列へ進みます。
+- `Config` の `items` も同じ書き方で、名前は `Master`、`BGM`、`Ambient`、`Voice`、`SE`、`Video`、`TextSpeed`、`Speed`、`Language`、`Quake`、`Fullscreen`、`UIScale`、`Reset` です。`UIScale` は書いたときだけ出ます。一列目を上から埋め、次の列へ進みます。
 - `transition` は物語と画面の間の暗転の秒数です。
 - 訳は `Assets/UI/Translations/<言語>.json` に置きます。`entries` の `source` が元の文字、`text` が訳です。画面の文字が `source` と同じなら `text` に差し替え、なければ元の文字を出します。`{value}` は表示する直前の値に置き換えます。作り方は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。
 - `books` の `scene` は、GodotがBookのシーンを探すためだけの項目です。`Books/<Book名>.tscn` にあれば省けます。ほかのランタイムは `book` の名前で `Assets/Books` を探します。
 - 使える項目と、省いたときの値は[UiScreens](../Core/UI/UiScreens.gd)にすべて書いてあります。知らない画面や項目があれば、名前を挙げて止まります。
 - 画面はBookの外にあるので、`condition` には[Shared](Variables.md#変数の一覧)の変数を使います。
+
+### 画面の大きさ
+
+`Screens.json` の `display` に、初期値と違うものだけを書きます。
+
+```json
+{"display": {"fit": "Responsive", "ui_scale": 110, "widest": [21, 9], "bars": "#224466"}}
+```
+
+| 項目 | 初期値 | 内容 |
+| --- | --- | --- |
+| `fit` | `Contain` | `Contain`、`Cover`、`Stretch`、`Responsive`。違いは[ゲームの画面](Game.md#画面の大きさに合わせる)を参照 |
+| `ui_scale` | 100 | 物語に重ねる本文のウィンドウ、UI、`story_buttons` の倍率（%）。50〜200 |
+| `narrowest` `widest` | `[4, 3]` `[12, 5]` | `Responsive` で合わせる縦横比の範囲 |
+| `bars` `bars_image` | `#000000`、なし | 帯の色と画像 |
+| `min_window` | `[640, 360]` | 窓の最小の大きさ |
+
+計算は[ScreenFit](../Core/Layout/ScreenFit.gd)にあります。窓の大きさから、ゲームの単位での広さ、窓の中の位置、倍率を返します。ゲームの広さが1920×1080を下回ることはありません。
+
+- **絵**　`Cover` は1920×1080の枠ごと拡大し、はみ出しを切ります。`Responsive` は高さを基準に拡大し、横幅だけを画面に合わせます。人物は画面の下端に立ったままになります。
+- **本文とUI**　枠の大きさを保ち、基準の点からの距離で置きます。`auto` は画面を縦横それぞれ三つに分け、部品の中心がある所の端か中央を選びます。80px以内に並ぶ部品はまとめて一つとして選び、本文のウィンドウの上か近くにある部品はウィンドウと一緒に動きます。端から端まである部品は、画面に合わせて伸びます。
+- **倍率**　離れていた部品が重なるか、画面の外に出る場合は、そうならない所まで下げます。作者とプレイヤーの倍率を掛けた値が上限です。
 
 ### 独自の画面
 
@@ -430,7 +452,7 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 | --- | --- | --- | --- |
 | `Panel` | 部品をまとめる枠。開閉できる | 開閉の動き、開いている間に物語を止めるか | `NovelicaPanel` |
 | `Image` | 画像 | 画像、収め方 | Godotのノード |
-| `Text` | 文字。`{変数}` を表示できる | 文字、揃え方 | Godotのノード |
+| `Text` | 文字。`答え {score}` のように書くと変数の今の値を表示する。値のない名前は書いたまま残る | 文字、揃え方 | Godotのノード |
 | `Button` | 押すと機能を行う | 文字、[機能](#機能) | `NovelicaMenuButton` |
 | `Row` `Column` `Grid` | 横、縦、格子に並べる | 間隔、列数 | Godotのノード |
 | `List` | 同じ形の項目を並べ、はみ出せばスクロールする | 向き、間隔、最初に見せる端 | `NovelicaList` |
@@ -456,7 +478,7 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 | 種類 | 役割 | 今の実装 |
 | --- | --- | --- |
 | `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。プレイヤーがボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる | `UILayer/Root/SeekBar` |
-| `PlaybackButtons` | 前、やり直し、一時停止、次 | `NovelicaPlaybackButtons` |
+| `PlaybackButtons` | 前、やり直し、一時停止、次。並び順はデザインの `order` で決める | `NovelicaPlaybackButtons` |
 | `SpeedSlider` `TextSpeedSlider` | 再生と文字の速さ。`SpeedSlider` の `icons` は7段階それぞれの絵。`hide_after` に秒数を書くと、ボタンだけを見せ、押すとスライダーが出て、使わないまま時間がたつと消える | 同名の部品 |
 | `ClickMark` | クリック待ちの印 | `NovelicaClickMark` |
 | `HideButton` `SkipButton` | 絵だけにする、動画を飛ばす | 同名の部品 |
@@ -549,6 +571,7 @@ BookmarkList
 | `design` | フレームの中に付くボタンが使う `Button` の番号。`Settings` と `Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う |
 | `marks` | トグルの文字の前に付ける印。`[オフ, オン]` |
 | `sound` | 押したときに鳴る音。`Audio/Tap.wav` のように書く。押せる部分だけに書ける。中に付くボタンは、省くと使うデザインの音になる。作品の `Style.json` に空の文字を書くと、標準の音を消す |
+| `order` | 中の部分の並び順。`["next", "pause", "restart", "previous"]` のように名前を並べる。使える部分と初期の順は[UiStyle](../Core/UI/UiStyle.gd)の `ORDERS` にある。書かなかった部分は後ろに続く |
 | `look` | [見た目](#見た目) |
 
 ```json
@@ -569,6 +592,19 @@ BookmarkList
 ```
 
 書くのは変えたい所だけです。何も書かなければ標準の配置になります。選択肢が2個でも5個でも、同じルールで並びます。
+
+デザインには、各部の名前と並べて `screen` を書けます。部品全体を画面のどこに置くかを決めます。
+
+```json
+{"designs": {"PlaybackButtons1": {"body": {"order": ["next", "pause", "restart", "previous"]}, "screen": {"reference": "bottom_right", "layer": 5}}}}
+```
+
+| 項目 | 内容 |
+| --- | --- |
+| `reference` | 位置を測る基準。`auto`（初期値）、`top_left`、`top`、`top_right`、`left`、`center`、`right`、`bottom_left`、`bottom`、`bottom_right`、`text_window` |
+| `layer` | 重なりの順。−100〜100で、大きいほど手前。初期値は0 |
+
+`screen` は、作者が場所を決めるフレームにだけ書けます。`SeekBar`、`Menu`、`Screen` などには書けません。
 
 `sizing` が `Fit Node` の部品には、`Style.json` の `fit_node` に部品の名前ごとに書いたルールを、デザインに重ねます。`size` は使いません。以前の作品のための設定なので、新しく変える必要はありません。
 

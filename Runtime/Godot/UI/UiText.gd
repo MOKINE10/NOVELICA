@@ -8,11 +8,17 @@ const PROPERTIES := ["text", "label", "title", "format", "placeholder", "placeho
 	"confirm_text", "yes_text", "no_text", "sent_text", "close_text", "cancel_text", "cancel_question"]
 # Lists with one choice per line. Values and keys stay as they are.
 const LISTS := {"options": "value", "toggles": "key"}
+# Lists of plain texts. The place in the list belongs to the key.
+const ROWS := ["names"]
 # Lists of questions or places, whose element shows another language by itself.
 const NESTED := ["pages", "spots"]
 const LEAVE := preload("res://Core/UI/ScreenTexts.gd").LEAVE
 const UiTexts = preload("res://Core/UI/UiTexts.gd")
+const Inline = preload("res://Core/Text/InlineText.gd")
 var _shown := {}
+# Texts with {variables}, as {"node", "text", "now"}.
+var _filled := []
+var _names := RegEx.create_from_string("\\{([^{}\\n]+)\\}")
 
 static func _readable(value: Variant) -> bool:
 	return value is String and RegEx.create_from_string("\\p{L}").search(value.replace("{value}", "")) != null
@@ -40,6 +46,10 @@ static func items(root: Node) -> Array:
 			if node.has_method("hidden_texts") and property in node.hidden_texts(): continue
 			var key := "ui:%s:%s" % [root.get_path_to(node), property]
 			if _readable(node.get(property)): result.append({"key": key, "kind": "ui", "speaker": "", "source": node.get(property)})
+		for property in ROWS:
+			if not property in node or not node.get(property) is PackedStringArray: continue
+			for i in node.get(property).size():
+				if _readable(node.get(property)[i]): result.append({"key": "ui:%s:%s:%d" % [root.get_path_to(node), property, i], "kind": "ui", "speaker": "", "source": node.get(property)[i]})
 		for property in NESTED:
 			for item in _nested(root, node, property):
 				if _readable(item[1]): result.append({"key": item[2], "kind": "ui", "speaker": "", "source": item[1]})
@@ -83,8 +93,33 @@ func remember(root: Node) -> void:
 	for node in _nodes(root):
 		for property in PROPERTIES + LISTS.keys():
 			if property in node and node.get(property) is String: _shown["%d:%s" % [node.get_instance_id(), property]] = {"source": node.get(property), "text": node.get(property)}
+		for property in ROWS:
+			if property in node and node.get(property) is PackedStringArray: _shown["%d:%s" % [node.get_instance_id(), property]] = {"source": node.get(property), "text": node.get(property)}
+	_find_filled(root)
+
+func _find_filled(root: Node) -> void:
+	_filled = _nodes(root).filter(func(node): return node is Label and node.text.contains("{")).map(func(node): return {"node": node, "text": node.text, "now": node.text})
+
+# Writes the values into the texts. An unknown name stays as it is written, and
+# so does a text which a script has replaced.
+func fill(variables: Dictionary) -> void:
+	for item in _filled:
+		if not is_instance_valid(item.node) or item.node.text != item.now: continue
+		var next := ""
+		var from := 0
+		for found in _names.search_all(item.text):
+			var known: bool = variables.has(found.get_string(1))
+			next += item.text.substr(from, found.get_start() - from) + (Inline.value_text(variables[found.get_string(1)]) if known else found.get_string())
+			from = found.get_end()
+		next += item.text.substr(from)
+		if next == item.now: continue
+		item.now = next
+		item.node.text = next
 
 func apply(root: Node, entries: Dictionary) -> void:
+	# The translation belongs to the text as it was written.
+	for item in _filled:
+		if is_instance_valid(item.node) and item.node.text == item.now: item.node.text = item.text
 	for node in _nodes(root):
 		for property in NESTED:
 			var texts := {}
@@ -104,3 +139,14 @@ func apply(root: Node, entries: Dictionary) -> void:
 			if LISTS.has(property) and _lines(property, source).all(func(line): return Localization.text(entries, _list_key(key, property, line), line.text) == line.text): next = source
 			if next != value: node.set(property, next)
 			_shown[id] = {"source": source, "text": next}
+		for property in ROWS:
+			if not property in node or not node.get(property) is PackedStringArray: continue
+			var id := "%d:%s" % [node.get_instance_id(), property]
+			var value: PackedStringArray = node.get(property)
+			if _shown.has(id) and _shown[id].text != value: continue
+			var source: PackedStringArray = _shown[id].source if _shown.has(id) else value
+			var next := source.duplicate()
+			for i in next.size(): next[i] = Localization.text(entries, "ui:%s:%s:%d" % [root.get_path_to(node), property, i], source[i])
+			if next != value: node.set(property, next)
+			_shown[id] = {"source": source, "text": next}
+	_find_filled(root)

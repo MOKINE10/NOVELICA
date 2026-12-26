@@ -16,6 +16,7 @@ const TextureScene = preload("res://Runtime/Godot/Display/TextureDisplay.tscn")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const CharacterScene = preload("res://Runtime/Godot/Obj/NodeObjFg.tscn")
 const MainText = preload("res://Runtime/Godot/Display/MainTextDisplay.gd")
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const MainTextObj = preload("res://Runtime/Godot/Block/MainTextObj.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
@@ -105,9 +106,15 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 
 @export_group("Playback")
 ## Hold the final state after all effects have finished.
-@export_range(0.0, 10.0, 0.1, "or_greater", "suffix:s") var wait := 0.0:
+@export_range(0.0, 10.0, 0.01, "or_greater", "suffix:s") var wait := 0.0:
 	set(value):
 		wait = CorePlayback.normalized_wait(value)
+		_queue_rebuild()
+## Stay at the end of this Block until the reader clicks, also while the Segment
+## goes on by itself.
+@export var wait_for_click := false:
+	set(value):
+		wait_for_click = value
 		_queue_rebuild()
 @export var autoplay := false
 @export var play_trigger := false
@@ -127,6 +134,7 @@ var _timing: Timing
 var _queued := false
 var _connections: Array[Resource] = []
 var _bg: ColorRect
+var _edge: Control
 var _object_root: Control
 var _instances: Array[Control] = []
 var _snapshots: Array[Entry] = []
@@ -170,6 +178,8 @@ func _ready() -> void:
 	_refresh_connections()
 	if not resized.is_connected(_resize_objects):
 		resized.connect(_resize_objects)
+	for item in [ScreenView.shared().changed, ScreenView.shared().elements_changed]:
+		if not item.is_connected(_resize_objects): item.connect(_resize_objects)
 	if not visibility_changed.is_connected(_visibility_changed):
 		visibility_changed.connect(_visibility_changed)
 		tree_exited.connect(_release_display)
@@ -272,6 +282,8 @@ func _build_display() -> void:
 	add_child(_bg)
 	move_child(_bg, 0)
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var book := _owning_book()
+	if book != null and "bg_fit" in book: _bg.fit = book.bg_fit
 	_bg.configure(null, _localized_asset(bg_image), bg_mask, bg_duration, bg_mask_channel == 1, bg_softness)
 	_object_root = Control.new()
 	_object_root.name = "Objects"
@@ -396,14 +408,17 @@ static func _readable(entry: Entry) -> bool:
 	return entry != null and entry.kind == "main_text" and not entry.text.strip_edges().is_empty()
 
 # Blocks without a text go on by themselves, so that no empty screen waits.
-func waits_for_click() -> bool:
+func reads_by_click() -> bool:
 	return _by_click() and objects.any(_readable)
+
+func waits_for_click() -> bool:
+	return wait_for_click or reads_by_click()
 
 func _types(entry: Entry) -> bool:
 	return _readable(entry) and (entry.typewriter == "On" or (entry.typewriter == "Default" and _by_click()))
 
 func playback_wait() -> float:
-	return CLICK_WAIT if waits_for_click() else wait
+	return CLICK_WAIT if reads_by_click() else wait
 
 static func _typing_start(entry: Entry) -> float:
 	return entry.window_fade_duration if entry.window_fade_enabled and entry.window_fade_in else 0.0
@@ -532,10 +547,36 @@ func _resize_objects() -> void:
 		var obj = _instances[i]
 		if not is_instance_valid(obj):
 			continue
-		var entry := _snapshots[i]
-		obj.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		if entry.kind in ["main_text", "video"]:
-			obj.notify_texture_size(LayoutData.block_capture(obj.size))
+		_place(obj, _snapshots[i])
+	for i in _transitions:
+		if is_instance_valid(_transitions[i]): _place(_transitions[i], _snapshots[i])
+	if is_instance_valid(_bg): ScreenView.shared().place_pictures(_bg, size)
+	_show_edge()
+
+# Pictures lie in the frame of the pictures and texts in that of the texts, which
+# are the Block itself unless a game fits them into its window.
+func _place(obj: Control, entry: Entry) -> void:
+	var view := ScreenView.shared()
+	if entry.kind == "main_text": view.place_text(obj, size, Rect2(entry.window_position, entry.window_size))
+	else: view.place_pictures(obj, size)
+	if entry.kind in ["main_text", "video"]:
+		obj.notify_texture_size(LayoutData.block_capture(obj.size))
+
+# In the editor, covers what lies outside of a previewed screen.
+func _show_edge() -> void:
+	var view := ScreenView.shared()
+	if is_instance_valid(_edge):
+		_edge.free()
+		_edge = null
+	if view.preview == Vector2.ZERO or not is_instance_valid(_object_root): return
+	var shown: Rect2 = view.preview_rect(size)
+	_edge = Control.new()
+	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_object_root.add_child(_edge, false, INTERNAL_MODE_BACK)
+	_edge.draw.connect(func():
+		var out := 4000.0
+		for bar in [Rect2(-out, -out, size.x + 2.0 * out, out + shown.position.y), Rect2(-out, shown.end.y, size.x + 2.0 * out, out), Rect2(-out, shown.position.y, out + shown.position.x, shown.size.y), Rect2(shown.end.x, shown.position.y, out, shown.size.y)]:
+			_edge.draw_rect(bar, Color("#202428")))
 
 func playback_entries() -> Array:
 	return _snapshots.duplicate()
@@ -557,9 +598,10 @@ func _begin_transitions(changes: Dictionary, entries: Array) -> void:
 		old.block_managed = true
 		_object_root.add_child(old)
 		_object_root.move_child(old, current.get_index())
-		old.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_place(old, previous)
 		_configure_content(old, _look(previous))
 		_look(previous).apply_to(old)
+		if previous.kind == "video": _place(old, previous)
 		_transitions[i] = old
 		current.get_node("Output").modulate.a = 0.0
 

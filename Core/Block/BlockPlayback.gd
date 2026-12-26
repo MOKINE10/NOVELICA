@@ -6,7 +6,7 @@ const UiTiming = preload("res://Core/Block/UiTiming.gd")
 const Transition = preload("res://Core/Block/CharacterTransition.gd")
 
 static func normalized_wait(seconds: float) -> float:
-	return roundf(seconds * 10.0) / 10.0 if seconds > 0.0 and is_finite(seconds * 10.0) else 0.0
+	return roundf(seconds * 100.0) / 100.0 if seconds > 0.0 and is_finite(seconds * 100.0) else 0.0
 
 var hold_start := 0.0
 var gaps: Array = []

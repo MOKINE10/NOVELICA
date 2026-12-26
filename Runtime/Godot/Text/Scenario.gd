@@ -90,7 +90,7 @@ func write(section: Node) -> String:
 					_window(entry.display_name, context, resources)
 					if not error.is_empty(): return ""
 				objects.append(_capture(entry, keys))
-			blocks.append({"id": block.block_id, "wait": block.wait, "background": _capture(block, BG_FIELDS), "objects": objects})
+			blocks.append({"id": block.block_id, "wait": block.wait, "wait_for_click": block.wait_for_click, "background": _capture(block, BG_FIELDS), "objects": objects})
 		segments.append({"id": segment.segment_id, "blocks": blocks})
 	return Writer.write(segments, context, TreeData.capture(section).events)
 
@@ -177,6 +177,7 @@ func _restore_block(block: Node, parsed: Dictionary, context: Dictionary) -> voi
 		fail(model.error)
 		return
 	block.wait = model.wait
+	block.wait_for_click = model.wait_for_click
 	_apply_values(block, model.background)
 	if not error.is_empty(): return
 	for values in model.objects:

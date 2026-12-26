@@ -13,10 +13,10 @@ const APPEND := {"SameLine": "Same Line", "NewLine": "New Line"}
 const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
 const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
 const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color",
-	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed"]
+	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference"]
 # Settings added after schema 1. They are saved only where they differ from
 # the initial value, so that existing works keep their files.
-const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed"]
+const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference"]
 var error := ""
 var source := ""
 var line_number := 0
@@ -283,7 +283,10 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 			labels = {}
 		elif block.is_empty(): fail("Content must follow Block."); break
 		elif head == "Wait" and not tokens[0].raw.is_empty():
-			if block.has("wait") or tokens.size() != 1: fail("Expected one [Wait] per Block."); break
+			if block.has("wait") or tokens.size() > 2: fail("Expected one [Wait] per Block."); break
+			if tokens.size() == 2:
+				if tokens[1].head != "Click" or tokens[1].raw.to_lower() not in ["true", "false"]: fail("Expected [Click]true after [Wait]."); break
+				block["wait_for_click"] = tokens[1].raw.to_lower() == "true"
 			var seconds := number(tokens[0].raw)
 			if seconds < 0.0: fail("Negative Block Wait."); break
 			block["wait"] = BlockPlayback.normalized_wait(seconds)

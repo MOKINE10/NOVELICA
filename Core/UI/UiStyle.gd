@@ -3,6 +3,8 @@ extends RefCounted
 # Reads Style.json: the designs of the UI frames, each with the placement and
 # the look of its parts. Plain data, without any class of an engine.
 
+const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
+
 const VERSION := 1
 const PATH := "Style.json"
 
@@ -110,13 +112,42 @@ const FIT_NODE := {
 	"BookmarkList": {"card": {"min_size": [0, 166]}},
 }
 
+# What a part holds, from the first to the last. Its rule "order" names them in
+# another order. Those it leaves out follow behind.
+const ORDERS := {
+	"Button": {"body": ["button", "bar"]},
+	"Slider": {"body": ["control", "submit"], "control": ["submit", "icon", "value", "slider"]},
+	"TextInput": {"body": ["field", "submit"]},
+	"Gauge": {"body": ["name", "bar", "value"]},
+	"PlaybackButtons": {"body": ["previous", "restart", "pause", "next"]},
+	"SeekBar": {"preview": ["picture", "number", "chapter"]},
+	"BookList": {"card": ["picture", "name", "text"]},
+	"BookmarkList": {"body": ["guide", "cards"], "card": ["main", "text"], "main": ["picture", "info"], "info": ["name", "chapter", "time"]},
+	"Dialog": {"window": ["text", "buttons"]},
+	"Menu": {"page": ["title", "buttons"]},
+	"Screen": {"page": ["title", "content", "buttons"]},
+	"Settings": {"row": ["name", "slider", "toggle"]},
+	"Gallery": {"card": ["picture", "label"]},
+	"Encyclopedia": {"body": ["index", "page"], "page": ["title", "picture", "text"]},
+	"Dropdown": {"body": ["button", "submit"]},
+	"Form": {"form": ["title", "questions", "missing", "buttons"], "buttons": ["cancel", "back", "progress", "next"]},
+	"FreeMap": {"card": ["picture", "label"]},
+}
+# Not a part: where the whole element lies on a screen of another shape, and
+# whether it lies before or behind the others. A higher layer is further ahead.
+const SCREEN := "screen"
+const PLACING := {"reference": ScreenFit.AUTO, "layer": 0}
+const LAYERS := 100
+# The frames which an author puts on the screen. The others have a fixed place.
+const PLACED := ["Button", "Toggle", "Slider", "TextInput", "Gauge", "Choice", "PlaybackButtons", "BookList", "BookmarkList", "Dropdown", "Panel", "Form", "FreeMap", "Toast"]
+
 # The states of a look, by what draws it.
 const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], "Toggle": ["normal", "hover", "on", "on_hover", "focus", "disabled"],
 	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"],
 	"Slider": ["track", "fill", "fill_hover", "knob", "knob_hover", "knob_disabled"]}
 const BOX := ["color", "border", "border_color", "radius", "image", "slice", "tint", "text_color"]
 const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color"]
-const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look"]
+const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order"]
 # Parts which can be pressed. Their sound is a file in Assets. A part which
 # another design draws has the sound of that design unless it names its own.
 const PRESSED := ["Button", "Toggle", "Design", "ToggleDesign", "DropdownDesign"]
@@ -203,9 +234,28 @@ func _check_parts(parts: Variant, frame: String, where: String) -> void:
 	if not parts is Dictionary: _fail(where + " must be an object"); return
 	for part in parts:
 		var place := "%s/%s" % [where, part]
+		if part == SCREEN:
+			if not where.begins_with("designs/") or frame not in PLACED or not parts[part] is Dictionary: _fail(place + ": only as an object, for a design which is put on the screen"); return
+			for key in parts[part]: _check_placing(key, parts[part][key], place + "/" + key)
+			continue
 		if not PARTS[frame].has(part): _fail("%s: unknown part. Known are %s" % [place, ", ".join(PARTS[frame].keys())]); return
 		if not parts[part] is Dictionary: _fail(place + " must be an object"); return
+		if parts[part].has("order"): _check_order(parts[part].order, ORDERS.get(frame, {}).get(part, []), place + "/order")
 		for rule in parts[part]: _check_rule(rule, parts[part][rule], PARTS[frame][part], place + "/" + rule)
+
+func _check_order(value: Variant, known: Array, place: String) -> void:
+	if known.is_empty(): _fail(place + ": this part has nothing to put in order"); return
+	if not value is Array or not value.all(func(part): return part in known and value.count(part) == 1): _fail("%s must name each part once. Known are %s" % [place, ", ".join(known)])
+
+func _check_placing(key: String, value: Variant, place: String) -> void:
+	match key:
+		"reference":
+			if value not in references(): _fail("%s must be one of %s" % [place, ", ".join(references())])
+		"layer":
+			if not (value is float or value is int) or value != floorf(value) or absf(value) > LAYERS: _fail("%s must be a whole number from -%d to %d" % [place, LAYERS, LAYERS])
+		_: _fail("%s: unknown setting. Known are %s" % [place, ", ".join(PLACING.keys())])
+
+static func references() -> Array: return [ScreenFit.AUTO] + ScreenFit.REFERENCES.keys() + [ScreenFit.TEXT_WINDOW]
 
 func _check_rule(rule: String, value: Variant, kind: String, place: String) -> void:
 	match rule:
@@ -231,6 +281,7 @@ func _check_rule(rule: String, value: Variant, kind: String, place: String) -> v
 			if kind != "Toggle" or not value is Array or value.size() != 2 or not value.all(func(item): return item is String): _fail(place + " needs 2 texts, for off and on")
 		"sound":
 			if kind not in PRESSED or not value is String: _fail(place + " must name a sound, for a part which can be pressed")
+		"order": pass
 		"look": _check_look(value, kind, place)
 		_: _fail("%s: unknown rule. Known are %s" % [place, ", ".join(RULES)])
 

@@ -398,7 +398,7 @@ func _drain_core() -> void:
 				textures.clear()
 				_updating = false
 				if generation != _core_playback.generation: return
-				var texts := block.begin_reading() if block.waits_for_click() else []
+				var texts := block.begin_reading() if block.reads_by_click() else []
 				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
 					stop()
 					return
@@ -471,7 +471,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not playing or Engine.is_editor_hint(): return
-	if reads_by_click():
+	if reads_by_click() or waiting_for_click():
 		if _is_click(event) and click(): get_viewport().set_input_as_handled()
 		return
 	if _is_click(event) and skip_video():

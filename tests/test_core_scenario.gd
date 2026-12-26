@@ -35,7 +35,7 @@ func _initialize() -> void:
 	check(parser.error.is_empty() and data[0].id.is_empty() and data[0].blocks[0].id.is_empty(), "Core leaves omitted IDs for host allocation")
 	check(values_only(data), "Colors are RGBA arrays, not engine values")
 	parser = Parser.new()
-	data = parser.parse("[Segment]\n[Block]\n[Su]\n本文\n\n続き\n[Wait]1.54\n***\n[Block]\n地の文", "draft.txt", {"Aside": {}})
+	data = parser.parse("[Segment]\n[Block]\n[Su]\n本文\n\n続き\n[Wait]1.504\n***\n[Block]\n地の文", "draft.txt", {"Aside": {}})
 	check(values_only(data) and data.size() == 1, "Plain text stays in the Core model")
 	if data.size() == 1:
 		var first: Dictionary = data[0].blocks[0]

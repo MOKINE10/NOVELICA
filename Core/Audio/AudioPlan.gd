@@ -5,7 +5,8 @@ const TRACKS := ["BGM", "Ambient", "Voice", "SE"]
 const ACTIONS := ["Play", "Stop", "Volume"]
 const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
 # Properties which came later. They are only written with another value.
-const ADDED := {"fade_curve": FadeCurve.LINEAR}
+# play_from and play_to are seconds in the file, and a play_to of 0 is its end.
+const ADDED := {"fade_curve": FadeCurve.LINEAR, "play_from": 0.0, "play_to": 0.0}
 
 static func persistent(track: String) -> bool:
 	return track in ["BGM", "Ambient"]
@@ -51,11 +52,19 @@ static func validate(op: Variant, ids: Dictionary) -> String:
 	if not item.block_id.is_empty() and not ids.has(item.block_id): return "Target Block is missing."
 	if item.block_id.is_empty() and (item.wait_for_completion or item.offset < 0):
 		return "Wait for Completion and negative offsets require Sync Block Head."
+	if op.get("play_from", 0.0) != 0.0 or op.get("play_to", 0.0) != 0.0:
+		if item.action != "Play": return "Play From and Play To belong to Play."
+		if persistent(item.track) and item.play_to != 0.0: return "Use Loop End to end BGM or Ambient early."
+		if item.play_from < 0 or item.play_to < 0 or (item.play_to > 0 and item.play_to <= item.play_from): return "Play To must be after Play From."
 	if item.action == "Play" and item.asset.is_empty(): return "Choose an audio file."
 	return ""
 
 # The file may have been replaced by a shorter one after the points were set.
 static func loop_problem(op: Dictionary, length: float) -> String:
+	if op.get("play_from", 0.0) >= length or op.get("play_to", 0.0) > length + 0.001:
+		return "Play From or Play To is beyond the end of the audio file: " + op.asset
+	if op.get("loop", false) and op.get("loop_end", 0.0) > 0.0 and op.get("play_from", 0.0) >= op.loop_end:
+		return "Play From must be before Loop End."
 	if not op.get("loop", persistent(op.track)): return ""
 	if op.get("loop_start", 0.0) >= length or op.get("loop_end", 0.0) > length + 0.001:
 		return "Loop Start or Loop End is beyond the end of the audio file: " + op.asset
@@ -103,7 +112,10 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 			event.loop_end = minf(loop_end, event.length) if loop_end > 0.0 else event.length
 			event.pitch = event.get("pitch", 1.0)
 			event.pan = event.get("pan", 0.0)
-			if not event.persistent: event.span = event.length / event.pitch
+			event.play_from = event.get("play_from", 0.0)
+			if not event.persistent:
+				if event.get("play_to", 0.0) > 0.0: event.length = minf(event.play_to, event.length)
+				event.span = (event.length - event.play_from) / event.pitch
 		if not event.block_id.is_empty():
 			if not synced.has(event.block_id): synced[event.block_id] = []
 			synced[event.block_id].append(event)

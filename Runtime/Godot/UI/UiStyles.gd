@@ -125,6 +125,9 @@ func design(name: String) -> Dictionary:
 		elif UiStyle.STATES.has(kinds[part]): rules.drawn = [name, part]
 	return result
 
+# Where the whole element lies, see UiStyle.PLACING.
+func placing(name: String) -> Dictionary: return UiStyle.PLACING.merged(data.designs[name].get(UiStyle.SCREEN, {}), true)
+
 func look(name: String, part: String) -> Dictionary: return data.designs[name].get(part, {}).get("look", {})
 
 static func kind_of(drawn: Array) -> String: return UiStyle.PARTS[UiStyle.frame_of(drawn[0])][drawn[1]]

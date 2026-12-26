@@ -9,6 +9,7 @@ const SeekPreview = preload("res://Runtime/Godot/UI/SeekPreview.gd")
 const SeekKnob = preload("res://Runtime/Godot/UI/SeekKnob.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiState = preload("res://Core/UI/UiState.gd")
+const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
 @export var follow_text_window := true
 @export var text_window_label: String = ""
@@ -43,6 +44,8 @@ var _state := UiState.new()
 var _direct_tokens := {}
 var _save_depth := 0
 var _styled := false
+# What ScreenView.bind has found, or null.
+var _bound: Variant = null
 @onready var ui_root: Control = $Root
 @onready var seek_bar: HSlider = $Root/SeekBar
 
@@ -57,8 +60,60 @@ func _ready() -> void:
 		_request_seek(seek_bar.value))
 	Styles.store().changed.connect(_update_style)
 	_update_style()
+	if not Engine.is_editor_hint():
+		_sort_elements(ui_root)
+		if ScreenView.shared().active: _follow_screen()
+		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
 	seek_bar.value_changed.connect(func(value: float):
 		if not _dragging: _request_seek(value))
+
+# Only a game which fits into its window moves anything here. The places in the
+# scene stay those of the author.
+func _follow_screen() -> void:
+	var view := ScreenView.shared()
+	if Engine.is_editor_hint() or not view.active: return
+	# The sizes are known after the first layout.
+	await get_tree().process_frame
+	if _bound != null or not is_inside_tree(): return
+	var window := _text_window()
+	_bound = ScreenView.bind(ui_root, _reference_of, window)
+	if not window.is_empty(): _bound.append({"rect": window[0], "share": ScreenView.Fit.anchor(window[0], window[1])})
+	view.hold(self, ui_root, func(): return view.scale_for(_bound, ui_root.get_viewport_rect().size))
+
+func _exit_tree() -> void:
+	if _bound != null: ScreenView.shared().set_elements(0.0)
+
+func _layer_of(node: Node) -> int:
+	return int(Styles.of(node).placing(node.design_name()).layer) if node.has_method("design_name") and not node.design_name().is_empty() else 0
+
+# Elements whose design has a higher layer lie further ahead, and take the
+# clicks. Those of the same layer keep the order of the scene.
+func _sort_elements(parent: Node) -> void:
+	var nodes := parent.get_children()
+	for node in nodes:
+		if node.get_class() == "Control" and node.get_script() == null: _sort_elements(node)
+	if parent is Container: return
+	var layers := nodes.map(_layer_of)
+	if layers.all(func(value): return value == 0): return
+	var order := range(nodes.size())
+	order.sort_custom(func(a, b): return a < b if layers[a] == layers[b] else layers[a] < layers[b])
+	for i in order.size(): parent.move_child(nodes[order[i]], i)
+
+# The place of the first text window of the Book.
+func _text_window() -> Array:
+	if not is_instance_valid(book): return []
+	for section in book.get_sections():
+		for segment in section.get_segments():
+			for block in segment.get_blocks():
+				for entry in block.objects:
+					if entry == null or entry.kind != "main_text" or not text_window_label.is_empty() and entry.display_name != text_window_label: continue
+					return [[entry.window_position.x, entry.window_position.y, entry.window_size.x, entry.window_size.y], entry.window_reference.to_snake_case()]
+	return []
+
+# Which edge the place of an element is measured from, as its design says.
+func _reference_of(node: Control) -> String:
+	if node == seek_bar or not node.has_method("design_name") or node.design_name().is_empty(): return ScreenView.Fit.AUTO
+	return Styles.of(node).placing(node.design_name()).reference
 
 func _request_seek(value: float) -> void:
 	if not is_instance_valid(book): return
@@ -301,6 +356,7 @@ func _process(delta: float) -> void:
 	_follow_current()
 	_show_knob(delta)
 	_show_preview(delta)
+	if book.has_method("fill_ui"): book.fill_ui()
 
 func _follow_current() -> void:
 	var section = book.get_current_section()
@@ -314,7 +370,8 @@ func _follow(block: Control) -> bool:
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text": continue
 		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
-		var rect: Rect2 = book.get_global_transform_with_canvas()*Rect2(entry.window_position,entry.window_size)
+		var window: Rect2 = ScreenView.shared().text_window_in(book.size, Rect2(entry.window_position, entry.window_size), entry.window_reference.to_snake_case())
+		var rect: Rect2 = ui_root.get_canvas_transform().affine_inverse() * book.get_global_transform_with_canvas() * window
 		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
 		seek_bar.position = LayoutData.vector(bounds.position)
 		seek_bar.size = LayoutData.vector(bounds.size)

@@ -85,6 +85,7 @@ func _build() -> void:
 	_body.add_child(_guide)
 	var scroll := ScrollContainer.new()
 	scroll.set_meta(PartBox.RULES, {"grow": 1})
+	scroll.set_meta(PartBox.PART, "cards")
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_body.add_child(scroll)
