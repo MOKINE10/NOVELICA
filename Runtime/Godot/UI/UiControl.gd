@@ -11,7 +11,7 @@ enum Action { SHOW = Command.Action.SHOW, HIDE = Command.Action.HIDE,
 	FADE_IN = Command.Action.FADE_IN, FADE_OUT = Command.Action.FADE_OUT }
 @export var target: Target = Target.SEEK_BAR:
 	set(value): target=value; notify_property_list_changed(); emit_changed()
-## Relative to UILayer/Root. A parent affects its descendants.
+## Relative to UI/Root. A parent affects its descendants.
 @export var target_path: NodePath:
 	set(value): target_path=value; emit_changed()
 @export var action: Action = Action.SHOW:

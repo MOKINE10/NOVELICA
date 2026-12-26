@@ -28,7 +28,21 @@ static func new_entry(owner_block: Control, kind: String, label: String) -> Bloc
 	while layers.has(layer):
 		layer += 1
 	entry.layer = layer
+	if kind == "main_text": _fit_window(entry, owner_block)
 	return entry
+
+# The usual text window has its numbers for 1920 x 1080. A Book which is drawn for
+# another size begins with one of the same kind.
+static func _fit_window(entry: Block.Entry, node: Node) -> void:
+	while node != null and not "screen_size" in node: node = node.get_parent()
+	if node == null or node.screen_size == Vector2i(1920, 1080): return
+	var size := Vector2(node.screen_size)
+	var unit := minf(size.x, size.y) / 1080.0
+	entry.window_size = Vector2(size.x * 0.75, 260.0 * unit).round()
+	entry.window_position = Vector2(size.x * 0.125, size.y - 300.0 * unit).round()
+	entry.font_size = roundi(entry.font_size * unit)
+	for side in ["left", "right", "top", "bottom"]:
+		if "window_padding_" + side in entry: entry.set("window_padding_" + side, entry.get("window_padding_" + side) * unit)
 
 static func snapshot(source: Control) -> Dictionary:
 	var data := {}

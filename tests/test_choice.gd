@@ -168,7 +168,7 @@ func check_storage() -> void:
 	check(loaded != null, "Import " + io.error)
 	if loaded != null:
 		check(loaded.get_sections()[0].get_segments()[0].on_end == intro.on_end, "Wait Input in Book.json")
-		var restored = loaded.get_node("UILayer/Root/Pick")
+		var restored = loaded.get_node("UI/Root/Pick")
 		check(restored.options == choice.options and restored.vertical, "Choice in UI.tscn")
 		loaded.free()
 	book.free()

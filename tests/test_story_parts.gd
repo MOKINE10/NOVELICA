@@ -232,7 +232,7 @@ func check_story() -> void:
 # A UI which is built from the file alone.
 func check_rebuilt() -> void:
 	var book: Node = load(DEMO).instantiate()
-	var layer: Node = book.get_node("UILayer")
+	var layer: Node = book.get_node("UI")
 	var source := FileAccess.get_file_as_string("res://Assets/Books/UiPartsDemo/UI.json")
 	book.autoplay = false
 	root.add_child(book)
@@ -256,11 +256,11 @@ func check_rebuilt() -> void:
 	check(layer.ui_root.get_node("Phone").is_open(), "One Open finds the panel too")
 	book.free()
 
-# The same parts below a NovelicaGame, which asks the questions there.
+# The same parts below a NovelicaPlayer, which asks the questions there.
 func check_game() -> void:
 	var folder := "user://test_story_parts_%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
-	FileAccess.open(folder + "/Screens.json", FileAccess.WRITE).store_string('{"ui_version": 1, "books": [{"book": "UiPartsDemo", "scene": "res://Examples/UiPartsDemo.tscn"}], "pages": [{"name": "Staff"}], "screens": {"Gallery": {"items": [{"label": "a", "actions": [{"do": "OpenLink", "link": "https://example.com/"}]}]}}}')
+	FileAccess.open(folder + "/Screens.json", FileAccess.WRITE).store_string('{"ui_version": 1, "books": [{"book": "UiPartsDemo", "scene": "res://Examples/UiPartsDemo.tscn"}], "screens": {"Title": {}, "Staff": {}, "Gallery": {"elements": [{"name": "List", "type": "Gallery", "settings": {"pictures": [{"label": "a", "on_press": "Open Link", "link": "https://example.com/"}]}}]}}}')
 	var game = load("res://Examples/GameDemo.tscn").instantiate()
 	game.save_folder = folder
 	game.screens_file = folder + "/Screens.json"

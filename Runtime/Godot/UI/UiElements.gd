@@ -5,12 +5,14 @@ extends RefCounted
 const UiFile = preload("res://Core/UI/UiFile.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const KIT := "res://Runtime/Godot/UI/Kit/"
 const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderInput", "Toggle": "ToggleInput", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker"}
+	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker",
+	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
 const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
@@ -24,7 +26,8 @@ const HOLDERS := ["Panel", "InputPanel", "List", "Effect"]
 const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
 const UiAction = preload("res://Runtime/Godot/UI/Data/UiAction.gd")
 # The entries of a list in the settings.
-const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"), "actions": UiAction}
+const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"), "actions": UiAction,
+	"pictures": preload("res://Runtime/Godot/Game/GalleryItem.gd"), "items": preload("res://Runtime/Godot/Game/EncyclopediaEntry.gd"), "parts": preload("res://Runtime/Godot/Game/PagePart.gd"), "slides": preload("res://Runtime/Godot/Game/Slide.gd")}
 const CLASSES := {"Group": "Control", "Row": "HBoxContainer", "Column": "VBoxContainer", "Grid": "GridContainer", "Text": "Label", "Image": "TextureRect", "Box": "ColorRect"}
 const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window_label": "text_window_label", "height": "seek_bar_height", "design": "seek_bar_design", "preview": "seek_preview", "preview_width": "seek_preview_width", "number_place": "seek_number_place", "picture_place": "seek_picture_place", "knob_zoom": "seek_knob_zoom"}
 # The words which such a setting of the seek bar may have.
@@ -34,13 +37,13 @@ const WORDS := {"Press.mode": ["Press", "Hold", "Repeat"], "Gauge.display": ["Ba
 const DO := {"New Game": "NewGame", "Continue": "Continue", "Open Screen": "Open", "Back": "Back", "Title": "Title", "Delete Mode": "DeleteMode", "Reset Settings": "ResetSettings", "Quit": "Quit"}
 # Marks the empty place of a custom part which this project does not have.
 const CUSTOM := &"novelica_custom"
-const SIDES := ["left", "top", "right", "bottom"]
 const ALIGNS := ["start", "center", "end", "stretch"]
 const FITS := {"stretch": TextureRect.STRETCH_SCALE, "tile": TextureRect.STRETCH_TILE, "original": TextureRect.STRETCH_KEEP, "original_centered": TextureRect.STRETCH_KEEP_CENTERED,
 	"contain_start": TextureRect.STRETCH_KEEP_ASPECT, "contain": TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "cover": TextureRect.STRETCH_KEEP_ASPECT_COVERED}
 # Part of the place, or only of interest while editing.
 const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anchor_top", "anchor_right", "anchor_bottom", "offset_left", "offset_top", "offset_right", "offset_bottom",
-	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_"]
+	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_", "metadata/novelica_from",
+	"rotation", "scale", "pivot_offset", "pivot_offset_ratio"]
 const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color",
 	"theme_override_constants/outline_size": "outline", "theme_override_colors/font_outline_color": "outline_color"}
 
@@ -75,6 +78,8 @@ func _children(parent: Node, ui: Node, path: String) -> Array:
 	var result := []
 	for child in parent.get_children():
 		var place := path + str(child.name)
+		# A node of Godot may bring some of its own.
+		if place.contains("@"): continue
 		if child is Control: result.append(_element(child, ui, place))
 		else: only_godot.append(place)
 	return result
@@ -84,7 +89,7 @@ func _element(node: Control, ui: Node, path: String) -> Dictionary:
 	var result := {"name": str(node.name), "type": type}
 	# The seek bar moves with the text window by itself.
 	if not node.get_parent() is Container and not (type == "SeekBar" and ui.follow_text_window):
-		result.place = {"anchor": SIDES.map(func(side): return node.get("anchor_" + side)), "offset": SIDES.map(func(side): return node.get("offset_" + side))}
+		result.place = Places.write(node)
 	if node.custom_minimum_size != Vector2.ZERO: result.min_size = [node.custom_minimum_size.x, node.custom_minimum_size.y]
 	if not node.visible: result.visible = false
 	if type == "Custom": only_godot.append(path)
@@ -259,10 +264,7 @@ func _create(type: String) -> Control:
 func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 	var now: Dictionary = plain([_element(node, ui, path)])[0]
 	if item.has("place") and item.place != now.get("place"):
-		for i in 4:
-			if item.place.has("anchor"): node.set("anchor_" + SIDES[i], item.place.anchor[i])
-		for i in 4:
-			if item.place.has("offset"): node.set("offset_" + SIDES[i], item.place.offset[i])
+		Places.read(node, item.place)
 	if item.get("min_size", [0.0, 0.0]) != now.get("min_size", [0.0, 0.0]):
 		var least: Array = item.get("min_size", [0, 0])
 		node.custom_minimum_size = Vector2(least[0], least[1])

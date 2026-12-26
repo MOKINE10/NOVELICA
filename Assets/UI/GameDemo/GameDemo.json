@@ -4,52 +4,635 @@
 		{"book": "BookmarkDemo", "title": "放課後の行き先", "description": "図書室と玄関、どちらへ行く？", "picture": "Bg/classroom2.png", "scene": "res://Examples/BookmarkDemoBook.tscn"},
 		{"book": "BookmarkDemoLunch", "title": "消えたお弁当", "description": "昼休みに起きた、小さな事件。", "picture": "Bg/hirumeshi.png", "scene": "res://Examples/BookmarkDemoLunch.tscn"}
 	],
-	"pages": [
-		{
-			"name": "HowTo",
-			"title": "遊び方",
-			"text": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
-			"parts": [
-				{"picture": "Bg/classroom2.png", "text": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"}
-			]
-		},
-		{"name": "Staff", "title": "スタッフ", "text": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。", "design": 2, "list_design": 2}
-	],
-	"ending_page": "Staff",
+	"ending_screen": "Staff",
 	"screens": {
 		"Startup": {
-			"slides": [
-				{"text": "NOVELICA"},
-				{"text": "この作品はフィクションです。\n実在の人物や団体とは関係ありません。", "design": 2}
+			"elements": [
+				{
+					"name": "Slides",
+					"type": "Slides",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {
+						"slides": [
+							{"text": "NOVELICA"},
+							{"text": "この作品はフィクションです。\n実在の人物や団体とは関係ありません。", "design": 2}
+						],
+						"seconds": 2,
+						"fade": 0.4,
+						"next_screen": "Title"
+					}
+				}
 			]
 		},
 		"Title": {
-			"title": "ゲームの見本",
 			"background": "Bg/classroom2.png",
 			"music": "Audio/BGM1.ogg",
 			"music_volume": 30,
 			"press_twice": true,
 			"icons": ["UI/Face1.svg", "UI/Face2.svg", "UI/Face3.svg"],
-			"select_sound": "Audio/Tap.wav"
+			"select_sound": "Audio/Tap.wav",
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#00000066", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "center", "stretch": "x", "margin": [60, 60], "distance": [0, -399], "size": [0, 132]},
+					"settings": {"text": "ゲームの見本", "align": ["center", "center"], "font_size": 88, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "Start",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "話を選ぶ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Books"}
+					],
+					"place": {"from": "center", "distance": [0, -201], "size": [520, 84]}
+				},
+				{
+					"name": "Load",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "つづきから", "needs_bookmark": true, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Load"}
+					],
+					"place": {"from": "center", "distance": [0, -97], "size": [520, 84]}
+				},
+				{
+					"name": "Gallery",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "ギャラリー", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Gallery"}
+					],
+					"place": {"from": "center", "distance": [0, 7], "size": [520, 84]}
+				},
+				{
+					"name": "Encyclopedia",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Encyclopedia"}
+					],
+					"place": {"from": "center", "distance": [0, 111], "size": [520, 84]}
+				},
+				{
+					"name": "HowTo",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "遊び方", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "HowTo"}
+					],
+					"place": {"from": "center", "distance": [0, 215], "size": [520, 84]}
+				},
+				{
+					"name": "Config",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Config"}
+					],
+					"place": {"from": "center", "distance": [0, 319], "size": [520, 84]}
+				},
+				{
+					"name": "Quit",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "終了", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Quit"}
+					],
+					"place": {"from": "center", "distance": [0, 423], "size": [520, 84]}
+				}
+			]
 		},
-		"Load": {},
-		"Save": {},
+		"Books": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "話を選ぶ", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "List",
+					"type": "BookList",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {"sizing": "Design", "columns": 3, "picture_height": 280, "design": 1}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
+				}
+			]
+		},
+		"Load": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "ロード", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "List",
+					"type": "BookmarkList",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {"sizing": "Design", "mode": "Load", "slots": 12, "columns": 4, "show_auto": true, "save_guide": "保存する場所を選んでください", "load_guide": "読み込むデータを選んでください", "delete_guide": "削除するデータを選んでください", "auto_text": "自動", "empty_text": "まだありません", "overwrite_question": "上書きしますか？", "load_question": "今の場面を離れて読み込みますか？", "delete_question": "このデータを削除しますか？\n元には戻せません。", "design": 1}
+				},
+				{
+					"name": "Buttons",
+					"type": "Row",
+					"place": {"from": "bottom", "distance": [0, 36], "size": [920, 84]},
+					"settings": {"gap": 40, "align": "center", "blocks_clicks": false},
+					"children": [
+						{
+							"name": "Delete",
+							"type": "Button",
+							"settings": {"sizing": "Fit Node", "text": "データを削除する", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+							"actions": [
+								{"do": "DeleteMode"}
+							],
+							"min_size": [440, 84]
+						},
+						{
+							"name": "Back",
+							"type": "Button",
+							"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+							"actions": [
+								{"do": "Back"}
+							],
+							"min_size": [440, 84]
+						}
+					]
+				}
+			]
+		},
+		"Save": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "セーブ", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "List",
+					"type": "BookmarkList",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {"sizing": "Design", "mode": "Save", "slots": 12, "columns": 4, "show_auto": true, "save_guide": "保存する場所を選んでください", "load_guide": "読み込むデータを選んでください", "delete_guide": "削除するデータを選んでください", "auto_text": "自動", "empty_text": "まだありません", "overwrite_question": "上書きしますか？", "load_question": "今の場面を離れて読み込みますか？", "delete_question": "このデータを削除しますか？\n元には戻せません。", "design": 1}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
+				}
+			]
+		},
 		"Gallery": {
-			"items": [
-				{"label": "教室", "picture": "Bg/classroom2.png"},
-				{"label": "昼休み", "picture": "Bg/hirumeshi.png"},
-				{"label": "玄関", "picture": "Bg/genkan.png", "condition": "demo_cleared"}
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "ギャラリー", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "List",
+					"type": "Gallery",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {
+						"pictures": [
+							{"label": "教室", "picture": "Bg/classroom2.png"},
+							{"label": "昼休み", "picture": "Bg/hirumeshi.png"},
+							{"label": "玄関", "picture": "Bg/genkan.png", "condition": "demo_cleared"}
+						],
+						"while_locked": "Disabled",
+						"unknown": "？？？",
+						"design": 1
+					}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
+				}
 			]
 		},
 		"Encyclopedia": {
-			"entries": [
-				{"name": "エーコ", "category": "人物", "text": "元気な高校生。思いついたら、すぐに動く。"},
-				{"name": "スウ", "category": "人物", "text": "エーコの友だち。いつも落ち着いている。"},
-				{"name": "教室", "category": "場所", "picture": "Bg/classroom2.png", "text": "二人が毎日過ごす教室。放課後は静かになる。"},
-				{"name": "玄関", "category": "場所", "picture": "Bg/genkan.png", "text": "物語を最後まで読んだ人だけが見られる項目。", "condition": "demo_cleared"}
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "図鑑", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "List",
+					"type": "Encyclopedia",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {
+						"items": [
+							{"name": "エーコ", "category": "人物", "text": "元気な高校生。思いついたら、すぐに動く。"},
+							{"name": "スウ", "category": "人物", "text": "エーコの友だち。いつも落ち着いている。"},
+							{"name": "教室", "category": "場所", "picture": "Bg/classroom2.png", "text": "二人が毎日過ごす教室。放課後は静かになる。"},
+							{"name": "玄関", "category": "場所", "picture": "Bg/genkan.png", "text": "物語を最後まで読んだ人だけが見られる項目。", "condition": "demo_cleared"}
+						],
+						"while_locked": "Unknown",
+						"unknown": "？？？",
+						"design": 1
+					}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
+				}
 			]
 		},
-		"Config": {},
-		"Loading": {}
+		"Config": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "コンフィグ", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "MasterName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 137], "size": [200, 121]},
+					"settings": {"text": "全体", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Master",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 137], "size": [520, 121]},
+					"settings": {"kind": "Master", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "BGMName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 268], "size": [200, 121]},
+					"settings": {"text": "BGM", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "BGM",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 268], "size": [520, 121]},
+					"settings": {"kind": "BGM", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "AmbientName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 399], "size": [200, 121]},
+					"settings": {"text": "環境音", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Ambient",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 399], "size": [520, 121]},
+					"settings": {"kind": "Ambient", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "VoiceName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 530], "size": [200, 121]},
+					"settings": {"text": "声", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Voice",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 530], "size": [520, 121]},
+					"settings": {"kind": "Voice", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "SEName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 661], "size": [200, 121]},
+					"settings": {"text": "効果音", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "SE",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 661], "size": [520, 121]},
+					"settings": {"kind": "SE", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "VideoName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [-692, 792], "size": [200, 121]},
+					"settings": {"text": "動画", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Video",
+					"type": "VolumeSlider",
+					"place": {"from": "top", "distance": [-308, 792], "size": [520, 121]},
+					"settings": {"kind": "Video", "format": "{value}%", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "TextSpeedName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [148, 137], "size": [200, 121]},
+					"settings": {"text": "文字の速さ", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "TextSpeed",
+					"type": "TextSpeedSlider",
+					"place": {"from": "top", "distance": [532, 137], "size": [520, 121]},
+					"settings": {"slowest": 5, "fastest": 100, "format": "{value} 文字/秒", "at_once_text": "一度に表示", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "SpeedName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [148, 268], "size": [200, 121]},
+					"settings": {"text": "再生の速さ", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Speed",
+					"type": "SpeedSlider",
+					"place": {"from": "top", "distance": [532, 268], "size": [520, 121]},
+					"settings": {"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"], "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "LanguageName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [148, 399], "size": [200, 121]},
+					"settings": {"text": "言語", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Language",
+					"type": "LanguageButtons",
+					"place": {"from": "top", "distance": [532, 420], "size": [520, 79]},
+					"settings": {"languages": "日本語 |\nEnglish | en", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "QuakeName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [148, 530], "size": [200, 121]},
+					"settings": {"text": "本文の揺れ", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Quake",
+					"type": "SettingToggle",
+					"place": {"from": "top", "distance": [532, 551], "size": [520, 79]},
+					"settings": {"setting": "Override", "on_text": "オン", "off_text": "オフ", "kind": "main_text", "property": "quake_enabled", "value": "false", "apply_when": "Off", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "FullscreenName",
+					"type": "Text",
+					"place": {"from": "top", "distance": [148, 661], "size": [200, 121]},
+					"settings": {"text": "全画面", "align": ["start", "center"], "font_size": 32, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": true, "blocks_clicks": false}
+				},
+				{
+					"name": "Fullscreen",
+					"type": "SettingToggle",
+					"place": {"from": "top", "distance": [532, 682], "size": [520, 79]},
+					"settings": {"setting": "Fullscreen", "on_text": "オン", "off_text": "オフ", "kind": "main_text", "property": "quake_enabled", "value": "false", "apply_when": "Off", "sizing": "Fit Node", "design": 1}
+				},
+				{
+					"name": "Reset",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "初期設定に戻す", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "ResetSettings", "question": "すべての設定を初めの状態に戻しますか？"}
+					],
+					"place": {"from": "bottom", "distance": [-240, 36], "size": [440, 84]}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [240, 36], "size": [440, 84]}
+				}
+			]
+		},
+		"Menu": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bb3", "blocks_clicks": false}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "続ける", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "center", "distance": [0, -260], "size": [520, 84]}
+				},
+				{
+					"name": "Save",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "セーブ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Save"}
+					],
+					"place": {"from": "center", "distance": [0, -156], "size": [520, 84]}
+				},
+				{
+					"name": "Load",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "ロード", "needs_bookmark": true, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Load"}
+					],
+					"place": {"from": "center", "distance": [0, -52], "size": [520, 84]}
+				},
+				{
+					"name": "Encyclopedia",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Encyclopedia"}
+					],
+					"place": {"from": "center", "distance": [0, 52], "size": [520, 84]}
+				},
+				{
+					"name": "Config",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Config"}
+					],
+					"place": {"from": "center", "distance": [0, 156], "size": [520, 84]}
+				},
+				{
+					"name": "Title",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "タイトルへ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Title", "question": "タイトルに戻りますか？"}
+					],
+					"place": {"from": "center", "distance": [0, 260], "size": [520, 84]}
+				}
+			]
+		},
+		"Loading": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#000000ff", "blocks_clicks": false}
+				},
+				{
+					"name": "Text",
+					"type": "Text",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"text": "読み込み中", "align": ["center", "center"], "font_size": 44, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				}
+			]
+		},
+		"HowTo": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#0d172bf5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [60, 60], "distance": [0, 30], "size": [0, 83]},
+					"settings": {"text": "遊び方", "align": ["center", "center"], "font_size": 56, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "Text",
+					"type": "PageText",
+					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
+					"settings": {
+						"text": "画面を押すと、物語が進みます。\n左上の「メニュー」から、セーブとロード、設定の変更ができます。",
+						"parts": [
+							{"picture": "Bg/classroom2.png", "text": "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"}
+						],
+						"design": 1
+					}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
+				}
+			]
+		},
+		"Staff": {
+			"elements": [
+				{
+					"name": "Shade",
+					"type": "Box",
+					"place": {"stretch": "both", "margin": [0, 0, 0, 0]},
+					"settings": {"color": "#12303af5", "blocks_clicks": false}
+				},
+				{
+					"name": "Title",
+					"type": "Text",
+					"place": {"from": "top", "stretch": "x", "margin": [80, 80], "distance": [0, 40], "size": [0, 72]},
+					"settings": {"text": "スタッフ", "align": ["start", "center"], "font_size": 48, "color": "#ffffffff", "font": "Font/NotoSansCJKjp-Black.otf", "wrap": false, "blocks_clicks": false}
+				},
+				{
+					"name": "Text",
+					"type": "PageText",
+					"place": {"stretch": "both", "margin": [80, 136, 80, 144]},
+					"settings": {"text": "物語　　NOVELICA\n\n絵　　　NOVELICA\n\n音楽　　NOVELICA\n\n\nお読みいただき、ありがとうございました。", "design": 2, "parts": []}
+				},
+				{
+					"name": "Back",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 2, "needs_bookmark": false, "active_text": "削除をやめる"},
+					"actions": [
+						{"do": "Back"}
+					],
+					"place": {"from": "bottom_right", "distance": [80, 40], "size": [360, 80]}
+				}
+			]
+		},
+		"StoryButtons": {
+			"role": "Story",
+			"elements": [
+				{
+					"name": "Menu",
+					"type": "Button",
+					"settings": {"sizing": "Fit Node", "text": "メニュー", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
+					"actions": [
+						{"do": "Open", "target": "Menu"}
+					],
+					"place": {"from": "top_left", "distance": [40, 30], "size": [240, 79]}
+				},
+				{
+					"name": "Hide",
+					"type": "HideButton",
+					"place": {"from": "top_left", "distance": [296, 30], "size": [160, 79]},
+					"settings": {"sizing": "Fit Node", "text": "隠す", "design": 1}
+				}
+			]
+		}
 	}
 }

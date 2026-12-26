@@ -25,7 +25,7 @@
 選択肢やスライダーなどの入力部品は、スクリプトなしで使えます。[InputKitDemo.tscn](../Examples/InputKitDemo.tscn)（Claude Code作）を **F6** で再生すると、全種類を順に試せます。
 
 1. 分岐直前のSegmentを選び、**+ Add Function · On End → Wait Input** を追加します。
-2. **New** から部品の種類を選ぶと、`UILayer/Root` に作られて入力先に設定されます。**Edit** で内容、位置、大きさを編集します。
+2. **New** から部品の種類を選ぶと、`UI/Root` に作られて入力先に設定されます。**Edit** で内容、位置、大きさを編集します。
 3. **Variable** に変数名を入れ、Routeの **Condition** で使います。点数の計算や本文への表示は[変数の使い方](Variables.md)を参照してください。
 
 部品はWait Inputで待つ間だけ現れ、答えると消えます。エディタの再生パネルでは **Answer** から代表的な回答を選ぶか、**Custom…** で値を入力します。
@@ -92,7 +92,7 @@ Variableが `quiz`、質問の名前が `q1` なら、答えは `quiz_q1` に入
 
 ### 変数を画面に表示する
 
-`UILayer/Root` に **NovelicaGauge** ノードを追加し、**Variable** に変数名を入れます。**Display** でバーと値の表示を選び、**Min Value**、**Max Value** でバーの範囲を、**Format** で `{value}点` のような書式を決めます。文字列の変数も値として表示できます。**Reveal** を **Shuffle** にすると、表示されたときに数字が入れ替わり、**Reveal Seconds** の後に本当の値で止まります。バーは数字が止まってから伸びます。**Count Up** は最小値から数え上げます。
+`UI/Root` に **NovelicaGauge** ノードを追加し、**Variable** に変数名を入れます。**Display** でバーと値の表示を選び、**Min Value**、**Max Value** でバーの範囲を、**Format** で `{value}点` のような書式を決めます。文字列の変数も値として表示できます。**Reveal** を **Shuffle** にすると、表示されたときに数字が入れ替わり、**Reveal Seconds** の後に本当の値で止まります。バーは数字が止まってから伸びます。**Count Up** は最小値から数え上げます。
 
 ### もう一度入力を求めるか
 
@@ -112,12 +112,12 @@ Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だ�
 | Function | 動作 |
 | --- | --- |
 | Wait Click | UIが消費しなかった左クリックまたはタッチを待つ |
-| Wait Button | GodotのInput Mapアクション名（初期値 `ui_accept`）か、UILayerのRootからのボタンのパス（例 `Choices/Yes`）を指定 |
+| Wait Button | GodotのInput Mapアクション名（初期値 `ui_accept`）か、UIのRootからのボタンのパス（例 `Choices/Yes`）を指定 |
 | Wait Input | [入力部品](#選択肢で入力を受け取る)を表示し、回答をVariableの名前で記録する |
 | Wait Timer | Secondsの秒数を待つ |
 | Wait Until | Expressionが真になるまで再評価する |
 | Send Message | MessageとPayload（JSONオブジェクト）を一度送る。応答を待つには続けてWait Untilを置く |
-| Open Screen | [ゲームの画面](UiSpec.md#物語から開く)のSave、Gallery、Encyclopedia、ページを開き、閉じるまで待つ。その画面がないとき、Bookだけを再生しているときは待たずに進む |
+| Open Screen | [ゲームの画面](UiSpec.md#物語から開く)（セーブ、ギャラリー、図鑑、自分で作った画面など）を開き、閉じるまで待つ。その画面がないとき、Bookだけを再生しているときは待たずに進む |
 | Show Toast | [短い知らせ](UI.md#短い知らせを出す)を出す。`{変数}` を使える。待たずに進む |
 | Update Variable | Expressionの値で変数を[更新](Variables.md#変数を更新する)する |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |

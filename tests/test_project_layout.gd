@@ -46,7 +46,7 @@ func check_book(scene_path: String, folder: String) -> void:
 	check(restored != null, "Read legacy UI and data " + folder + " " + io.error)
 	if restored != null:
 		check(restored.book_id == id and restored.get_sections().size() == count, "Book identity and sections")
-		check(restored.get_node("UILayer").has_method("capture_state"), "Legacy UILayer resolves")
+		check(restored.get_node("UI").has_method("capture_state"), "Legacy UILayer resolves")
 		var exported := io.export_files(restored)
 		check(io.error.is_empty(), "Re-export " + folder + " " + io.error)
 		for record in manifest.sections:
@@ -58,7 +58,7 @@ func check_book(scene_path: String, folder: String) -> void:
 	# Assets alone are enough. The standard UI takes the place of the one for Godot.
 	files.erase("UI.tscn")
 	var alone = io.import_files(files, folder)
-	check(alone != null and alone.get_node_or_null("UILayer/Root/SeekBar") != null, "Read without UI.tscn " + io.error)
+	check(alone != null and alone.get_node_or_null("UI/Root/SeekBar") != null, "Read without UI.tscn " + io.error)
 	if alone != null: alone.free()
 
 # An exported game has no editor classes. One such name keeps the whole script from loading.

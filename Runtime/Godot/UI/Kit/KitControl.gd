@@ -140,9 +140,6 @@ func _rebuild() -> void:
 	_build()
 	_update_theme()
 	_place()
-	# Only drawn so, because the scene would keep a Z Index. The game sorts the nodes.
-	if Engine.is_editor_hint() and design_count() > 0 and z_index == 0:
-		RenderingServer.canvas_item_set_z_index(get_canvas_item(), int(_styles.placing(design_name()).layer))
 
 func _build() -> void: pass
 
@@ -329,7 +326,7 @@ func _said(text: String) -> String: return tr(text) if not Engine.is_editor_hint
 static func _localized(place: String, data: Array, texts: Dictionary) -> Array:
 	return UiTexts.replaced(place, data, texts) if not texts.is_empty() else data
 
-# The NovelicaGame around this part, or null.
+# The NovelicaPlayer around this part, or null.
 func _find_game() -> Node:
 	var parent := get_parent()
 	while parent != null and not parent.has_method("open_screen"): parent = parent.get_parent()

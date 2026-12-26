@@ -1,12 +1,16 @@
 @tool
 class_name NovelicaBookEntry
-extends Resource
-## One Book of a NovelicaGame, with what the player sees before it is loaded.
+extends Node
+## One Book of a NovelicaPlayer, with what is shown before it is loaded. It stands
+## directly below the player. The Book itself is a scene of its own.
 
 const Formula = preload("res://Core/Interaction/Formula.gd")
 
 ## The scene of the Book, or a scene which contains it.
-@export_file("*.tscn") var book_scene := ""
+@export_file("*.tscn") var book_scene := "":
+	set(value):
+		book_scene = value
+		update_configuration_warnings()
 @export var title := ""
 @export_multiline var description := ""
 @export var picture: Texture2D
@@ -28,3 +32,15 @@ func is_open(shared: Dictionary) -> bool:
 
 func path() -> String:
 	return ResourceUID.ensure_path(book_scene) if not book_scene.is_empty() else ""
+
+# The size for which the Book is drawn, once the editor has looked at it.
+var book_size := Vector2i.ZERO:
+	set(value):
+		book_size = value
+		update_configuration_warnings()
+
+func _get_configuration_warnings() -> PackedStringArray:
+	if path().is_empty() or not ResourceLoader.exists(path()): return PackedStringArray(["Choose the scene of the Book."])
+	var game := get_parent()
+	if book_size == Vector2i.ZERO or game == null or not "screen_size" in game or game.screen_size == book_size: return PackedStringArray()
+	return PackedStringArray(["This Book is drawn for %d x %d and is fitted into the screen of %d x %d." % [book_size.x, book_size.y, game.screen_size.x, game.screen_size.y]])

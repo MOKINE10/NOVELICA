@@ -16,7 +16,7 @@ const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Bu
 	"BookList.card": &"BookmarkCard", "BookList.name": &"BookTitle", "BookList.text": &"BookmarkLabel", "BookmarkList.guide": &"InputLabel",
 	"BookmarkList.card": &"BookmarkCard", "BookmarkList.delete_card": &"BookmarkDeleteCard", "BookmarkList.name": &"BookmarkLabel", "BookmarkList.chapter": &"BookmarkLabel",
 	"BookmarkList.time": &"BookmarkLabel", "BookmarkList.text": &"BookmarkLabel", "Dialog.window": &"GameDialog", "Dialog.text": &"InputLabel",
-	"Menu.page": &"MenuPage", "Menu.title": &"MenuTitle", "Screen.page": &"ScreenPage", "Screen.title": &"ScreenTitle", "Settings.name": &"SettingName", "Slides.page": &"SlidePage", "Slides.text": &"SlideText",
+	"Slides.page": &"SlidePage", "Slides.text": &"SlideText",
 	"Page.text": &"PageText", "Gallery.card": &"GalleryCard", "Gallery.label": &"GalleryLabel", "Encyclopedia.index": &"EncyclopediaIndex", "Encyclopedia.category": &"EncyclopediaCategory",
 	"Encyclopedia.entry": &"EncyclopediaEntry", "Encyclopedia.page": &"EncyclopediaPage", "Encyclopedia.title": &"EncyclopediaTitle", "Encyclopedia.text": &"PageText",
 	"Dropdown.button": &"DropdownButton", "Dropdown.list": &"DropdownList", "Dropdown.item": &"DropdownItem", "Dropdown.timer": &"InputTimer", "Panel.panel": &"UiPanel", "Panel.timer": &"InputTimer",
@@ -57,10 +57,16 @@ static func store() -> Store:
 	if not tree.has_meta(&"novelica_styles"): tree.set_meta(&"novelica_styles", Store.new())
 	return tree.get_meta(&"novelica_styles")
 
-static func standard() -> RefCounted: return at("")
+static func standard(factor := 1.0) -> RefCounted: return at("", factor)
+
+# Style.json is written for a game whose shorter side has 1080 units. One which
+# is drawn for another size gets everything larger or smaller.
+const SHORTER := 1080.0
+static func factor_of(size: Vector2) -> float: return minf(size.x, size.y) / SHORTER
 
 # folder: of a Book, or empty for the screens of the whole game.
-static func at(folder: String) -> RefCounted:
+static func at(folder: String, factor := 1.0) -> RefCounted:
+	if not is_equal_approx(factor, 1.0): return _at_size(folder, factor)
 	var path := _file(folder)
 	var known := store()
 	known.folders[folder] = path
@@ -69,14 +75,27 @@ static func at(folder: String) -> RefCounted:
 		known.cache[path]._load(path)
 	return known.cache[path]
 
+static func _at_size(folder: String, factor: float) -> RefCounted:
+	var usual := at(folder)
+	var key := "%s@%.4f" % [_file(folder), factor]
+	var known := store()
+	if not known.cache.has(key):
+		var result := new()
+		result.data = UiStyle.scaled(usual.data, factor)
+		result.theme = usual.theme
+		result._built = usual._built
+		if usual._built: result.theme = result._build(_file(folder))
+		known.cache[key] = result
+	return known.cache[key]
+
 static func _file(folder: String) -> String:
 	var path := folder.path_join(UiStyle.PATH)
 	return path if not folder.is_empty() and FileAccess.file_exists(path) else STANDARD
 
 # The style of the Book around a node, or the standard one.
 static func of(node: Node) -> RefCounted:
-	while node != null and not "text_data_directory" in node: node = node.get_parent()
-	return at(node.text_data_directory if node != null else "")
+	while node != null and not "text_data_directory" in node and not "screen_size" in node: node = node.get_parent()
+	return at(node.text_data_directory if node != null and "text_data_directory" in node else "", factor_of(node.screen_size) if node != null and "screen_size" in node else 1.0)
 
 # Reads the files again if one has changed. For the editor.
 static func refresh() -> void:
@@ -144,9 +163,6 @@ func design(name: String) -> Dictionary:
 			if rules.get("size", [0, 0]) in [[0, 0], [0.0, 0.0]]: rules.size = data.designs[other][source[1]].size
 		elif UiStyle.STATES.has(kinds[part]): rules.drawn = [name, part]
 	return result
-
-# Where the whole element lies, see UiStyle.PLACING.
-func placing(name: String) -> Dictionary: return UiStyle.PLACING.merged(data.designs[name].get(UiStyle.SCREEN, {}), true)
 
 func look(name: String, part: String) -> Dictionary: return data.designs[name].get(part, {}).get("look", {})
 

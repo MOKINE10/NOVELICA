@@ -24,7 +24,7 @@ func _run() -> void:
 	check(book.get_node("Bell/Segment1/Block1").objects[0].text=="外部で変更！","Reload updates the live hierarchy")
 	check(book.get_node("Bell/Segment3/Block1").objects[0].speaker=="スウ" and book.get_node("Bell/Segment3/Block2").objects[0].speaker=="","Plain text imports with and without a speaker")
 	check(book.character_database!=null,"Character settings restored into Book without changing global DB")
-	check(book.get_node("UILayer/Root/SeekBar")!=null,"Reload restores editable UI hierarchy")
+	check(book.get_node("UI/Root/SeekBar")!=null,"Reload restores editable UI hierarchy")
 	check(book.get_node("Bell/Segment1/Block1/Objects").owner==null,"Generated preview nodes are not saved as authored content")
 	undo.undo()
 	await settle(10)

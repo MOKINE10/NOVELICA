@@ -1,12 +1,12 @@
 @tool
 extends "res://addons/novelica_block/TranslationTools.gd"
-# The same for the screens of a game. They are chosen in the scene of Screens.gd.
+# The same for the screens of a game. screens is the ScreenDesk.
 const ScreenTranslations = preload("res://Runtime/Godot/Text/ScreenTranslations.gd")
 
-var screens: Control
+var screens: Node
 
 func _subject() -> String: return "game"
-func _ready_to_show() -> bool: return is_instance_valid(screens)
+func _ready_to_show() -> bool: return is_instance_valid(screens) and is_instance_valid(screens.player)
 func _languages() -> Array: return ScreenTranslations.languages(screens.file)
 func _entries(language: String) -> Dictionary: return ScreenTranslations.new().entries(screens.file, language)
 func _items() -> Array:

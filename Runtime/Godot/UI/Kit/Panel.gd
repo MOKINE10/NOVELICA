@@ -2,7 +2,7 @@
 class_name NovelicaPanel
 extends Control
 ## Holds other elements and opens and closes with them. Place it under
-## UILayer/Root and put the elements below it. The editor always shows it.
+## UI/Root and put the elements below it. The editor always shows it.
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")

@@ -232,7 +232,7 @@ static func settings(node: Node) -> Dictionary:
 static func content(node: Node) -> Array:
 	var result: Array=[]
 	result.append_array(node.get_sections())
-	var ui:=node.get_node_or_null("UILayer")
+	var ui:=node.get_node_or_null("UI")
 	if ui!=null: result.append(ui)
 	return result
 
@@ -245,10 +245,10 @@ static func apply_content(target: Node, nodes: Array, values: Dictionary, owner:
 	for key in values: target.set(key,values[key])
 	# UI first, so freshly added Blocks can resolve their targets immediately.
 	for child in nodes:
-		if child.name=="UILayer": target.add_child(child)
+		if child.name=="UI": target.add_child(child)
 	target._ensure_ui()
 	for child in nodes:
-		if child.name!="UILayer": target.add_child(child)
+		if child.name!="UI": target.add_child(child)
 	for child in nodes:
 		child.owner=owner
 		Text.own(child,owner)

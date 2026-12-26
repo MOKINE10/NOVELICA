@@ -62,7 +62,7 @@ NovelicaSettings.shared().language = "en"   # 英語
 NovelicaSettings.shared().language = ""     # 元の言語
 ```
 
-- 言語は全Bookに共通の[プレイヤーの設定](Settings.md)です。`$Book.get_languages()` で使える言語の一覧、設定のシグナル `language_changed(language)` で変更を受け取れます。
+- 言語は全Bookに共通の[読者の設定](Settings.md)です。`$Book.get_languages()` で使える言語の一覧、設定のシグナル `language_changed(language)` で変更を受け取れます。
 - 再生中に変えると、台詞とUIはすぐ、画像と動画は次のBlockから変わります。入力の途中なら、その部品の内容は最初の状態に戻ります。
 - 選んだ言語は[設定の保存](Settings.md#保存)で残せます。最初の言語はProject Settingsの `novelica/settings/language` でも決められます。
 - `auto` と書くと、端末の言語で始まります。`novelica/settings/auto_languages` に、元の言語を先頭にして `ja, en` のように並べてください。端末の言語が並びになければ、最後の言語になります。読む人が選んだ言語は、これより優先します。
@@ -78,7 +78,7 @@ NovelicaSettings.shared().language = ""     # 元の言語
 
 タイトル、設定、ギャラリーなどの文字は、Bookとは別の表で翻訳します。CSVの列、状態、取り込みの決まりは台詞と同じです。
 
-1. [Designs/Screens.tscn](../Designs/Screens.tscn) を開き、一番上のノードを選びます。
+1. [NovelicaProject.tscn](../NovelicaProject.tscn) などのゲームのシーンを開き、一番上の `NovelicaPlayer` を選びます。
 2. Inspectorの上の方にある **+ Add Language** で言語を加えます。`Assets/UI/Translations/en.csv` ができます。
 3. `Text` の列に訳を書いて保存し、**Update** を押します。
 4. **Preview** で言語を選ぶと、その言語の画面を2D画面で確かめられます。

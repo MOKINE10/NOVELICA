@@ -2,6 +2,7 @@
 extends VBoxContainer
 
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
+const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
 # Kind, script and size of the inputs offered by "New".
 const KINDS := {
@@ -146,7 +147,7 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		else:
 			var line := LineEdit.new()
 			line.text = op[field]
-			line.tooltip_text = {"button":"Input Map action or button path under UILayer/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready. Also min, max, clamp, round, floor, ceil and abs.", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions", "text":"{name} shows the value of a variable.", "toast":"Path of a Toast under UILayer/Root. Empty uses the first one, or the upper right of the screen."}.get(field, "")
+			line.tooltip_text = {"button":"Input Map action or button path under UI/Root", "payload":"JSON object", "expression":"Example: score >= 3 and ready. Also min, max, clamp, round, floor, ceil and abs.", "timeout_value":"Answer when time runs out, e.g. true, 3 or text. Empty uses the current value of the input, or false.", "variable":"Name used in expressions and Route conditions", "text":"{name} shows the value of a variable.", "toast":"Path of a Toast under UI/Root. Empty uses the first one, or the upper right of the screen."}.get(field, "")
 			line.text_submitted.connect(func(_value): line.release_focus())
 			line.focus_exited.connect(func():
 				if line.is_inside_tree() and line.text != op[field]: changed.call(line.text))
@@ -188,7 +189,7 @@ func _input_picker(path: String, changed: Callable, key: String, i: int) -> Cont
 	var create := MenuButton.new()
 	create.text = "New"
 	create.flat = false
-	create.tooltip_text = "Add an input under UILayer/Root and use it here."
+	create.tooltip_text = "Add an input under UI/Root and use it here."
 	create.disabled = root == null or root.owner == null
 	for kind in KINDS: create.get_popup().add_item(kind)
 	create.get_popup().index_pressed.connect(func(index): _new_input(KINDS.keys()[index], key, i))
@@ -219,7 +220,7 @@ func _screen_picker(title: String, changed: Callable) -> Control:
 	choose.flat = false
 	var builder := Builder.new()
 	var known := []
-	if builder.read(Builder.STANDARD): known = Builder.UiScreens.FROM_STORY.filter(func(name): return builder.data.screens.has(name)) + builder.data.pages
+	if builder.read(Builder.STANDARD): known = builder.for_story()
 	for name in known: choose.get_popup().add_item(name)
 	choose.disabled = known.is_empty()
 	choose.get_popup().index_pressed.connect(func(index): changed.call(known[index]))
@@ -237,11 +238,17 @@ func _new_input(kind: String, key: String, i: int) -> void:
 		number += 1
 		title = "%s%d" % [kind, number]
 	control.name = title
-	# Centered on a 1920 px wide screen, just above the default text window.
-	control.size = KINDS[kind][1]
-	control.position = Vector2(960 - control.size.x / 2, 724 - control.size.y)
-	# Large ones stand in the middle of the screen.
-	if control.size.y > 600: control.position.y = 540 - control.size.y / 2
+	# Centered just above the usual text window. Large ones stand in the middle.
+	# Lengths are those of a work whose shorter side has 1080 units.
+	var book: Node = root.get_parent().get_parent()
+	var frame := Vector2(book.screen_size) if book != null and "screen_size" in book else Vector2(1920, 1080)
+	var unit := minf(frame.x, frame.y) / 1080.0
+	var size: Vector2 = KINDS[kind][1] * unit if kind != "FreeMap" else frame
+	size.x = minf(size.x, frame.x)
+	var middle := 0.0 if size.y > 600.0 * unit else frame.y * 0.5 - 356.0 * unit - size.y * 0.5
+	Places.take(control, [0.5, 0.5, 0.5, 0.5], [-size.x * 0.5, middle - size.y * 0.5, size.x * 0.5, middle + size.y * 0.5])
+	control.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	control.grow_vertical = Control.GROW_DIRECTION_BOTH
 	steps[i].input = title
 	history.create_action("New " + kind, UndoRedo.MERGE_DISABLE, segment)
 	history.add_do_method(root, "add_child", control)

@@ -1,4 +1,4 @@
-# プレイヤーの設定
+# 読者の設定
 
 音量、文字速度、再生速度、言語などは、読む人が選ぶ設定です。作品全体で一つだけあり、Bookではなく `NovelicaSettings` が持ちます。どのBookにも同じ設定が効き、Bookのないタイトル画面や設定画面からも変えられます。
 
@@ -55,7 +55,7 @@ book.clear_override("main_text", "quake_enabled")        # 作者の設定に戻
 
 ## 保存
 
-[NovelicaGame](Game.md)を使うと、選んだ設定を自動で保存します。Bookだけのゲームでは、最初に一度 `keep()` を呼びます。
+[NovelicaPlayer](Game.md)を使うと、選んだ設定を自動で保存します。Bookだけのゲームでは、最初に一度 `keep()` を呼びます。
 
 ```gdscript
 NovelicaSettings.shared().keep()   # 前回の設定を読み、以後の変更を保存する

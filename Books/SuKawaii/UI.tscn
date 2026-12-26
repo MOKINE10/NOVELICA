@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://c63jhp4xjq5ct" path="res://Assets/UI/Speed7.svg" id="ext_9"]
 [ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_10"]
 
-[node name="UILayer" type="CanvasLayer" unique_id=1155496395]
+[node name="UI" type="CanvasLayer" unique_id=1155496395]
 layer = 128
 script = ExtResource("ext_1")
 seek_number_place = "Center"
@@ -32,14 +32,17 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-max_value = 34.0
+max_value = 1.0
 
 [node name="SpeedSlider" type="Control" parent="Root" unique_id=1463113802]
 anchors_preset = 0
-offset_left = 1006.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -914.0
 offset_top = 28.0
-offset_right = 1286.0
+offset_right = -634.0
 offset_bottom = 156.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("ext_2")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
@@ -49,10 +52,13 @@ sizing = "Design"
 
 [node name="PlaybackButtons" type="Control" parent="Root" unique_id=401382420]
 anchors_preset = 0
-offset_left = 1318.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -602.0
 offset_top = 28.0
-offset_right = 1896.0
+offset_right = -24.0
 offset_bottom = 92.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("ext_10")
 sizing = "Design"

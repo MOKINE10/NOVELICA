@@ -276,7 +276,7 @@ questions = Array[ExtResource("ext_22")]([SubResource("sub_55")])
 script = ExtResource("ext_13")
 action = "Close"
 
-[node name="UILayer" type="CanvasLayer" unique_id=2101926103]
+[node name="UI" type="CanvasLayer" unique_id=2101926103]
 layer = 128
 script = ExtResource("ext_1")
 seek_number_place = "Center"
@@ -298,14 +298,20 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-max_value = 7.0
+max_value = 1.0
 
 [node name="SpeedSlider" type="Control" parent="Root" unique_id=1892798515]
 anchors_preset = 0
-offset_left = 1000.0
-offset_top = 16.0
-offset_right = 1280.0
-offset_bottom = 104.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 40.0
+offset_top = -524.0
+offset_right = 320.0
+offset_bottom = -364.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_2")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
@@ -314,10 +320,16 @@ hide_after = 4.0
 
 [node name="PlaybackButtons" type="Control" parent="Root" unique_id=15765481]
 anchors_preset = 0
-offset_left = 1312.0
-offset_top = 28.0
-offset_right = 1896.0
-offset_bottom = 92.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 352.0
+offset_top = -512.0
+offset_right = 949.0
+offset_bottom = -433.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_10")
 
@@ -329,13 +341,20 @@ offset_right = 1644.0
 offset_bottom = 1016.0
 mouse_filter = 2
 script = ExtResource("ext_11")
+metadata/novelica_from = "text_window"
 
 [node name="OpenPhone" type="Control" parent="Root" unique_id=1110104883]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 150.0
-offset_right = 1890.0
-offset_bottom = 230.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -390.0
+offset_right = 930.0
+offset_bottom = -310.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "メッセージ"
@@ -344,10 +363,16 @@ steps = Array[ExtResource("ext_13")]([SubResource("sub_27"), SubResource("sub_28
 
 [node name="Skip" type="Control" parent="Root" unique_id=894442118]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 250.0
-offset_right = 1890.0
-offset_bottom = 330.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -290.0
+offset_right = 930.0
+offset_bottom = -210.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "問題を飛ばす"
@@ -358,10 +383,16 @@ design = 4
 
 [node name="Link" type="Control" parent="Root" unique_id=1088695343]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 350.0
-offset_right = 1890.0
-offset_bottom = 430.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -190.0
+offset_right = 930.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "感想を送る"
@@ -372,20 +403,32 @@ design = 2
 
 [node name="Messages" type="Control" parent="Root" unique_id=1513331359]
 anchors_preset = 0
-offset_left = 1340.0
-offset_top = 460.0
-offset_right = 1890.0
-offset_bottom = 760.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 380.0
+offset_top = -80.0
+offset_right = 930.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_14")
 sizing = "Design"
 
 [node name="Map" type="Control" parent="Root" unique_id=145435649]
 anchors_preset = 0
-offset_left = 400.0
-offset_top = 130.0
-offset_right = 1360.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -410.0
+offset_right = 400.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_15")
 background = ExtResource("ext_16")
@@ -395,10 +438,16 @@ sizing = "Design"
 
 [node name="Ready" type="Control" parent="Root" unique_id=342514157]
 anchors_preset = 0
-offset_left = 460.0
-offset_top = 220.0
-offset_right = 1460.0
-offset_bottom = 580.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -320.0
+offset_right = 500.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_18")
 motion = "Up"
@@ -443,10 +492,16 @@ steps = Array[ExtResource("ext_13")]([SubResource("sub_35")])
 
 [node name="Quiz" type="Control" parent="Root" unique_id=709981832]
 anchors_preset = 0
-offset_left = 140.0
-offset_top = 130.0
-offset_right = 1580.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -820.0
+offset_top = -410.0
+offset_right = 732.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_20")
 pages = Array[ExtResource("ext_21")]([SubResource("sub_37"), SubResource("sub_39"), SubResource("sub_41"), SubResource("sub_43"), SubResource("sub_45")])
@@ -457,10 +512,16 @@ sizing = "Design"
 
 [node name="Score" type="Control" parent="Root" unique_id=1317096495]
 anchors_preset = 0
-offset_left = 560.0
-offset_top = 200.0
-offset_right = 1360.0
-offset_bottom = 620.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -340.0
+offset_right = 400.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_23")
 condition = "show_score"
@@ -493,10 +554,16 @@ reveal_sound = ExtResource("ext_25")
 
 [node name="Survey" type="Control" parent="Root" unique_id=312444372]
 anchors_preset = 0
-offset_left = 140.0
-offset_top = 40.0
-offset_right = 1780.0
-offset_bottom = 1040.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -820.0
+offset_top = -500.0
+offset_right = 820.0
+offset_bottom = 500.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_20")
 pages = Array[ExtResource("ext_21")]([SubResource("sub_50"), SubResource("sub_54"), SubResource("sub_56")])
@@ -509,10 +576,16 @@ design = 2
 
 [node name="Phone" type="Control" parent="Root" unique_id=2066560292]
 anchors_preset = 0
-offset_left = 1330.0
-offset_top = 130.0
-offset_right = 1890.0
-offset_bottom = 950.0
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -590.0
+offset_top = -410.0
+offset_right = -30.0
+offset_bottom = 410.0
+grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_23")
 motion = "Right"

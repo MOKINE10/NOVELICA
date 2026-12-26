@@ -2,7 +2,7 @@
 class_name NovelicaBookList
 extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 ## The Books of the game with their picture, title and description. A press
-## starts one from the beginning. Its contents are the Books of NovelicaGame.
+## starts one from the beginning. Its contents are the Books of NovelicaPlayer.
 
 ## Columns and Picture Height are only for Fit Node. Otherwise the design has them.
 @export_range(1, 6) var columns := 3:
@@ -27,7 +27,7 @@ func _signature() -> Array:
 	return _entries().map(func(entry): return [entry.title, entry.description, entry.picture, entry.while_locked, entry.locked_description, _open(entry)])
 
 # The editor shows every Book as it is once it can be chosen.
-func _open(entry: Resource) -> bool:
+func _open(entry: Node) -> bool:
 	var game := _find_game()
 	return Engine.is_editor_hint() or game == null or entry.is_open(game.shared)
 
@@ -60,7 +60,7 @@ func _build() -> void:
 	_fit()
 	if not resized.is_connected(_fit): resized.connect(_fit)
 
-func _card(entry: Resource) -> Button:
+func _card(entry: Node) -> Button:
 	var button := _button("", "card")
 	var open := _open(entry)
 	button.disabled = not open
@@ -97,7 +97,7 @@ func _fit() -> void:
 	# The room for the scroll bar is always kept.
 	if is_instance_valid(_grid): _grid.fixed_width = minf(size.x - 16.0, _cards_width())
 
-func _press(entry: Resource) -> void:
+func _press(entry: Node) -> void:
 	var game := _find_game()
 	if game != null and not Engine.is_editor_hint(): game.new_game(entry)
 

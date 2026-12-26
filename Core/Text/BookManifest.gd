@@ -12,6 +12,9 @@ const TRANSIENT := ["play_trigger", "reset_trigger", "text_data_directory",
 const RETIRED := ["auto_advance"]
 const FILES := ["Book.json", "Direction/Blocks.json", "Database/Windows.json", "Database/Characters.json", "UI.tscn"]
 
+# The UI of the Book lies beside its Sections, formerly as UILayer.
+const RESERVED := ["UI", "UILayer"]
+
 var error := ""
 var line_number := 0
 
@@ -153,7 +156,7 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 		if not data.get("properties") is Dictionary or not data.get("segments", {}) is Dictionary or not data.get("name") is String or not files.get(data.scenario) is String:
 			fail("Malformed Section metadata.")
 			return {}
-		if data.name.is_empty() or str(data.name).validate_node_name() != data.name or names.has(data.name) or data.name == "UILayer":
+		if data.name.is_empty() or str(data.name).validate_node_name() != data.name or names.has(data.name) or data.name in RESERVED:
 			fail("Invalid or duplicate Section name: " + data.name)
 			return {}
 		names[data.name] = true

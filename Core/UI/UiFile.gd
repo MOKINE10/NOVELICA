@@ -11,7 +11,8 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker"}
+	"Panel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker",
+	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
 # Frames which hold other elements.
 const HOLDERS := ["Panel", "InputPanel"]
 # Custom stands for something which only one runtime has.
@@ -19,13 +20,18 @@ const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "
 const FIELDS := ["name", "type", "place", "min_size", "visible", "condition", "settings", "actions", "children"]
 # Elements which can appear while a condition is true.
 const CONDITIONAL := ["Panel", "Button"]
+# These need the player around the Books.
+const ONLY_ON_SCREENS := ["UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 # What a screen of Screens.json can have. The others belong to a story.
 const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Button", "Panel", "SpeedSlider", "TextSpeedSlider", "VolumeSlider",
-	"SettingToggle", "LanguageButtons", "BookList", "BookmarkList"]
+	"SettingToggle", "LanguageButtons", "HideButton", "BookList", "BookmarkList", "Custom", "UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 const Actions = preload("res://Core/UI/UiActions.gd")
+const Places = preload("res://Core/Layout/ScreenPlace.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 
 var error := ""
+# What leads nowhere, but does not keep the rest from working.
+var warnings := []
 # The elements are those of a screen.
 var _on_screen := false
 
@@ -61,6 +67,7 @@ func read(text: String) -> Array:
 # The elements of a screen. opens: the names of the screens and pages there are.
 func check_screen(elements: Variant, where: String, opens: Array) -> void:
 	error = ""
+	warnings = []
 	_on_screen = true
 	if not elements is Array: _fail(where + " must be a list")
 	else: _check(elements, where)
@@ -68,9 +75,27 @@ func check_screen(elements: Variant, where: String, opens: Array) -> void:
 	if not error.is_empty(): return
 	var panels := paths(elements, "Panel")
 	for item in all(elements):
+		var here := "%s/%s" % [where, item[0]]
 		for action in item[1].get("actions", []):
-			if action.do == "Open" and action.target not in opens and action.target not in panels: _fail("%s/%s: there is no Panel, screen or page %s to open" % [where, item[0], action.target])
-			elif action.do == "Close" and not action.get("target", "").is_empty() and action.target not in panels: _fail("%s/%s: there is no Panel %s to close" % [where, item[0], action.target])
+			if action.do == "Open" and action.target not in opens and action.target not in panels: warnings.append("%s: there is no Panel or screen %s to open" % [here, action.target])
+			elif action.do == "Close" and not action.get("target", "").is_empty() and action.target not in panels: _fail("%s: there is no Panel %s to close" % [here, action.target])
+		_check_entries(item[1], here, opens)
+
+# The lists in the settings of the larger elements.
+func _check_entries(item: Dictionary, where: String, opens: Array) -> void:
+	var settings: Dictionary = item.get("settings", {})
+	for key in ENTRIES.get(item.type, []):
+		var list: Variant = settings.get(key, [])
+		if not list is Array or not list.all(func(entry): return entry is Dictionary): _fail("%s/%s must be a list of objects" % [where, key]); return
+		for i in list.size():
+			var entry: Dictionary = list[i]
+			var here := "%s/%s/%d" % [where, key, i + 1]
+			var condition: Variant = entry.get("condition", "")
+			if not condition is String or not condition.strip_edges().is_empty() and not Formula.new(condition).error.is_empty(): _fail(here + ": condition is not valid")
+			if entry.get("on_press") == "Open Screen" and entry.get("screen", "") not in opens: warnings.append("%s: there is no screen %s to open" % [here, entry.get("screen", "")])
+	if item.type == "Slides" and settings.get("next_screen", "Title") not in opens: warnings.append("%s: there is no screen %s to open" % [where, settings.get("next_screen", "Title")])
+
+const ENTRIES := {"Gallery": ["pictures"], "Encyclopedia": ["items"], "PageText": ["parts"], "Slides": ["slides"]}
 
 # [[path, element]] with everything in it.
 static func all(elements: Array, parent := "") -> Array:
@@ -101,6 +126,7 @@ func _check(elements: Array, parent: String) -> void:
 		var type: Variant = item.get("type")
 		if not type is String or not (type in BASIC or FRAMES.has(type)): _fail("%s: unknown type %s" % [where, type]); return
 		if _on_screen and type not in ON_SCREENS: _fail("%s: %s is not for a screen. Known are %s" % [where, type, ", ".join(ON_SCREENS)]); return
+		if not _on_screen and type in ONLY_ON_SCREENS: _fail("%s: %s is only for a screen of a NovelicaPlayer" % [where, type]); return
 		if type == SEEK_BAR and where != SEEK_BAR: _fail(where + ": the SeekBar stands directly below the UI"); return
 		_check_place(item.get("place", {}), where)
 		if item.has("min_size") and not _numbers(item.min_size, 2): _fail(where + ": min_size needs 2 numbers")
@@ -118,10 +144,8 @@ func _numbers(value: Variant, count: int) -> bool:
 	return value is Array and value.size() == count and value.all(func(item): return item is float or item is int)
 
 func _check_place(place: Variant, where: String) -> void:
-	if not place is Dictionary: _fail(where + ": place must be an object"); return
-	for key in place:
-		if key not in ["anchor", "offset"]: _fail("%s: unknown place entry %s" % [where, key])
-		elif not _numbers(place[key], 4): _fail("%s: %s needs 4 numbers" % [where, key])
+	var problem := Places.problem(place)
+	if not problem.is_empty(): _fail("%s: %s" % [where, problem])
 
 func _check_actions(actions: Variant, where: String) -> void:
 	var problem := Actions.validate(actions)

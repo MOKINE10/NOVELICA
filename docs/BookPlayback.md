@@ -30,7 +30,7 @@ BookのInspectorではSectionを追加、複製、移動、削除できます。
 
 [PlaybackDemo](../Examples/PlaybackDemo.tscn)（Claude Code作、声の代わりに自作の合成音を使用）で試せます。操作に使う部品は[UI](UI.md#再生の操作部品)を参照してください。
 
-再生速度は7段階です。全Bookに共通の[プレイヤーの設定](Settings.md)で、作品には保存しません。
+再生速度は7段階です。全Bookに共通の[読者の設定](Settings.md)で、作品には保存しません。
 
 | `speed_level` | −3 | −2 | −1 | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- | --- | --- | --- |

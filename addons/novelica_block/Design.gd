@@ -24,11 +24,7 @@ const TREES := {
 	"BookList": ["cards", ["card*", "picture", "name", "text"]],
 	"BookmarkList": ["body", "guide", ["cards", ["card*", ["main", "picture", ["info", "name", "chapter", "time"]], "text"]], "delete_card+"],
 	"Dialog": ["window", "text", ["buttons", "button", "button"]],
-	"Menu": ["page", "title", ["buttons", "button", "button", "button", "button"]],
-	"Screen": ["page", "title", "content", ["buttons", "button", "button"]],
-	"Settings": ["rows", ["row*", "name", "slider"], ["row*", "name", "toggle"]],
 	"Slides": ["page", "text"],
-	"StoryButtons": ["body", "menu", "hide"],
 	"Page": ["body", "text", "picture", "text"],
 	"Gallery": ["cards", ["card*", "picture", "label"]],
 	"Encyclopedia": ["body", ["index", "category", "entry*"], ["page", "title", "picture", "text"]],
@@ -69,8 +65,6 @@ const KNOB_NAMES := {"knob": "knob", "knob_hover": "knob_on_hover", "knob_disabl
 var rules := {}
 # {state: values} of the knob of a slider.
 var knobs := {}
-# Where the element lies on the screen, as UiStyle.PLACING.
-var placing := {}
 var preview_count := 3
 
 var _loaded := false
@@ -176,7 +170,6 @@ func show_design(styles: Styles) -> void:
 		if kind(part) in UiStyle.PRESSED: rules.get_or_add(part, {}).sound = source[part].get("sound", "")
 	for part in UiStyle.ORDERS.get(frame(), {}):
 		if rules.has(part): rules[part].order = source[part].get("order", UiStyle.ORDERS[frame()][part]).duplicate()
-	placing = styles.placing(design) if frame() in UiStyle.PLACED else {}
 	for part in rules:
 		if rules[part].get("direction") == "grid": preview_count = maxi(2, int(rules[part].columns))
 	_loaded = true
@@ -209,9 +202,6 @@ static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
 func _get_property_list() -> Array:
 	var result := []
 	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): result.append({"name": name_of, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_EDITOR})
-	if not placing.is_empty():
-		add.call("screen/position_from", TYPE_INT, PROPERTY_HINT_ENUM, ",".join(UiStyle.references().map(func(item): return item.capitalize())))
-		add.call("screen/layer", TYPE_INT, PROPERTY_HINT_RANGE, "-%d,%d" % [UiStyle.LAYERS, UiStyle.LAYERS])
 	for part in rules:
 		for rule in rules[part]:
 			var path := "%s/%s" % [part, rule]
@@ -251,7 +241,6 @@ func _get(property: StringName) -> Variant:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": return preview_count
-	if part == UiStyle.SCREEN: return UiStyle.references().find(placing.get("reference")) if rule == "position_from" else int(placing.get("layer", 0))
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		var knob: Dictionary = knobs[state]
@@ -276,10 +265,6 @@ func _set(property: StringName, value: Variant) -> bool:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": preview_count = value; return true
-	if part == UiStyle.SCREEN and not placing.is_empty():
-		if rule == "position_from": placing.reference = UiStyle.references()[value]
-		else: placing.layer = value
-		return true
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		if rule == "image":
@@ -574,7 +559,6 @@ func save_design() -> String:
 	for part in rules:
 		# The usual order is not written.
 		if rules[part].has("order") and not source[part].has("order") and rules[part].order == UiStyle.ORDERS[frame()][part]: result[part].erase("order")
-	if not placing.is_empty() and (source.has(UiStyle.SCREEN) or placing != UiStyle.PLACING): result[UiStyle.SCREEN] = placing.duplicate()
 	for part in result:
 		for rule in USUAL:
 			# Newer rules are only written when they say something.

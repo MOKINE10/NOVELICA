@@ -223,7 +223,7 @@ func check_kit_storage() -> void:
 	var loaded = io.import_files(files)
 	check(loaded != null, "Import kit " + io.error)
 	if loaded != null:
-		check(loaded.get_node("UILayer/Root/PressButton").mode == Press.Mode.REPEAT and loaded.get_node("UILayer/Root").has_node("Gauge"), "Restore kit")
+		check(loaded.get_node("UI/Root/PressButton").mode == Press.Mode.REPEAT and loaded.get_node("UI/Root").has_node("Gauge"), "Restore kit")
 		check(loaded.get_sections()[0].get_segments()[0].on_end[0].time_limit == 3.0, "Restore limit")
 		loaded.free()
 	book.free()

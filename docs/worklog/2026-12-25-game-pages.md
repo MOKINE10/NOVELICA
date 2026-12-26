@@ -25,7 +25,7 @@
 
 ## 確認
 
-Godot 4.6.1のコピー上で、[画面のテスト](../../tests/test_screens.gd)、[編集のテスト](../../tests/editor_screens_review.gd)、[Functionの編集のテスト](../../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。
+Godot 4.6.1のコピー上で、[画面のテスト](../../tests/test_screens.gd)、[編集のテスト](../../tests/editor_player_review.gd)、[Functionの編集のテスト](../../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。
 
 未確認：マウスでの編集の操作感、ゲームパッドでの操作とスクロール、別のランタイムでの再現。
 

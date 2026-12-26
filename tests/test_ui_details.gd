@@ -23,7 +23,7 @@ func run() -> void:
 # Wherever the button is, and also when it comes before the Panel.
 func check_openers() -> void:
 	var book: Node = load("res://Examples/UiPartsDemo.tscn").instantiate()
-	var ui: Node = book.get_node("UILayer/Root")
+	var ui: Node = book.get_node("UI/Root")
 	var group := Control.new()
 	var holder := NovelicaPanel.new()
 	var made := []

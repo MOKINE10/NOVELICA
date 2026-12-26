@@ -37,7 +37,7 @@ func run() -> void:
 	book.first_section_id = section.section_id
 	var segment := Segment.new()
 	section.add_child(segment)
-	for image in [picture(1920, 1440), picture(1080, 1920)]:
+	for image in [picture(192, 144), picture(108, 192)]:
 		var block := Block.new()
 		block.bg_image = image
 		block.bg_duration = 0.5

@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cq1lfk1crke6r"]
 
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_cji7m"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_7bhj2"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_gwlxw"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_1l30j"]
-[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_ahh42"]
-[ext_resource type="FontFile" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_ee1ly"]
-[ext_resource type="Texture2D" path="res://Assets/Bg/classroom2.png" id="7_ngoqn"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Group.gd" id="8_gifmg"]
-[ext_resource type="Script" path="res://Runtime/Godot/Book/Route.gd" id="9_jhltl"]
-[ext_resource type="Texture2D" path="res://Assets/Bg/classroom3.png" id="10_8hjbh"]
-[ext_resource type="Texture2D" path="res://Assets/Bg/genkan.png" id="11_wput6"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="12_yuxak"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="13_un06v"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="14_o7ush"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="15_voqlt"]
-[ext_resource type="Script" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="16_2nosh"]
+[ext_resource type="Script" uid="uid://dfrqslju2sf7d" path="res://Runtime/Godot/Book/Book.gd" id="1_cji7m"]
+[ext_resource type="Script" uid="uid://bcwo8iaq5hvun" path="res://Runtime/Godot/Book/Section.gd" id="2_7bhj2"]
+[ext_resource type="Script" uid="uid://peisdpbgbxjf" path="res://Runtime/Godot/Book/Segment.gd" id="3_gwlxw"]
+[ext_resource type="Script" uid="uid://bri5l1uhe85pt" path="res://Runtime/Godot/Block/Block.gd" id="4_1l30j"]
+[ext_resource type="Script" uid="uid://cgkdi8pp7ca4e" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_ahh42"]
+[ext_resource type="FontFile" uid="uid://dv07tpppfrgtw" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_ee1ly"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="7_ngoqn"]
+[ext_resource type="Script" uid="uid://dqvj85xi3a6ri" path="res://Runtime/Godot/Book/Group.gd" id="8_gifmg"]
+[ext_resource type="Script" uid="uid://cvjpjhc2ui2p6" path="res://Runtime/Godot/Book/Route.gd" id="9_jhltl"]
+[ext_resource type="Texture2D" uid="uid://bxaktbi3yipii" path="res://Assets/Bg/classroom3.png" id="10_8hjbh"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Assets/Bg/genkan.png" id="11_wput6"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="12_yuxak"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="13_un06v"]
+[ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="14_o7ush"]
+[ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="15_voqlt"]
+[ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="16_2nosh"]
 
 [sub_resource type="Resource" id="Resource_du4sg"]
 resource_local_to_scene = true
@@ -538,8 +538,8 @@ text_sync_hashes = {
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "391a9c5cd7e62edb99a2688f715f3b67ac23ec44a31e52c524e1881fe56b46dc",
 "Direction/Blocks.json": "ec2780a82270fc892cddffb386cccb8294091034aa7c9913e32b0c467a638357",
-"UI.json": "80bf82be423a23d14749389ffd6b909f364bc492508de63416be54eaae9abbf8",
-"UI.tscn": "c366a5501b94f55ee3df1ec9a09338399f6acf35ceac967f8bd96bb09978000b",
+"UI.json": "a33c42b3e9aa664bb7b3604bfcec2858035b8191a844012d6be8b8624bf5268f",
+"UI.tscn": "8ea2d06605712f83a44bd2f717fc71de97a134cba8727b4d8e015df2424b5d1f",
 "Variables.yaml": "b5a35ee6bd28163a7582cac1947cc10b0e7d6ba1458dbb367e794826ffb3dbd6",
 "放課後.txt": "e563bd76cbf0e5d2b2762ff9eda8dc411bc6c44d6c4b56c3802054cbcbe81122"
 }
@@ -839,11 +839,11 @@ bg_image = ExtResource("7_ngoqn")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=1028705479]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1028705479]
 layer = 128
 script = ExtResource("12_yuxak")
 
-[node name="Root" type="Control" parent="UILayer" unique_id=1963812904]
+[node name="Root" type="Control" parent="UI" unique_id=1963812904]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -852,7 +852,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=1345430086]
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=1345430086]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
@@ -860,26 +860,32 @@ offset_right = 1680.0
 offset_bottom = 780.0
 max_value = 1.0
 
-[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1227598084]
+[node name="SpeedSlider" type="Control" parent="UI/Root" unique_id=1227598084]
 anchors_preset = 0
-offset_left = 1000.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -920.0
 offset_top = 16.0
-offset_right = 1280.0
-offset_bottom = 104.0
+offset_right = -640.0
+offset_bottom = 137.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("13_un06v")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
 
-[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=1151900855]
+[node name="PlaybackButtons" type="Control" parent="UI/Root" unique_id=1151900855]
 anchors_preset = 0
-offset_left = 1312.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -608.0
 offset_top = 28.0
-offset_right = 1896.0
-offset_bottom = 92.0
+offset_right = -11.0
+offset_bottom = 107.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("14_o7ush")
 
-[node name="ClickMark" type="Control" parent="UILayer/Root" unique_id=135887610]
+[node name="ClickMark" type="Control" parent="UI/Root" unique_id=135887610]
 anchors_preset = 0
 offset_left = 1612.0
 offset_top = 992.0
@@ -887,13 +893,20 @@ offset_right = 1644.0
 offset_bottom = 1016.0
 mouse_filter = 2
 script = ExtResource("15_voqlt")
+metadata/novelica_from = "text_window"
 
-[node name="Choice" type="Control" parent="UILayer/Root" unique_id=1972665452]
+[node name="Choice" type="Control" parent="UI/Root" unique_id=1972665452]
 anchors_preset = 0
-offset_left = 460.0
-offset_top = 480.0
-offset_right = 1460.0
-offset_bottom = 592.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -60.0
+offset_right = 500.0
+offset_bottom = 52.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("16_2nosh")
 options = "図書室 | \"library\"

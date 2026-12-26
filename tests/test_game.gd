@@ -56,7 +56,7 @@ func run() -> void:
 	check(game.current_screen() == "Startup" and game.get_node("Startup").visible and not game.get_node("Title").visible, "Start up")
 	var slides = game.get_node("Startup/Slides")
 	slides.skip()
-	check(slides.get_child(1).visible and not slides.get_child(0).visible, "Next page")
+	check(slides._pages[1].visible and not slides._pages[0].visible, "Next page")
 	slides.skip()
 	await settle(game)
 	check(game.current_screen() == "Title" and game._music.playing and not game.can_continue(), "Title with music")
@@ -277,7 +277,7 @@ func run() -> void:
 	game.book.set_process(false)
 
 	# One value for all Books decides which of them can be chosen.
-	var entry: Resource = game.books[1]
+	var entry: Node = game.books[1]
 	entry.condition = "cleared_first"
 	entry.locked_description = "最初の作品を読み終えると選べます。"
 	game.open_screen("Books")
@@ -307,8 +307,6 @@ func run() -> void:
 	check(not game.book.variables.has("cleared_first"), "Not for a Book which does not list it")
 	game.new_game(game.books[0])
 	await settle(game)
-	entry.condition = ""
-	entry.while_locked = "Disabled"
 
 	# Escape opens the menu and leaves it.
 	game._unhandled_input(cancel)

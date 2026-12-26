@@ -51,7 +51,7 @@ func _update_property() -> void:
 				if node is NovelicaPanel and not node is NovelicaInputPanel: _add(str(layer.ui_root.get_path_to(node)), str(layer.ui_root.get_path_to(node)))
 		var builder := Builder.new()
 		if object.action == "Open" and builder.read(Builder.STANDARD):
-			for screen in builder.data.screens.keys().filter(func(name): return name not in ["Startup", "Loading", "Title"]):
+			for screen in builder.data.screens.keys().filter(func(name): return builder.data.screens[name].role == "Screen" and name not in ["Startup", "Loading", "Title"]):
 				if screen not in _values: _add("Screen: " + screen, screen)
 	choose.disabled = _values.is_empty()
 

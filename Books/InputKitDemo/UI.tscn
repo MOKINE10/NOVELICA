@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://dloe8bv8ccj0i" path="res://Runtime/Godot/UI/Kit/PressButton.gd" id="ext_6"]
 [ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_7"]
 
-[node name="UILayer" type="CanvasLayer" unique_id=543807165]
+[node name="UI" type="CanvasLayer" unique_id=543807165]
 layer = 128
 script = ExtResource("ext_1")
 
@@ -31,10 +31,16 @@ max_value = 1.0
 
 [node name="Name" type="Control" parent="Root" unique_id=620555274]
 anchors_preset = 0
-offset_left = 460.0
-offset_top = 612.0
-offset_right = 1460.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 72.0
+offset_right = 500.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_2")
 placeholder = "名前"
@@ -42,10 +48,16 @@ max_length = 12
 
 [node name="Season" type="Control" parent="Root" unique_id=2102529584]
 anchors_preset = 0
-offset_left = 360.0
-offset_top = 602.0
-offset_right = 1560.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = 62.0
+offset_right = 600.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_3")
 options = "春
@@ -55,20 +67,32 @@ options = "春
 
 [node name="Energy" type="Control" parent="Root" unique_id=2016929608]
 anchors_preset = 0
-offset_left = 460.0
-offset_top = 596.0
-offset_right = 1460.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 56.0
+offset_right = 500.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_4")
 format = "元気 {value}%"
 
 [node name="Items" type="Control" parent="Root" unique_id=240072808]
 anchors_preset = 0
-offset_left = 360.0
-offset_top = 612.0
-offset_right = 1560.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = 72.0
+offset_right = 600.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_5")
 toggles = "[x] かさ | umbrella
@@ -77,10 +101,16 @@ toggles = "[x] かさ | umbrella
 
 [node name="Charge" type="Control" parent="Root" unique_id=1136355983]
 anchors_preset = 0
-offset_left = 720.0
-offset_top = 584.0
-offset_right = 1200.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = 44.0
+offset_right = 240.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_6")
 text = "長押し"
@@ -89,10 +119,16 @@ hold_duration = 1.5
 
 [node name="Taps" type="Control" parent="Root" unique_id=1124085802]
 anchors_preset = 0
-offset_left = 720.0
-offset_top = 584.0
-offset_right = 1200.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = 44.0
+offset_right = 240.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_6")
 text = "連打！"
@@ -101,10 +137,16 @@ press_count = 0
 
 [node name="Finish" type="Control" parent="Root" unique_id=1654408431]
 anchors_preset = 0
-offset_left = 720.0
-offset_top = 612.0
-offset_right = 1200.0
-offset_bottom = 724.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = 72.0
+offset_right = 240.0
+offset_bottom = 184.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_6")
 text = "おしまい"
@@ -123,10 +165,13 @@ display = 2
 
 [node name="EnergyGauge" type="Control" parent="Root" unique_id=219278332]
 anchors_preset = 0
-offset_left = 1254.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -666.0
 offset_top = 36.0
-offset_right = 1854.0
+offset_right = -66.0
 offset_bottom = 96.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("ext_7")
 variable = "energy"

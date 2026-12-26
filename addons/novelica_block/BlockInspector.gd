@@ -4,9 +4,11 @@ extends EditorInspectorPlugin
 const Design = preload("res://addons/novelica_block/Design.gd")
 const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
-const Game = preload("res://Runtime/Godot/Game/Game.gd")
+const Game = preload("res://Runtime/Godot/Game/Player.gd")
 const GameScreen = preload("res://Runtime/Godot/Game/Screen.gd")
-const Screens = preload("res://addons/novelica_block/Screens.gd")
+const GameBook = preload("res://Runtime/Godot/Game/BookEntry.gd")
+const ScreenTools = preload("res://addons/novelica_block/ScreenTools.gd")
+const PlaceEditor = preload("res://addons/novelica_block/PlaceEditor.gd")
 const BookTextActions = preload("res://addons/novelica_block/BookTextActions.gd")
 const UiControl = preload("res://Runtime/Godot/UI/UiControl.gd")
 const UiTargetPicker = preload("res://addons/novelica_block/UiTargetPicker.gd")
@@ -38,28 +40,42 @@ signal entry_selected(entry: Resource)
 var history: EditorUndoRedoManager
 var fold_state: Dictionary = {}
 var _current: WeakRef
+# Shows the screens in the 2D view.
+var desk: Node
 var _creating_duration_editor := false
 
 func _can_handle(object: Object) -> bool:
-	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is NovelicaUiAction or object is Design or object is Screens or _is_kit(object) or _is_game(object)
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is NovelicaUiAction or object is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUILayer or PlaceEditor.can_place(object)
 
 func _is_game(object: Object) -> bool:
-	return object is Control and object.get_script() == Game and not str(object.get("screens_file")).is_empty()
+	return object is Game and not object.screens_file.is_empty()
 
 func _is_kit(object: Object) -> bool:
 	return object is Control and object.has_method("design_name") and not object.design_name().is_empty()
 
 func _parse_begin(object: Object) -> void:
-	if object is Screens or _is_game(object):
+	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUILayer:
+		var tools := ScreenTools.new()
+		tools.history = history
+		if object is Game: tools.setup_player(object)
+		elif object is GameScreen: tools.setup_screen(object)
+		elif object is GameBook: tools.setup_book(object)
+		else: tools.setup_ui(object)
+		add_custom_control(tools)
+	if _is_game(object):
 		var links := DesignLinks.new()
-		var editing := object is Screens
-		var own := PackedStringArray(object.get_children().filter(func(child): return child.get_script() == GameScreen).map(func(child): return str(child.name)))
-		links.setup_game(object.file if editing else object.get("screens_file"), own, editing)
+		links.history = history
+		links.setup(DesignLinks.Data.UiStyle.names(), "")
 		add_custom_control(links)
-		if editing:
+		if desk != null:
 			var translations := ScreenTranslationTools.new()
-			translations.screens = object
+			translations.screens = desk
 			add_custom_control(translations)
+	if PlaceEditor.can_place(object):
+		var place := PlaceEditor.new()
+		place.node = object
+		place.history = history
+		add_custom_control(place)
 	if object is Design or object is Book or _is_kit(object):
 		var links := DesignLinks.new()
 		links.history = history

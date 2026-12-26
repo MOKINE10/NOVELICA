@@ -43,7 +43,8 @@ func run() -> void:
 	check(not FileAccess.file_exists("user://novelica/settings.json") or Settings.shared()._path.is_empty(), "Nothing is saved from the editor")
 	var entry := NovelicaBookEntry.new()
 	entry.title = "Second"
-	game.books = [game.books[0], entry] as Array[NovelicaBookEntry]
+	for item in game.books.slice(1): game.remove_child(item)
+	game.add_child(entry)
 	await settle(4)
 	check(game.get_node("Books/List")._cards.size() == 2, "The Books of the game are shown")
 	entry.title = "Third"

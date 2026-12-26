@@ -20,8 +20,9 @@
 			"name": "SpeedSlider",
 			"type": "SpeedSlider",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1000, 16, 1280, 104]
+				"from": "center",
+				"distance": [180, -444],
+				"size": [280, 160]
 			},
 			"settings": {
 				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
@@ -35,8 +36,9 @@
 			"name": "PlaybackButtons",
 			"type": "PlaybackButtons",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1312, 28, 1896, 92]
+				"from": "center",
+				"distance": [650.5, -472.5],
+				"size": [597, 79]
 			},
 			"settings": {
 				"previous_text": "≪",
@@ -53,8 +55,9 @@
 			"name": "ClickMark",
 			"type": "ClickMark",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1612, 992, 1644, 1016]
+				"from": "text_window",
+				"distance": [1612, 992],
+				"size": [32, 24]
 			},
 			"settings": {
 				"image": null,
@@ -67,8 +70,9 @@
 			"name": "OpenPhone",
 			"type": "Button",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1600, 150, 1890, 230]
+				"from": "center",
+				"distance": [785, -350],
+				"size": [290, 80]
 			},
 			"settings": {
 				"text": "メッセージ",
@@ -93,8 +97,9 @@
 			"name": "Skip",
 			"type": "Button",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1600, 250, 1890, 330]
+				"from": "center",
+				"distance": [785, -250],
+				"size": [290, 80]
 			},
 			"condition": "ready",
 			"settings": {
@@ -116,8 +121,9 @@
 			"name": "Link",
 			"type": "Button",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1600, 350, 1890, 430]
+				"from": "center",
+				"distance": [785, -150],
+				"size": [290, 80]
 			},
 			"condition": "score > 0 and not show_score",
 			"settings": {
@@ -138,8 +144,9 @@
 			"name": "Messages",
 			"type": "Toast",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1340, 460, 1890, 760]
+				"from": "center",
+				"distance": [655, 70],
+				"size": [550, 300]
 			},
 			"settings": {
 				"seconds": 3,
@@ -153,8 +160,9 @@
 			"name": "Map",
 			"type": "FreeMap",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [400, 130, 1360, 690]
+				"from": "center",
+				"distance": [-80, -130],
+				"size": [960, 560]
 			},
 			"settings": {
 				"background": "Bg/classroom1.png",
@@ -186,8 +194,9 @@
 			"name": "Ready",
 			"type": "InputPanel",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [460, 220, 1460, 580]
+				"from": "center",
+				"distance": [0, -140],
+				"size": [1000, 360]
 			},
 			"settings": {
 				"design": 1,
@@ -201,8 +210,9 @@
 					"name": "Text",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [40, 40, 960, 140]
+						"from": "top_left",
+						"distance": [40, 40],
+						"size": [920, 100]
 					},
 					"settings": {
 						"text": "準備はいいですか？",
@@ -218,8 +228,9 @@
 					"name": "Yes",
 					"type": "Button",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [100, 200, 480, 300]
+						"from": "top_left",
+						"distance": [100, 200],
+						"size": [380, 100]
 					},
 					"settings": {
 						"text": "はい",
@@ -239,8 +250,9 @@
 					"name": "No",
 					"type": "Button",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [520, 200, 900, 300]
+						"from": "top_left",
+						"distance": [520, 200],
+						"size": [380, 100]
 					},
 					"settings": {
 						"text": "まだ",
@@ -262,8 +274,9 @@
 			"name": "Quiz",
 			"type": "Form",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [140, 130, 1580, 690]
+				"from": "center",
+				"distance": [-44, -130],
+				"size": [1552, 560]
 			},
 			"settings": {
 				"pages": [
@@ -333,8 +346,9 @@
 			"name": "Score",
 			"type": "Panel",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [560, 200, 1360, 620]
+				"from": "center",
+				"distance": [0, -130],
+				"size": [800, 420]
 			},
 			"condition": "show_score",
 			"settings": {
@@ -352,8 +366,9 @@
 					"name": "Title",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [40, 40, 760, 110]
+						"from": "top_left",
+						"distance": [40, 40],
+						"size": [720, 70]
 					},
 					"settings": {
 						"text": "あなたの点数",
@@ -369,8 +384,9 @@
 					"name": "Value",
 					"type": "Gauge",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [100, 150, 700, 350]
+						"from": "top_left",
+						"distance": [100, 150],
+						"size": [600, 200]
 					},
 					"settings": {
 						"variable": "score",
@@ -393,8 +409,9 @@
 			"name": "Survey",
 			"type": "Form",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [140, 40, 1780, 1040]
+				"from": "center",
+				"distance": [0, 0],
+				"size": [1640, 1000]
 			},
 			"settings": {
 				"pages": [
@@ -486,8 +503,9 @@
 			"name": "Phone",
 			"type": "Panel",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1330, 130, 1890, 950]
+				"from": "right",
+				"distance": [30, 0],
+				"size": [560, 820]
 			},
 			"settings": {
 				"design": 1,
@@ -504,8 +522,9 @@
 					"name": "Title",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [30, 20, 410, 80]
+						"from": "top_left",
+						"distance": [30, 20],
+						"size": [380, 60]
 					},
 					"settings": {
 						"text": "メッセージ",
@@ -521,8 +540,9 @@
 					"name": "Close",
 					"type": "Button",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [460, 20, 540, 80]
+						"from": "top_left",
+						"distance": [460, 20],
+						"size": [80, 60]
 					},
 					"settings": {
 						"text": "×",
@@ -541,8 +561,9 @@
 					"name": "Talk",
 					"type": "List",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [30, 100, 530, 790]
+						"from": "top_left",
+						"distance": [30, 100],
+						"size": [500, 690]
 					},
 					"settings": {
 						"direction": "Column",

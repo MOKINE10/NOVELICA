@@ -1,7 +1,7 @@
 @tool
 class_name NovelicaMenuButton
 extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
-## A button of a screen of NovelicaGame, or below the UILayer of the Book. With
+## A button of a screen of NovelicaPlayer, or below the UILayer of the Book. With
 ## Actions it does what is listed there. The others need the game, and are hidden
 ## when the Book is played without one.
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
@@ -67,7 +67,8 @@ func _build() -> void:
 		_button_node.pressed.connect(func(): _sound("button"))
 	else:
 		_button_node = _button(text)
-		if not _designed(): _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
+		# Where the node decides the width, a long text takes another line.
+		if not _designed() and get_parent() is Container: _button_node.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_button_node.focus_mode = _screen_focus() if not area else FOCUS_NONE
 	queue_redraw()
 	_button_node.pressed.connect(press)
@@ -123,9 +124,11 @@ func _process(_delta: float) -> void:
 	if game == null: return
 	if action == "Continue" or (action == "Open Screen" and needs_bookmark): _button_node.disabled = not game.can_continue()
 	elif action == "Delete Mode":
-		# The place stays, so that the other buttons do not move.
 		var list := _list()
-		_button_node.visible = list != null and not game.in_story()
+		var offered: bool = list != null and not game.in_story()
+		# In a row the others move together instead.
+		if get_parent() is Container: visible = offered
+		else: _button_node.visible = offered
 		_button_node.disabled = list == null or not list.can_delete()
 		var next := active_text if list != null and list.deleting and not active_text.is_empty() else text
 		if not area and _button_node.text != next: _button_node.text = next
@@ -140,4 +143,8 @@ func _list() -> Node:
 	return null
 
 func _get_configuration_warnings() -> PackedStringArray:
-	return PackedStringArray(["Enter the name of the Screen to open."]) if action == "Open Screen" and screen.is_empty() else PackedStringArray()
+	if action != "Open Screen": return PackedStringArray()
+	if screen.is_empty(): return PackedStringArray(["Enter the name of the Screen to open."])
+	var game := _find_game()
+	if game == null or game.has_node(NodePath(screen)) or not is_inside_tree() or _panel() != null: return PackedStringArray()
+	return PackedStringArray(["There is no screen named %s yet. Add it with + New Screen, or choose another one." % screen])

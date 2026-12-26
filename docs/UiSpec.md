@@ -52,7 +52,7 @@ Assets/
     {
       "name": "Menu",
       "type": "Button",
-      "place": {"anchor": [0, 0, 0, 0], "offset": [32, 32, 232, 96]},
+      "place": {"from": "top_left", "distance": [32, 32], "size": [200, 64]},
       "settings": {"text": "メニュー"},
       "actions": [{"do": "Open", "target": "Phone"}]
     }
@@ -64,15 +64,35 @@ Assets/
 | --- | --- |
 | `name` | 同じ親の中で重ならない名前。`Phone/Messages` のように親からの道筋で指す |
 | `type` | [部品](#部品)の種類 |
-| `place` | 位置と大きさ。`anchor` は親の左上を0、右下を1とした左、上、右、下。`offset` はそこからのpx |
+| `place` | [位置と大きさ](#部品の位置) |
 | `min_size` | 最小の `[幅, 高さ]` |
 | `visible` | 最初に表示するか。初期値は `true` |
-| `condition` | 書くと、[条件式](Variables.md)が真の間だけ表示する。`Panel` と `Button` に書ける。ほかの部品は `Panel` に入れて使う。`story_paused` は、プレイヤーが物語を止めている間だけ真になる |
+| `condition` | 書くと、[条件式](Variables.md)が真の間だけ表示する。`Panel` と `Button` に書ける。ほかの部品は `Panel` に入れて使う。`story_paused` は、読者が物語を止めている間だけ真になる |
 | `settings` | 種類ごとの設定 |
 | `actions` | 押したときなどに上から順に行う[機能](#機能) |
 | `children` | 中に置く部品。後に書いたものを手前に描く |
 
-画面の基準は1920×1080です。縦横比が違う画面での見せ方は、`Screens.json` の [`display`](#画面の大きさ)で決めます。`Row`、`Column`、`Grid`、`List` の中では、並べ方に従うため `place` の位置は使わず、大きさだけを最小の大きさとして使います。
+### 部品の位置
+
+```json
+{"name": "Config", "type": "Button", "place": {"from": "top_right", "distance": [40, 30], "size": [160, 80]}}
+{"name": "Caption", "type": "Text", "place": {"from": "bottom", "stretch": "x", "margin": [60, 60], "distance": [0, 40], "size": [0, 120]}}
+```
+
+| 項目 | 内容 |
+| --- | --- |
+| `from` | 親の枠のどこから測るか。`top_left`（省いたとき）、`top`、`top_right`、`left`、`center`、`right`、`bottom_left`、`bottom`、`bottom_right`、`text_window` |
+| `distance` | そこから、部品の同じ側までの `[横, 縦]`。中央なら中央どうしの差で、右と下が正 |
+| `size` | `[幅, 高さ]`。伸ばす向きの値は使わない |
+| `stretch` | `x`、`y`、`both`。その向きは、親の枠に合わせて伸びる |
+| `margin` | 伸ばす向きの両端の空き。`x` は `[左, 右]`、`y` は `[上, 下]`、`both` は `[左, 上, 右, 下]` |
+| `rotation` `scale` `pivot` | 回転（度）、`[横, 縦]` の倍率、その中心（大きさに対する割合）。初期値なら書かない |
+
+- 単位は、[基準の大きさ](#画面の大きさ)の中でのpxです。
+- `text_window` は、画面の形が変わったとき本文のウィンドウと一緒に動きます。距離は左上から測り、`stretch` は使えません。物語の部品だけに書けます。
+- 9つの点に当てはまらない位置は、`anchor` と `offset` で書きます。どちらも左、上、右、下で、辺の位置は「`anchor` × 親の大きさ + `offset`」です。どの書き方もこの形に直せるので、ランタイムはこの計算だけを備えれば足ります。計算は[ScreenPlace](../Core/Layout/ScreenPlace.gd)にあります。
+- `Row`、`Column`、`Grid`、`List` の中では、並べ方に従うため位置は使わず、大きさだけを最小の大きさとして使います。
+- 縦横比が違う画面での見せ方は、`Screens.json` の [`display`](#画面の大きさ)で決めます。
 
 ## フレームとデザイン
 
@@ -87,8 +107,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | `Choice` | 2 | 番号、位置、選択肢の文字と値 | 対応済み |
 | `PlaybackButtons` `SeekBar` | 各2 | 番号、位置、文字。シークバーは長さと太さも | 対応済み |
 | `BookList` `BookmarkList` `Dialog` | 各2 | 番号、一覧を出す範囲、案内文 | 対応済み |
-| `Menu` `Screen` `Settings` `Slides` `StoryButtons` | 各2 | 番号、題名、ボタンや項目。[ゲームの画面](#ゲームの画面)で使う | 対応済み |
-| `Gallery` `Encyclopedia` `Page` | 各2 | 番号、項目、文章。[ゲームの画面](#ゲームの画面)で使う | 対応済み |
+| `Slides` `Gallery` `Encyclopedia` `Page` | 各2 | 番号、項目、文章。[ゲームの画面](#ゲームの画面)で使う | 対応済み |
 | `Dropdown` | 4 | 番号、位置、選択肢の文字と値 | 対応済み |
 | `FreeMap` | 2（一つの中でボタンの見た目は1種類） | 背景画像、ボタンの座標と文字、選んだときの値 | 対応済み |
 | `Form` | 2 | 番号、ページと質問、ボタンの文字 | 対応済み |
@@ -131,9 +150,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 
 | フレーム | 内容 | 今の代わり |
 | --- | --- | --- |
-| `Menu` | 項目を書くとボタンが並ぶ。タイトル、再生中のメニュー、終了後の案内に使う | ボタンを一つずつ置く |
-| `Settings` | 使う設定を選ぶと、名前と操作部品が一行ずつ並ぶ | 名前と部品を一つずつ置く |
-| `Page` | [ページ](#ページ)。題名と、スクロールする長い文章。スタッフ、遊び方、規約に使う | なし |
+| `PageText` | [画面を作る部品](#画面を作る部品)。スクロールする長い文章と絵。スタッフ、遊び方、規約に使う | なし |
 | `Form` | [フォーム](#form)。複数の質問を一画面に並べる。ページの前後移動、未入力の確認、まとめての決定ができる。プロフィール、アンケート、テストに使う | Wait Inputを一問ずつ続ける |
 | `Phone` | スマホの枠、ホーム、メッセージ、通話、写真。[ひな形](#スマホ)として作る | なし |
 | `Encyclopedia` | [図鑑](#encyclopedia)。左の目次から選ぶと、右の窓に題名、絵、文章が出る | なし |
@@ -152,9 +169,9 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | `background` | 窓の背景を描くか |
 | `blocks_clicks` | 何もない所のクリックを、後ろの物語に通さない |
 | `start_open` | 最初から開いておく |
-| `pauses_story` | プレイヤーが開いている間、物語を止める。初期値は `true` |
+| `pauses_story` | 読者が開いている間、物語を止める。初期値は `true` |
 | `closable` | 窓の外のクリック、右クリック、キャンセルキーでも閉じる |
-| `close_after` | プレイヤーが開いてから、中の部品を使わないままこの秒数がたつと閉じる。初期値は0で、閉じない。中を押している間は数えない。`condition` で開いた窓では働かない |
+| `close_after` | 読者が開いてから、中の部品を使わないままこの秒数がたつと閉じる。初期値は0で、閉じない。中を押している間は数えない。`condition` で開いた窓では働かない |
 | `motion` `duration` | 出入りの動きと秒数。`None`、`Fade`、`Up`、`Down`、`Left`、`Right`（その方向から出て、同じ方向へ戻る） |
 
 - `condition` を書くと、真になったとき自動で開き、偽になると閉じます。この間は物語を止めず、クリックやキーでも閉じません。
@@ -170,8 +187,8 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 - 中の `Button` の `Submit` から `value` を省くと、すべての答えをまとめて渡します。変数の名前と値の決まりは[フォーム](#form)と同じで、`変数名_answer_name` に入ります。
 - `required` の初期値は `true` です。必須の答えが足りない間は渡しません。`Submit` の `question` も出しません。
 - `missing_element` に `InputPanel` の中の部品の道筋を書くと、答えが足りないまま進もうとしたときだけ、その部品を表示します。
-- `paged` を `true` にすると、直下の `Panel` をページとして一枚ずつ見せます。`NextPage` と `PreviousPage` でめくります。次へ進むには、そのページの必須の答えが要ります。戻るときは要りません。`Submit` で前のページの答えが足りなければ、そのページに戻ります。
-- ページのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、条件式の `page`、`pages` に、今のページと枚数が入ります。`"condition": "page == pages"` で、最後のページだけのボタンになります。
+- `paged` を `true` にすると、直下の `Panel` をステップとして一つずつ見せます。`NextPage` と `PreviousPage` でめくります。次へ進むには、そのステップの必須の答えが要ります。戻るときは要りません。`Submit` で前のステップの答えが足りなければ、そのステップに戻ります。
+- ステップのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、条件式の `page`、`pages` に、今のステップと数が入ります。`"condition": "page == pages"` で、最後のステップだけのボタンになります。
 
 `ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。`shown_text` を `All` にすると、場面の最初の文章だけでなく、すべての文章を空白でつないで見せます。このとき、文を画面に残すために出し直しただけのBlockは飛ばします。同じウィンドウ、同じ話者で、直前のBlockまでに出ていた文（書き足した分を含む）と同じ文がそれに当たります。空白と改行の違いは問いません。間に別の文や、文のないBlockが入れば、同じ台詞でも見せます。`lines` は文章に空ける行数で、入りきらない文章は `…` で終わります。初期値は3です。
 
@@ -243,7 +260,7 @@ Encyclopedia
   "name": "Words",
   "type": "Encyclopedia",
   "settings": {
-    "entries": [
+    "items": [
       {"name": "ねこ", "category": "動物", "picture": "Img/cat.png", "text": "よく寝る。", "condition": "met_cat"}
     ],
     "while_locked": "Unknown"
@@ -254,11 +271,11 @@ Encyclopedia
 - 開いたときは、選べる最初の項目を表示します。
 - `title` を書くと、目次の名前と違う題名を出せます。
 - 目次の幅、絵の大きさ、間隔、見た目は[デザイン](UI.md#デザインを編集する)で変えられます。
-- 今は[ゲームの画面](#ゲームの画面)として使えます。`UI.json` の部品として物語に重ねる使い方は、まだできません。`Gallery` も同じです。
+- [ゲームの画面](#ゲームの画面)に置けます。`UI.json` の部品として物語に重ねる使い方は、まだできません。`Gallery` も同じです。
 
 #### Gallery
 
-ボタンの格子です。内容の表示は持たず、押すと項目の `actions` で移ります。
+ボタンの格子です。内容の表示は持たず、押すと項目の `on_press` に従って移ります。
 
 ```text
 Gallery
@@ -273,8 +290,9 @@ Gallery
   "name": "Pictures",
   "type": "Gallery",
   "settings": {
-    "items": [
-      {"picture": "Img/beach.png", "label": "海", "actions": [{"do": "ShowImage", "picture": "Img/beach.png"}], "condition": "seen_beach"}
+    "pictures": [
+      {"picture": "Img/beach.png", "label": "海", "condition": "seen_beach"},
+      {"label": "登場人物", "on_press": "Open Screen", "screen": "Encyclopedia"}
     ],
     "while_locked": "Disabled"
   }
@@ -282,8 +300,7 @@ Gallery
 ```
 
 - `picture` と `label` のどちらか、または両方を書きます。
-- 押したときの動きを `actions` に一つ書きます。`{"do": "ShowImage", "picture": "…"}` は画像を全画面で開き、押すと戻ります。`{"do": "Open", "target": "…"}` は `Page`、`Encyclopedia`、`Gallery` を開きます。`{"do": "OpenLink", "link": "https://…"}` は確認してから外部のページを開きます。ほかの[機能](#機能)と、複数の組み合わせは使えません。
-- `actions` を省くと、`picture` を全画面で見せます。
+- `on_press` は押したときの動きです。`Show Image`（初期値）は `image` の絵を全画面で開き、押すと戻ります。`image` を省くと `picture` を見せます。`Open Screen` は `screen` の画面を開きます。`Open Link` は、確認してから `link` のページを外部で開きます。ほかの[機能](#機能)とは組み合わせられません。
 
 #### 解放の条件
 
@@ -329,49 +346,39 @@ FreeMap
 
 ## ゲームの画面
 
-タイトルからの画面と、画面どうしの移り方はNOVELICAが決めます。作者は使う画面を選び、中身とデザインを決めます。画面や移り方を増やすことは、ランタイムの互換の対象にしません。
+ゲームの画面は、どれも[部品](#部品の書き方)の並びです。題名もボタンも一覧も部品で、画面を開くのはボタンの `Open` です。画面の数、名前、移り方は作者が決めます。NOVELICAは、次の名前の画面だけを自分で開きます。
+
+| 名前 | 開くとき |
+| --- | --- |
+| `Startup` | 最初。なければ `Title` から始まる |
+| `Title` | `Startup` の後、機能の `Title`、物語の終わり |
+| `Menu` | 物語の途中で、Escか右クリックを押したとき |
+| `Loading` | Bookの読み込みが間に合わない間 |
 
 ```text
-Startup（起動画面）→ Title（タイトル）
-                      ├ 始める ───── 物語（Bookが複数なら Books で選ぶ）
-                      ├ つづきから ─ Load
-                      ├ Gallery
-                      ├ Encyclopedia
-                      ├ Page（何枚でも）
-                      ├ Config
-                      └ 終了
-
-物語 → Menu（メニュー。Gallery と Page も加えられる）
-        ├ 続ける
-        ├ Save
-        ├ Load
-        ├ Encyclopedia
-        ├ Config
-        └ タイトルへ
-
-物語の終わり →（選んだ Page）→ Title
+Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config など）
+            ↓
+          物語 ⇄ Menu ⇄ ボタンで開く画面（Save、Load、Config など）
+            ↓
+          ending_screen（書いたとき）→ Title
 ```
 
-| 画面 | 使うフレーム | 作者が決める中身 | 省く |
-| --- | --- | --- | --- |
-| `Startup` | `Slides` | 順に見せる絵と文字、見せる秒数 | できる |
-| `Title` | `Menu` | 題名、絵、曲、ボタンの文字と順番 | できない |
-| `Books` | `Screen` と `BookList` | 各Bookの題名、説明、絵、選べる条件 | Bookが一つなら出ない |
-| `Load` `Save` | `Screen` と `BookmarkList` | 枠の数、案内文 | できる |
-| `Gallery` | `Screen` と `Gallery` | 絵と文字、押したときの動き、解放の条件 | できる |
-| `Encyclopedia` | `Screen` と `Encyclopedia` | 項目、解放の条件 | できる |
-| `Page` | `Screen` と `Page` | 題名、文章、絵、枚数 | 1枚も作らなければ出ない |
-| `Config` | `Screen` と `Settings` | 使う項目と順番、言語の一覧 | できる |
-| `Menu` | `Menu` | ボタンの文字と順番 | できない |
-| `Loading` | `Slides` | 文字、背景 | できる |
+### 画面の項目
 
-物語に重ねる `メニュー` と `隠す` のボタンも、ここで選びます。タイトルの `press_twice` を `true` にすると、一度目の押下でボタンを選び、二度目で決まります。`icons` に絵を並べると、選んだボタンの左にその中の一つをでたらめに出します。`select_sound` は一度目に鳴る音で、二度目にはボタンの音が鳴ります。
+| 項目 | 初期値 | 内容 |
+| --- | --- | --- |
+| `elements` | `[]` | 部品の並び。後に書いたものを手前に描く |
+| `role` | `Screen` | `Screen` はボタンで開く画面。`Story` は、ほかの画面が出ていない間だけ物語に重ねる。`ui_scale` が効き、`Open` では開けない |
+| `over` | `false` | `true` なら、下の画面や物語を隠さずに重ねる。下に見えている画面は操作できない |
+| `background` | なし | 画面を埋める背景の絵 |
+| `music` `music_volume` | なし、100 | この画面と、ここから開いた画面で流す曲 |
+| `press_twice` | `false` | 一度目の押下でボタンを選び、二度目で決まる |
+| `icons` `icon_size` | `[]`、`[96, 96]` | 選んだボタンの左に、その中の一つをでたらめに出す |
+| `select_sound` | なし | 一度目に鳴る音。二度目にはボタンの音が鳴る |
 
-どの画面にも背景、曲、デザインの番号を設定できます。題名と下のボタンを持つ `Screen` の番号は `design`、中の一覧の番号は `list_design` です。`Startup` は一枚ごとに番号を選びます。
+### 画面を作る部品
 
-### 部品を自由に置く
-
-枠に収まらない画面は、`elements` に部品を並べて作ります。書き方は[UI.json](#部品の書き方)と同じです。空か省略なら、これまでの枠で描きます。背景、曲、`press_twice`、`icons`、`select_sound` は、`elements` を書いてもそのまま使います。
+書き方は[UI.json](#部品の書き方)と同じです。
 
 ```json
 {
@@ -380,9 +387,9 @@ Startup（起動画面）→ Title（タイトル）
       "background": "Bg/classroom2.png",
       "elements": [
         {"name": "Glow", "type": "Effect", "settings": {"appear": 1.0}, "children": [
-          {"name": "Logo", "type": "Text", "place": {"offset": [300, 120, 1620, 300]}, "settings": {"text": "題名", "font_size": 110, "outline": 6, "outline_color": "#d0407a"}}
+          {"name": "Logo", "type": "Text", "place": {"from": "top", "distance": [0, 120], "size": [1320, 180]}, "settings": {"text": "題名", "font_size": 110, "outline": 6, "outline_color": "#d0407a"}}
         ]},
-        {"name": "Start", "type": "Button", "place": {"offset": [760, 800, 1160, 890]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame", "music_fade": 1.5, "transition": 0}]}
+        {"name": "Start", "type": "Button", "place": {"from": "bottom", "distance": [0, 190], "size": [400, 90]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame", "music_fade": 1.5, "transition": 0}]}
       ]
     }
   }
@@ -391,33 +398,28 @@ Startup（起動画面）→ Title（タイトル）
 
 | 項目 | 内容 |
 | --- | --- |
-| 書ける画面 | `Title`、`Menu`、`Books`、`Load`、`Save`、`Config`、`Loading` と、すべてのページ |
-| 使える部品 | `Group`、`Row`、`Column`、`Grid`、`List`、`Effect`、`Text`、`Image`、`Box`、`Button`、`Panel`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`SettingToggle`、`LanguageButtons`、`BookList`、`BookmarkList` |
+| 使える部品 | `Group`、`Row`、`Column`、`Grid`、`List`、`Effect`、`Text`、`Image`、`Box`、`Button`、`Panel`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`SettingToggle`、`LanguageButtons`、`HideButton`、`BookList`、`BookmarkList` |
+| 画面だけの部品 | `Slides`、`Gallery`、`Encyclopedia`、`PageText`、`UiScaleSlider`。物語の `UI.json` には書けない |
 | 使える機能 | 物語に働く `SetVariable`、`Submit`、`NextPage`、`PreviousPage`、`GoTo`、`SendMessage`、`Toast` 以外 |
 
-- `Open` で開けるのは、画面、ページ、同じ画面の中の `Panel` です。ない名前を書くと、読み込むときに知らせます。
-- 画面を閉じると、中の `Panel` と選んだボタンは最初の状態に戻ります。
-- `Menu`、`Books`、`Load`、`Save`、`Gallery`、`Encyclopedia`、`Config`、ページに `"over": true` を書くと、下の画面や物語を隠さず、その上に重ねます。下に見えている画面は操作できません。
+画面だけの部品は、`settings` に中身の並びを持ちます。
 
-### 省き方
+| 部品 | 主な設定 |
+| --- | --- |
+| `Slides` | `slides`（`text`、`picture`、`design`）、一枚の秒数 `seconds`、現れて消える `fade`、終わった後の `next_screen` |
+| `Gallery` | `pictures`（`label`、`picture`、`condition`、`on_press`、`image`、`screen`、`link`）、`while_locked`、`unknown` |
+| `Encyclopedia` | `items`（`name`、`title`、`category`、`picture`、`text`、`condition`）、`while_locked`、`unknown` |
+| `PageText` | `text`、`parts`（`picture`、`text`。両方書けば絵が上） |
+| `UiScaleSlider` | なし。80〜130% |
 
-- 使わない画面を書かなければ、その画面へ行くボタンも出ません。
-- 画面は残し、`Title` か `Menu` のどちらかのボタンだけを外すこともできます。
-- `Save` だけを使い `Load` を省く構成は、保存しても開けないので、読み込むときに知らせます。`Load` だけなら、自動保存から再開できます。
-- `Config` で選べる項目は、種類ごとの音量、文字の速さ、再生の速さ、言語、本文の揺れ、全画面、初期設定に戻すボタンです。
-
-### ページ
-
-題名と文章を上から読む画面です。はみ出せばスクロールします。文章の間に絵を置くときは、`text` の後に `parts` を並べます。`parts` の一つには、絵、文章、またはその両方を書き、絵が上になります。
-
-- `name` は、ボタンや `Open Screen` から開くための名前です。画面やボタンと同じ名前は使えません。
-- 作ったページは、既定で `Title` にその題名のボタンが並びます。`Title` や `Menu` の `buttons` に `name` を書けば、出す場所と順番を選べます。
-- 物語の終わりに見せるページを、`ending_page` で一枚選べます。閉じるとタイトルへ戻ります。このページは、`buttons` に書かないかぎりボタンが並びません。
-- 項目を選びながら読むものには、[図鑑](#encyclopedia)を使います。
+- `Open` で開けるのは、画面と、同じ画面の中の `Panel` です。ない名前は警告になります。読み込みは続け、押しても何も起きません。
+- 画面を閉じると、中の `Panel`、`Slides`、選んだボタンは最初の状態に戻ります。
+- `Save` だけを使い `Load` を省く構成は、保存しても開けません。`Load` だけなら、自動保存から再開できます。
+- 画面の名前に `.`、`:`、`@`、`/`、`%`、`"`、`|` は使えません。
 
 ### 物語から開く
 
-「ここで図鑑を開く」「章の終わりにセーブを出す」といった場面のために、画面を開くFunction [Open Screen](Interaction.md#segmentのfunction)を使います。開けるのは、その作品で使う `Save`、`Gallery`、`Encyclopedia`、`Page` です。閉じると物語の続きへ進みます。Bookを単独で再生しているときや、その画面を使わないゲームでは、何もせず進みます。再開したブックマークの位置から `Open Screen` を通れば、もう一度開きます。`Save` を開く場所は、Segmentの始まりではなく終わりが向いています。
+「ここで図鑑を開く」「章の終わりにセーブを出す」といった場面のために、画面を開くFunction [Open Screen](Interaction.md#segmentのfunction)を使います。開けるのは、`role` が `Screen` で、`Startup`、`Title`、`Books`、`Load`、`Config`、`Menu`、`Loading` 以外の画面です。閉じると物語の続きへ進みます。Bookを単独で再生しているときや、その画面を使わないゲームでは、何もせず進みます。再開したブックマークの位置から `Open Screen` を通れば、もう一度開きます。`Save` を開く場所は、Segmentの始まりではなく終わりが向いています。
 
 選択肢やフリーマップのように場面ごとに変わるものは、ゲームの画面ではなく作品の `UI.json` に置きます。
 
@@ -429,38 +431,35 @@ Startup（起動画面）→ Title（タイトル）
 {
   "ui_version": 1,
   "books": [{"book": "SuKawaii", "title": "作品の題名", "picture": "Img/cover.png"}],
-  "ending_page": "Staff",
-  "pages": [
-    {"name": "HowTo", "title": "遊び方", "text": "クリックで進みます。", "parts": [{"picture": "Img/menu.png", "text": "ここからメニューを開けます。"}]},
-    {"name": "Staff", "title": "スタッフ", "text": "脚本　…"}
-  ],
+  "ending_screen": "Staff",
   "screens": {
     "Title": {
-      "design": 1,
       "background": "Bg/title.png",
       "music": "Audio/title.ogg",
-      "buttons": ["Start", {"open": "Load", "text": "続きから遊ぶ"}, "Gallery", "HowTo", "Config", "Quit"]
+      "elements": [
+        {"name": "Start", "type": "Button", "place": {"from": "center", "distance": [0, 0], "size": [520, 84]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame"}]},
+        {"name": "Album", "type": "Button", "place": {"from": "center", "distance": [0, 104], "size": [520, 84]}, "settings": {"text": "思い出"}, "actions": [{"do": "Open", "target": "Album"}]}
+      ]
     },
-    "Menu": {"buttons": ["Back", "Save", "Load", "Config", "Title"]},
-    "Load": {"slots": 12},
-    "Save": {"slots": 12},
-    "Gallery": {"items": [{"picture": "Img/beach.png", "label": "海", "condition": "seen_beach"}]},
-    "Encyclopedia": {"entries": [{"name": "ねこ", "category": "動物", "text": "よく寝る。"}]},
-    "Config": {"items": ["Master", "BGM", "Voice", "TextSpeed", "Fullscreen"]}
+    "Album": {
+      "elements": [
+        {"name": "List", "type": "Gallery", "place": {"stretch": "both", "margin": [60, 140, 60, 140]}, "settings": {"pictures": [{"picture": "Img/beach.png", "label": "海", "condition": "seen_beach"}]}},
+        {"name": "Back", "type": "Button", "place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}, "settings": {"text": "戻る"}, "actions": [{"do": "Back"}]}
+      ]
+    },
+    "Staff": {"elements": [{"name": "Text", "type": "PageText", "place": {"stretch": "both", "margin": [60, 60, 60, 60]}, "settings": {"text": "脚本　…"}}]}
   },
-  "story_buttons": {"corner": "top_left", "distance": [40, 30], "buttons": ["Menu", "Hide"]},
   "dialog": {"design": 1, "yes": "はい", "no": "いいえ"},
   "autosave": true,
   "transition": 0.6
 }
 ```
 
-- `buttons` を省くと、使う画面へのボタンを上の図の順に並べます。書いた画面を使わないゲームでは、そのボタンだけが消えます。`Start` は、Bookが一つなら最初から始め、二つ以上なら `Books` を開きます。
-- `Config` の `items` も同じ書き方で、名前は `Master`、`BGM`、`Ambient`、`Voice`、`SE`、`Video`、`TextSpeed`、`Speed`、`Language`、`Quake`、`Fullscreen`、`UIScale`、`Reset` です。`UIScale` は書いたときだけ出ます。一列目を上から埋め、次の列へ進みます。
+- `ending_screen` は、物語の終わりに見せる画面です。閉じるとタイトルへ戻ります。
 - `transition` は物語と画面の間の暗転の秒数です。
 - 訳は `Assets/UI/Translations/<言語>.json` に置きます。`entries` の `source` が元の文字、`text` が訳です。画面の文字が `source` と同じなら `text` に差し替え、なければ元の文字を出します。`{value}` は表示する直前の値に置き換えます。作り方は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。
 - `books` の `scene` は、GodotがBookのシーンを探すためだけの項目です。`Books/<Book名>.tscn` にあれば省けます。ほかのランタイムは `book` の名前で `Assets/Books` を探します。
-- 使える項目と、省いたときの値は[UiScreens](../Core/UI/UiScreens.gd)にすべて書いてあります。知らない画面や項目があれば、名前を挙げて止まります。
+- 使える項目と、省いたときの値は[UiScreens](../Core/UI/UiScreens.gd)にすべて書いてあります。知らない項目があれば、名前を挙げて止まります。
 - 画面はBookの外にあるので、`condition` には[Shared](Variables.md#変数の一覧)の変数を使います。
 
 ### 画面の大きさ
@@ -468,26 +467,27 @@ Startup（起動画面）→ Title（タイトル）
 `Screens.json` の `display` に、初期値と違うものだけを書きます。
 
 ```json
-{"display": {"fit": "Responsive", "ui_scale": 110, "widest": [21, 9], "bars": "#224466"}}
+{"display": {"size": [1920, 1200], "fit": "Responsive", "ui_scale": 110, "widest": [21, 9], "bars": "#224466"}}
 ```
 
 | 項目 | 初期値 | 内容 |
 | --- | --- | --- |
+| `size` | `[1920, 1080]` | 作品の[基準の大きさ](Game.md#画面の大きさを決める)。Bookの大きさは `Book.json` の `screen_size` にあり、違えばこの中に収める |
 | `fit` | `Contain` | `Contain`、`Cover`、`Stretch`、`Responsive`。違いは[ゲームの画面](Game.md#画面の大きさに合わせる)を参照 |
-| `ui_scale` | 100 | 物語に重ねる本文のウィンドウ、UI、`story_buttons` の倍率（%）。50〜200 |
-| `narrowest` `widest` | `[4, 3]` `[12, 5]` | `Responsive` で合わせる縦横比の範囲 |
+| `ui_scale` | 100 | 物語に重ねる本文のウィンドウ、UI、`role` が `Story` の画面の倍率（%）。50〜200 |
+| `narrowest` `widest` | 横長なら `[4, 3]` `[12, 5]`。基準がその外なら、基準まで広げる | `Responsive` で合わせる縦横比の範囲 |
 | `bars` `bars_image` | `#000000`、なし | 帯の色と画像 |
 | `min_window` | `[640, 360]` | 窓の最小の大きさ |
 
-計算は[ScreenFit](../Core/Layout/ScreenFit.gd)にあります。窓の大きさから、ゲームの単位での広さ、窓の中の位置、倍率を返します。ゲームの広さが1920×1080を下回ることはありません。
+計算は[ScreenFit](../Core/Layout/ScreenFit.gd)にあります。窓の大きさから、ゲームの単位での広さ、窓の中の位置、倍率を返します。ゲームの広さが基準の大きさを下回ることはありません。
 
-- **絵**　`Cover` は1920×1080の枠ごと拡大し、はみ出しを切ります。`Responsive` は高さを基準に拡大し、横幅だけを画面に合わせます。人物は画面の下端に立ったままになります。
-- **本文とUI**　枠の大きさを保ち、基準の点からの距離で置きます。`auto` は画面を縦横それぞれ三つに分け、部品の中心がある所の端か中央を選びます。80px以内に並ぶ部品はまとめて一つとして選び、本文のウィンドウの上か近くにある部品はウィンドウと一緒に動きます。端から端まである部品は、画面に合わせて伸びます。
-- **倍率**　離れていた部品が重なるか、画面の外に出る場合は、そうならない所まで下げます。作者とプレイヤーの倍率を掛けた値が上限です。
+- **絵**　`Cover` は基準の枠ごと拡大し、はみ出しを切ります。`Responsive` は高さを基準に拡大し、横幅だけを画面に合わせます。人物は画面の下端に立ったままになります。
+- **本文とUI**　部品は大きさを保ち、`place` に書いた所からの距離で置きます。本文のウィンドウの `Auto` は、画面を縦横それぞれ三つに分け、部品の中心がある所の端か中央を選びます。再生中に推測するのは、本文のウィンドウだけです。
+- **倍率**　離れていた部品が重なるか、画面の外に出る場合は、そうならない所まで下げます。作者と読者の倍率を掛けた値が上限です。
 
 ### 独自の画面
 
-Godotでは、用意された画面に収まらない画面を[完全カスタマイズ](Game.md#完全カスタマイズ)で作れます。推奨はせず、画面の機能は `Screens.json` にだけ加えます。`NovelicaScreen` を直下に置けば、同じ名前の画面と入れ替わります。ただし独自の画面は `Screens.json` に入らず、ほかのランタイムでは出ません。`NovelicaGame` を選ぶと、Inspectorに独自の画面の名前が出ます。
+Godotでは、画面に[Godotだけの部品](Game.md#完全カスタマイズ)も置けます。推奨はせず、画面の機能は `Screens.json` にだけ加えます。書けない部品は `Screens.json` に入らず、ほかのランタイムでは出ません。その画面を選ぶと、Inspectorに **Only in Godot** と名前が出ます。
 
 ## 部品
 
@@ -524,7 +524,7 @@ Godotでは、用意された画面に収まらない画面を[完全カスタ�
 
 | 種類 | 役割 | 今の実装 |
 | --- | --- | --- |
-| `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。プレイヤーがボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる | `UILayer/Root/SeekBar` |
+| `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。読者がボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる | `UILayer/Root/SeekBar` |
 | `PlaybackButtons` | 前、やり直し、一時停止、次。並び順はデザインの `order` で決める | `NovelicaPlaybackButtons` |
 | `SpeedSlider` `TextSpeedSlider` | 再生と文字の速さ。`SpeedSlider` の `icons` は7段階それぞれの絵。`hide_after` に秒数を書くと、ボタンだけを見せ、押すとスライダーが出て、使わないまま時間がたつと消える。`knob_icon` を `true` にすると絵がつまみになり、`name_place` を `Knob` にすると、名前がつまみの下に付いて動く | 同名の部品 |
 | `ClickMark` | クリック待ちの印。`place_at` を `Text End` にすると、最後の文字の右に `gap` だけ離して出す。`image_last` は、次のクリックで本文の窓が替わるときの絵で、省くと `image` のまま。`pulse_from` と `pulse_to` で、`period` ごとに濃さを往復させる | `NovelicaClickMark` |
@@ -572,7 +572,7 @@ BookmarkList
 | --- | --- | --- |
 | `Button` | `body`（`button`、長押しの `bar`）、`timer` | `Press`、`HideButton`、`SkipButton`、`Button` |
 | `Toggle` | `options`（`option`、`submit`）、`timer` | `Toggle`、`SettingToggle`、`LanguageButtons` |
-| `Slider` | `body`（`control` の中に `value` と `slider`、`submit`）、`timer` | `Slider`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider` |
+| `Slider` | `body`（`control` の中に `value` と `slider`、`submit`）、`timer` | `Slider`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`UiScaleSlider` |
 | `TextInput` | `body`（`field`、`submit`）、`timer` | `TextInput` |
 | `Gauge` | `body`（`name`、`bar`、`value`） | `Gauge` |
 | `Choice` | `options`（`option`）、`timer` | `Choice` |
@@ -581,14 +581,10 @@ BookmarkList
 | `BookList` | `body`（`cards` の中に `card`。`card` は `picture`、`name`、`text`） | `BookList` |
 | `BookmarkList` | 上の図 | `BookmarkList` |
 | `Dialog` | `window`（`text`、`buttons` の中に `button`） | 確認とお知らせの窓 |
-| `Menu` | `page`（`title`、`buttons` の中に `button`） | タイトル、再生中のメニュー |
-| `Screen` | `page`（`title`、一覧が入る `content`、`buttons` の中に `button`） | 話の一覧、セーブ、ロード、コンフィグ |
-| `Settings` | `rows`（`row` の中に `name` と、`slider` か `toggle`） | コンフィグの中身 |
-| `Slides` | `page`（`text`） | 起動画面の一枚、読み込み中 |
-| `StoryButtons` | `body`（`menu`、`hide`） | 物語に重ねるボタン |
-| `Page` | `body`（`text` と `picture` の並び） | ページの中身 |
-| `Gallery` | `cards`（`card` の中に `picture` と `label`） | ギャラリーの中身 |
-| `Encyclopedia` | `body`（`index` の中に `category` と `entry`、`page` の中に `title`、`picture`、`text`） | 図鑑の中身 |
+| `Slides` | `page`（`text`） | `Slides` の一枚 |
+| `Page` | `body`（`text` と `picture` の並び） | `PageText` |
+| `Gallery` | `cards`（`card` の中に `picture` と `label`） | `Gallery` |
+| `Encyclopedia` | `body`（`index` の中に `category` と `entry`、`page` の中に `title`、`picture`、`text`） | `Encyclopedia` |
 | `Dropdown` | `body`（`button`、`submit`）、開いた一覧の `list`（`item`）、`timer` | `Dropdown` |
 | `Panel` | `panel`、`timer` | `Panel`、`InputPanel` |
 | `Form` | [上の図](#form)と `timer` | `Form` |
@@ -615,7 +611,7 @@ BookmarkList
 | `size` | `sizing` が `Design` のときの `[幅, 高さ]`。この部分は伸ばさず、並びの中央に置く |
 | `padding` | 内側の余白。一つの数か `[左, 上, 右, 下]` |
 | `hidden` | その部分を表示しない |
-| `design` | フレームの中に付くボタンが使う `Button` の番号。`Settings` と `Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う。`arrow`、`arrow_size`、`knob_zoom`、`placeholder_italic` は、いつも借りたデザインのものを使う |
+| `design` | フレームの中に付くボタンが使う `Button` の番号。`Form` の中の部品では、それぞれ `Slider`、`Toggle`、`TextInput`、`Dropdown` の番号。`size` を省くか0にすると、大きさもそのデザインに従う。`arrow`、`arrow_size`、`knob_zoom`、`placeholder_italic` は、いつも借りたデザインのものを使う |
 | `marks` | トグルの文字の前に付ける印。`[オフ, オン]` |
 | `mark_images` `mark_size` | トグルの文字の前に付ける絵 `[オフ, オン]` と、その幅の上限。0なら絵の大きさのまま |
 | `paused_design` | `PlaybackButtons` の `pause` だけ。一時停止の間に使う `Button` の番号 |
@@ -646,18 +642,9 @@ BookmarkList
 
 書くのは変えたい所だけです。何も書かなければ標準の配置になります。選択肢が2個でも5個でも、同じルールで並びます。
 
-デザインには、各部の名前と並べて `screen` を書けます。部品全体を画面のどこに置くかを決めます。
+並び順を選べる部分には、`{"designs": {"PlaybackButtons1": {"body": {"order": ["next", "pause", "restart", "previous"]}}}}` のように `order` を書けます。
 
-```json
-{"designs": {"PlaybackButtons1": {"body": {"order": ["next", "pause", "restart", "previous"]}, "screen": {"reference": "bottom_right", "layer": 5}}}}
-```
-
-| 項目 | 内容 |
-| --- | --- |
-| `reference` | 位置を測る基準。`auto`（初期値）、`top_left`、`top`、`top_right`、`left`、`center`、`right`、`bottom_left`、`bottom`、`bottom_right`、`text_window` |
-| `layer` | 重なりの順。−100〜100で、大きいほど手前。初期値は0 |
-
-`screen` は、作者が場所を決めるフレームにだけ書けます。`SeekBar`、`Menu`、`Screen` などには書けません。
+部品を画面のどこに置くかは、デザインではなく部品の[`place`](#部品の位置)に書きます。
 
 `sizing` が `Fit Node` の部品には、`Style.json` の `fit_node` に部品の名前ごとに書いたルールを、デザインに重ねます。`size` は使いません。以前の作品のための設定なので、新しく変える必要はありません。
 
@@ -673,7 +660,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | `Back` | 一つ前の画面へ戻る | ある |
 | `SetVariable` | `expression` の値を `variable` に入れる。`operation` はUpdate Variableと同じ | ある |
 | `Submit` | `value` を `InputPanel` の答えにする。省くと、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)をまとめて渡す | ある |
-| `NextPage` `PreviousPage` | `InputPanel` のページをめくる | ある |
+| `NextPage` `PreviousPage` | `InputPanel` のステップを進める、戻す | ある |
 | `GoTo` | `segment` に書いたIDのSegmentへ移る | ある |
 | `ShowImage` | `picture` を全画面で見せ、押すと戻る | ある |
 | `PlaySound` | `sound` を一度鳴らす。`volume` は%で、効果音の音量設定も効く | ある |
@@ -751,7 +738,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | `Panel` の開閉 | 閉じる | 閉じた状態から始める |
 | 決定前の入力、`List` の位置 | 残さない | 残さない |
 
-物語の途中で必ず開いて見せたい `Panel` は、プレイヤーの操作に任せず、UI Controlsで表示します。
+物語の途中で必ず開いて見せたい `Panel` は、読者の操作に任せず、UI Controlsで表示します。
 
 ## Godotでの編集
 
@@ -763,7 +750,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 - 編集用のシーンにはデザインの値を残しません。開くたびに `Style.json` から読みます。Godotだけの道具なので、ほかのランタイムには要りません。
 - 影、傾きなど `Style.json` で表せない設定と、足したノードは、保存時に名前を知らせます。
 - `hidden` や `align` など編集用のシーンに出ないルールは、`Style.json` をテキストで編集します。シーンを保存しても残ります。
-- 部品を自由に置くゲームの画面は、`Designs/Layouts/` のシーンで配置します。保存すると、その画面の `elements` だけを書き換えます。[使い方](Game.md#部品を自由に置く)
+- ゲームの画面は、`NovelicaPlayer` のシーンで編集します。テンプレートはエディタの道具で、ほかのランタイムには要りません。画面と部品はノードで、シーンを保存すると `Screens.json` に書き込みます。間違いがあるときと、JSONが外で変わって食い違うときは書き込みません。[使い方](Game.md#画面を作る)
 - クリック待ちの印は、画像と色を部品のInspectorで決めるため、デザインの番号を持ちません。
 - ノードに設定したGodotのThemeは、`Style.json` より優先します。ほかのランタイムには伝わりません。
 

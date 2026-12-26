@@ -6,7 +6,7 @@
 | --- | --- |
 | All UI | `.` |
 | Seek Bar | `SeekBar` |
-| Custom | `UILayer/Root` からの相対パス。例は `Buttons/決定` |
+| Custom | `UI/Root` からの相対パス。例は `Buttons/決定` |
 
 `Core/UI/UiCommand.gd` が対象 ID、動作、フェード時間、本文ウィンドウとの同期指定、ウィンドウのラベルを値に変換する。Custom の `.` と All UI、Custom の `./SeekBar` と Seek Bar は同じ対象になる。空パス・絶対パス・Root より上へ出るパスは無効。途中のノードが存在するか確認できるよう、正規化で表記が変わった場合は元の文字列を `lookup` に残す。Godot 側は実際の Control を解決し、別名でも同じ Control なら同じ相対パスで Core へ渡す。
 
@@ -14,7 +14,7 @@
 
 ## 状態と再生
 
-`Core/UI/UiState.gd` は UILayer ごとに1つあり、すべての Block で共有する。スナップショットの各値は Control 自身の可視状態と modulate の RGBA。親による非表示や不透明度の継承はレンダラーが扱う。
+`Core/UI/UiState.gd` は Book の UI ごとに1つあり、すべての Block で共有する。スナップショットの各値は Control 自身の可視状態と modulate の RGBA。親による非表示や不透明度の継承はレンダラーが扱う。
 
 ```json
 {

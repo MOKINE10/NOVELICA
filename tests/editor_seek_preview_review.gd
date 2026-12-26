@@ -57,6 +57,6 @@ func _run() -> void:
 	var records := {}
 	for section in stored.sections: records.merge(section.segments)
 	check(records[segment.segment_id].chapter == "はじまり" and not records[target.segment_id].has("chapter"), "Stored in Book.json")
-	check(not book.get_node("UILayer").has_node("Root/SeekPreview") and not FileAccess.get_file_as_string("res://Books/BookDemo/UI.tscn").contains("seek_preview"), "The UI file is unchanged")
+	check(not book.get_node("UI").has_node("Root/SeekPreview") and not FileAccess.get_file_as_string("res://Books/BookDemo/UI.tscn").contains("seek_preview"), "The UI file is unchanged")
 	print("Seek preview editor ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)

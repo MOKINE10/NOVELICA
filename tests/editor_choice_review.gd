@@ -42,7 +42,7 @@ func _run() -> void:
 	check(loaded != null, "Reload " + io.error)
 	if loaded != null:
 		check(loaded.get_sections()[0].get_segments()[0].on_start == intro.on_start, "Saved Wait Input")
-		check(loaded.get_node("UILayer/Root/Choice").options == choice.options, "Saved Choice")
+		check(loaded.get_node("UI/Root/Choice").options == choice.options, "Saved Choice")
 		loaded.free()
 	var panel = find_panel(EditorInterface.get_base_control(), "res://addons/novelica_block/SegmentPlayback.gd")
 	panel._play_segment()

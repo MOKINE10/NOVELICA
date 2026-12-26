@@ -17,16 +17,6 @@ func setup(frames: Array, folder: String) -> void:
 	if not folder.is_empty():
 		_button("Edit Design for This Book", "Only this Book changes. It starts as a copy of the shared design.", func(): open(choose.get_item_text(choose.selected), folder))
 
-# For a game with Screens.json, and for the scene in which it is edited.
-func setup_game(file: String, own: PackedStringArray, editing: bool) -> void:
-	setup(Data.UiStyle.names(), "")
-	if not editing: _button("Edit Screens", "Opens the scene in which the Books and the screens of this game are chosen.", func(): open_screens(file))
-	if not own.is_empty():
-		var label := Label.new()
-		label.text = "Only in Godot, not in Screens.json: " + ", ".join(own)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		add_child(label)
-
 # For the design scene itself.
 func setup_design(design: Control) -> void:
 	var folder: String = design.folder()
@@ -67,21 +57,6 @@ static func open(frame: String, folder: String) -> void:
 		if not make(frame, path): return
 		var filesystem := EditorInterface.get_resource_filesystem()
 		filesystem.update_file(path)
-	EditorInterface.open_scene_from_path(path)
-	EditorInterface.set_main_screen_editor("2D")
-
-static func screens_path(file: String) -> String: return "res://%s/%s.tscn" % [Data.FOLDER, file.get_file().get_basename()]
-
-static func open_screens(file: String) -> void:
-	file = ResourceUID.ensure_path(file)
-	var path := screens_path(file)
-	if not FileAccess.file_exists(path):
-		var editor: Control = load("res://addons/novelica_block/Screens.gd").new()
-		editor.name = path.get_file().get_basename()
-		editor.size = Vector2(1920, 1080)
-		editor.file = file
-		if not _store(editor, path): return
-		EditorInterface.get_resource_filesystem().update_file(path)
 	EditorInterface.open_scene_from_path(path)
 	EditorInterface.set_main_screen_editor("2D")
 

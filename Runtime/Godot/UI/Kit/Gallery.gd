@@ -1,17 +1,26 @@
 @tool
+class_name NovelicaGallery
 extends "res://Runtime/Godot/UI/Kit/LockedList.gd"
-# Buttons with a picture, a text or both. A press shows a large picture or opens
-# another screen. Entries are the items of the gallery in Screens.json.
+## Buttons with a picture, a text or both. A press shows a large picture, opens
+## another screen or a page in the browser.
 
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
+
+@export var pictures: Array[NovelicaGalleryItem] = []:
+	set(value):
+		pictures = value
+		_changed()
+
 var _cards := {}
 var _grid: PartBox
 
+func _list() -> Array: return pictures
 func _element() -> String: return "Gallery"
 func _body_part() -> String: return ""
 
 func _build() -> void:
 	_cards.clear()
+	_seen = _state()
 	_shown = _states()
 	var scroll := ScrollContainer.new()
 	_grid = _scrolled(scroll, "cards")
@@ -24,7 +33,7 @@ func _build() -> void:
 	if not resized.is_connected(_fit): resized.connect(_fit)
 
 func _card(i: int) -> Button:
-	var entry: Dictionary = entries[i]
+	var entry: NovelicaGalleryItem = entries[i]
 	var button := _button("", "card")
 	button.disabled = not _shown[i]
 	button.focus_mode = _screen_focus()
@@ -55,11 +64,11 @@ func _card(i: int) -> Button:
 func press(i: int) -> void:
 	var game := _find_game()
 	if game == null or Engine.is_editor_hint() or not _shown[i]: return
-	for action in entries[i].actions:
-		match action.do:
-			"ShowImage": game.show_image(action.picture)
-			"Open": game.open_screen(action.target)
-			"OpenLink": Actions.run([action], self)
+	var entry: NovelicaGalleryItem = entries[i]
+	match entry.on_press:
+		"Show Image": game.show_image(entry.image if entry.image != null else entry.picture)
+		"Open Screen": game.open_screen(entry.screen)
+		"Open Link": Actions.run([{"do": "OpenLink", "link": entry.link}], self)
 
 func _fit() -> void:
 	# The room for the scroll bar is always kept.

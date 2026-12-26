@@ -4,6 +4,8 @@ extends RefCounted
 # for the whole game. Until something has started it, a Book simply fills the
 # node around it, as in the editor and inside another project.
 const Fit = preload("res://Core/Layout/ScreenFit.gd")
+const Place = preload("res://Core/Layout/ScreenPlace.gd")
+const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const UiScreens = preload("res://Core/UI/UiScreens.gd")
@@ -23,6 +25,11 @@ var shown := {}
 var preview := Vector2.ZERO
 # The scale of the elements of the running Book, or 0.
 var elements := 0.0
+# The size for which the running Book is drawn, or ZERO for that of the game.
+var story_size := Vector2.ZERO
+# Where the Book lies in the area: its own area, and the units of the game for
+# one of its own.
+var story := {"area": Vector2.ZERO, "scale": 1.0, "position": Vector2.ZERO}
 var _window: Window
 var _busy := false
 var _bars := []
@@ -42,7 +49,11 @@ func start_alone(book: Node) -> void:
 	while parent != null:
 		if parent.has_method("open_screen"): return
 		parent = parent.get_parent()
-	start(book.get_tree().root, standard_display())
+	var settings := standard_display()
+	# It has nothing around it which could have another size.
+	if [book.screen_size.x, book.screen_size.y] != [int(settings.size[0]), int(settings.size[1])]:
+		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image}, true)
+	start(book.get_tree().root, settings)
 
 # What Screens.json says, also where no game has read it.
 static func standard_display() -> Dictionary:
@@ -86,8 +97,30 @@ func _update() -> void:
 	var larger := ui_scale()
 	_window.oversampling_override = maxf(shown.scale[0], shown.scale[1]) * larger if larger > 1.0 else 0.0
 	_draw_bars()
+	_place_story()
 	_busy = false
 	changed.emit()
+
+# The size for which the author draws the game.
+func base() -> Vector2: return Vector2(display.size[0], display.size[1])
+func story_base() -> Vector2: return story_size if story_size != Vector2.ZERO else base()
+
+# A Book which is drawn for another size than the game is shown as in a window
+# of the size of the game. ZERO: there is none, or it has the same size.
+func fit_story(size: Vector2) -> void:
+	size = Vector2.ZERO if size == base() else size
+	if size == story_size: return
+	story_size = size
+	_place_story()
+	changed.emit()
+
+func _place_story() -> void:
+	if shown.is_empty(): return
+	story = {"area": _vector(shown.area), "scale": 1.0, "position": Vector2.ZERO}
+	if story_size == Vector2.ZERO: return
+	# Only a shape of its own can leave bars, so Responsive has no limits here.
+	var place := Fit.layout(shown.area, display.merged({"size": _pair(story_size), "narrowest": [1, 100], "widest": [100, 1]}, true))
+	story = {"area": _vector(place.area), "scale": minf(place.scale[0], place.scale[1]), "position": Vector2(place.rect[0], place.rect[1])}
 
 # --- The bars, which lie outside of everything the game itself can draw on
 
@@ -130,7 +163,7 @@ static func _vector(value: Array) -> Vector2: return Vector2(value[0], value[1])
 func place_pictures(node: Control, size: Vector2) -> void:
 	var outer := _outer(size)
 	var frame := {"size": _pair(size), "scale": 1.0, "position": [0.0, 0.0]}
-	if _follows(): frame = Fit.pictures(_pair(outer.area), display.fit)
+	if _follows(): frame = Fit.pictures(_pair(outer.area), display.fit, _pair(story_base()))
 	_place(node, _vector(frame.size), frame.scale * outer.scale, outer.position + _vector(frame.position) * outer.scale)
 
 # The same for a text window with this place in the base.
@@ -142,7 +175,7 @@ func place_text(node: Control, size: Vector2, window: Rect2) -> void:
 # The place of a text window in the frame of place_text.
 func text_window(window: Rect2, frame: Vector2, reference: String) -> Rect2:
 	if not _follows(): return window
-	var rect := Fit.moved([window.position.x, window.position.y, window.size.x, window.size.y], _pair(frame), reference)
+	var rect := Fit.moved([window.position.x, window.position.y, window.size.x, window.size.y], _pair(frame), reference, _pair(story_base()))
 	return Rect2(rect[0], rect[1], rect[2], rect[3])
 
 # The same in the units of the area, for what lies beside it.
@@ -155,7 +188,7 @@ func text_window_in(area: Vector2, window: Rect2, reference: String) -> Rect2:
 # Pixels of the window for one unit of a control which place_text has placed.
 func sharpness(node: Control) -> float:
 	if not active or not node.is_inside_tree() or node.get_viewport() != _window or shown.is_empty(): return 1.0
-	return clampf(maxf(shown.scale[0], shown.scale[1]) * node.scale.x, 0.25, 4.0)
+	return clampf(maxf(shown.scale[0], shown.scale[1]) * story.scale * node.scale.x, 0.25, 4.0)
 
 func _follows() -> bool: return active or preview != Vector2.ZERO
 
@@ -172,7 +205,7 @@ func preview_rect(size: Vector2) -> Rect2:
 func show_preview(area: Vector2, settings := {}) -> void:
 	if not Engine.is_editor_hint(): return
 	preview = area
-	display = Fit.DISPLAY.merged(settings, true)
+	display = Fit.full(settings)
 	changed.emit()
 
 static func _place(node: Control, size: Vector2, scale: float, position: Vector2) -> void:
@@ -185,16 +218,19 @@ static func _place(node: Control, size: Vector2, scale: float, position: Vector2
 
 # Enlarges everything in the layer. frame holds it and has the size of the screen.
 # scale_of: Callable() -> how much, by default as much as the elements of the Book.
-func hold(layer: CanvasLayer, frame: Control, scale_of := Callable()) -> void:
+# in_story: whether it belongs to the Book, and not to the game around it.
+func hold(layer: CanvasLayer, frame: Control, scale_of := Callable(), in_story := false) -> void:
 	var update := func():
 		if not is_instance_valid(layer) or not is_instance_valid(frame) or not frame.is_inside_tree(): return
 		var scale: float = scale_of.call() if scale_of.is_valid() else story_scale()
-		layer.transform = Transform2D(0.0, Vector2(scale, scale), 0.0, Vector2.ZERO)
-		if scale == 1.0: frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var fitted := in_story and story_size != Vector2.ZERO
+		var whole: float = scale * story.scale if fitted else scale
+		layer.transform = Transform2D(0.0, Vector2(whole, whole), 0.0, story.position if fitted else Vector2.ZERO)
+		if scale == 1.0 and not fitted: frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		else:
 			frame.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			frame.position = Vector2.ZERO
-			frame.size = frame.get_viewport_rect().size / scale
+			frame.size = (story.area if fitted else frame.get_viewport_rect().size) / scale
 	var updates := [changed] if scale_of.is_valid() else [changed, elements_changed]
 	for item in updates: item.connect(update)
 	frame.tree_exiting.connect(func():
@@ -202,10 +238,32 @@ func hold(layer: CanvasLayer, frame: Control, scale_of := Callable()) -> void:
 			if item.is_connected(update): item.disconnect(update), CONNECT_ONE_SHOT)
 	update.call()
 
+# The same for what lies directly on the layer. Its places are measured in a
+# frame of the size of the screen, which is smaller by the scale.
+func hold_elements(layer: CanvasLayer) -> void:
+	var nodes := layer.get_children().filter(func(node): return node is Control)
+	var usual := nodes.map(func(node): return [node.offset_left, node.offset_top, node.offset_right, node.offset_bottom])
+	var update := func():
+		if not is_instance_valid(layer) or not layer.is_inside_tree(): return
+		var scale := story_scale()
+		layer.transform = Transform2D(0.0, Vector2(scale, scale), 0.0, Vector2.ZERO)
+		var less := layer.get_viewport().get_visible_rect().size * (1.0 / scale - 1.0)
+		for i in nodes.size():
+			var node: Variant = nodes[i]
+			if not is_instance_valid(node): continue
+			node.offset_left = usual[i][0] + less.x * node.anchor_left
+			node.offset_top = usual[i][1] + less.y * node.anchor_top
+			node.offset_right = usual[i][2] + less.x * node.anchor_right
+			node.offset_bottom = usual[i][3] + less.y * node.anchor_bottom
+	for item in [changed, elements_changed]:
+		item.connect(update)
+		layer.tree_exiting.connect(func(): if item.is_connected(update): item.disconnect(update), CONNECT_ONE_SHOT)
+	update.call()
+
 # The scale at which the bound elements have room beside each other. The text
 # window and the buttons of the game over the story take the same.
 func scale_for(bound: Array, area: Vector2) -> float:
-	set_elements(Fit.roomy(bound.map(func(item): return item.rect), bound.map(func(item): return item.share), _pair(area), ui_scale()))
+	set_elements(Fit.roomy(bound.map(func(item): return item.rect), bound.map(func(item): return item.share), _pair(area), ui_scale(), _pair(story_base())))
 	return elements
 
 # 0 when there is no Book.
@@ -218,34 +276,23 @@ func set_elements(scale: float) -> void:
 static func room(control: Control) -> Vector2:
 	return control.get_viewport_rect().size / control.get_canvas_transform().get_scale()
 
-# Measures the places of the elements from the edge which their design names, or
-# from the nearest one. An element with Anchors of its own keeps them.
-#   reference_of: Callable(control) -> one of ScreenFit.REFERENCES or AUTO.
-# Returns [{"rect", "share"}] for scale_for.
-static func bind(parent: Control, reference_of: Callable, window := [], base := Vector2(Fit.BASE[0], Fit.BASE[1])) -> Array:
+# The places of the elements in the base, for scale_for: [{"rect", "share"}]. What
+# goes with the text window is from now on measured from the edge of the window.
+#   window: as for ScreenFit.anchor. frame: the size of parent in the base.
+static func bind(parent: Control, window := [], frame := Vector2(Fit.BASE[0], Fit.BASE[1])) -> Array:
 	var result := []
 	if parent is Container: return result
-	var nodes := parent.get_children().filter(func(child): return child is Control and not child.top_level and range(4).all(func(side): return child.get_anchor(side) == 0.0))
-	# As if the parent were the base, which it is on the whole screen.
-	var ratio := Vector2(Fit.BASE[0], Fit.BASE[1]) / base
-	var rects := nodes.map(func(child):
-		var rect: Rect2 = child.get_rect()
-		# A group without a size of its own is as large as what it holds.
-		if rect.size == Vector2.ZERO:
-			for nested in child.get_children():
-				if nested is Control: rect = Rect2(child.position + nested.position, nested.size) if rect.size == Vector2.ZERO else rect.merge(Rect2(child.position + nested.position, nested.size))
-		return [rect.position.x * ratio.x, rect.position.y * ratio.y, rect.size.x * ratio.x, rect.size.y * ratio.y])
-	var shares := Fit.anchors(rects, nodes.map(reference_of), window)
-	for i in nodes.size():
-		var child: Control = nodes[i]
-		var whole := Fit.spans(rects[i])
-		if whole == [true, true] and child.get_class() == "Control" and (child.get_script() == null or child.has_method("is_group")): result.append_array(bind(child, reference_of, window, child.size))
-		elif base == Vector2(Fit.BASE[0], Fit.BASE[1]): result.append({"rect": rects[i], "share": shares[i]})
-		# Right and bottom first, which no anchor may lie beyond.
-		for side in [SIDE_RIGHT, SIDE_BOTTOM, SIDE_LEFT, SIDE_TOP]:
-			var axis: int = side % 2
-			var to: float = (0.0 if side < 2 else 1.0) if whole[axis] else shares[i][axis]
-			var offset: float = child.get_offset(side) - to * base[axis]
-			child.set_anchor(side, to, true, false)
-			child.set_offset(side, offset)
+	for child in parent.get_children():
+		if not child is Control or child.top_level: continue
+		var rect := Places.rect_of(child, frame)
+		if Places.from_of(child) == Fit.TEXT_WINDOW and not window.is_empty():
+			var share := Fit.anchor(window[0], window[1], [], _pair(frame))
+			Places.put(child, Place.anchor_of(Fit.REFERENCES.find_key(share)), rect, frame)
+		var shares := Place.share(Places.anchor_of(child))
+		if Places.lies_on_window(child): shares = Fit.anchor([rect.position.x, rect.position.y, rect.size.x, rect.size.y], Fit.TEXT_WINDOW if not window.is_empty() else Fit.AUTO, window, _pair(frame))
+		if shares == [Place.STRETCH, Place.STRETCH] and Places.is_group(child):
+			# Only what lies as if it were on the screen itself has room there.
+			var nested := bind(child, window if rect == Rect2(Vector2.ZERO, frame) else [], rect.size)
+			if rect == Rect2(Vector2.ZERO, frame): result.append_array(nested)
+		else: result.append({"rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y], "share": shares})
 	return result
