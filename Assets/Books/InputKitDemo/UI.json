@@ -17,8 +17,9 @@
 			"name": "Name",
 			"type": "TextInput",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [460, 612, 1460, 724]
+				"from": "center",
+				"distance": [0, 128],
+				"size": [1000, 112]
 			},
 			"settings": {
 				"placeholder": "名前",
@@ -36,8 +37,9 @@
 			"name": "Season",
 			"type": "Choice",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [360, 602, 1560, 724]
+				"from": "center",
+				"distance": [0, 123],
+				"size": [1200, 122]
 			},
 			"settings": {
 				"options": "春\n夏\n秋\n冬",
@@ -51,8 +53,9 @@
 			"name": "Energy",
 			"type": "Slider",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [460, 596, 1460, 724]
+				"from": "center",
+				"distance": [0, 120],
+				"size": [1000, 128]
 			},
 			"settings": {
 				"min_value": 0,
@@ -70,8 +73,9 @@
 			"name": "Items",
 			"type": "Toggle",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [360, 612, 1560, 724]
+				"from": "center",
+				"distance": [0, 128],
+				"size": [1200, 112]
 			},
 			"settings": {
 				"toggles": "[x] かさ | umbrella\n本 | book\nおやつ | snack",
@@ -86,8 +90,9 @@
 			"name": "Charge",
 			"type": "Press",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [720, 584, 1200, 724]
+				"from": "center",
+				"distance": [0, 114],
+				"size": [480, 140]
 			},
 			"settings": {
 				"text": "長押し",
@@ -104,8 +109,9 @@
 			"name": "Taps",
 			"type": "Press",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [720, 584, 1200, 724]
+				"from": "center",
+				"distance": [0, 114],
+				"size": [480, 140]
 			},
 			"settings": {
 				"text": "連打！",
@@ -122,8 +128,9 @@
 			"name": "Finish",
 			"type": "Press",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [720, 612, 1200, 724]
+				"from": "center",
+				"distance": [0, 128],
+				"size": [480, 112]
 			},
 			"settings": {
 				"text": "おしまい",
@@ -140,8 +147,9 @@
 			"name": "NameTag",
 			"type": "Gauge",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [66, 36, 426, 96]
+				"from": "top_left",
+				"distance": [66, 36],
+				"size": [360, 60]
 			},
 			"settings": {
 				"variable": "name",
@@ -160,8 +168,9 @@
 			"name": "EnergyGauge",
 			"type": "Gauge",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1254, 36, 1854, 96]
+				"from": "top_right",
+				"distance": [66, 36],
+				"size": [600, 60]
 			},
 			"settings": {
 				"variable": "energy",

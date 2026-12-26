@@ -14,7 +14,7 @@ const USUAL := {"music_fade": 0.0, "transition": -1.0, "target": "", "operation"
 	set(value):
 		action = value
 		notify_property_list_changed()
-## A Panel under UILayer/Root, such as Phone/Messages, or a screen of the game.
+## A Panel under UI/Root, such as Phone/Messages, or a screen of the game.
 ## Close without a target closes the Panel around the button.
 @export var target := ""
 ## The answer of the Input Panel around the button: true, 3 or a text. Empty

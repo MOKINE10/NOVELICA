@@ -191,7 +191,7 @@ func restore(data: Dictionary) -> void:
 	overrides = Overrides.normalized(data.get("overrides"))
 
 # Reads the choices of the last time and saves every change from now on.
-# NovelicaGame calls it. A game with a Book alone may call it as well.
+# NovelicaPlayer calls it. A game with a Book alone may call it as well.
 func keep(path := PATH) -> void:
 	if Engine.is_editor_hint(): return
 	flush()

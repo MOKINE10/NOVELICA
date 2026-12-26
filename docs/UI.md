@@ -2,13 +2,13 @@
 
 ## UIレイヤー
 
-Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは独立したUIを置く。通常のobjのLayerやSubViewport合成より上に描画する。`Root`以下へGodotのButton、Control、Containerなどを追加できる。Section切り替えでもUIノードは作り直さない。
+Book直下の`UI`（CanvasLayer、layer 128）に、コンテンツとは独立したUIを置く。通常のobjのLayerやSubViewport合成より上に描画する。`Root`以下へGodotのButton、Control、Containerなどを追加できる。Section切り替えでもUIノードは作り直さない。
 
-`Templates/Book.tscn`と`Examples/BookDemo.tscn`には編集可能なUIツリーを含む。既存BookにUILayerがない場合も自動生成する。`Runtime/Godot/UI/UILayer.tscn`はUIの基本構成。
+`Templates/Book.tscn`と`Examples/BookDemo.tscn`には編集可能なUIツリーを含む。既存BookにUIがない場合も自動生成する。`Runtime/Godot/UI/UILayer.tscn`はUIの基本構成。
 
 ## NOVELICA Seek Bar
 
-- 必須UI。`UILayer/Root/SeekBar`にHSliderとして配置する。
+- 必須UI。`UI/Root/SeekBar`にHSliderとして配置する。
 - [Groupの分岐](Interaction.md)は未確定の間だけ仮のSegment数を使う。未確定地点以降でバーを離すと再生位置に戻る。作者指定ジャンプで飛ばしたGroupはその区間だけシークできない。Routeが開くとバーを再分割する。
 - 現在のSectionのSegment1〜Nに対応する。Sectionの経路は任意・循環可能なため、Book全体の通し番号にはしない。
 - バーの長さをSegment数Nで等分する。Segment1は左端、Segment2は1/N、Segment3は2/Nというように、Segment切り替え時だけ1区間ずつ離散的に進む。Segment内の経過時間やBlock切り替えでは動かない。最後のSegment完了時は右端、Section切り替え時は左端へ移る。
@@ -17,7 +17,7 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - 移動前の演出を停止して、移動先の最初のBlockから再生する。過去のSegmentにも移動できる。Section終了後はNext Section設定に従う。
 - BgはSection開始時の状態と先行Blockから復元する。UIはそのSectionへ入った時点の状態に、先行BlockのUI Controlの完了状態を適用して復元する。
 - 標準位置は現在のMain TextのWindow上辺に接し、幅をWindowと揃える。初期値は幅1440、高さ24、位置(240, 756)。
-- UILayerの`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
+- UIの`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
 - 高さは`Seek Bar Height`で変更できる。
 - `Seek Knob Zoom`を1より大きくすると、つまんでいる間だけつまみがその倍率まで大きくなる。A01と同じ動きは2.6。
 
@@ -39,7 +39,7 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - 未確定の分岐の中には移動できないため、番号だけを表示します。
 - ChapterとSeek Labelは[翻訳](Translation.md)できます。
 
-番号と画像の位置は、UILayerで選べます。
+番号と画像の位置は、`UI` で選べます。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -52,11 +52,11 @@ Book直下の`UILayer`（CanvasLayer、layer 128）に、コンテンツとは�
 - 長いSeek Labelは、画面に収まるように縮めます。
 - 大きな数字の色と書体は、デザインの `CenterNumber` で変えます。
 
-UILayerの **Seek Preview** をオフにすると、プレビューを出しません。**Seek Preview Width** で画像の幅を変えられます。**Seek Bar Design** で2つのデザインから選べます。見た目は `SeekBar1` と `SeekBar2` の[デザインを編集](#デザインを編集する)して変えます。
+`UI` の **Seek Preview** をオフにすると、プレビューを出しません。**Seek Preview Width** で画像の幅を変えられます。**Seek Bar Design** で2つのデザインから選べます。見た目は `SeekBar1` と `SeekBar2` の[デザインを編集](#デザインを編集する)して変えます。
 
 ## 入力部品（UIキット）
 
-`UILayer/Root` 以下に置きます。使い方と変数に入る値は[インタラクション](Interaction.md#選択肢で入力を受け取る)を参照してください。
+`UI/Root` 以下に置きます。使い方と変数に入る値は[インタラクション](Interaction.md#選択肢で入力を受け取る)を参照してください。
 
 | ノード | 役割 |
 | --- | --- |
@@ -93,30 +93,16 @@ UI Controlsで親や部品を非表示にすると、答えられないまま待
    - **Mark Off**、**Mark On**：トグルの文字の前に付ける印。**Image Off**、**Image On** で絵にもできる。
    - **Paused Design**：一時停止の間に使うボタンのデザイン（再生ボタンの **Pause**）。
    - **Corner**：左上に固定したプレビューの位置（シークバーの **Preview**）。
-   - **Order**：中の部分の[並び順](#位置の基準と重なりの順)。
-   - **Position From**、**Layer**：画面の中での[位置の基準と重なりの順](#位置の基準と重なりの順)。
+   - **Order**：中の部分の並び順。再生ボタンなら `previous`、`restart`、`pause`、`next` を並べ替えます。順を選べる部分だけに出ます。
    - **Preview Count**：シーンに並べる見本の数。保存されません。
 4. 縁取りは **Theme Overrides** の **Outline Size** と **Font Outline Color** で付けます。`Outline Size` の4が画面の1pxです。スライダーのつまみを線からずらすには **Grabber Offset**、シークバーのプレビューの画像に枠を付けるには `Frame` の **Panel** を変えます。
 5. シーンを保存すると `Style.json` に書き込まれ、使っている部品すべてに反映されます。
-
-#### 位置の基準と重なりの順
-
-どれもデザインごとに決め、そのデザインを使う部品すべてに効きます。一つだけ変えたいときは、もう一つの番号のデザインを使います。
-
-| 項目 | 内容 |
-| --- | --- |
-| Order | 中の部分の並び順。再生ボタンなら `previous`、`restart`、`pause`、`next` を並べ替える。順を選べる部分だけに出る |
-| Position From | 位置を画面のどこから測るか。四隅、四辺、中央、**Text Window**（本文のウィンドウ）から選ぶ。縦横比の違う画面と、倍率を変えたときに効く |
-| Layer | ほかの部品との重なりの順。大きいほど手前に出て、クリックも先に受け取る。同じならシーンに並べた順 |
-
-- Position Fromの初期値の **Auto** は、置いた場所から決めます。右上に置いたボタンは右上から、本文のウィンドウの近くに置いた部品はウィンドウから測ります。近くに並べた部品は、まとめて同じ所から測ります。
-- Position FromとLayerは、作者が場所を決める部品にだけあります。シークバーは本文のウィンドウに付き、メニューなどのゲームの画面は場所が決まっています。
 
 共通のシーンは `Designs/`、Book専用のシーンは `Books/<Book名>/Designs/` にあります。Book専用のデザインをやめるときは、そのシーンで **Use Shared Design** を押して保存します。
 
 画像とフォントは `Assets` に置いたものだけを使えます。影や傾きなど `Style.json` に書けない設定は、保存時に知らせます。
 
-新しく置いた部品は **Sizing** が `Design` になり、デザインの大きさで枠の中央に出ます。以前からある部品は `Fit Node` のままで、置いた枠いっぱいに広がります。`Design` に変えると新しい動きになります。どのデザインを使うかは **Design** の番号で選びます。確認の窓は、`NovelicaGame` の **Dialog Design** で選びます。
+新しく置いた部品は **Sizing** が `Design` になり、デザインの大きさで枠の中央に出ます。以前からある部品は `Fit Node` のままで、置いた枠いっぱいに広がります。`Design` に変えると新しい動きになります。どのデザインを使うかは **Design** の番号で選びます。確認の窓は、`NovelicaPlayer` の **Dialog Design** で選びます。
 
 保存先の `Style.json` は、テキストでも編集できます。標準は [Assets/UI/Style.json](../Assets/UI/Style.json) で、作品だけ変えるには `Assets/Books/<Book名>/Style.json` に変えたい項目だけを書きます。[入力部品のデモ](../Assets/Books/InputKitDemo/Style.json)はシークバーの色を変えています。書き方は[UIの仕様](UiSpec.md#枠組みと配置ルール)を参照してください。
 
@@ -137,22 +123,42 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 
 音は効果音（SE）の音量設定に従います。はじめは、どのボタンも鳴りません。
 
+## 部品の位置
+
+どこから測った位置かを、部品ごとに決めます。画面の形が変わっても、そこからの距離を保ちます。部品を選ぶと、Inspectorの上に出ます。
+
+| 項目 | 内容 |
+| --- | --- |
+| Measured From | 測る所。四隅、四辺の中央、中央の9つから選ぶ。替えても部品は動かず、距離だけが変わる |
+| Text Window | 本文のウィンドウと一緒に動く。距離は左上から測る。Bookの画面だけにある |
+| Stretch | 横、縦、両方に伸ばす。伸ばす向きは、両端からの空きを **Margin** で決める |
+| Distance | 測る所から、部品の同じ側までのpx。中央なら、中央どうしの距離 |
+| Size | 幅と高さ。**Sizing** が `Design` の部品の見た目の大きさは、デザインで決まる |
+
+- 測るのは、部品を入れている親の枠からです。画面の直下なら、画面の枠です。
+- 2D画面で動かしても、測る所はそのままで、距離が変わります。Godotのノードとして新しく置いた部品は、保存するときに近い端を選びます。
+- `Row`、`Column`、`Grid`、`List` の中では、並び順で位置が決まります。
+- シークバーは、**Follow Text Window** がオンの間、本文のウィンドウに付きます。
+- 重なりの順はシーンツリーの並び順です。下にあるものが手前に出て、クリックも先に受け取ります。
+
+Bookの画面も、選んだものだけが2D画面に出ます。`UI` を選んで **+ New Screen** を押すと、いつも見える画面か、ボタンなどで開く画面を加えられます。
+
 ## 窓とボタンを作る
 
 [UiPartsDemo.tscn](../Examples/UiPartsDemo.tscn)（Claude Code作）を **F6** で再生すると、窓、地図、テスト、採点、アンケート、リンクを順に試せます。
 
-1. `UILayer/Root` に `NovelicaPanel` を加え、その下にボタン、文字、画像などを置きます。編集中は常に見え、再生すると閉じた状態で始まります。
+1. `UI/Root` に `NovelicaPanel` を加え、その下にボタン、文字、画像などを置きます。編集中は常に見え、再生すると閉じた状態で始まります。
 2. `Root` に `NovelicaMenuButton` を加え、**Action** を **Actions** にします。
 3. **Steps** に `NovelicaUiAction` を加え、**Action** を **Open**、**Target** の一覧から窓を選びます。
 4. 窓の中に閉じるボタンを置き、同じように **Close** を設定します。
 
 - **Steps** は上から順に行います。変数の更新、Segmentへの移動、効果音、外部のページなどを組み合わせられます。使える機能は[UIの仕様](UiSpec.md#機能)にあります。
 - 窓を開いている間は物語が止まります。止めないときは **Pauses Story** をオフにします。
-- 窓とボタンの **Condition** に式を書くと、真の間だけ出ます。`story_paused` と書くと、プレイヤーが一時停止している間だけ出ます。
+- 窓とボタンの **Condition** に式を書くと、真の間だけ出ます。`story_paused` と書くと、読者が一時停止している間だけ出ます。
 - 使わないと消える窓は、**Close After** に秒数を入れます。**Area** をオンにしたボタンは見えないまま押せるので、画面の端に置いて窓を開くのに使えます。
 - 部品をゆっくり出す、明滅させるときは、`NovelicaEffect` の下に入れます。
 - 長い並びは `NovelicaList` に入れます。はみ出せばスクロールします。
-- プレイヤーが開いた窓は、シークすると閉じ、ブックマークにも残りません。
+- 読者が開いた窓は、シークすると閉じ、ブックマークにも残りません。
 - **Go To Segment** の行き先は、**Segment** の一覧から選びます。
 
 ### 複数の入力を一つの窓にまとめる
@@ -164,7 +170,7 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 3. 中に `NovelicaMenuButton` を置き、**Steps** を **Submit** にして、**Value** を空にします。
 4. 未入力のときに見せる文字を置き、その名前を窓の **Missing Element** に入れます。
 
-ページに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をページの数だけ置きます。ボタンの **Next Page** と **Previous Page** でめくります。文字に `{page} / {pages}` と書くと番号が出ます。
+いくつかのステップに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をステップの数だけ置きます。ボタンの **Next Page** と **Previous Page** でめくります。文字に `{page} / {pages}` と書くと番号が出ます。
 
 ### 短い知らせを出す
 
@@ -172,7 +178,7 @@ SegmentのFunction **Show Toast** か、ボタンの **Show Toast** で出しま
 
 ## 再生の操作部品
 
-プレイヤーが使う部品です。`UILayer/Root` 以下に置くと、スクリプトなしで動きます。2つのスライダーは、Bookのない画面に置いても動きます。文字速度のスライダー、隠すボタン、スキップボタンを除き、新しいBookのテンプレートには最初から入っています。既存の作品には自動で追加しません。
+読者が使う部品です。`UI/Root` 以下に置くと、スクリプトなしで動きます。2つのスライダーは、Bookのない画面に置いても動きます。文字速度のスライダー、隠すボタン、スキップボタンを除き、新しいBookのテンプレートには最初から入っています。既存の作品には自動で追加しません。
 
 | ノード | 役割 |
 | --- | --- |

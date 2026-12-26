@@ -15,7 +15,7 @@ func opened(frame: String, folder: String) -> Control:
 
 func _run() -> void:
 	# Saving without a change leaves every file as it is.
-	for frame in ["Button1", "Toggle4", "Slider1", "TextInput3", "Gauge2", "Choice1", "PlaybackButtons2", "SeekBar1", "BookList2", "BookmarkList1", "Dialog2", "Menu1", "Screen2", "Settings1", "Slides2", "StoryButtons2", "Page1", "Gallery2", "Encyclopedia1", "Scene1"]:
+	for frame in ["Button1", "Toggle4", "Slider1", "TextInput3", "Gauge2", "Choice1", "PlaybackButtons2", "SeekBar1", "BookList2", "BookmarkList1", "Dialog2", "Slides2", "Page1", "Gallery2", "Encyclopedia1", "Scene1"]:
 		var scene := Data.scene_path(frame, "")
 		var before := [text(Styles.STANDARD), text(scene)]
 		var root: Control = await opened(frame, "")
@@ -118,7 +118,7 @@ func _run() -> void:
 	EditorInterface.open_scene_from_path("res://Examples/InputKitDemo.tscn")
 	await settle(10)
 	var book := EditorInterface.get_edited_scene_root()
-	var ui := book.get_node("UILayer/Root")
+	var ui := book.get_node("UI/Root")
 	check(ui.get_node("Season").sizing == "Fit Node", "Loaded part")
 	var button := NovelicaPressButton.new()
 	ui.add_child(button)

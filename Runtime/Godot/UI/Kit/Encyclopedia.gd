@@ -1,8 +1,13 @@
 @tool
+class_name NovelicaEncyclopedia
 extends "res://Runtime/Godot/UI/Kit/LockedList.gd"
-# An index on one side and what has been chosen in it on the other. Entries are
-# those of the encyclopedia in Screens.json.
+## An index on one side and what has been chosen in it on the other.
 const KeyScroll = preload("res://Runtime/Godot/UI/Kit/KeyScroll.gd")
+
+@export var items: Array[NovelicaEncyclopediaEntry] = []:
+	set(value):
+		items = value
+		_changed()
 
 var chosen := -1
 
@@ -10,10 +15,12 @@ var _buttons := {}
 var _page_scroll: ScrollContainer
 var _text: PartBox
 
+func _list() -> Array: return items
 func _element() -> String: return "Encyclopedia"
 
 func _build() -> void:
 	_buttons.clear()
+	_seen = _state()
 	_shown = _states()
 	var side := PanelContainer.new()
 	_part(side, "index")
@@ -23,7 +30,7 @@ func _build() -> void:
 	side.add_child(index_scroll)
 	var category := ""
 	for i in _visible_entries():
-		var entry: Dictionary = entries[i]
+		var entry: NovelicaEncyclopediaEntry = entries[i]
 		if entry.category != category:
 			category = entry.category
 			var heading := _label(category, "category")
@@ -60,7 +67,7 @@ func choose(i: int) -> void:
 		child.queue_free()
 	_page_scroll.scroll_vertical = 0
 	if i < 0: return
-	var entry: Dictionary = entries[i]
+	var entry: NovelicaEncyclopediaEntry = entries[i]
 	var title := _long_text(entry.title if not entry.title.is_empty() else entry.name, "title")
 	_text.add_child(title)
 	if entry.picture != null: _text.add_child(_picture(entry.picture))

@@ -23,6 +23,7 @@ const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","a
 var error := ""
 var codec := Values.new()
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const ShownAlone = preload("res://Runtime/Godot/UI/ShownAlone.gd")
 const STANDARD_UI := "res://Runtime/Godot/UI/UILayer.tscn"
 var assets := GodotAssets.new()
 
@@ -38,10 +39,13 @@ func props(node: Object, excluded: Array = []) -> Dictionary:
 # Parts of the UI which UI.json cannot say, after an export.
 var only_godot := PackedStringArray()
 
+# Works made before the screens call it UILayer.
+static func ui_of(book: Node) -> Node: return book.get_node_or_null("UI") if book.has_node("UI") else book.get_node_or_null("UILayer")
+
 func capture_ui(book: Node, files: Dictionary) -> String:
 	only_godot=PackedStringArray()
 	var elements := UiElements.new()
-	var ui: Node=book.get_node_or_null("UILayer")
+	var ui: Node=ui_of(book)
 	if ui==null:
 		ui=load(STANDARD_UI).instantiate()
 		files[UiFile.PATH]=UiFile.write(elements.export_elements(ui))
@@ -91,6 +95,7 @@ func _owners(node: Node, root: Node, owners: Dictionary) -> void:
 
 func export_files(book: Node) -> Dictionary:
 	error=""; codec.error=""
+	if ui_of(book)!=null: ShownAlone.restore(ui_of(book).get_node_or_null("Root"))
 	var validation: String=book.validate()
 	if not validation.is_empty(): fail(validation); return {}
 	var files := {}
@@ -122,6 +127,7 @@ func export_files(book: Node) -> Dictionary:
 	var properties := props(book)
 	properties.erase("variable_definitions")
 	if properties.bg_fit == "Cover": properties.erase("bg_fit")
+	if book.screen_size == Vector2i(1920, 1080): properties.erase("screen_size")
 	for key in ["text_colors", "text_fonts", "text_images"]:
 		if properties[key].is_empty(): properties.erase(key)
 	var result := core.build(properties, sections)
@@ -281,9 +287,9 @@ func import_files(files: Dictionary, folder := "") -> Node:
 			else:
 				var ui := packed.instantiate()
 				if not ui is CanvasLayer or not ui.has_method("capture_state") or ui.get_node_or_null("Root/SeekBar")==null:
-					ui.free(); fail("UI.tscn must contain NOVELICA UILayer/Root/SeekBar.")
+					ui.free(); fail("UI.tscn must contain NOVELICA UI/Root/SeekBar.")
 				else:
-					ui.name="UILayer"; ui.scene_file_path=""; book.add_child(ui)
+					ui.name="UI"; ui.scene_file_path=""; book.add_child(ui)
 					# Loaded parts keep the way they were made in.
 					for node in ui.find_children("*", "", true, false):
 						if "_sizing_known" in node: node._sizing_known=true

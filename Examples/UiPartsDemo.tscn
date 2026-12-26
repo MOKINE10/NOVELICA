@@ -579,8 +579,8 @@ text_sync_hashes = {
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
 "Direction/Blocks.json": "b2238a34b677c845a8e386504bbe90562b86ba07d1b21dc628122eb7c799d5e6",
-"UI.json": "7f879cd22e3f4e95e6ca1f10e732be657c723ccd3086d51e52e342c63548df9a",
-"UI.tscn": "d859177c8bede33e703d9bbd464194bd90627332b86ff0d62e92d0530e462b10",
+"UI.json": "cc907f0eedfa7f31693d2db6a56096f2aa9458fa1f4a0ddb0a439b23fe48d845",
+"UI.tscn": "1b3d5e83009054ceb6a235b5a27719d09ac4409e74ed622e298e55cf36760543",
 "Variables.yaml": "669b6d4fc8c637d1152af879b218a0eef04a8c6844b47590deadbcbc008cf335",
 "部品.txt": "e5ca0a035343c78594c54d65c586b3a8f87f8daaa951c9200cc3ccbdcb791683"
 }
@@ -852,14 +852,14 @@ bg_image = ExtResource("7_3wl2s")
 bg_duration = 0.2
 wait = 0.4
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=2101926103]
+[node name="UI" type="CanvasLayer" parent="." unique_id=2101926103]
 layer = 128
 script = ExtResource("8_nbspk")
 seek_number_place = "Center"
 seek_picture_place = "Top Left"
 seek_knob_zoom = 2.6
 
-[node name="Root" type="Control" parent="UILayer" unique_id=482612771]
+[node name="Root" type="Control" parent="UI" unique_id=482612771]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -868,36 +868,48 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=1227661180]
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=1227661180]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-max_value = 7.0
+max_value = 1.0
 
-[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1892798515]
+[node name="SpeedSlider" type="Control" parent="UI/Root" unique_id=1892798515]
 anchors_preset = 0
-offset_left = 1000.0
-offset_top = 16.0
-offset_right = 1280.0
-offset_bottom = 104.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 40.0
+offset_top = -524.0
+offset_right = 320.0
+offset_bottom = -364.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_7jxjh")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
 icons = Array[Texture2D]([ExtResource("10_7jxjh"), ExtResource("11_awwhe"), ExtResource("12_epccm"), ExtResource("13_tf20c"), ExtResource("14_y4vmp"), ExtResource("15_bpvh3"), ExtResource("16_o8n51")])
 hide_after = 4.0
 
-[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=15765481]
+[node name="PlaybackButtons" type="Control" parent="UI/Root" unique_id=15765481]
 anchors_preset = 0
-offset_left = 1312.0
-offset_top = 28.0
-offset_right = 1896.0
-offset_bottom = 92.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 352.0
+offset_top = -512.0
+offset_right = 949.0
+offset_bottom = -433.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_awwhe")
 
-[node name="ClickMark" type="Control" parent="UILayer/Root" unique_id=534242530]
+[node name="ClickMark" type="Control" parent="UI/Root" unique_id=534242530]
 anchors_preset = 0
 offset_left = 1612.0
 offset_top = 992.0
@@ -905,25 +917,38 @@ offset_right = 1644.0
 offset_bottom = 1016.0
 mouse_filter = 2
 script = ExtResource("11_epccm")
+metadata/novelica_from = "text_window"
 
-[node name="OpenPhone" type="Control" parent="UILayer/Root" unique_id=1110104883]
+[node name="OpenPhone" type="Control" parent="UI/Root" unique_id=1110104883]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 150.0
-offset_right = 1890.0
-offset_bottom = 230.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -390.0
+offset_right = 930.0
+offset_bottom = -310.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_tf20c")
 text = "メッセージ"
 action = "Actions"
 steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_hlfxw"), SubResource("Resource_ccv8n")])
 
-[node name="Skip" type="Control" parent="UILayer/Root" unique_id=894442118]
+[node name="Skip" type="Control" parent="UI/Root" unique_id=894442118]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 250.0
-offset_right = 1890.0
-offset_bottom = 330.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -290.0
+offset_right = 930.0
+offset_bottom = -210.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_tf20c")
 text = "問題を飛ばす"
@@ -932,12 +957,18 @@ steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_6kv7w")])
 condition = "ready"
 design = 4
 
-[node name="Link" type="Control" parent="UILayer/Root" unique_id=1088695343]
+[node name="Link" type="Control" parent="UI/Root" unique_id=1088695343]
 anchors_preset = 0
-offset_left = 1600.0
-offset_top = 350.0
-offset_right = 1890.0
-offset_bottom = 430.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 640.0
+offset_top = -190.0
+offset_right = 930.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_tf20c")
 text = "感想を送る"
@@ -946,22 +977,34 @@ steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_is1s3")])
 condition = "score > 0 and not show_score"
 design = 2
 
-[node name="Messages" type="Control" parent="UILayer/Root" unique_id=1513331359]
+[node name="Messages" type="Control" parent="UI/Root" unique_id=1513331359]
 anchors_preset = 0
-offset_left = 1340.0
-offset_top = 460.0
-offset_right = 1890.0
-offset_bottom = 760.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 380.0
+offset_top = -80.0
+offset_right = 930.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("14_bpvh3")
 sizing = "Design"
 
-[node name="Map" type="Control" parent="UILayer/Root" unique_id=145435649]
+[node name="Map" type="Control" parent="UI/Root" unique_id=145435649]
 anchors_preset = 0
-offset_left = 400.0
-offset_top = 130.0
-offset_right = 1360.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -410.0
+offset_right = 400.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("15_o8n51")
 background = ExtResource("16_sra8p")
@@ -969,17 +1012,23 @@ spots = Array[ExtResource("17_x0x0j")]([SubResource("Resource_nsphn"), SubResour
 while_locked = "Unknown"
 sizing = "Design"
 
-[node name="Ready" type="Control" parent="UILayer/Root" unique_id=342514157]
+[node name="Ready" type="Control" parent="UI/Root" unique_id=342514157]
 anchors_preset = 0
-offset_left = 460.0
-offset_top = 220.0
-offset_right = 1460.0
-offset_bottom = 580.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -320.0
+offset_right = 500.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("18_q3ply")
 motion = "Up"
 
-[node name="Text" type="Label" parent="UILayer/Root/Ready" unique_id=731645068]
+[node name="Text" type="Label" parent="UI/Root/Ready" unique_id=731645068]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
@@ -993,7 +1042,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Yes" type="Control" parent="UILayer/Root/Ready" unique_id=914431817]
+[node name="Yes" type="Control" parent="UI/Root/Ready" unique_id=914431817]
 anchors_preset = 0
 offset_left = 100.0
 offset_top = 200.0
@@ -1005,7 +1054,7 @@ text = "はい"
 action = "Actions"
 steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_x2b7r")])
 
-[node name="No" type="Control" parent="UILayer/Root/Ready" unique_id=1112528281]
+[node name="No" type="Control" parent="UI/Root/Ready" unique_id=1112528281]
 anchors_preset = 0
 offset_left = 520.0
 offset_top = 200.0
@@ -1017,12 +1066,18 @@ text = "まだ"
 action = "Actions"
 steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_qkdfy")])
 
-[node name="Quiz" type="Control" parent="UILayer/Root" unique_id=709981832]
+[node name="Quiz" type="Control" parent="UI/Root" unique_id=709981832]
 anchors_preset = 0
-offset_left = 140.0
-offset_top = 130.0
-offset_right = 1580.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -820.0
+offset_top = -410.0
+offset_right = 732.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_x8ics")
 pages = Array[ExtResource("21_ktpld")]([SubResource("Resource_ea0mw"), SubResource("Resource_flcuh"), SubResource("Resource_iwbal"), SubResource("Resource_gh18t"), SubResource("Resource_wffw1")])
@@ -1031,17 +1086,23 @@ next_text = "次の問題"
 submit_text = "採点する"
 sizing = "Design"
 
-[node name="Score" type="Control" parent="UILayer/Root" unique_id=1317096495]
+[node name="Score" type="Control" parent="UI/Root" unique_id=1317096495]
 anchors_preset = 0
-offset_left = 560.0
-offset_top = 200.0
-offset_right = 1360.0
-offset_bottom = 620.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -340.0
+offset_right = 400.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_8pgop")
 condition = "show_score"
 
-[node name="Title" type="Label" parent="UILayer/Root/Score" unique_id=290546135]
+[node name="Title" type="Label" parent="UI/Root/Score" unique_id=290546135]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
@@ -1055,7 +1116,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Value" type="Control" parent="UILayer/Root/Score" unique_id=1811280949]
+[node name="Value" type="Control" parent="UI/Root/Score" unique_id=1811280949]
 anchors_preset = 0
 offset_left = 100.0
 offset_top = 150.0
@@ -1067,12 +1128,18 @@ format = "{value}点"
 reveal = "Shuffle"
 reveal_sound = ExtResource("32_sra8p")
 
-[node name="Survey" type="Control" parent="UILayer/Root" unique_id=312444372]
+[node name="Survey" type="Control" parent="UI/Root" unique_id=312444372]
 anchors_preset = 0
-offset_left = 140.0
-offset_top = 40.0
-offset_right = 1780.0
-offset_bottom = 1040.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -820.0
+offset_top = -500.0
+offset_right = 820.0
+offset_bottom = 500.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_x8ics")
 pages = Array[ExtResource("21_ktpld")]([SubResource("Resource_q1tdj"), SubResource("Resource_gdtbq"), SubResource("Resource_ppfib")])
@@ -1083,17 +1150,23 @@ cancel_text = "答えない"
 sizing = "Design"
 design = 2
 
-[node name="Phone" type="Control" parent="UILayer/Root" unique_id=2066560292]
+[node name="Phone" type="Control" parent="UI/Root" unique_id=2066560292]
 anchors_preset = 0
-offset_left = 1330.0
-offset_top = 130.0
-offset_right = 1890.0
-offset_bottom = 950.0
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -590.0
+offset_top = -410.0
+offset_right = -30.0
+offset_bottom = 410.0
+grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_8pgop")
 motion = "Right"
 
-[node name="Title" type="Label" parent="UILayer/Root/Phone" unique_id=378613834]
+[node name="Title" type="Label" parent="UI/Root/Phone" unique_id=378613834]
 layout_mode = 0
 offset_left = 30.0
 offset_top = 20.0
@@ -1107,7 +1180,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Close" type="Control" parent="UILayer/Root/Phone" unique_id=1955707837]
+[node name="Close" type="Control" parent="UI/Root/Phone" unique_id=1955707837]
 anchors_preset = 0
 offset_left = 460.0
 offset_top = 20.0
@@ -1120,7 +1193,7 @@ action = "Actions"
 steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_w7vp3")])
 design = 4
 
-[node name="Talk" type="Container" parent="UILayer/Root/Phone" unique_id=935116604]
+[node name="Talk" type="Container" parent="UI/Root/Phone" unique_id=935116604]
 layout_mode = 0
 offset_left = 30.0
 offset_top = 100.0
@@ -1130,7 +1203,7 @@ script = ExtResource("25_7d8nr")
 gap = 18.0
 begins_at = "End"
 
-[node name="Line1" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=548314443]
+[node name="Line1" type="Label" parent="UI/Root/Phone/Talk" unique_id=548314443]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1140,7 +1213,7 @@ text = "エーコ：おはよう"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line2" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=2064631534]
+[node name="Line2" type="Label" parent="UI/Root/Phone/Talk" unique_id=2064631534]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1151,7 +1224,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line3" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=1970160364]
+[node name="Line3" type="Label" parent="UI/Root/Phone/Talk" unique_id=1970160364]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1161,7 +1234,7 @@ text = "エーコ：あるよ。どうしたの"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line4" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=711056445]
+[node name="Line4" type="Label" parent="UI/Root/Phone/Talk" unique_id=711056445]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1172,7 +1245,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line5" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=1002408164]
+[node name="Line5" type="Label" parent="UI/Root/Phone/Talk" unique_id=1002408164]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1182,7 +1255,7 @@ text = "エーコ：いいけど、難しい？"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line6" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=1846256777]
+[node name="Line6" type="Label" parent="UI/Root/Phone/Talk" unique_id=1846256777]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1193,7 +1266,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line7" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=99007038]
+[node name="Line7" type="Label" parent="UI/Root/Phone/Talk" unique_id=99007038]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1203,7 +1276,7 @@ text = "エーコ：じゃあ行く"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line8" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=1688094887]
+[node name="Line8" type="Label" parent="UI/Root/Phone/Talk" unique_id=1688094887]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1214,7 +1287,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line9" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=341785908]
+[node name="Line9" type="Label" parent="UI/Root/Phone/Talk" unique_id=341785908]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1224,7 +1297,7 @@ text = "エーコ：ノートを持っていくね"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line10" type="Label" parent="UILayer/Root/Phone/Talk" unique_id=1237838941]
+[node name="Line10" type="Label" parent="UI/Root/Phone/Talk" unique_id=1237838941]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)

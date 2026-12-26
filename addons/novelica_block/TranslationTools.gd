@@ -48,7 +48,7 @@ func _items() -> Array: return Translations.items(book)
 func _folder() -> String: return book.text_data_directory
 func _previewed() -> String: return book.settings.language
 func _preview(language: String) -> void: book.settings.language = language
-func _preview_tip() -> String: return "Show dialogue in this language in the editor. Not saved. Elements of UILayer change only in the game."
+func _preview_tip() -> String: return "Show dialogue in this language in the editor. Not saved. Elements of UI change only in the game."
 
 func _refresh() -> void:
 	for child in _rows.get_children():

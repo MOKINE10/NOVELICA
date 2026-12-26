@@ -1,6 +1,6 @@
 extends Node
 # Asks and shows pictures for the actions of a Book which is played without a
-# NovelicaGame around it.
+# NovelicaPlayer around it.
 const Windows = preload("res://Runtime/Godot/UI/Windows.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 

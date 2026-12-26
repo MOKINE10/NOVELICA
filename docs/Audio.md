@@ -49,7 +49,7 @@
 
 Route末尾のOn Endが完了してGroupを抜けるとき、最後の画面を保ち、再生中のBGMとAmbientを現在の音量から同時に下げます。Groupに入る前から続いていた音も対象です。両方が停止したら次のSegmentまたはSectionへ進みます。BGMが2秒、Ambientが0.5秒なら待つのは計2秒です。すでに無音なら待ちません。途中で音源が終わる場合や、先に指定したStopが早く終わる場合はその時点で停止します。VoiceとSEは従来どおりSegment末尾で止まります。
 
-- Group外を指定した **Set Next Segment** もフェード完了後に移動します。プレイヤーのシークとStopは即時です。
+- Group外を指定した **Set Next Segment** もフェード完了後に移動します。読者のシークとStopは即時です。
 - 複数のGroupを同時に抜ける場合は最も内側の設定を使います。合流後のBGMは必要に応じて改めてPlayを指定します。
 - Groupの終了処理はSectionまたはBook再生で確認できます。フェード中の表示は **Group Audio Fade Out** です。BlockのWaitやSegmentの音声タイムラインには加算しません。
 

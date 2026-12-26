@@ -541,7 +541,7 @@ func _bind_waiting() -> void:
 		next.open()
 		next.show_time(_core_playback.functions.time_left())
 	elif not key.is_empty():
-		push_warning("Wait Input cannot find an input under UILayer/Root: " + waiting.input)
+		push_warning("Wait Input cannot find an input under UI/Root: " + waiting.input)
 
 func _bind_button() -> void:
 	var next: BaseButton

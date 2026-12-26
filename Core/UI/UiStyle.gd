@@ -3,26 +3,24 @@ extends RefCounted
 # Reads Style.json: the designs of the UI frames, each with the placement and
 # the look of its parts. Plain data, without any class of an engine.
 
-const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
-
 const VERSION := 1
 const PATH := "Style.json"
 
 # How many designs a frame has. Button1 is the first one of Button.
 const DESIGNS := {"Button": 4, "Toggle": 4, "Slider": 4, "TextInput": 4, "Gauge": 4,
 	"Choice": 2, "PlaybackButtons": 2, "SeekBar": 2, "BookList": 2, "BookmarkList": 2, "Dialog": 2,
-	"Menu": 2, "Screen": 2, "Settings": 2, "Slides": 2, "StoryButtons": 2, "Page": 2, "Gallery": 2, "Encyclopedia": 2,
+	"Slides": 2, "Page": 2, "Gallery": 2, "Encyclopedia": 2,
 	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2, "Scene": 2}
 # The frame which draws an element of UI.json.
 const ELEMENTS := {"Choice": "Choice", "Press": "Button", "Slider": "Slider", "Toggle": "Toggle", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "Slider", "TextSpeedSlider": "Slider", "VolumeSlider": "Slider",
 	"SettingToggle": "Toggle", "LanguageButtons": "Toggle", "HideButton": "Button", "SkipButton": "Button", "MenuButton": "Button",
 	"BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Menu": "Menu", "Screen": "Screen", "Settings": "Settings", "Slides": "Slides", "StoryButtons": "StoryButtons",
+	"Slides": "Slides",
 	"Page": "Page", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia",
 	"Dropdown": "Dropdown", "Panel": "Panel", "InputPanel": "Panel", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "Scene"}
 # Frames which cover the whole screen.
-const FULL := ["Menu", "Screen", "Slides"]
+const FULL := ["Slides"]
 # Parts which one of the designs of a smaller frame draws, and the part of it.
 const BORROWED := {"Design": ["Button", "button"], "SliderDesign": ["Slider", "slider"], "ToggleDesign": ["Toggle", "option"],
 	"FieldDesign": ["TextInput", "field"], "DropdownDesign": ["Dropdown", "button"]}
@@ -41,11 +39,7 @@ const PARTS := {
 	"BookmarkList": {"body": "Box", "guide": "Label", "cards": "Box", "card": "Button", "delete_card": "Button", "main": "Box", "picture": "Picture",
 		"info": "Box", "name": "Label", "chapter": "Label", "time": "Label", "text": "Label"},
 	"Dialog": {"window": "Panel", "text": "Label", "buttons": "Box", "button": "Design"},
-	"Menu": {"page": "Panel", "title": "Label", "buttons": "Box", "button": "Design", "icon": "Picture"},
-	"Screen": {"page": "Panel", "title": "Label", "content": "Box", "buttons": "Box", "button": "Design"},
-	"Settings": {"rows": "Box", "row": "Box", "name": "Label", "slider": "SliderDesign", "toggle": "ToggleDesign"},
 	"Slides": {"page": "Panel", "text": "Label"},
-	"StoryButtons": {"body": "Box", "menu": "Design", "hide": "Design"},
 	"Page": {"body": "Box", "text": "Label", "picture": "Picture"},
 	"Gallery": {"cards": "Box", "card": "Button", "picture": "Picture", "label": "Label"},
 	"Encyclopedia": {"body": "Box", "index": "Panel", "category": "Label", "entry": "Toggle", "page": "Panel", "title": "Label", "picture": "Picture", "text": "Label"},
@@ -72,11 +66,7 @@ const PLACEMENT := {
 	"BookmarkList": {"body": {"direction": "column", "gap": 16}, "guide": {}, "cards": {"direction": "grid", "columns": 4, "gap": [16, 14]}, "card": {"direction": "column", "gap": 4, "size": [420, 166]}, "delete_card": {},
 		"main": {"direction": "row", "gap": 14, "align": ["stretch", "start"]}, "picture": {"min_size": [192, 108]}, "info": {"direction": "column", "gap": 0, "grow": 1}, "name": {}, "chapter": {}, "time": {}, "text": {}},
 	"Dialog": {"window": {"direction": "column", "gap": 32}, "text": {}, "buttons": {"direction": "row", "gap": 24, "align": ["center", "stretch"]}, "button": {"design": 1, "size": [240, 76]}},
-	"Menu": {"page": {"direction": "column", "gap": 90, "align": ["center", "center"]}, "title": {}, "buttons": {"direction": "column", "columns": 2, "gap": 20}, "button": {"design": 1, "size": [520, 84]}, "icon": {"min_size": [96, 96]}},
-	"Screen": {"page": {"direction": "column", "gap": 24, "align": "stretch"}, "title": {}, "content": {"direction": "column", "grow": 1}, "buttons": {"direction": "row", "gap": 40, "align": "center"}, "button": {"design": 1, "size": [440, 84]}},
-	"Settings": {"rows": {"direction": "grid", "columns": 2, "gap": [96, 10], "align": "start"}, "row": {"direction": "row", "gap": 24}, "name": {"min_size": [200, 0]}, "slider": {"design": 1, "size": [520, 76]}, "toggle": {"design": 1, "size": [520, 76]}},
 	"Slides": {"page": {"direction": "column", "gap": 32, "align": ["stretch", "center"]}, "text": {}},
-	"StoryButtons": {"body": {"direction": "row", "gap": 16}, "menu": {"design": 1, "size": [240, 76]}, "hide": {"design": 1, "size": [160, 76]}},
 	"Page": {"body": {"direction": "column", "gap": 32, "align": ["stretch", "start"]}, "text": {}, "picture": {"min_size": [0, 420]}},
 	"Gallery": {"cards": {"direction": "grid", "columns": 4, "gap": 24, "align": ["center", "start"]}, "card": {"direction": "column", "gap": 10, "size": [420, 300]}, "picture": {"min_size": [0, 220]}, "label": {}},
 	"Encyclopedia": {"body": {"direction": "row", "gap": 32}, "index": {"direction": "column", "gap": 10}, "category": {}, "entry": {"size": [420, 68], "marks": ["", ""]}, "page": {"direction": "column", "gap": 24, "align": ["stretch", "start"], "grow": 1}, "title": {}, "picture": {"min_size": [0, 360]}, "text": {}},
@@ -127,9 +117,6 @@ const ORDERS := {
 	"BookList": {"card": ["picture", "name", "text"]},
 	"BookmarkList": {"body": ["guide", "cards"], "card": ["main", "text"], "main": ["picture", "info"], "info": ["name", "chapter", "time"]},
 	"Dialog": {"window": ["text", "buttons"]},
-	"Menu": {"page": ["title", "buttons"]},
-	"Screen": {"page": ["title", "content", "buttons"]},
-	"Settings": {"row": ["name", "slider", "toggle"]},
 	"Gallery": {"card": ["picture", "label"]},
 	"Encyclopedia": {"body": ["index", "page"], "page": ["title", "picture", "text"]},
 	"Dropdown": {"body": ["button", "submit"]},
@@ -137,14 +124,6 @@ const ORDERS := {
 	"FreeMap": {"card": ["picture", "label"]},
 	"Scene": {"body": ["chapter", "view", "control", "ranks"], "view": ["picture", "text"], "control": ["value", "slider"]},
 }
-# Not a part: where the whole element lies on a screen of another shape, and
-# whether it lies before or behind the others. A higher layer is further ahead.
-const SCREEN := "screen"
-const PLACING := {"reference": ScreenFit.AUTO, "layer": 0}
-const LAYERS := 100
-# The frames which an author puts on the screen. The others have a fixed place.
-const PLACED := ["Button", "Toggle", "Slider", "TextInput", "Gauge", "Choice", "PlaybackButtons", "BookList", "BookmarkList", "Dropdown", "Panel", "Form", "FreeMap", "Toast", "Scene"]
-
 # The states of a look, by what draws it.
 const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], "Toggle": ["normal", "hover", "on", "on_hover", "focus", "disabled"],
 	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"],
@@ -189,6 +168,16 @@ static func merged(earlier: Dictionary, later: Dictionary) -> Dictionary:
 	for key in later:
 		result[key] = merged(result[key], later[key]) if result.get(key) is Dictionary and later[key] is Dictionary else later[key]
 	return result
+
+# The settings which are lengths, for a game drawn for another size.
+const LENGTHS := ["gap", "min_size", "size", "padding", "mark_size", "corner", "arrow_size", "font_size", "border", "radius", "knob_offset", "caret_width", "outline"]
+static func scaled(value: Variant, factor: float, key := "") -> Variant:
+	if value is Dictionary:
+		var result := {}
+		for item in value: result[item] = scaled(value[item], factor, item)
+		return result
+	if key not in LENGTHS: return value
+	return value.map(func(item): return item * factor) if value is Array else value * factor
 
 # The parts of a design as an element places them.
 #   fit: the entry of fit_node, or empty for the size of the design.
@@ -243,10 +232,6 @@ func _check_parts(parts: Variant, frame: String, where: String) -> void:
 	if not parts is Dictionary: _fail(where + " must be an object"); return
 	for part in parts:
 		var place := "%s/%s" % [where, part]
-		if part == SCREEN:
-			if not where.begins_with("designs/") or frame not in PLACED or not parts[part] is Dictionary: _fail(place + ": only as an object, for a design which is put on the screen"); return
-			for key in parts[part]: _check_placing(key, parts[part][key], place + "/" + key)
-			continue
 		if not PARTS[frame].has(part): _fail("%s: unknown part. Known are %s" % [place, ", ".join(PARTS[frame].keys())]); return
 		if not parts[part] is Dictionary: _fail(place + " must be an object"); return
 		if parts[part].has("order"): _check_order(parts[part].order, ORDERS.get(frame, {}).get(part, []), place + "/order")
@@ -255,16 +240,6 @@ func _check_parts(parts: Variant, frame: String, where: String) -> void:
 func _check_order(value: Variant, known: Array, place: String) -> void:
 	if known.is_empty(): _fail(place + ": this part has nothing to put in order"); return
 	if not value is Array or not value.all(func(part): return part in known and value.count(part) == 1): _fail("%s must name each part once. Known are %s" % [place, ", ".join(known)])
-
-func _check_placing(key: String, value: Variant, place: String) -> void:
-	match key:
-		"reference":
-			if value not in references(): _fail("%s must be one of %s" % [place, ", ".join(references())])
-		"layer":
-			if not (value is float or value is int) or value != floorf(value) or absf(value) > LAYERS: _fail("%s must be a whole number from -%d to %d" % [place, LAYERS, LAYERS])
-		_: _fail("%s: unknown setting. Known are %s" % [place, ", ".join(PLACING.keys())])
-
-static func references() -> Array: return [ScreenFit.AUTO] + ScreenFit.REFERENCES.keys() + [ScreenFit.TEXT_WINDOW]
 
 func _check_rule(rule: String, value: Variant, kind: String, place: String) -> void:
 	match rule:

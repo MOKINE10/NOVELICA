@@ -1,7 +1,7 @@
 @tool
+class_name NovelicaUiScaleSlider
 extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
-# Lets the player choose how large the texts and the buttons over the story are.
-# Only the settings of a game show it.
+## Lets the player choose how large the texts and the buttons over the story are.
 
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")

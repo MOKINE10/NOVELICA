@@ -17,24 +17,26 @@
 			"name": "Demo",
 			"type": "Custom",
 			"place": {
-				"anchor": [0, 0, 1, 1],
-				"offset": [0, 0, 0, 0]
+				"stretch": "both",
+				"margin": [0, 0, 0, 0]
 			},
 			"children": [
 				{
 					"name": "Badge",
 					"type": "Custom",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [44, 36, 558, 104]
+						"from": "top_left",
+						"distance": [44, 36],
+						"size": [514, 68]
 					}
 				},
 				{
 					"name": "Title",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [68, 36, 304, 104]
+						"from": "top_left",
+						"distance": [68, 36],
+						"size": [236, 68]
 					},
 					"settings": {
 						"text": "放課後スキップ",
@@ -50,8 +52,9 @@
 					"name": "Divider",
 					"type": "Box",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [294, 54, 297, 86]
+						"from": "top_left",
+						"distance": [294, 54],
+						"size": [3, 32]
 					},
 					"settings": {
 						"color": "#50e6ceff",
@@ -62,8 +65,9 @@
 					"name": "Progress",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [318, 36, 553, 104]
+						"from": "top_left",
+						"distance": [318, 36],
+						"size": [235, 68]
 					},
 					"settings": {
 						"text": "SEGMENT   01  /  08",
@@ -79,16 +83,18 @@
 					"name": "Restart",
 					"type": "Custom",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [1702, 36, 1876, 104]
+						"from": "top_left",
+						"distance": [1702, 36],
+						"size": [174, 68]
 					}
 				},
 				{
 					"name": "Prompt",
 					"type": "Text",
 					"place": {
-						"anchor": [0, 0, 0, 0],
-						"offset": [276, 943, 1644, 1005]
+						"from": "top_left",
+						"distance": [276, 943],
+						"size": [1368, 62]
 					},
 					"settings": {
 						"text": "",
@@ -106,8 +112,9 @@
 			"name": "Choice",
 			"type": "Choice",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [500, 606, 1420, 712]
+				"from": "center",
+				"distance": [0, 119],
+				"size": [920, 106]
 			},
 			"settings": {
 				"options": "押す | true\n押さない | false",

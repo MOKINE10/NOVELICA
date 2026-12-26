@@ -358,8 +358,8 @@ text_sync_hashes = {
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
 "Direction/Blocks.json": "310b83e8ad30ec5ce872e7c4b6124824bcf9ce7a1264291b2e09e3405e584f58",
-"UI.json": "e1b46ae590e43fa6d85110eb969aff5cd00f32b49a590962582620792ba62134",
-"UI.tscn": "b2444318451106d612c286b1891beec8d209f2dd3fab60350f644f56dee3c4d8",
+"UI.json": "5c3d2818ddfb02e93eac84c28e606c22a147782c276e3bf275231d484722fb40",
+"UI.tscn": "b05c2d4336a5481408f8de12766ed58f85817ad937abf1d367f35911ad3de7b1",
 "再生操作.txt": "b8aa687d4e9844fe735492c9b843442b052e6f597239047fd7ea9c2d1c282d51"
 }
 text_window_defaults = {
@@ -663,11 +663,11 @@ bg_image = ExtResource("7_6ggn2")
 bg_duration = 0.2
 wait = 0.4
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=429047409]
+[node name="UI" type="CanvasLayer" parent="." unique_id=429047409]
 layer = 128
 script = ExtResource("9_owf7g")
 
-[node name="Root" type="Control" parent="UILayer" unique_id=2039020099]
+[node name="Root" type="Control" parent="UI" unique_id=2039020099]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -676,7 +676,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=798019508]
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=798019508]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
@@ -684,21 +684,27 @@ offset_right = 1680.0
 offset_bottom = 780.0
 max_value = 1.0
 
-[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=465246220]
+[node name="SpeedSlider" type="Control" parent="UI/Root" unique_id=465246220]
 anchors_preset = 0
-offset_left = 1000.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -920.0
 offset_top = 16.0
-offset_right = 1280.0
-offset_bottom = 104.0
+offset_right = -640.0
+offset_bottom = 137.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("10_0jobs")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
 
-[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=371405320]
+[node name="PlaybackButtons" type="Control" parent="UI/Root" unique_id=371405320]
 anchors_preset = 0
-offset_left = 1312.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -608.0
 offset_top = 28.0
-offset_right = 1896.0
-offset_bottom = 92.0
+offset_right = -11.0
+offset_bottom = 107.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("11_ptbk8")

@@ -17,8 +17,9 @@
 			"name": "SpeedSlider",
 			"type": "SpeedSlider",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1000, 16, 1280, 104]
+				"from": "top_right",
+				"distance": [640, 16],
+				"size": [280, 121]
 			},
 			"settings": {
 				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
@@ -30,8 +31,9 @@
 			"name": "PlaybackButtons",
 			"type": "PlaybackButtons",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1312, 28, 1896, 92]
+				"from": "top_right",
+				"distance": [11, 28],
+				"size": [597, 79]
 			},
 			"settings": {
 				"previous_text": "≪",
@@ -48,8 +50,9 @@
 			"name": "ClickMark",
 			"type": "ClickMark",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1612, 992, 1644, 1016]
+				"from": "text_window",
+				"distance": [1612, 992],
+				"size": [32, 24]
 			},
 			"settings": {
 				"image": null,
@@ -62,8 +65,9 @@
 			"name": "Choice",
 			"type": "Choice",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [460, 480, 1460, 592]
+				"from": "center",
+				"distance": [0, -4],
+				"size": [1000, 112]
 			},
 			"settings": {
 				"options": "図書室 | \"library\"\n玄関 | \"entrance\"",

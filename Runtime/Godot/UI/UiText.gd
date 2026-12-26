@@ -1,6 +1,6 @@
 @tool
 extends RefCounted
-# Texts of the authored elements below UILayer/Root, and their translations.
+# Texts of the authored elements below UI/Root, and their translations.
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const Localization = preload("res://Core/Text/Localization.gd")

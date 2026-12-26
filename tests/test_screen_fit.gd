@@ -17,7 +17,7 @@ const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Press = preload("res://Runtime/Godot/UI/Kit/PressButton.gd")
 const Buttons = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
 const Mark = preload("res://Runtime/Godot/UI/Kit/ClickMark.gd")
-const SettingsList = preload("res://Runtime/Godot/UI/Kit/SettingsList.gd")
+const UiScaleSlider = preload("res://Runtime/Godot/UI/Kit/UiScaleSlider.gd")
 var failures := 0
 var finished := 0
 
@@ -72,15 +72,14 @@ func check_words() -> void:
 	var read := func(value: Dictionary) -> Dictionary: return reader.resolve({"ui_version": 1, "display": value, "books": [{"book": "A"}], "screens": {"Config": {}}})
 	check(read.call({}).display == Fit.DISPLAY, "The usual display: " + reader.error)
 	check(read.call({"fit": "Responsive", "ui_scale": 120}).display.ui_scale == 120, reader.error)
-	check(not read.call({}).screens.Config.items.any(func(item): return item.item == "UIScale"), "The size of texts is offered only on request")
-	for bad in [{"fit": "Zoom"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}]:
+	for bad in [{"fit": "Zoom"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}, {"size": [0, 1080]}, {"size": [1920]}]:
 		read.call(bad)
 		check(reader.error.begins_with("display/"), "Reject %s: %s" % [bad, reader.error])
 	var style := UiStyle.new()
 	var below := UiStyle.standard()
 	var write := func(name: String, value: Dictionary) -> Dictionary: return style.read(JSON.stringify({"ui_version": 1, "designs": {name: value}}), below)
-	check(write.call("PlaybackButtons1", {"screen": {"reference": "bottom", "layer": 2}, "body": {"order": ["next", "pause"]}}).designs.PlaybackButtons1.screen.layer == 2, style.error)
-	for bad in [["PlaybackButtons1", {"body": {"order": ["next", "next"]}}], ["PlaybackButtons1", {"body": {"order": ["menu"]}}], ["PlaybackButtons1", {"next": {"order": ["next"]}}], ["Button1", {"screen": {"reference": "middle"}}], ["Button1", {"screen": {"layer": 1.5}}], ["Button1", {"screen": {"x": 1}}], ["Menu1", {"screen": {"layer": 1}}]]:
+	check(write.call("PlaybackButtons1", {"body": {"order": ["next", "pause"]}}).designs.PlaybackButtons1.body.order == ["next", "pause"], style.error)
+	for bad in [["PlaybackButtons1", {"body": {"order": ["next", "next"]}}], ["PlaybackButtons1", {"body": {"order": ["menu"]}}], ["PlaybackButtons1", {"next": {"order": ["next"]}}], ["Button1", {"screen": {"reference": "bottom"}}]]:
 		write.call(bad[0], bad[1])
 		check(not style.error.is_empty(), "Reject %s" % [bad])
 	check(UiLayout.sorted({"order": ["next", "pause"]}, ["previous", "restart", "pause", "next"]) == [3, 2, 0, 1], "Those left out follow")
@@ -125,8 +124,6 @@ func check_game() -> void:
 	var view := View.shared()
 	var styles := Styles.standard()
 	# Decorations of the design, without a file.
-	var button_was: Dictionary = styles.data.designs.Button2.duplicate(true)
-	styles.data.designs.Button2.screen = {"reference": "bottom_left", "layer": -3}
 	var parts_was: Dictionary = styles.data.designs.PlaybackButtons1.duplicate(true)
 	styles.data.designs.PlaybackButtons1.body.order = ["next", "pause"]
 	var book := fixture()
@@ -136,13 +133,17 @@ func check_game() -> void:
 	var row := Buttons.new()
 	var mark := Mark.new()
 	var own := Press.new()
-	for item in [[corner, Rect2(1660, 30, 220, 80)], [named, Rect2(100, 400, 220, 70)], [row, Rect2(40, 30, 800, 80)], [mark, Rect2(1600, 990, 30, 20)], [own, Rect2(0, 0, 100, 50)]]:
+	for item in [[corner, Rect2(1660, 30, 220, 80)], [named, Rect2(100, 400, 220, 80)], [row, Rect2(40, 30, 800, 80)], [mark, Rect2(1600, 990, 30, 20)], [own, Rect2(910, 200, 100, 50)]]:
 		item[0].position = item[1].position
 		item[0].size = item[1].size
 		ui.add_child(item[0])
+	var window_place := [[240, 780, 1440, 260], "auto"]
+	UiPlaces.put(named, [0.0, 1.0, 0.0, 1.0], Rect2(100, 400, 220, 80), Vector2(1920, 1080))
+	UiPlaces.choose(ui, Vector2(1920, 1080), window_place)
+	check(UiPlaces.from_of(corner) == "top_right" and UiPlaces.from_of(mark) == "text_window" and UiPlaces.from_of(named) == "bottom_left" and UiPlaces.from_of(row) == "top_left" or UiPlaces.from_of(row) == "auto", "The nearest sides are chosen once: %s" % [[corner, mark, named, row].map(UiPlaces.from_of)])
+	check(near(flat(UiPlaces.rect_of(corner, Vector2(1920, 1080))), [1660, 30, 220, 80]), "Nothing moves by it")
 	named.design = 2
-	own.set_anchor(SIDE_LEFT, 0.5)
-	own.set_anchor(SIDE_RIGHT, 0.5)
+	UiPlaces.put(own, [0.5, 0.0, 0.5, 0.0], Rect2(910, 200, 100, 50), Vector2(1920, 1080))
 	await wait_frames()
 	check(row._body._parts() == [row._next, row._pause, row._previous, row._restart], "The design orders its parts")
 	check(row._next.position.x < row._pause.position.x and row._pause.position.x < row._previous.position.x, "And they are placed so")
@@ -164,22 +165,20 @@ func check_game() -> void:
 		check(near(on_screen(corner), [1660 + room.x, 30, 220, 80]), "%s: upper right %s" % [shape, on_screen(corner)])
 		check(near(on_screen(mark), [1600 + room.x / 2, 990 + room.y, 30, 20]), "%s: mark in the text window %s" % [shape, on_screen(mark)])
 		check(near(on_screen(bar), [240 + room.x / 2, 756 + room.y, 1440, 24]), "%s: seek bar %s" % [shape, on_screen(bar)])
-		check(near(on_screen(named).slice(0, 2), [100, 400 + room.y]), "%s: from the edge of its design %s" % [shape, on_screen(named)])
+		check(near(on_screen(named).slice(0, 2), [100, 400 + room.y]), "%s: from the lower left %s" % [shape, on_screen(named)])
 		var frame := Fit.pictures([area.x, area.y], shape[0])
 		var bg: Control = block.get_node("Bg")
 		check(near(flat(Rect2(bg.position, bg.size)) + [bg.scale.x], frame.position + frame.size + [frame.scale]), "%s: background %s" % [shape, bg.get_rect()])
 		var picture: Control = block.get_object(0)
 		var place: Array = on_screen(picture._output)
 		check(absf(place[1] + place[3] - (frame.position[1] + 1080 * frame.scale)) < 0.01, "%s: a picture stands on the lower edge: %s" % [shape, place])
-	UiPlaces.sort(ui)
-	check(ui.get_child(0) == named, "A lower layer lies behind")
 	check(own.anchor_left == 0.5 and own.anchor_top == 0.0, "Own Anchors stay")
 	# Larger letters.
 	var settings := Settings.shared()
 	settings.ui_scale = 120.0
 	await wait_frames()
 	book.get_ui_layer()._process(0.0)
-	check(near([main.scale.x], [1.2]) and near([ui.size.x, ui.size.y], [1600, 900]), "UI Scale: %s %s" % [main.scale, ui.size])
+	check(near([main.scale.x], [1.2]) and near([ui.size.x, ui.size.y], [1600, 900]), "UI Scale: %s %s %s" % [main.scale, ui.size, book.get_ui_layer()._bound])
 	var window: Rect2 = view.text_window_in(book.size, Rect2(240, 780, 1440, 260), "auto")
 	check(near(flat(window), [96, 720, 1728, 312]), "The text window grows from below: %s" % window)
 	check(near(on_screen(bar), [96, 720 - 24 * 1.2, 1728, 24 * 1.2]), "The seek bar goes with it: %s" % [on_screen(bar)])
@@ -188,8 +187,9 @@ func check_game() -> void:
 	large.size = Vector2(1800, 1000)
 	large.position = Vector2(60, 40)
 	ui.add_child(large)
+	UiPlaces.put(large, [0.5, 0.5, 0.5, 0.5], Rect2(60, 40, 1800, 1000), Vector2(1920, 1080))
 	await wait_frames()
-	var bound := View.bind(ui, func(_node): return "auto").filter(func(item): return item.rect[2] == 1800.0)
+	var bound := View.bind(ui).filter(func(item): return item.rect[2] == 1800.0)
 	check(bound.size() == 1 and near([view.scale_for(bound, Vector2(1920, 1080))], [1.06]), "A large element holds the scale back: %s" % view.elements)
 	large.free()
 	check(settings.capture().ui_scale == 120.0, "The choice is saved")
@@ -199,16 +199,14 @@ func check_game() -> void:
 	check(settings.ui_scale == 100.0 and not settings.capture().has("ui_scale"), "Back again")
 	await wait_frames()
 	check(near(on_screen(corner), [1660, 30, 220, 80]), "The usual size again: %s" % [on_screen(corner)])
-	var list := SettingsList.new()
-	list.items = [{"item": "UIScale", "text": "大きさ"}]
-	list.size = Vector2(1000, 400)
+	var list := UiScaleSlider.new()
+	list.size = Vector2(500, 120)
 	root.add_child(list)
 	await wait_frames(2)
 	list.find_children("*", "HSlider", true, false)[0].value = 110.0
 	check(settings.ui_scale == 110.0, "The player chooses in the settings")
 	settings.reset()
 	list.free()
-	styles.data.designs.Button2 = button_was
 	styles.data.designs.PlaybackButtons1 = parts_was
 	book.free()
 	finished += 1

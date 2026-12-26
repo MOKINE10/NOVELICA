@@ -670,7 +670,7 @@ text_sync_hashes = {
 "LastPudding.txt": "d6926dd139eace41e472bf6d1a45e8f21841b9483e3fb41f3be1136b4038d6cb",
 "Sprint.txt": "e474ba1588b9f4d36e46a9fcd5b2ccb32ddfb966ba830a13632da2ef04a42ae6",
 "UI.json": "810601388c11a22bd865d1bbc2529f0147116e221b30fae6e57a81b3519b1560",
-"UI.tscn": "5cdabc7e9090149e747bb965511910fcd965c97d5b5cfd209dc500a333925e92"
+"UI.tscn": "cce1de0b483359fa0562f10a780decaaddf18158b857888a97972accde720f89"
 }
 text_window_defaults = {
 "Main": {
@@ -713,8 +713,6 @@ text_window_defaults = {
 }
 
 [node name="LastPudding" type="Control" parent="." unique_id=1175809266]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -724,8 +722,6 @@ section_id = "bab7b53eaaff3c9b"
 title = "最後の一個"
 
 [node name="Segment1" type="Control" parent="LastPudding" unique_id=768508713]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -734,8 +730,6 @@ script = ExtResource("3_wqnvi")
 segment_id = "4989b0924d876bc1"
 
 [node name="Block1" type="Control" parent="LastPudding/Segment1" unique_id=609270250]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -748,8 +742,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="LastPudding/Segment1" unique_id=1505826005]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -762,8 +754,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="LastPudding" unique_id=1714960118]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -772,8 +762,6 @@ script = ExtResource("3_wqnvi")
 segment_id = "b21245bc9e126f1a"
 
 [node name="Block1" type="Control" parent="LastPudding/Segment2" unique_id=1741456361]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -786,8 +774,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="LastPudding/Segment2" unique_id=36598204]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -831,8 +817,6 @@ bg_duration = 0.25
 ui_controls = Array[ExtResource("ui_command")]([SubResource("UI_HideSeekBar"), SubResource("UI_ShowSeekBar")])
 
 [node name="Block2" type="Control" parent="Bell/Segment1" unique_id=919152818]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -845,8 +829,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="Bell" unique_id=1295438522]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -855,8 +837,6 @@ script = ExtResource("3_wqnvi")
 segment_id = "589b34f7d476a05c"
 
 [node name="Block1" type="Control" parent="Bell/Segment2" unique_id=1054717602]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -869,8 +849,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Bell/Segment2" unique_id=68149107]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -883,8 +861,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Sprint" type="Control" parent="." unique_id=868828540]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -895,8 +871,6 @@ next_section_id = "bab7b53eaaff3c9b"
 title = "廊下を駆ける"
 
 [node name="Segment1" type="Control" parent="Sprint" unique_id=664015848]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -905,8 +879,6 @@ script = ExtResource("3_wqnvi")
 segment_id = "be9be35e25827469"
 
 [node name="Block1" type="Control" parent="Sprint/Segment1" unique_id=1853286339]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -919,8 +891,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Sprint/Segment1" unique_id=1869108373]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -933,8 +903,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Segment2" type="Control" parent="Sprint" unique_id=2005826682]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -943,8 +911,6 @@ script = ExtResource("3_wqnvi")
 segment_id = "235916ae3fa1a626"
 
 [node name="Block1" type="Control" parent="Sprint/Segment2" unique_id=522003883]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -957,8 +923,6 @@ bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
 [node name="Block2" type="Control" parent="Sprint/Segment2" unique_id=235398783]
-process_mode = 4
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -970,11 +934,11 @@ inspector_order = PackedInt32Array(0)
 bg_image = ExtResource("7_onjgc")
 bg_duration = 0.25
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=1164058964]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1164058964]
 layer = 128
 script = ExtResource("ui_layer")
 
-[node name="Root" type="Control" parent="UILayer" unique_id=489789052]
+[node name="Root" type="Control" parent="UI" unique_id=489789052]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -983,11 +947,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=158061055]
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=158061055]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-tooltip_text = "Segment 1 / 2"
-max_value = 2.0
+max_value = 1.0

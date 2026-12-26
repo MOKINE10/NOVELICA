@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="1_b7610"]
+[ext_resource type="Script" uid="uid://dg8p22n62laod" path="res://Runtime/Godot/UI/UILayer.gd" id="ext_1"]
 
-[node name="UILayer" type="CanvasLayer" unique_id=1164058964]
+[node name="UI" type="CanvasLayer" unique_id=1164058964]
 layer = 128
-script = ExtResource("1_b7610")
+script = ExtResource("ext_1")
 
 [node name="Root" type="Control" parent="." unique_id=489789052]
 layout_mode = 3
@@ -21,5 +21,4 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-tooltip_text = "Segment 1 / 2"
-max_value = 2.0
+max_value = 1.0

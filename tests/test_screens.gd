@@ -2,7 +2,7 @@ extends SceneTree
 # The screens of a game which Screens.json describes.
 const Screens = preload("res://Core/UI/UiScreens.gd")
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
-const SettingsList = preload("res://Runtime/Godot/UI/Kit/SettingsList.gd")
+const Templates = preload("res://Core/UI/ScreenTemplates.gd")
 const DEMO := "res://Examples/GameDemo.tscn"
 var failures := 0
 var folder := "user://test_screens_%d" % OS.get_process_id()
@@ -21,42 +21,41 @@ func plan(more: String) -> Dictionary:
 	return result
 var last := ""
 
-func opens(buttons: Array) -> Array: return buttons.map(func(item): return item.get("open", item.get("item")))
+# The names of the elements of a screen which are buttons.
+func buttons(screen: Dictionary) -> Array: return screen.elements.filter(func(item): return item.type == "Button").map(func(item): return item.name)
 
 func check_file() -> void:
 	var one := '"books": [{"book": "A"}]'
 	var data := plan(one)
-	check(last.is_empty() and data.screens.keys() == ["Title", "Menu"], "The least a game has: %s %s" % [last, data.get("screens", {}).keys()])
-	check(opens(data.screens.Title.buttons) == ["Start", "Quit"] and data.screens.Title.buttons[0].text == "はじめから" and opens(data.screens.Menu.buttons) == ["Back", "Title"], "No buttons to screens which are left out")
-	data = plan(one + ', "screens": {"Load": {}, "Save": {"slots": 5}, "Config": {"items": ["BGM", {"item": "Speed", "text": "はやさ"}]}}')
-	check(opens(data.screens.Title.buttons) == ["Start", "Load", "Config", "Quit"] and opens(data.screens.Menu.buttons) == ["Back", "Save", "Load", "Config", "Title"], "Buttons to the used ones")
-	check(data.screens.Save.slots == 5 and data.screens.Load.slots == 12 and data.screens.Config.items == [{"item": "BGM", "text": "BGM"}, {"item": "Speed", "text": "はやさ"}], "Settings")
-	check(data.screens.Menu.buttons[4].question == Screens.TITLE_QUESTION and data.screens.Menu.design == 2, "Leaving the story asks")
-	data = plan('"books": [{"book": "A"}, {"book": "B"}], "screens": {"Title": {"buttons": ["Config", {"open": "Start", "text": "読む"}, "Load"]}, "Load": {}}')
-	check(data.screens.has("Books") and data.screens.Title.buttons.map(func(item): return item.text) == ["読む", "つづきから"], "Own order and texts, without the unused one")
-	check(plan('"books": [{"book": "A"}, {"book": "B"}]').screens.Title.buttons[0].text == "話を選ぶ", "Several Books are chosen from")
-	check(not plan(one + ', "screens": {"Books": {}}').screens.has("Books"), "One is not")
-	check(plan(one + ', "screens": {"Title": {"buttons": []}}').screens.Title.buttons == [], "No buttons at all")
-	for bad in ['"screens": {"Album": {}}', '"screens": {"Save": {}}', '"screens": {"Title": {"buttons": ["Save"]}}', '"screens": {"Title": {"buttons": ["Quit", "Quit"]}}', '"screens": {"Title": {"design": 3}}', '"screens": {"Title": {"color": 1}}', '"screens": {"Load": {"slots": 0}}',
-			'"screens": {"Load": []}', '"books": [{}]', '"books": [{"book": "A", "while_locked": "x"}]', '"story_buttons": {"corner": "middle"}', '"story_buttons": {"buttons": ["Save"]}', '"story_buttons": {"distance": [1]}', '"dialog": {"yes": 1}', '"transition": "a"', '"autosave": 1', '"screens": {"Startup": {"slides": [{"image": ""}]}}', '"music": ""']:
+	check(last.is_empty() and data.screens.is_empty(), "No screen comes by itself: " + last)
+	data = plan(one + ', "screens": {"Title": {}, "Extra": {"role": "Story"}}')
+	check(data.screens.Title == Screens.SCREEN and data.screens.Extra.role == "Story", "What the file leaves out: %s" % data.get("screens"))
+	for bad in ['"screens": {"a/b": {}}', '"screens": {"": {}}', '"screens": {"Title": {"design": 3}}', '"screens": {"Title": {"color": 1}}', '"screens": {"Title": {"role": "Page"}}', '"screens": {"Title": {"over": 1}}', '"screens": {"Title": {"icon_size": [1]}}',
+			'"screens": {"Load": []}', '"books": [{}]', '"books": [{"book": "A", "while_locked": "x"}]', '"pages": []', '"story_buttons": {}', '"dialog": {"yes": 1}', '"dialog": {"design": 3}', '"transition": "a"', '"autosave": 1', '"music": ""']:
 		plan(bad)
 		check(not last.is_empty(), "Reject " + bad)
-	data = plan(one + ', "pages": [{"name": "HowTo", "title": "遊び方"}, {"name": "Staff"}], "ending_page": "Staff", "screens": {"Gallery": {"items": [{"picture": "Img/a.png"}, {"label": "b", "actions": [{"do": "Open", "target": "Staff"}]}]}, "Encyclopedia": {"entries": [{"name": "c"}]}}')
-	check(last.is_empty() and opens(data.screens.Title.buttons) == ["Start", "Gallery", "Encyclopedia", "HowTo", "Quit"] and data.screens.Title.buttons[3].text == "遊び方", "Buttons to pages: %s %s" % [last, opens(data.get("screens", {}).get("Title", {}).get("buttons", []))])
-	check(opens(data.screens.Menu.buttons) == ["Back", "Encyclopedia", "Title"] and data.screens.Staff.kind == "Page", "The menu")
-	check(data.screens.Gallery.items[0].actions == [{"do": "ShowImage", "picture": "Img/a.png"}] and data.screens.Encyclopedia.while_locked == "Unknown", "What a press does")
-	check(opens(plan(one + ', "pages": [{"name": "A"}], "screens": {"Menu": {"buttons": ["A", "Back"]}, "Title": {"buttons": ["Start"]}}').screens.Menu.buttons) == ["A", "Back"], "A page only in the menu")
-	for bad in ['"pages": [{}]', '"pages": [{"name": "Title"}]', '"pages": [{"name": "a/b"}]', '"pages": [{"name": "A"}, {"name": "A"}]', '"ending_page": "A"', '"pages": [{"name": "A", "parts": [{"image": ""}]}]', '"screens": {"Title": {"buttons": ["A"]}}',
-			'"screens": {"Gallery": {"items": [{}]}}', '"screens": {"Gallery": {"items": [{"label": "a"}]}}', '"screens": {"Gallery": {"items": [{"label": "a", "actions": [{"do": "Open", "target": "Encyclopedia"}]}]}}', '"screens": {"Gallery": {"items": [{"label": "a", "actions": [{"do": "Jump"}]}]}}',
-			'"screens": {"Gallery": {"while_locked": "x"}}', '"screens": {"Encyclopedia": {"entries": [{}]}}', '"screens": {"Encyclopedia": {"entries": [{"name": "a", "condition": "a +"}]}}']:
-		plan(bad)
-		check(not last.is_empty(), "Reject " + bad)
+	# The larger elements with their entries.
+	var with := func(type: String, settings: String) -> Array:
+		var reader := Screens.new()
+		reader.read('{"ui_version": 1, "screens": {"Title": {}, "P": {"elements": [{"name": "A", "type": "%s", "settings": %s}]}}}' % [type, settings])
+		return [reader.error, reader.warnings.size()]
+	for good in [["Gallery", '{"pictures": [{"label": "a", "on_press": "Open Screen", "screen": "P", "condition": "a > 1"}]}'], ["Encyclopedia", '{"items": [{"name": "a"}]}'], ["PageText", '{"text": "a", "parts": [{"text": "b"}]}'], ["Slides", '{"slides": [{"text": "a"}]}'], ["HideButton", "{}"], ["UiScaleSlider", "{}"]]:
+		check(with.call(good[0], good[1]) == ["", 0], "Accept %s: %s" % [good, with.call(good[0], good[1])])
+	for bad in [["Gallery", '{"pictures": [1]}'], ["Gallery", '{"pictures": 1}'], ["Encyclopedia", '{"items": [{"name": "a", "condition": "a +"}]}']]:
+		check(not with.call(bad[0], bad[1])[0].is_empty(), "Reject %s" % [bad])
+	# What leads nowhere is told, but keeps nothing from being saved.
+	check(with.call("Gallery", '{"pictures": [{"label": "a", "on_press": "Open Screen", "screen": "Q"}]}') == ["", 1] and with.call("Slides", '{"next_screen": "Q"}') == ["", 1], "Warnings")
+	var reader := Screens.new()
+	reader.read('{"ui_version": 1, "ending_screen": "X", "screens": {"Title": {"elements": [{"name": "A", "type": "Button", "actions": [{"do": "Open", "target": "Over"}]}]}, "Over": {"role": "Story"}}}')
+	check(reader.error.is_empty() and reader.warnings.size() == 2, "Neither a missing screen nor one over the story can be opened: %s" % [reader.warnings])
 	Screens.new().read("[")
 	for file in [Builder.STANDARD, "res://Assets/UI/GameDemo/GameDemo.json"]:
 		var source := FileAccess.get_file_as_string(file)
 		check(Screens.write(JSON.parse_string(source)) == source, "The usual form of " + file)
-	check(Screens.files(plan('"books": [{"book": "A", "picture": "Img/a.png"}], "screens": {"Title": {"music": "Audio/b.ogg"}}')) == [["books/1/picture", "Img/a.png"], ["screens/Title/music", "Audio/b.ogg"]], "The files a game needs")
-	check(SettingsList.order(5, 2) == [0, 3, 1, 4, 2] and SettingsList.order(4, 3) == [0, 2, -1, 1, 3] and SettingsList.order(3, 1) == [0, 1, 2], "Settings read down the columns: %s" % [SettingsList.order(4, 3)])
+		var builder := Builder.new()
+		check(builder.read(file) and builder.warnings.is_empty(), "Every button leads somewhere: %s %s" % [builder.error, builder.warnings])
+		check(builder.for_story() == ["Save", "Gallery", "Encyclopedia", "HowTo", "Staff"], "What the story can open: %s" % [builder.for_story()])
+	check(Screens.files(plan('"books": [{"book": "A", "picture": "Img/a.png"}], "screens": {"Title": {"music": "Audio/b.ogg", "elements": [{"name": "G", "type": "Gallery", "settings": {"pictures": [{"picture": "Img/c.png", "image": "Img/d.png"}]}}]}}')).map(func(item): return item[1]) == ["Img/a.png", "Audio/b.ogg", "Img/c.png", "Img/d.png"], "The files a game needs")
 
 func open(file := "") -> Node:
 	var game = load(DEMO).instantiate()
@@ -127,10 +126,9 @@ func check_contents() -> void:
 	await game.show_title()
 	press(game, "Title", "HowTo")
 	await process_frame
-	check(game.current_screen() == "HowTo" and find(game, "HowTo", "List").parts.size() == 2, "A page")
-	var page := find(game, "HowTo", "List")
-	page.parts = [{"text": "long\n".repeat(200), "picture": null}]
-	page._rebuild()
+	check(game.current_screen() == "HowTo" and find(game, "HowTo", "Text").parts.size() == 1, "A page")
+	var page := find(game, "HowTo", "Text")
+	page.text = "long\n".repeat(200)
 	for i in 3: await process_frame
 	Input.action_press("ui_down")
 	for i in 30: await process_frame
@@ -219,11 +217,15 @@ func check_opening() -> void:
 	check(game.in_story() and game.book.name == "SuKawaii", "The first one")
 	var ui: Control = game.book.get_ui_layer().ui_root
 	check(ui.has_node("SpeedSlider") and ui.has_node("PlaybackButtons"), "With the playback controls")
-	var menu := find(game, "StoryButtons", "Buttons").get_global_rect()
+	var menu := find(game, "StoryButtons", "Menu").get_global_rect().merge(find(game, "StoryButtons", "Hide").get_global_rect())
 	check(not menu.intersects(ui.get_node("SpeedSlider").get_global_rect()), "Nothing covers the menu")
 	game.queue_free()
 	await process_frame
 	root.size = before
+
+# A game of templates around one Book.
+func small(kinds: Array, more := {}) -> String:
+	return Screens.write({"ui_version": 1, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn"}], "screens": Templates.new().several(kinds)}.merged(more, true))
 
 func check_title() -> void:
 	var game := open()
@@ -231,7 +233,7 @@ func check_title() -> void:
 	await game.show_title()
 	var gallery := find(game, "Title", "Gallery")
 	var config := find(game, "Title", "Config")
-	var pictures := func(button): return button.get_children().filter(func(child): return child is TextureRect)
+	var pictures := func(button): return button.get_children(true).filter(func(child): return child is TextureRect)
 	check(pictures.call(gallery).is_empty(), "No picture at first")
 	gallery._button_node.pressed.emit()
 	check(game.current_screen() == "Title" and pictures.call(gallery).size() == 1, "The first press selects")
@@ -247,7 +249,7 @@ func check_title() -> void:
 	check(game.current_screen() == "Title", "Two presses again")
 	game.queue_free()
 	await process_frame
-	game = open('{"ui_version": 1, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn"}], "screens": {"Config": {}}}')
+	game = open(small(["Title", "Config"]))
 	await settle(game)
 	find(game, "Title", "Config")._button_node.pressed.emit()
 	check(game.current_screen() == "Config", "One press unless told otherwise")
@@ -263,11 +265,17 @@ const ScreenTranslations = preload("res://Runtime/Godot/Text/ScreenTranslations.
 func sources(more: String) -> Array: return ScreenTexts.items(plan(more)).map(func(item): return item.source)
 
 func check_languages() -> void:
-	var one := '"books": [{"book": "A", "title": "題"}]'
-	check(sources(one).has("題") and sources(one).has(Screens.TITLE_QUESTION) and not sources(one).has("オン") and not sources(one).has("自動"), "Only what this game shows")
-	var all := sources(one + ', "pages": [{"name": "P", "title": "頁", "text": "文", "parts": [{"text": "部"}]}], "screens": {"Config": {}, "Load": {}, "Gallery": {"items": [{"label": "絵", "actions": [{"do": "OpenLink", "link": "https://a.b"}]}]}, "Encyclopedia": {"entries": [{"name": "人", "category": "類", "text": "説"}]}}')
-	for text in ["頁", "文", "部", "絵", "人", "類", "説", "オン", "{value} 文字/秒", "まだありません", ScreenTexts.LEAVE, ScreenTexts.RESET]: check(all.has(text), "Item " + text)
-	check(not all.has("？？？") and not all.has("English") and not all.has("日本語") and all.size() == all.reduce(func(seen, text): return seen if text in seen else seen + [text], []).size(), "Once each, without names of languages")
+	var one := '"books": [{"book": "A", "title": "題"}], "screens": {"Title": {"elements": [{"name": "B", "type": "Button", "settings": {"text": "押す", "active_text": "やめる"}, "actions": [{"do": "Title", "question": "戻る？"}]}]}}'
+	check(sources(one).has("題") and sources(one).has("押す") and sources(one).has("戻る？") and not sources(one).has("やめる"), "Only what this game shows: %s" % [sources(one)])
+	var all := []
+	var data := {"ui_version": 1, "screens": Templates.new().several(["Config", "Load", "Save"])}
+	var file_text := func(value: Dictionary) -> Dictionary: return Screens.new().resolve(JSON.parse_string(JSON.stringify(value)))
+	data.screens.Extra = {"elements": [{"name": "P", "type": "PageText", "settings": {"text": "文", "parts": [{"text": "部"}]}}, {"name": "S", "type": "Slides", "settings": {"slides": [{"text": "絵札"}]}},
+		{"name": "G", "type": "Gallery", "settings": {"unknown": "？？？", "pictures": [{"label": "絵", "on_press": "Open Link", "link": "https://a.b"}]}}, {"name": "E", "type": "Encyclopedia", "settings": {"items": [{"name": "人", "category": "類", "text": "説"}]}},
+		{"name": "L", "type": "BookmarkList", "settings": {"mode": "Load", "load_guide": "読む", "save_guide": "残す"}}, {"name": "Lang", "type": "LanguageButtons", "settings": {"languages": "日本語"}}]}
+	for item in ScreenTexts.items(file_text.call(data)): all.append(item.source)
+	for text in ["文", "部", "絵札", "絵", "人", "類", "説", "読む", "全体", Templates.RESET_QUESTION, ScreenTexts.LEAVE]: check(all.has(text), "Item " + text)
+	check(not all.has("？？？") and not all.has("残す") and not all.has("日本語") and all.size() == all.reduce(func(seen, text): return seen if text in seen else seen + [text], []).size(), "Once each, without names of languages")
 	# The table for translators, beside a file of its own.
 	var home := folder + "/lang"
 	DirAccess.make_dir_recursive_absolute(home)
@@ -286,7 +294,7 @@ func check_languages() -> void:
 	var moved: Dictionary = tools.entries(file, "en")
 	check(report.review == 1 and moved["screen:新しい題"].text == "Title" and moved["screen:新しい題"].source == "題" and not moved.has("screen:題"), "Follows the text: %s" % report)
 	var shown: Dictionary = ScreenTexts.replaced(plan(one.replace("題", "新しい題")), moved)
-	check(shown.books[0].title == "Title" and shown.screens.Title.buttons[0].text == "はじめから", "A preview")
+	check(shown.books[0].title == "Title" and shown.screens.Title.elements[0].settings.text == "押す", "A preview")
 	for name in DirAccess.get_files_at(home + "/Translations"): DirAccess.remove_absolute(home + "/Translations/" + name)
 	DirAccess.remove_absolute(home + "/Translations")
 	DirAccess.remove_absolute(home)
@@ -324,7 +332,7 @@ func run() -> void:
 	await settle(game)
 	check(game.current_screen() == "Startup" and game.books.size() == 2 and game._screens().size() == 13, "All screens %s" % [game._screens()])
 	var slides := find(game, "Startup", "Slides")
-	check(slides.get_child(0).visible and slides.get_child(1).design == 2, "Slides")
+	check(slides._pages[0].visible and slides._pages[1].design == 2, "Slides")
 	slides.skip()
 	slides.skip()
 	await settle(game)
@@ -374,34 +382,48 @@ func run() -> void:
 	game.queue_free()
 	await process_frame
 
-	# A small game: one Book, two screens left out, and an own screen of Godot.
-	var small := '{"ui_version": 1, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn"}], "autosave": false, "dialog": {"yes": "うん"}, "story_buttons": {"buttons": ["Menu"], "corner": "bottom_right", "distance": [20, 10]}, "screens": {"Title": {"design": 2}}}'
-	game = open(small)
+	# A small game: one Book and few screens.
+	game = open(small(["Title", "StoryButtons"], {"autosave": false, "dialog": {"yes": "うん"}}))
 	await settle(game)
 	check(game.current_screen() == "Title" and game.get_node_or_null("Load") == null and find(game, "Title", "Load") == null and not game.autosave and game.yes_text == "うん", "A small game")
+	game.open_screen("StoryButtons")
+	check(game.current_screen() == "Title", "What lies over the story is no screen to open")
 	press(game, "Title", "Start")
 	await settle(game)
-	check(game.in_story() and find(game, "StoryButtons", "Hide") == null, "Starts without choosing")
-	var over := find(game, "StoryButtons", "Buttons")
-	check(over.get_global_rect().end == root.get_visible_rect().size - Vector2(20, 10), "In the corner: %s" % over.get_global_rect())
+	check(game.in_story() and game.get_node("StoryButtons").visible, "Starts without choosing")
+	# Larger texts and buttons keep their distance from the side they belong to.
+	var over := find(game, "StoryButtons", "Menu")
+	NovelicaPlayer.Places.put(over, [1, 1, 1, 1], Rect2(root.get_visible_rect().size - Vector2(260, 90), Vector2(240, 80)), root.get_visible_rect().size)
+	var view = NovelicaPlayer.ScreenView.shared()
+	view.hold_elements(game.get_node("StoryButtons"))
+	var before: float = view.display.ui_scale
+	view.set_elements(0.0)
+	view.display.ui_scale = 150.0
+	view.changed.emit()
+	await process_frame
+	var end: Vector2 = over.get_global_transform_with_canvas() * over.size
+	check(end.is_equal_approx(root.get_visible_rect().size - Vector2(20, 10) * view.story_scale()), "In the corner: %s of %s at %s" % [end, root.get_visible_rect().size, view.story_scale()])
+	view.display.ui_scale = before
+	view.changed.emit()
 	game.queue_free()
 	await process_frame
-	var own := NovelicaScreen.new()
-	own.name = "Title"
+	# What only Godot knows lies on a screen like any other element.
 	game = load(DEMO).instantiate()
 	game.save_folder = folder
-	game.add_child(own)
+	var own := Tree.new()
+	own.name = "Own"
+	game.get_node("Title").add_child(own)
 	root.add_child(game)
 	await settle(game)
-	check(game.get_node("Title") == own and own.get_child_count() == 0 and game.get_node_or_null("Load") != null, "An own screen takes the place")
+	check(own in game.get_node("Title").elements() and find(game, "Title", "Start") != null, "Own nodes beside the others")
 	game.queue_free()
 	await process_frame
-	game = open('{"ui_version": 1, "screens": {"Album": {}}}')
+	game = open('{"ui_version": 1, "screens": {"Album": {"color": 1}}}')
 	await settle(game)
 	check(game._dialog != null and not game.in_story(), "A mistake is shown")
 	game.queue_free()
 	await process_frame
-	NovelicaGame.Settings.shared().flush()
+	NovelicaPlayer.Settings.shared().flush()
 	for path in [folder + "/bookmarks", folder]:
 		if not DirAccess.dir_exists_absolute(path): continue
 		for name in DirAccess.get_files_at(path): DirAccess.remove_absolute(path.path_join(name))

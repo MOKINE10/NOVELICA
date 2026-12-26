@@ -303,8 +303,8 @@ text_sync_hashes = {
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
 "Direction/Blocks.json": "cc6c90dd629b6efc4a5b55ee4ac1f5415d1bda796cb4202cbdc54f1ca20e878e",
-"UI.json": "95e288a13d08b80c131994ed4f662a2338b65b4874216a7d6133bc202ec63fa6",
-"UI.tscn": "9abb65d3d5dfbd362501eccbbe82092186195d00a5e82c81094390810c47f838",
+"UI.json": "3370dcba12cff02aba56010f991ac5b52becde52636c40f09b497c504aaf4941",
+"UI.tscn": "7e1814e21b9084da63f59cf0444ec8f8303dc8d63b9b379866b9f9121f1f23fc",
 "Variables.yaml": "093d10abd2b7c1b8943ef1fb5cdc35f655da44b1cc3424c9e6d795e286ed51ce",
 "昼休み.txt": "ff20c09530a6a2636b39d0c40255fd846247ce6f2fe8b43f014f5afda85626fc",
 "種明かし.txt": "66f192aca0abcb4968ac6b43204834114541a49b517ca5b8e3922d7d431fc5db"
@@ -488,11 +488,11 @@ bg_image = ExtResource("8_jcigr")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=1910780752]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1910780752]
 layer = 128
 script = ExtResource("9_jqaux")
 
-[node name="Root" type="Control" parent="UILayer" unique_id=214413033]
+[node name="Root" type="Control" parent="UI" unique_id=214413033]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -501,7 +501,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SeekBar" type="HSlider" parent="UILayer/Root" unique_id=2107135539]
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=2107135539]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 756.0
@@ -509,26 +509,32 @@ offset_right = 1680.0
 offset_bottom = 780.0
 max_value = 1.0
 
-[node name="SpeedSlider" type="Control" parent="UILayer/Root" unique_id=1702216107]
+[node name="SpeedSlider" type="Control" parent="UI/Root" unique_id=1702216107]
 anchors_preset = 0
-offset_left = 1000.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -920.0
 offset_top = 16.0
-offset_right = 1280.0
-offset_bottom = 104.0
+offset_right = -640.0
+offset_bottom = 137.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("10_vhgxa")
 names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
 
-[node name="PlaybackButtons" type="Control" parent="UILayer/Root" unique_id=749207259]
+[node name="PlaybackButtons" type="Control" parent="UI/Root" unique_id=749207259]
 anchors_preset = 0
-offset_left = 1312.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -608.0
 offset_top = 28.0
-offset_right = 1896.0
-offset_bottom = 92.0
+offset_right = -11.0
+offset_bottom = 107.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("11_44yay")
 
-[node name="ClickMark" type="Control" parent="UILayer/Root" unique_id=300553808]
+[node name="ClickMark" type="Control" parent="UI/Root" unique_id=300553808]
 anchors_preset = 0
 offset_left = 1612.0
 offset_top = 992.0
@@ -536,3 +542,4 @@ offset_right = 1644.0
 offset_bottom = 1016.0
 mouse_filter = 2
 script = ExtResource("12_75hch")
+metadata/novelica_from = "text_window"

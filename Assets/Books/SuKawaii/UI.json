@@ -19,8 +19,9 @@
 			"name": "SpeedSlider",
 			"type": "SpeedSlider",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1006, 28, 1286, 156]
+				"from": "top_right",
+				"distance": [634, 28],
+				"size": [280, 128]
 			},
 			"settings": {
 				"names": ["鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや"],
@@ -34,8 +35,9 @@
 			"name": "PlaybackButtons",
 			"type": "PlaybackButtons",
 			"place": {
-				"anchor": [0, 0, 0, 0],
-				"offset": [1318, 28, 1896, 92]
+				"from": "top_right",
+				"distance": [24, 28],
+				"size": [578, 64]
 			},
 			"settings": {
 				"previous_text": "≪",

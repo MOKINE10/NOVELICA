@@ -29,7 +29,10 @@ var _editing_segment := false
 var character_settings: VBoxContainer
 const UiStyles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
-const ScreensEditor = preload("res://addons/novelica_block/Screens.gd")
+const ScreenDesk = preload("res://addons/novelica_block/ScreenDesk.gd")
+const NewPlayer = preload("res://addons/novelica_block/NewPlayer.gd")
+const NEW_PLAYER := "New NOVELICA Player..."
+var desk: ScreenDesk
 var inspector: EditorInspectorPlugin
 # The shape of the screen in which the Blocks are shown.
 var _shape: OptionButton
@@ -42,7 +45,11 @@ func _enter_tree() -> void:
 	add_child(playback_guard)
 	scene_saved.connect(playback_guard.remember_saved)
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(UiStyles.refresh)
+	desk = ScreenDesk.new()
+	add_child(desk)
+	add_tool_menu_item(NEW_PLAYER, func(): EditorInterface.popup_dialog_centered(NewPlayer.new()))
 	inspector = Inspector.new()
+	inspector.desk = desk
 	inspector.history = get_undo_redo()
 	inspector.entry_selected.connect(_select_from_inspector)
 	add_inspector_plugin(inspector)
@@ -67,9 +74,9 @@ func _enter_tree() -> void:
 	character_settings.history = get_undo_redo()
 	add_control_to_bottom_panel(character_settings, "Character Settings")
 	_shape = OptionButton.new()
-	_shape.tooltip_text = "Shows the pictures and the text window of a Block as on a screen of this shape."
+	_shape.tooltip_text = "Shows a Block, or a screen of a NovelicaPlayer, as in a window of this shape."
 	_shape.add_item("Screen: As Edited")
-	for name_of in ScreensEditor.SHAPES: _shape.add_item("Screen: " + name_of)
+	for name_of in ScreenDesk.SHAPES: _shape.add_item("Screen: " + name_of)
 	_shape.item_selected.connect(_show_shape)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 	scene_changed.connect(_scene_changed)
@@ -77,11 +84,12 @@ func _enter_tree() -> void:
 
 # Nothing in the scene changes.
 func _show_shape(index: int) -> void:
+	desk.shape = ScreenDesk.SHAPES.keys()[index - 1] if index > 0 else ""
 	if index == 0:
 		ScreenView.shared().show_preview(Vector2.ZERO)
 		return
 	var display := ScreenView.standard_display()
-	var area: Array = ScreenView.Fit.layout(ScreensEditor.SHAPES.values()[index - 1], display).area
+	var area: Array = ScreenView.Fit.layout(ScreenDesk.window_of(desk.shape, Vector2(display.size[0], display.size[1])), display).area
 	ScreenView.shared().show_preview(Vector2(area[0], area[1]), display)
 
 func _handles(object: Object) -> bool:
@@ -184,6 +192,8 @@ func _exit_tree() -> void:
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 		_shape.queue_free()
 		ScreenView.shared().show_preview(Vector2.ZERO)
+	remove_tool_menu_item(NEW_PLAYER)
+	if is_instance_valid(desk): desk.free()
 	if inspector != null:
 		remove_inspector_plugin(inspector)
 		inspector = null

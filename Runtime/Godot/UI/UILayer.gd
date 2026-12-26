@@ -62,7 +62,6 @@ func _ready() -> void:
 	Styles.store().changed.connect(_update_style)
 	_update_style()
 	if not Engine.is_editor_hint():
-		Places.sort(ui_root)
 		if ScreenView.shared().active: _follow_screen()
 		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
 	seek_bar.value_changed.connect(func(value: float):
@@ -77,9 +76,9 @@ func _follow_screen() -> void:
 	await get_tree().process_frame
 	if _bound != null or not is_inside_tree(): return
 	var window := _text_window()
-	_bound = ScreenView.bind(ui_root, _reference_of, window)
-	if not window.is_empty(): _bound.append({"rect": window[0], "share": ScreenView.Fit.anchor(window[0], window[1])})
-	view.hold(self, ui_root, func(): return view.scale_for(_bound, ui_root.get_viewport_rect().size))
+	_bound = ScreenView.bind(ui_root, window, view.story_base())
+	if not window.is_empty(): _bound.append({"rect": window[0], "share": ScreenView.Fit.anchor(window[0], window[1], [], ScreenView._pair(view.story_base()))})
+	view.hold(self, ui_root, func(): return view.scale_for(_bound, view.story.area), true)
 
 func _exit_tree() -> void:
 	if _bound != null: ScreenView.shared().set_elements(0.0)
@@ -94,10 +93,6 @@ func _text_window() -> Array:
 					if entry == null or entry.kind != "main_text" or not text_window_label.is_empty() and entry.display_name != text_window_label: continue
 					return [[entry.window_position.x, entry.window_position.y, entry.window_size.x, entry.window_size.y], entry.window_reference.to_snake_case()]
 	return []
-
-# Which edge the place of an element is measured from, as its design says.
-func _reference_of(node: Control) -> String:
-	return ScreenView.Fit.AUTO if node == seek_bar else Places.reference_of(node)
 
 func _request_seek(value: float) -> void:
 	if not is_instance_valid(book): return

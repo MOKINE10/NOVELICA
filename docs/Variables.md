@@ -10,7 +10,7 @@
 | 選択肢や入力欄の答えを入れる | Segmentの **Wait Input** の **Variable** |
 | 足し算などで値を変える | Segmentの **Update Variable** |
 | 台詞、話者名、Sub Textに出す | 本文に `{score}` と書く |
-| ゲージや数値を画面に出し続ける | UILayerの[NovelicaGauge](Interaction.md#変数を画面に表示する) |
+| ゲージや数値を画面に出し続ける | UIの[NovelicaGauge](Interaction.md#変数を画面に表示する) |
 | 値によって話を分ける | Routeの **Condition** |
 | 値によって立ち絵を変える | Character Settingsの[Condition](Block.md#素材を条件で変える) |
 | 値が条件を満たすまで待つ | Segmentの **Wait Until** |
@@ -49,7 +49,7 @@ On Startの計算はBlockが現れる前に終わるので、同じSegmentの本
 | **System** | 残る | 変わらない | 動画を見たか、クリア回数 |
 | **Shared** | 残る | 変わらない | ほかのBookでも使う値。最初の作品を読み終えたか |
 
-Sharedは、[NovelicaGame](Game.md)にまとめた複数のBookで同じ値を使うための設定です。それぞれのBookに、同じ名前と型でSharedとして登録します。登録していないBookには届きません。初期値がBookごとに違うときは、先に開いたBookの値を使います。型が違うBookでは、共有の値を変えずに警告を出します。
+Sharedは、[NovelicaPlayer](Game.md)にまとめた複数のBookで同じ値を使うための設定です。それぞれのBookに、同じ名前と型でSharedとして登録します。登録していないBookには届きません。初期値がBookごとに違うときは、先に開いたBookの値を使います。型が違うBookでは、共有の値を変えずに警告を出します。
 
 - 登録した変数には、型の合わない値を入れられません。元の値が残り、エラーになります。
 - 本文や条件で使っているのに、登録も代入もされていない名前は一覧の下に表示します。**Add Missing Variables** でまとめて登録できます。ゲームだけが値を入れる変数なら、表示されたままでも再生できます。
@@ -126,13 +126,13 @@ ConditionとExpressionでは次のものを使えます。
 
 ## 値が残る範囲
 
-- 最初から再生すると、Bookmarkの変数は初期値に戻ります。Systemの変数と、一覧にない変数は、Bookがある間ずっと残ります。[NovelicaGame](Game.md)で作品を最初から始めたときは、一覧にない変数も消えます。
+- 最初から再生すると、Bookmarkの変数は初期値に戻ります。Systemの変数と、一覧にない変数は、Bookがある間ずっと残ります。[NovelicaPlayer](Game.md)で作品を最初から始めたときは、一覧にない変数も消えます。
 - 再生の前にゲームから値を入れる変数は、Systemにします。Bookmarkのままだと再生の開始時に初期値へ戻ります。
 - Systemの変数は、巻き戻しやブックマークから同じUpdate VariableやWait Inputをもう一度通っても、値を変えません。Run Againがオンの計算は毎回行います。
 - `restore_variables()` で戻した値と、停止中に再生パネルの **Variables** で入れた値は、次の再生に一度だけそのまま使います。
 - シークバーで飛ばしたSegmentのUpdate Variableは実行しません。
 - Shared以外の変数はBookごとに別です。複数のBookをまとめたゲームでも、同じ名前の値はほかのBookに引き継ぎません。Sharedの値は、巻き戻しや最初からの再生ではSystemと同じ扱いです。
-- [NovelicaGame](Game.md)を使うと、SystemとSharedの変数はゲームを閉じても残り、Bookmarkの変数はブックマークに入ります。Bookだけのゲームでは、閉じると消えます。残すには下の窓口の結果をゲーム側で保存します。
+- [NovelicaPlayer](Game.md)を使うと、SystemとSharedの変数はゲームを閉じても残り、Bookmarkの変数はブックマークに入ります。Bookだけのゲームでは、閉じると消えます。残すには下の窓口の結果をゲーム側で保存します。
 
 ## ゲームから使う
 

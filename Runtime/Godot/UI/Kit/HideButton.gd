@@ -3,7 +3,7 @@ class_name NovelicaHideButton
 extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 ## Hides the texts and the UI, so that only the picture is left. The next click
 ## or key brings them back. Works below the UILayer of a Book and on a screen
-## of NovelicaGame with the role Story.
+## of NovelicaPlayer with the role Story.
 
 @export var text := "隠す":
 	set(value):

@@ -59,7 +59,7 @@ static func items(book: Node) -> Array:
 	for speaker in speakers: result.append({"key": "speaker:" + speaker, "kind": "speaker", "speaker": "", "source": speaker})
 	result.append_array(texts)
 	for text in seek: result.append({"key": "seek:" + text, "kind": "ui", "speaker": "", "source": text})
-	var ui: Node = book.get_node_or_null("UILayer/Root")
+	var ui: Node = book.get_node_or_null("UI/Root" if book.has_node("UI") else "UILayer/Root")
 	if ui != null:
 		result.append_array(UiText.items(ui))
 		messages.merge(UiText.messages(ui))

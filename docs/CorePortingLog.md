@@ -25,7 +25,7 @@
 | [文字の装飾](#文字の装飾) | 本文のタグとInspectorの設定で文字を装飾し、使った行だけ高さを広げる |
 | [クリックで読み進めるモード](#クリックで読み進めるモード) | 文字送りとクリック待ちを扱い、続きの文を同じウィンドウに書き足す |
 | [動画のスキップ](#動画のスキップ) | 動画ごとの設定か条件に従い、Blockを途中で終えて次へ進む |
-| [プレイヤーの設定](#プレイヤーの設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
+| [読者の設定](#読者の設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
 | [音量と演出の上書き](#音量と演出の上書き) | 種類ごとの音量と、演出の一時的な差し替えを設定に持つ。作品と時間は変えない |
 | [ブックマークと変数の保存先](#ブックマークと変数の保存先) | 場面をIDで記録して途中から再開し、変数をブックマークかゲーム全体に保存する |
 | [Bookをまたぐ変数](#bookをまたぐ変数) | 複数のBookで同じ値を使い、選べるBookを条件で決める |
@@ -45,6 +45,7 @@
 | [画面の大きさと、部品の位置の基準](#画面の大きさと部品の位置の基準) | ゲーム全体の合わせ方と倍率を `Screens.json` に、並び順、位置の基準、重なりの順を `Style.json` に持つ |
 | [画面の部品の自由な配置と、まとめて答える窓](#画面の部品の自由な配置とまとめて答える窓) | `Screens.json` の画面に部品を並べ、下の画面に重ねる。縁取り、現れ方、文末の印、`InputPanel` のページを加える |
 | [話者名の大きさと、入力部品の細かな見た目](#話者名の大きさと入力部品の細かな見た目) | 話者名の大きさと本文との間、一覧の矢印、斜体の案内文、つまみの拡大、端末に合わせた最初の言語を加える |
+| [NovelicaPlayerと部品の位置](#novelicaplayerと部品の位置) | 画面をノードで編集し、画面の大きさを選び、部品の位置を測る所と距離で書く。前の版の画面のシーンは作り直しが要る |
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
@@ -116,7 +117,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 再生速度と一時停止
 
-- **保存**　形式の変更はありません。速度は[プレイヤーの設定](#プレイヤーの設定)が持ち、速度と一時停止は再生中だけの状態で、作品には保存しません。操作部品の内容と配置はUI.tscnの各ノードが持ちます。部品を置いた作品は対応版で開いてください。
+- **保存**　形式の変更はありません。速度は[読者の設定](#読者の設定)が持ち、速度と一時停止は再生中だけの状態で、作品には保存しません。操作部品の内容と配置はUI.tscnの各ノードが持ちます。部品を置いた作品は対応版で開いてください。
 - **既存作品**　「ふつう」の速度では、時間配分、音の位置、停止の時期は以前と同じです。操作部品は[テンプレート](../Templates/Book.tscn)にだけ追加し、既存の作品には加えていません。
 - **Core**　[PlaybackSpeed](../Core/Book/PlaybackSpeed.gd)が7段階を、[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が作品の時間と現実の時間の変換を、[AudioState](../Core/Audio/AudioState.gd)がトラックごとの進み方を決めます。[TimeStretch](../Core/Audio/TimeStretch.gd)が声を伸縮し、[Routes](../Core/Interaction/Routes.gd)の `following` が次に来る可能性のあるSegmentを返します。詳細は[Segmentの時間配分](core/CoreSegment.md#再生速度)を参照してください。
 - **移植**　別のRuntimeでは、Blockを開始する前に `next_rate` を渡し、動画を含むBlockに `fixed_speed` を付けます。声は音源を数値の配列に展開して `TimeStretch` に渡し、結果を普通の音声として等速で鳴らします。計算は描画と別のスレッドで先に済ませてください。Godotでは[VoiceCache](../Runtime/Godot/Audio/VoiceCache.gd)が担います。声を鳴らす時刻に間に合わなければ、できるまで作品の時間を止めてください。一時停止では、時間を進めず、[BGMとAmbient以外の音](#停止中とロード時のbgm)、動画、素材側のアニメーション、入力をまとめて止めます。
@@ -185,7 +186,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **移植**　別のRuntimeでは、UIが使わなかったクリックで `skip()` を呼び、`cut_from` を音声に渡します。動画の映像と音声は、Blockを終えるときに解放して止めます。Godotでは[Segment](../Runtime/Godot/Book/Segment.gd)が入力を受け取ります。
 - **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_skip.gd)、[再生と保存](../tests/test_video_skip.gd)、[エディタ](../tests/editor_skip_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。実際のゲーム画面で音声付きMP4とOGVを途中で飛ばし、エディタでInspectorとSkipボタンを確認しました。1分を超える動画、飛ばした瞬間の聴感、タッチ端末の実機、macOS以外の環境は未確認です。
 
-## プレイヤーの設定
+## 読者の設定
 
 - **保存**　BookとSectionの `auto_advance` を廃止しました。旧作品のBook.jsonに残る行は読み飛ばし、次に保存したときに消えます。行が残っていても保存し直す必要はありません。この版で保存した作品をv3.0.0-alpha.3以前で開くと、以前の初期値のオンになります。設定の初期値はproject.godotの `novelica/settings/` に入ります。
 - **既存作品**　Auto Advanceがオンの作品の再生は変わりません。オフにしていた作品は自動で進むようになります。待たせる場面は、Segmentの `Click` かOn Endの `Wait Click` で指定してください。
@@ -206,7 +207,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存**　変数の一覧の `reset` を `save_in`（`Bookmark` か `System`）に変え、`Variables.yaml` の見出しを `bookmark:` と `system:` にしました。以前の `reset` と `reset:`、`keep:` も読み込み、一覧を編集するまで `Variables.yaml` を書き換えません。ブックマークは作品とは別のファイルで、`format` は `novelica-bookmark`、`version` は1です。
 - **既存作品**　再生結果は変わりません。以前のResetがオフの変数はSystemになり、巻き戻して同じ計算をもう一度通ったときに、前の結果へ戻さず今の値を保ちます。
 - **Core**　[Bookmark](../Core/Book/Bookmark.gd)が形式、検査、場面の検索を担います。詳細は[ブックマーク](core/CoreBookmark.md)を参照してください。
-- **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Game.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
+- **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Player.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
 - **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。書き出したpckでも、別々に起動した2回で保存と再開を確認しました。長い作品での読み込み時間、ゲームパッドの実機、macOS以外の環境は未確認です。
 
 ## Bookをまたぐ変数
@@ -280,13 +281,13 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 - **保存**　`Assets/UI/Screens.json`（`ui_version: 1`）に、Bookの一覧、使う画面、文字、背景、曲、デザインの番号を持ちます。[仕様](UiSpec.md#ゲームの画面)で決めた画面だけを書けます。ブックマーク、設定、作品の保存形式は変わりません。
 - **既存作品**　`NovelicaGame` の `screens_file` が空なら、これまでどおり直下の `NovelicaScreen` を使います。設定すると、Bookの一覧、画面の名前、確認の窓の文字、自動保存、暗転の長さは `Screens.json` が優先します。
-- **デザイン**　`Style.json` に `Menu`、`Screen`、`Settings`、`Slides`、`StoryButtons`、`Gallery`、`Encyclopedia`、`Page` が各2種類加わりました。以前からあるデザインは変わりません。
+- **デザイン**　`Style.json` に `Menu`、`Screen`、`Settings`、`Slides`、`StoryButtons`、`Gallery`、`Encyclopedia`、`Page` が各2種類加わりました。以前からあるデザインは変わりません。`Menu`、`Screen`、`Settings`、`StoryButtons` は[後になくなりました](#novelicaplayerと部品の位置)。
 - **Core**　[UiScreens](../Core/UI/UiScreens.gd)が検査と、省いた値の補完、使わない画面へのボタンの除去を担い、作る画面をすべて書いた辞書を返します。
 - **Function**　`Open Screen`（`screen` に画面の名前）が加わりました。[Functions](../Core/Interaction/Functions.gd)が `screen` のコマンドを一度返し、受け手が `hold_screen(true)` を呼ぶと、`hold_screen(false)` まで待ちます。呼ばなければ進みます。v3.0.0-alpha.3以前は、このFunctionを含む作品を開けません。
 - **右クリック**　画面を開いている間の右クリックは、部品が受け取ってしまい戻れませんでした。以前からある `BookmarkDemo` を含めて直しました。
-- **移植**　別のランタイムは、返された画面を部品で組み立て、ボタンの行き先を実装します。Godotでは[ScreenBuilder](../Runtime/Godot/Game/ScreenBuilder.gd)が担います。`scene` はGodotだけの項目です。[画面を選ぶシーン](../addons/novelica_block/Screens.gd)はエディタだけの道具で、移植は不要です。
+- **移植**　別のランタイムは、返された画面を部品で組み立て、ボタンの行き先を実装します。Godotでは[ScreenBuilder](../Runtime/Godot/Game/ScreenBuilder.gd)が担います。`scene` はGodotだけの項目です。`Screens.gd`はエディタだけの道具で、移植は不要です。
 - **最初に開くゲーム**　`Assets/UI/Screens.json` は `NovelicaProject.tscn` のデータになり、GameDemoのデータは `Assets/UI/GameDemo/GameDemo.json` に移りました。形式は同じです。`Style.json` の `BookList1` のカードは、3枚が横に収まるように幅を590から568に縮めました。標準のデザインを使う話の一覧は、カードが22px狭くなります。
-- **確認**　Godot 4.6.1のコピー上で、[画面のテスト](../tests/test_screens.gd)、[編集のテスト](../tests/editor_screens_review.gd)、[Functionの編集のテスト](../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。マウスでの編集の操作感、ゲームパッドでの操作とスクロール、別のランタイムでの再現は未確認です。
+- **確認**　Godot 4.6.1のコピー上で、[画面のテスト](../tests/test_screens.gd)、[編集のテスト](../tests/editor_player_review.gd)、[Functionの編集のテスト](../tests/editor_interaction_review.gd)を含む111件が通りました。以前からある60画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。GameDemoの各画面を2種類のデザインで表示し、エディタの画面と、アプリに書き出したGameDemoのタイトルまでを実際に確認しました。マウスでの編集の操作感、ゲームパッドでの操作とスクロール、別のランタイムでの再現は未確認です。
 
 ## UIのデータ
 
@@ -310,7 +311,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存**　`UI.json`（`ui_version: 1`）に `Panel`、`List`、`InputPanel`、`FreeMap`、`Toast`、`Form`、`Dropdown` が加わりました。`Button` の `actions` は複数を順に書け、`Panel` と `Button` には `condition` を書けます。`Style.json` のデザインは12個増えました。Bookには、`toast` コマンドを返すFunction `Show Toast` が加わりました。これらを含む作品は、v3.0.0-alpha.3以前では開けません。
 - **既存作品**　以前からあるデザイン、`UI.json`、再生結果は変わりません。`TextInput` の `lines`、`Gauge` の `reveal` と `reveal_seconds` は、初期値なら書き出しません。
 - **Core**　[UiActions](../Core/UI/UiActions.gd)が機能の検査とリンクの組み立てを、[FormRules](../Core/Interaction/FormRules.gd)が質問の検査、未入力の判定、答えの組み立てを、[UiTexts](../Core/UI/UiTexts.gd)が質問と場所の文字の翻訳を担います。
-- **状態**　プレイヤーが開いた窓、決定前の入力、表示中の知らせは保存しません。シークすると消えます。
+- **状態**　読者が開いた窓、決定前の入力、表示中の知らせは保存しません。シークすると消えます。
 - **翻訳**　質問と場所の文字は `ui:<部品>:pages/0/questions/<名前>/label` のようなキー（同じ値の選択肢は二つ目から `0#2` のように数えます）、機能とFunctionの文は `message:<原文>` のキーで書き出します。答えの値は言語によらず同じです。
 - **移植**　ランタイムは、[A01の再現に必要な部品と機能](UiSpec.md#移植の基準)をすべて実装します。Godotでは[Actions](../Runtime/Godot/UI/Actions.gd)が機能を行い、部品は[Kit](../Runtime/Godot/UI/Kit/)にあります。外部のページは、URLを見せて確認してから開いてください。日本語入力の変換中に欄の外を押したとき、入力欄によっては変更が通知されません（Godot 4.6.1の `LineEdit` と `TextEdit` も同じ）。ページを進む前に欄の文字を読み直してください。地図の上でのドラッグと、行き先の一覧はエディタだけの道具です。
 - **確認**　Godot 4.6.1のコピー上で、[部品と機能のテスト](../tests/test_story_parts.gd)、[編集のテスト](../tests/editor_story_parts_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像と音も変わりません。UiPartsDemoを最後まで進めて各画面を表示し、エディタの画面と、書き出したアプリでの冒頭も実際に確認しました。マウスでの編集の操作感、日本語入力での複数行の入力、ゲームパッドでの操作、外部のページが実際に開くこと、A01そのものの再現、別のランタイムでの再現は未確認です。
@@ -321,7 +322,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生結果、保存内容、見た目は変わりません。設定画面だけは、列の幅より長い項目名があると、その列のスライダーをそろえて右へずらすようになりました。Godotのプロジェクトに登録した訳は、`Translations` に訳がない文字に引き続き使います。
 - **Core**　[FormRules](../Core/Interaction/FormRules.gd)が場面選びの検査と答えを、[FadeCurve](../Core/Audio/FadeCurve.gd)が曲線を、[SeekPreview](../Core/UI/SeekPreview.gd)の `knob_scale` がつまみの大きさを、[ScreenTexts](../Core/UI/ScreenTexts.gd)が画面の文字の一覧と差し替えを担います。曲線の途中の値はフレームレートによりません。
 - **移植**　`Scene` の場面は、通ってきた経路のうち、今のSegmentより前のものです。絵と章名はシークバーのプレビューと同じ規則です。確認の窓を出している間はフォームを操作させません。部品の `press_sound`、デザインの `sound` の順に探し、効果音の音量で鳴らします。画面の文字は、`source` と一致する訳に差し替えます。曲線の名前はWwiseに合わせましたが、式は独自です。
-- **確認**　Godot 4.6.1のコピー上で、[フォームと音](../tests/test_story_parts.gd)、[画面と翻訳](../tests/test_screens.gd)、[曲線](../tests/test_core_audio.gd)、[デザイン](../tests/editor_design_review.gd)と[画面の編集](../tests/editor_screens_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像も変わりません。場面選び、確認の窓、英語の各画面、二度押しのタイトル、速度のボタン、大きくなったつまみを実画面で確認しました。音の聴感、Wwiseの曲線との差、マウスやゲームパッドでの操作感、別のランタイムは未確認です。
+- **確認**　Godot 4.6.1のコピー上で、[フォームと音](../tests/test_story_parts.gd)、[画面と翻訳](../tests/test_screens.gd)、[曲線](../tests/test_core_audio.gd)、[デザイン](../tests/editor_design_review.gd)と[画面の編集](../tests/editor_player_review.gd)を含む113件が通りました。以前からある73画面は画素まで一致し、書き出したmacOSのアプリで再生したSuKawaiiの映像も変わりません。場面選び、確認の窓、英語の各画面、二度押しのタイトル、速度のボタン、大きくなったつまみを実画面で確認しました。音の聴感、Wwiseの曲線との差、マウスやゲームパッドでの操作感、別のランタイムは未確認です。
 
 ## 立ち絵の先読みと書き出しの高速化
 
@@ -355,19 +356,19 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 ## 画面の大きさと、部品の位置の基準
 
 - **対象**　計算は[ScreenFit](../Core/Layout/ScreenFit.gd)、検査は[UiScreens](../Core/UI/UiScreens.gd)と[UiStyle](../Core/UI/UiStyle.gd)、表示は[ScreenView](../Runtime/Godot/Game/ScreenView.gd)、編集は `Screens.gd`、`Design.gd`、`plugin.gd` にあります。
-- **保存**　`Screens.json` に任意の[`display`](UiSpec.md#画面の大きさ)。`Style.json` のデザインに任意の `order` と[`screen`](UiSpec.md#枠組みと配置ルール)。Main Textの `window_reference` は初期値の `Auto` 以外のときだけBlocks.jsonとWindows.jsonに入ります。プレイヤーの倍率は設定の `ui_scale` です。どれも初期値なら書きません。
+- **保存**　`Screens.json` に任意の[`display`](UiSpec.md#画面の大きさ)。`Style.json` のデザインに任意の `order` と[`screen`](UiSpec.md#枠組みと配置ルール)。Main Textの `window_reference` は初期値の `Auto` 以外のときだけBlocks.jsonとWindows.jsonに入ります。読者の倍率は設定の `ui_scale` です。どれも初期値なら書きません。
 - **既存作品**　初期値の `Contain` は、16:9の画面で以前と同じ配置です。デザイン68通りの部品の位置と大きさが、変更前と一致することを確かめました。
-- **移植**　`layout` で画面の広さを決め、絵は `pictures`、本文のウィンドウと部品は `texts` と `moved` で置きます。部品の基準は、一つずつではなく `anchors` でまとめて決めてください。倍率は `roomy` で抑えます。画面かプレイヤーの倍率が変わるたびに計算し直します。
+- **移植**　`layout` で画面の広さを決め、絵は `pictures`、本文のウィンドウと部品は `texts` と `moved` で置きます。部品の基準は、一つずつではなく `anchors` でまとめて決めてください。倍率は `roomy` で抑えます。画面か読者の倍率が変わるたびに計算し直します。
 - **重なり**　`layer` は描く順だけでなく、押したときに受け取る順にも使います。
 - **確認**　[計算と表示](../tests/test_screen_fit.gd)と[エディタでの保存](../tests/editor_display_review.gd)のテストを加えました。詳細と未確認事項は[作業記録](worklog/2026-12-26-responsive-bg.md)にあります。
 
 ## 画面の部品の自由な配置と、まとめて答える窓
 
 - **対象**　検査は[UiFile](../Core/UI/UiFile.gd)の `check_screen`、[UiScreens](../Core/UI/UiScreens.gd)、[UiStyle](../Core/UI/UiStyle.gd)、[UiActions](../Core/UI/UiActions.gd)、濃さの計算は[UiMotion](../Core/UI/UiMotion.gd)、表示は[ScreenElements](../Runtime/Godot/Game/ScreenElements.gd)と[Kit](../Runtime/Godot/UI/Kit/)、編集は `ScreenLayout.gd`、`Screens.gd`、`Design.gd` にあります。
-- **保存**　`Screens.json` の画面とページに[`elements` と `over`](UiSpec.md#部品を自由に置く)。`UI.json` に部品 `Effect`、`ScenePicker`、機能 `NextPage`、`PreviousPage` と、`area`、`close_after`、`answer_name`、`required`、`paged`、`missing_element`、`knob_icon`、`name_place`、`place_at`、`gap`、`image_last`、`pulse_from`、`pulse_to`、`outline`、`outline_color`。`NewGame` に `music_fade`、`transition`。`Submit` の `value` は省略できます。`Style.json` にフレーム `Scene`、`SeekBar` の `frame`、`outline`、`outline_color`、`knob_offset`、`mark_images`、`mark_size`、`paused_design`、`corner`。`Scene` と `frame` 以外は、初期値なら書きません。
+- **保存**　`Screens.json` の画面とページに[`elements` と `over`](UiSpec.md#画面を作る部品)。`UI.json` に部品 `Effect`、`ScenePicker`、機能 `NextPage`、`PreviousPage` と、`area`、`close_after`、`answer_name`、`required`、`paged`、`missing_element`、`knob_icon`、`name_place`、`place_at`、`gap`、`image_last`、`pulse_from`、`pulse_to`、`outline`、`outline_color`。`NewGame` に `music_fade`、`transition`。`Submit` の `value` は省略できます。`Style.json` にフレーム `Scene`、`SeekBar` の `frame`、`outline`、`outline_color`、`knob_offset`、`mark_images`、`mark_size`、`paused_design`、`corner`。`Scene` と `frame` 以外は、初期値なら書きません。
 - **既存作品**　再生結果、保存内容、見た目は変わりません。`Style.json` に `Scene` がなければ `Form` の見た目を使い、`frame` がなければ枠を描きません。使った作品は、これより前の版では開けません。
 - **移植**　重ねた画面は、下のものを描いたまま、入力だけを止めてください。`Effect` の濃さは描くときにだけ掛け、UI Controlsが変える部品の色とは別に持ちます。文末の印は、見えている最後の文字の右端と、その行の中央に置きます。`image_last` は、同じ窓に続きの文字がないときに使います。まとめた答えの検査と形は[FormRules](../Core/Interaction/FormRules.gd)で、フォームと同じです。
-- **確認**　[画面](../tests/test_screen_elements.gd)、[窓と文末の印](../tests/test_input_panel.gd)、[画面の編集](../tests/editor_screens_review.gd)、[デザインの編集](../tests/editor_design_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-26-a01-screens.md)にあります。
+- **確認**　[画面](../tests/test_screen_elements.gd)、[窓と文末の印](../tests/test_input_panel.gd)、[画面の編集](../tests/editor_player_review.gd)、[デザインの編集](../tests/editor_design_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-26-a01-screens.md)にあります。
 
 ## 話者名の大きさと、入力部品の細かな見た目
 
@@ -378,10 +379,20 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **不具合の修正**　Bookだけを再生したとき、`Panel` を開くボタンが消えていました（v3.0.0-alpha.7）。UIより先に部品の準備が終わり、開く相手を探せないためです。相手がいるかは、部品がすべて揃ってから調べます。`shown_text` の `All` では、画面に残すために出し直した台詞が2回出ていました。`knob_zoom` で大きくした半透明のつまみには、元のつまみが透けていました。どちらも保存形式と本編の再生には影響しません。
 - **確認**　[テスト](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)の項目を加えました。結果と未確認事項は作業記録の[追加](worklog/2026-12-26-a01-small-gaps.md)と[修正](worklog/2026-12-27-scene-text-knob.md)にあります。
 
+## NovelicaPlayerと部品の位置
+
+- **対象**　位置の書き方は[ScreenPlace](../Core/Layout/ScreenPlace.gd)、画面の大きさは[ScreenFit](../Core/Layout/ScreenFit.gd)、検査は[UiFile](../Core/UI/UiFile.gd)と[UiScreens](../Core/UI/UiScreens.gd)、テンプレートは[ScreenTemplates](../Core/UI/ScreenTemplates.gd)。Godotでは[Player](../Runtime/Godot/Game/Player.gd)、[Screen](../Runtime/Godot/Game/Screen.gd)、[ScreenFile](../Runtime/Godot/Game/ScreenFile.gd)、[UiPlaces](../Runtime/Godot/UI/UiPlaces.gd)、[ShownAlone](../Runtime/Godot/UI/ShownAlone.gd)。編集は[ScreenDesk](../addons/novelica_block/ScreenDesk.gd)、[ScreenTools](../addons/novelica_block/ScreenTools.gd)、[NewScreen](../addons/novelica_block/NewScreen.gd)、[NewPlayer](../addons/novelica_block/NewPlayer.gd)、[ScreenSize](../addons/novelica_block/ScreenSize.gd)、[PlaceEditor](../addons/novelica_block/PlaceEditor.gd)にあります。
+- **名前**　`NovelicaGame` は `NovelicaPlayer`、Bookの `UILayer` ノードは `UI` に変わりました。`UILayer` は、Bookのシーンを開いたときに名前を替えます。`NovelicaBookEntry` はリソースからノードになりました。
+- **保存**　`UI.json` と `Screens.json` の `place` は[`from`、`distance`、`size`、`stretch`、`margin`](UiSpec.md#部品の位置)で書きます。以前の `anchor` と `offset` も読めます。`Screens.json` の `display` に `size`、`Book.json` に `screen_size` が加わり、どちらも1920×1080なら書きません。`Style.json` の `screen`（`reference` と `layer`）はなくなりました。測る所は部品の `from`、重なりは並び順で決めます。
+- **画面**　どの画面も `elements` に並べた部品だけでできます。題名やボタンを持つ画面ごとの枠と、`Screens.json` の `pages`、`story_buttons`、`ending_page`、画面の `title`、`buttons`、`items`、`entries`、`slides`、`design`、`list_design` はなくなりました。代わりに、部品の[`Slides`、`Gallery`、`Encyclopedia`、`PageText`、`UiScaleSlider`](UiSpec.md#画面を作る部品)、画面の `role` と `icon_size`、`ending_screen` があります。書かない画面は作られず、ボタンも自動では並びません。
+- **既存作品**　`UI.json` は、そのまま読めます。`Screens.json` は、画面をすべて `elements` で書き直す必要があります。以前の項目が残っていると、名前を挙げて止まります。`Style.json` の `Menu`、`Screen`、`Settings`、`StoryButtons` のデザインもなくなったので、書いてあれば消してください。`Designs/Screens.tscn`、`Designs/Layouts/` と **Edit Screens** はなくなりました。`Style.json` に `screen` を書いていた作品は、その項目を消して、部品で測る所を選んでください。台本と演出の再生結果は変わりません。新しい書き方の作品は、これより前の版では開けません。
+- **移植**　部品は `ScreenPlace.read()` の「割合 × 親の大きさ + px」だけで置けます。再生中に近い端を推測する処理は、本文のウィンドウの `Auto` だけに残ります。`text_window` の部品は、本文のウィンドウと同じ量だけ動かします。Bookの大きさがゲームと違うときは、Bookを丸ごとゲームの画面に収めます。画面は、開いた順に手前へ重ねます。`role` が `Story` の画面には `ui_scale` を掛けます。行き先のない `Open` は警告にとどめ、画面は出します。テンプレートは編集用なので、移植は要りません。
+- **確認**　[ゲームと画面](../tests/test_player.gd)、[エディタの操作](../tests/editor_player_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-27-novelica-player.md)にあります。
+
 ## Groupの終了音声
 
 - **保存と再生**　schema 1の[Groupヘッダー](BookTextSync.md#分岐とfunctionの保存)に任意の `BGMFadeOut`、`AmbientFadeOut` を秒で記録します。既存のGroupで指定がなければ各2秒になり、音が鳴っている場合だけ終了時の尺が延びます。0は即停止です。Groupのない作品の尺と書式は変わりません。
-- **Coreと移植**　Routesで最も内側の終了境界を特定し、AudioStateで各トラックにStopを適用します。SectionPlaybackは両方の停止を待ち、余った時間を次の通常再生に渡します。Runtimeはプレイヤーを再利用して音量を反映し、最後の画面とシーク位置を保ちます。別環境でも[音声の規則](Audio.md#group終了時のフェードアウト)に従い、作者のジャンプと利用者のシークを区別します。
+- **Coreと移植**　Routesで最も内側の終了境界を特定し、AudioStateで各トラックにStopを適用します。SectionPlaybackは両方の停止を待ち、余った時間を次の通常再生に渡します。Runtimeは読者を再利用して音量を反映し、最後の画面とシーク位置を保ちます。別環境でも[音声の規則](Audio.md#group終了時のフェードアウト)に従い、作者のジャンプと利用者のシークを区別します。
 - **確認**　[Core](../tests/test_core_audio.gd)、[再生](../tests/test_interaction.gd)、[エディタ](../tests/editor_interaction_review.gd)で音量、並行処理、即停止、合流、Section末尾、ジャンプ、シーク、InspectorとTXTの往復を確認しました。実音の聴感と他環境への書き出しは未確認です。
 
 ## 再生結果

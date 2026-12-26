@@ -1,7 +1,7 @@
 @tool
 class_name NovelicaChoice
 extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
-## Answer buttons for the Wait Input function. Place it under UILayer/Root.
+## Answer buttons for the Wait Input function. Place it under UI/Root.
 
 ## One option per line, as "Text" or "Text | Value".
 @export_multiline var options := "はい | true\nいいえ | false":

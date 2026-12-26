@@ -398,7 +398,7 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		emit_changed()
 
 ## The edge of the screen from which Position is measured when the screen has
-## another shape than 1920 x 1080. Auto takes the nearest one.
+## another shape than the Book. Auto takes the nearest one.
 @export_enum("Auto", "Top Left", "Top", "Top Right", "Left", "Center", "Right", "Bottom Left", "Bottom", "Bottom Right") var window_reference: String = "Auto":
 	set(value):
 		window_reference = value

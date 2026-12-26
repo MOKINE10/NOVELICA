@@ -5,42 +5,42 @@
 [ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="ext_3"]
 [ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="ext_4"]
 
-[sub_resource type="StyleBoxFlat" id="sub_8"]
+[sub_resource type="StyleBoxFlat" id="sub_5"]
 bg_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="sub_6"]
+bg_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="sub_7"]
+bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="sub_8"]
+bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="sub_9"]
-bg_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="sub_10"]
-bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="sub_11"]
-bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="sub_12"]
-bg_color = Color(0.14117648, 0.2509804, 0.36078432, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="sub_13"]
 bg_color = Color(1, 1, 1, 0)
 border_width_left = 3
 border_width_top = 3
@@ -52,7 +52,7 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="UILayer" type="CanvasLayer" unique_id=543807165]
+[node name="UI" type="CanvasLayer" unique_id=543807165]
 layer = 128
 script = ExtResource("ext_1")
 
@@ -87,7 +87,7 @@ offset_top = 36.0
 offset_right = 558.0
 offset_bottom = 104.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("sub_8")
+theme_override_styles/panel = SubResource("sub_5")
 
 [node name="Title" type="Label" parent="Root/Demo" unique_id=2120098327]
 layout_mode = 0
@@ -136,11 +136,11 @@ theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("ext_3")
 theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("sub_9")
-theme_override_styles/pressed = SubResource("sub_10")
-theme_override_styles/hover = SubResource("sub_11")
-theme_override_styles/hover_pressed = SubResource("sub_12")
-theme_override_styles/focus = SubResource("sub_13")
+theme_override_styles/normal = SubResource("sub_6")
+theme_override_styles/pressed = SubResource("sub_7")
+theme_override_styles/hover = SubResource("sub_8")
+theme_override_styles/hover_pressed = SubResource("sub_9")
+theme_override_styles/focus = SubResource("sub_10")
 text = "最初から"
 
 [node name="Prompt" type="Label" parent="Root/Demo" unique_id=1288871013]
@@ -157,10 +157,16 @@ vertical_alignment = 1
 
 [node name="Choice" type="Control" parent="Root" unique_id=2004269049]
 anchors_preset = 0
-offset_left = 500.0
-offset_top = 606.0
-offset_right = 1420.0
-offset_bottom = 712.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = 66.0
+offset_right = 460.0
+offset_bottom = 172.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_4")
 options = "押す | true

@@ -6,6 +6,9 @@ const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const CorePlayback = preload("res://Core/Book/BookPlayback.gd")
 const CoreModel = preload("res://Core/Book/BookModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/BookCoreData.gd")
+const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
+const ShownAlone = preload("res://Runtime/Godot/UI/ShownAlone.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
@@ -117,6 +120,12 @@ var keep_variables_once := false
 		if not is_node_ready(): return
 		var block := _shown_block()
 		if block != null and not block.playing: block.rebuild_preview(false)
+## The size for which this Book is drawn. A game of another size fits it into its
+## own. Choose it before placing anything.
+@export var screen_size := Vector2i(1920, 1080):
+	set(value):
+		screen_size = value.clamp(Vector2i(100, 100), Vector2i(ScreenView.Fit.LARGEST, ScreenView.Fit.LARGEST))
+		if Engine.is_editor_hint() and is_inside_tree(): Styles.store().changed.emit()
 @export_group("Text Sync")
 @export_storage var text_data_directory := ""
 @export_storage var text_subdirectory := ""
@@ -143,6 +152,10 @@ var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_instance_valid(_ui_layer) and _ui_layer.has_node("Root"):
+		ShownAlone.restore(_ui_layer.get_node("Root"))
+		# Elements which were placed by hand get the nearest side or corner.
+		Places.choose(_ui_layer.get_node("Root"), screen_size, _ui_layer._text_window())
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and Engine.is_editor_hint() and sync_text_on_save:
 		var sync = load("res://Runtime/Godot/Text/BookText.gd").new()
 		var folder := TextPaths.directory_for(self)
@@ -919,7 +932,10 @@ func get_bg_image() -> Texture2D:
 	return current.get_bg_image() if current != null else _initial_bg
 
 func _ensure_ui() -> void:
-	_ui_layer=get_node_or_null("UILayer") as CanvasLayer
+	_ui_layer=get_node_or_null("UI") as CanvasLayer
+	if _ui_layer==null:
+		_ui_layer=get_node_or_null("UILayer") as CanvasLayer
+		if _ui_layer!=null: _ui_layer.name="UI"
 	if _ui_layer == null:
 		_ui_layer=UILayerScene.instantiate()
 		add_child(_ui_layer)

@@ -1,8 +1,94 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vsmkehem7di0"]
 
-[ext_resource type="Script" path="res://Runtime/Godot/Game/Game.gd" id="1_game1"]
+[ext_resource type="Script" uid="uid://vj5rgdbr5tnx" path="res://Runtime/Godot/Game/Player.gd" id="1_game1"]
+[ext_resource type="Script" uid="uid://fgtwy18gtvat" path="res://Runtime/Godot/Game/Screen.gd" id="2_53t0y"]
+[ext_resource type="Script" uid="uid://c8cnek4hflp4v" path="res://Runtime/Godot/UI/Kit/Slides.gd" id="3_hn2bf"]
+[ext_resource type="Script" uid="uid://dfwuwg2b7f2st" path="res://Runtime/Godot/Game/Slide.gd" id="3_ogkig"]
+[ext_resource type="Texture2D" uid="uid://snimf6n02c0w" path="res://Assets/Bg/classroom2.png" id="4_gne67"]
+[ext_resource type="AudioStream" uid="uid://c3aodjkvtttio" path="res://Assets/Audio/BGM1.ogg" id="5_714ah"]
+[ext_resource type="Texture2D" uid="uid://dpuhy84wk7a17" path="res://Assets/UI/Face1.svg" id="6_xifa2"]
+[ext_resource type="Texture2D" uid="uid://cpues007cqy3p" path="res://Assets/UI/Face2.svg" id="7_fych2"]
+[ext_resource type="Texture2D" uid="uid://c1v0dwusxg83h" path="res://Assets/UI/Face3.svg" id="8_lmv44"]
+[ext_resource type="AudioStream" uid="uid://xmhm6iq3ww6t" path="res://Assets/Audio/Tap.wav" id="9_uon0a"]
+[ext_resource type="Script" uid="uid://mn0gn2vwgyri" path="res://Runtime/Godot/Game/GalleryItem.gd" id="10_0itiu"]
+[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="11_ertpg"]
+[ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Assets/Bg/hirumeshi.png" id="11_fbxcg"]
+[ext_resource type="Script" uid="uid://dita781qb5yvh" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="12_ae41f"]
+[ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Assets/Bg/genkan.png" id="12_hwjtu"]
+[ext_resource type="Script" uid="uid://bhk1jwp6opsep" path="res://Runtime/Godot/UI/Kit/BookList.gd" id="13_ev882"]
+[ext_resource type="Script" uid="uid://sdiixi2nou55" path="res://Runtime/Godot/Game/EncyclopediaEntry.gd" id="13_yajvm"]
+[ext_resource type="Script" uid="uid://bdfx08h8lwohe" path="res://Runtime/Godot/Game/PagePart.gd" id="14_k2mto"]
+[ext_resource type="Script" uid="uid://cq75hqymrvtti" path="res://Runtime/Godot/UI/Kit/BookmarkList.gd" id="14_xtjna"]
+[ext_resource type="Script" uid="uid://dje1thc3dohga" path="res://Runtime/Godot/Game/BookEntry.gd" id="15_4yc2q"]
+[ext_resource type="Script" uid="uid://dnchepnkjbf22" path="res://Runtime/Godot/UI/Kit/Gallery.gd" id="15_bwfu4"]
+[ext_resource type="Script" uid="uid://7obfwhh82qrb" path="res://Runtime/Godot/UI/Kit/Encyclopedia.gd" id="19_6tbyo"]
+[ext_resource type="Script" uid="uid://o0oh0e1ycyg7" path="res://Runtime/Godot/UI/Kit/VolumeSlider.gd" id="21_mhdbc"]
+[ext_resource type="Script" uid="uid://l5jicyp3jhgk" path="res://Runtime/Godot/UI/Kit/TextSpeedSlider.gd" id="22_gx1ya"]
+[ext_resource type="Script" uid="uid://dcwh1xp3gt3yk" path="res://Runtime/Godot/UI/Kit/SpeedSlider.gd" id="23_3x5n8"]
+[ext_resource type="Script" uid="uid://cqn5wpjtk5yap" path="res://Runtime/Godot/UI/Kit/LanguageButtons.gd" id="24_668y0"]
+[ext_resource type="Script" uid="uid://cv0bfex6d15m" path="res://Runtime/Godot/UI/Kit/SettingToggle.gd" id="25_vs6we"]
+[ext_resource type="Script" uid="uid://dovjq0qvfffdo" path="res://Runtime/Godot/UI/Kit/PageText.gd" id="26_pkvct"]
+[ext_resource type="Script" uid="uid://c5n6g02ij7mce" path="res://Runtime/Godot/UI/Kit/HideButton.gd" id="28_3khgn"]
 
-[node name="GameDemo" type="Control"]
+[sub_resource type="Resource" id="Resource_0wt7u"]
+script = ExtResource("3_ogkig")
+text = "NOVELICA"
+
+[sub_resource type="Resource" id="Resource_hrwur"]
+script = ExtResource("3_ogkig")
+text = "この作品はフィクションです。
+実在の人物や団体とは関係ありません。"
+design = 2
+
+[sub_resource type="Resource" id="Resource_ou1qa"]
+script = ExtResource("10_0itiu")
+label = "教室"
+picture = ExtResource("4_gne67")
+
+[sub_resource type="Resource" id="Resource_qrip5"]
+script = ExtResource("10_0itiu")
+label = "昼休み"
+picture = ExtResource("11_fbxcg")
+
+[sub_resource type="Resource" id="Resource_d85yp"]
+script = ExtResource("10_0itiu")
+label = "玄関"
+picture = ExtResource("12_hwjtu")
+condition = "demo_cleared"
+
+[sub_resource type="Resource" id="Resource_1fgkr"]
+script = ExtResource("13_yajvm")
+name = "エーコ"
+category = "人物"
+text = "元気な高校生。思いついたら、すぐに動く。"
+
+[sub_resource type="Resource" id="Resource_qp2lv"]
+script = ExtResource("13_yajvm")
+name = "スウ"
+category = "人物"
+text = "エーコの友だち。いつも落ち着いている。"
+
+[sub_resource type="Resource" id="Resource_18kbc"]
+script = ExtResource("13_yajvm")
+name = "教室"
+category = "場所"
+picture = ExtResource("4_gne67")
+text = "二人が毎日過ごす教室。放課後は静かになる。"
+
+[sub_resource type="Resource" id="Resource_snh3c"]
+script = ExtResource("13_yajvm")
+name = "玄関"
+category = "場所"
+picture = ExtResource("12_hwjtu")
+text = "物語を最後まで読んだ人だけが見られる項目。"
+condition = "demo_cleared"
+
+[sub_resource type="Resource" id="Resource_jwhwd"]
+script = ExtResource("14_k2mto")
+picture = ExtResource("4_gne67")
+text = "「隠す」を押すと、文字とボタンが消えて、絵だけになります。もう一度押すと戻ります。"
+
+[node name="GameDemo" type="Control" unique_id=679461763]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,4 +98,1170 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_game1")
 screens_file = "res://Assets/UI/GameDemo/GameDemo.json"
+ending_screen = "Staff"
 save_folder = "user://novelica_game_demo"
+synced = "e5b1f51c0b014f8031afb3b17c044ccb"
+
+[node name="Startup" type="CanvasLayer" parent="." unique_id=719585517]
+script = ExtResource("2_53t0y")
+
+[node name="Slides" type="Control" parent="Startup" unique_id=932342487]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_hn2bf")
+slides = Array[ExtResource("3_ogkig")]([SubResource("Resource_0wt7u"), SubResource("Resource_hrwur")])
+
+[node name="Title" type="CanvasLayer" parent="." unique_id=370170767]
+script = ExtResource("2_53t0y")
+background = ExtResource("4_gne67")
+music = ExtResource("5_714ah")
+music_volume = 30.0
+press_twice = true
+icons = Array[Texture2D]([ExtResource("6_xifa2"), ExtResource("7_fych2"), ExtResource("8_lmv44")])
+select_sound = ExtResource("9_uon0a")
+
+[node name="Shade" type="ColorRect" parent="Title" unique_id=1132490466]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.4)
+
+[node name="Title" type="Label" parent="Title" unique_id=1780945711]
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 60.0
+offset_top = -465.0
+offset_right = -60.0
+offset_bottom = -333.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 88
+text = "ゲームの見本"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Start" type="Control" parent="Title" unique_id=1045189668]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -243.0
+offset_right = 260.0
+offset_bottom = -159.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "話を選ぶ"
+action = "Open Screen"
+screen = "Books"
+
+[node name="Load" type="Control" parent="Title" unique_id=924495188]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -139.0
+offset_right = 260.0
+offset_bottom = -55.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "つづきから"
+action = "Open Screen"
+screen = "Load"
+needs_bookmark = true
+
+[node name="Gallery" type="Control" parent="Title" unique_id=190965043]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -35.0
+offset_right = 260.0
+offset_bottom = 49.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "ギャラリー"
+action = "Open Screen"
+screen = "Gallery"
+
+[node name="Encyclopedia" type="Control" parent="Title" unique_id=145501897]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 69.0
+offset_right = 260.0
+offset_bottom = 153.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "図鑑"
+action = "Open Screen"
+screen = "Encyclopedia"
+
+[node name="HowTo" type="Control" parent="Title" unique_id=363382540]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 173.0
+offset_right = 260.0
+offset_bottom = 257.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "遊び方"
+action = "Open Screen"
+screen = "HowTo"
+
+[node name="Config" type="Control" parent="Title" unique_id=1449343456]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 277.0
+offset_right = 260.0
+offset_bottom = 361.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "コンフィグ"
+action = "Open Screen"
+screen = "Config"
+
+[node name="Quit" type="Control" parent="Title" unique_id=148298381]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 381.0
+offset_right = 260.0
+offset_bottom = 465.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "終了"
+action = "Quit"
+
+[node name="Books" type="CanvasLayer" parent="." unique_id=298703180]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Books" unique_id=1087746539]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Books" unique_id=2032906799]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "話を選ぶ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Books" unique_id=568697332]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("13_ev882")
+sizing = "Design"
+
+[node name="Back" type="Control" parent="Books" unique_id=1636749859]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Load" type="CanvasLayer" parent="." unique_id=667336965]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Load" unique_id=361201889]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Load" unique_id=1798977038]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "ロード"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Load" unique_id=1241286853]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("14_xtjna")
+sizing = "Design"
+
+[node name="Buttons" type="HBoxContainer" parent="Load" unique_id=1760269665]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -120.0
+offset_right = 460.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Delete" type="Control" parent="Load/Buttons" unique_id=1975229264]
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "データを削除する"
+action = "Delete Mode"
+
+[node name="Back" type="Control" parent="Load/Buttons" unique_id=1104012408]
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Save" type="CanvasLayer" parent="." unique_id=1769654012]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Save" unique_id=2143938623]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Save" unique_id=2032303313]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "セーブ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Save" unique_id=694259472]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("14_xtjna")
+mode = "Save"
+sizing = "Design"
+
+[node name="Back" type="Control" parent="Save" unique_id=1113941800]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Gallery" type="CanvasLayer" parent="." unique_id=558162052]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Gallery" unique_id=87542910]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Gallery" unique_id=48970515]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "ギャラリー"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Gallery" unique_id=237361628]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("15_bwfu4")
+pictures = Array[ExtResource("10_0itiu")]([SubResource("Resource_ou1qa"), SubResource("Resource_qrip5"), SubResource("Resource_d85yp")])
+while_locked = "Disabled"
+
+[node name="Back" type="Control" parent="Gallery" unique_id=1195408281]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Encyclopedia" type="CanvasLayer" parent="." unique_id=1272293227]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Encyclopedia" unique_id=1348541367]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Encyclopedia" unique_id=1571349529]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "図鑑"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List" type="Control" parent="Encyclopedia" unique_id=1740686108]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("19_6tbyo")
+items = Array[ExtResource("13_yajvm")]([SubResource("Resource_1fgkr"), SubResource("Resource_qp2lv"), SubResource("Resource_18kbc"), SubResource("Resource_snh3c")])
+
+[node name="Back" type="Control" parent="Encyclopedia" unique_id=557488163]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Config" type="CanvasLayer" parent="." unique_id=246914766]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Config" unique_id=1232282118]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="Config" unique_id=257121024]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "コンフィグ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MasterName" type="Label" parent="Config" unique_id=1265882412]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 137.0
+offset_right = -592.0
+offset_bottom = 258.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "全体"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Master" type="Control" parent="Config" unique_id=1144082494]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 137.0
+offset_right = -48.0
+offset_bottom = 258.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+
+[node name="BGMName" type="Label" parent="Config" unique_id=10186966]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 268.0
+offset_right = -592.0
+offset_bottom = 389.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "BGM"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="BGM" type="Control" parent="Config" unique_id=1629722303]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 268.0
+offset_right = -48.0
+offset_bottom = 389.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+kind = "BGM"
+
+[node name="AmbientName" type="Label" parent="Config" unique_id=223110789]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 399.0
+offset_right = -592.0
+offset_bottom = 520.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "環境音"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Ambient" type="Control" parent="Config" unique_id=93097756]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 399.0
+offset_right = -48.0
+offset_bottom = 520.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+kind = "Ambient"
+
+[node name="VoiceName" type="Label" parent="Config" unique_id=1125185230]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 530.0
+offset_right = -592.0
+offset_bottom = 651.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "声"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Voice" type="Control" parent="Config" unique_id=1009777852]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 530.0
+offset_right = -48.0
+offset_bottom = 651.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+kind = "Voice"
+
+[node name="SEName" type="Label" parent="Config" unique_id=690541844]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 661.0
+offset_right = -592.0
+offset_bottom = 782.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "効果音"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SE" type="Control" parent="Config" unique_id=213591268]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 661.0
+offset_right = -48.0
+offset_bottom = 782.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+kind = "SE"
+
+[node name="VideoName" type="Label" parent="Config" unique_id=156296365]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 792.0
+offset_right = -592.0
+offset_bottom = 913.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "動画"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Video" type="Control" parent="Config" unique_id=1683528280]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -568.0
+offset_top = 792.0
+offset_right = -48.0
+offset_bottom = 913.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("21_mhdbc")
+kind = "Video"
+
+[node name="TextSpeedName" type="Label" parent="Config" unique_id=399909278]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 48.0
+offset_top = 137.0
+offset_right = 248.0
+offset_bottom = 258.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "文字の速さ"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TextSpeed" type="Control" parent="Config" unique_id=1181405664]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 272.0
+offset_top = 137.0
+offset_right = 792.0
+offset_bottom = 258.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("22_gx1ya")
+
+[node name="SpeedName" type="Label" parent="Config" unique_id=260084406]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 48.0
+offset_top = 268.0
+offset_right = 248.0
+offset_bottom = 389.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "再生の速さ"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Speed" type="Control" parent="Config" unique_id=144929095]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 272.0
+offset_top = 268.0
+offset_right = 792.0
+offset_bottom = 389.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("23_3x5n8")
+names = PackedStringArray("鬼おそ", "おそい", "おそめ", "ふつう", "はやめ", "はやい", "鬼はや")
+
+[node name="LanguageName" type="Label" parent="Config" unique_id=1365160079]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 48.0
+offset_top = 399.0
+offset_right = 248.0
+offset_bottom = 520.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "言語"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Language" type="Control" parent="Config" unique_id=1723867617]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 272.0
+offset_top = 420.0
+offset_right = 792.0
+offset_bottom = 499.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("24_668y0")
+
+[node name="QuakeName" type="Label" parent="Config" unique_id=175813656]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 48.0
+offset_top = 530.0
+offset_right = 248.0
+offset_bottom = 651.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "本文の揺れ"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Quake" type="Control" parent="Config" unique_id=544892665]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 272.0
+offset_top = 551.0
+offset_right = 792.0
+offset_bottom = 630.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("25_vs6we")
+setting = "Override"
+
+[node name="FullscreenName" type="Label" parent="Config" unique_id=1225911779]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 48.0
+offset_top = 661.0
+offset_right = 248.0
+offset_bottom = 782.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 32
+text = "全画面"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Fullscreen" type="Control" parent="Config" unique_id=1980858773]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 272.0
+offset_top = 682.0
+offset_right = 792.0
+offset_bottom = 761.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("25_vs6we")
+
+[node name="Reset" type="Control" parent="Config" unique_id=485304552]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -120.0
+offset_right = -20.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "初期設定に戻す"
+action = "Reset Settings"
+question = "すべての設定を初めの状態に戻しますか？"
+
+[node name="Back" type="Control" parent="Config" unique_id=1682335399]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -120.0
+offset_right = 460.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=878174014]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Menu" unique_id=1167498012]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.7019608)
+
+[node name="Back" type="Control" parent="Menu" unique_id=590547608]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -302.0
+offset_right = 260.0
+offset_bottom = -218.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "続ける"
+action = "Back"
+
+[node name="Save" type="Control" parent="Menu" unique_id=1547836949]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -198.0
+offset_right = 260.0
+offset_bottom = -114.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "セーブ"
+action = "Open Screen"
+screen = "Save"
+
+[node name="Load" type="Control" parent="Menu" unique_id=996530907]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -94.0
+offset_right = 260.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "ロード"
+action = "Open Screen"
+screen = "Load"
+needs_bookmark = true
+
+[node name="Encyclopedia" type="Control" parent="Menu" unique_id=1663851757]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 10.0
+offset_right = 260.0
+offset_bottom = 94.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "図鑑"
+action = "Open Screen"
+screen = "Encyclopedia"
+
+[node name="Config" type="Control" parent="Menu" unique_id=1635338991]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 114.0
+offset_right = 260.0
+offset_bottom = 198.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "コンフィグ"
+action = "Open Screen"
+screen = "Config"
+
+[node name="Title" type="Control" parent="Menu" unique_id=1519417014]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 218.0
+offset_right = 260.0
+offset_bottom = 302.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "タイトルへ"
+action = "Title"
+question = "タイトルに戻りますか？"
+
+[node name="Loading" type="CanvasLayer" parent="." unique_id=988543978]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Loading" unique_id=1062328573]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Text" type="Label" parent="Loading" unique_id=1830967971]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 44
+text = "読み込み中"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HowTo" type="CanvasLayer" parent="." unique_id=922629911]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="HowTo" unique_id=492114038]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.050980393, 0.09019608, 0.16862746, 0.9607843)
+
+[node name="Title" type="Label" parent="HowTo" unique_id=710005893]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 56
+text = "遊び方"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="Control" parent="HowTo" unique_id=1863341105]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 137.0
+offset_right = -60.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("26_pkvct")
+text = "画面を押すと、物語が進みます。
+左上の「メニュー」から、セーブとロード、設定の変更ができます。"
+parts = Array[ExtResource("14_k2mto")]([SubResource("Resource_jwhwd")])
+
+[node name="Back" type="Control" parent="HowTo" unique_id=1709555243]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+
+[node name="Staff" type="CanvasLayer" parent="." unique_id=1375212336]
+script = ExtResource("2_53t0y")
+
+[node name="Shade" type="ColorRect" parent="Staff" unique_id=656954230]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.07058824, 0.1882353, 0.22745098, 0.9607843)
+
+[node name="Title" type="Label" parent="Staff" unique_id=188868545]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 80.0
+offset_top = 40.0
+offset_right = -80.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("11_ertpg")
+theme_override_font_sizes/font_size = 48
+text = "スタッフ"
+vertical_alignment = 1
+
+[node name="Text" type="Control" parent="Staff" unique_id=66852751]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = 136.0
+offset_right = -80.0
+offset_bottom = -144.0
+mouse_filter = 2
+script = ExtResource("26_pkvct")
+text = "物語　　NOVELICA
+
+絵　　　NOVELICA
+
+音楽　　NOVELICA
+
+
+お読みいただき、ありがとうございました。"
+design = 2
+
+[node name="Back" type="Control" parent="Staff" unique_id=1008331940]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -120.0
+offset_right = -80.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "戻る"
+action = "Back"
+design = 2
+
+[node name="StoryButtons" type="CanvasLayer" parent="." unique_id=1278069444]
+script = ExtResource("2_53t0y")
+role = "Story"
+
+[node name="Menu" type="Control" parent="StoryButtons" unique_id=1224088488]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 280.0
+offset_bottom = 109.0
+mouse_filter = 2
+script = ExtResource("12_ae41f")
+text = "メニュー"
+action = "Open Screen"
+screen = "Menu"
+metadata/novelica_from = "top_left"
+
+[node name="Hide" type="Control" parent="StoryButtons" unique_id=361050639]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 296.0
+offset_top = 30.0
+offset_right = 456.0
+offset_bottom = 109.0
+mouse_filter = 2
+script = ExtResource("28_3khgn")
+metadata/novelica_from = "top_left"
+
+[node name="BookmarkDemo" type="Node" parent="." unique_id=70217336]
+script = ExtResource("15_4yc2q")
+book_scene = "res://Examples/BookmarkDemoBook.tscn"
+title = "放課後の行き先"
+description = "図書室と玄関、どちらへ行く？"
+picture = ExtResource("4_gne67")
+
+[node name="BookmarkDemoLunch" type="Node" parent="." unique_id=302605006]
+script = ExtResource("15_4yc2q")
+book_scene = "res://Examples/BookmarkDemoLunch.tscn"
+title = "消えたお弁当"
+description = "昼休みに起きた、小さな事件。"
+picture = ExtResource("11_fbxcg")
