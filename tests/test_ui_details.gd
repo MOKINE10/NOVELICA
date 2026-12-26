@@ -121,11 +121,27 @@ func check_knob() -> void:
 	knob._process(1.0)
 	var bar: HSlider = slider._slider
 	check(knob.visible and is_equal_approx(knob.current(), 2.5) and is_equal_approx(knob.position.x + knob.size.x * 0.5, bar.size.x - bar.get_theme_icon("grabber").get_width() * 0.5), "Grown at its place: %s" % [[knob.visible, knob.current(), knob.position, knob.size, bar.size, bar.value, bar.get_theme_icon("grabber").get_width()]])
+	check(shown_pixels(bar) == 0 and knob.texture.get_image().get_used_rect().has_area(), "The usual knob does not show through")
 	bar.drag_ended.emit(true)
 	knob._process(1.0)
-	check(not knob.visible, "And small again")
+	check(not knob.visible and shown_pixels(bar) > 0 and not bar.has_theme_icon_override("grabber"), "And small again")
+	# An icon of the author's own comes back too.
+	var own := PlaceholderTexture2D.new()
+	own.size = Vector2(12, 12)
+	bar.add_theme_icon_override("grabber_highlight", own)
+	bar.drag_started.emit()
+	knob._process(1.0)
+	check(bar.get_theme_icon("grabber_highlight") != own, "Also hidden")
+	bar.hide()
+	knob._process(1.0)
+	check(bar.get_theme_icon("grabber_highlight") == own, "Back when the slider goes away")
 	designs.Slider1.slider.erase("knob_zoom")
 	for item in [usual, slider]: item.queue_free()
+
+func shown_pixels(bar: HSlider) -> int:
+	var used := 0
+	for item in ["grabber", "grabber_highlight", "grabber_disabled"]: used += bar.get_theme_icon(item).get_image().get_used_rect().get_area()
+	return used
 
 func check_texts() -> void:
 	var book: Node = load("res://Examples/UiPartsDemo.tscn").instantiate()
@@ -144,5 +160,32 @@ func check_texts() -> void:
 	check(book.describe_segment(segment).text == "一つめ 続き", "The first text")
 	var whole: Dictionary = book.describe_segment(segment, true)
 	check(whole.text.begins_with("一つめ 続き 二つめ") and whole.speaker == "藍", "All texts: " + whole.text)
+	# A Block which only keeps the same words on the screen adds nothing.
+	var section: Node = book.get_sections()[0]
+	for item in [
+			[[["こいつ……"], ["厳守してやがる", "Same Line"], ["こいつ……厳守してやがる"]], "こいつ…… 厳守してやがる"],
+			[[["一行め"], ["二行め", "New Line"], ["一行め\n二行め"]], "一行め 二行め"],
+			[[["します！"], ["します！"], ["します！"]], "します！"],
+			[[["f！"], ["f！", "Same Line"], ["f！", "Same Line"], ["f！f！f！"]], "f！ f！ f！"],
+			[[["え"], ["なに"], ["え"]], "え なに え"],
+			[[["え"], [""], ["え"]], "え え"],
+			[[["え"], ["え", "Off", "翠"]], "え え"],
+			[[["え"], ["え", "Off", "藍", "Sub"]], "え え"],
+			[[["え"], ["え……"]], "え え……"]]:
+		var made: Node = load("res://Runtime/Godot/Book/Segment.gd").new()
+		for line in item[0]:
+			var part: Node = load("res://Runtime/Godot/Block/Block.gd").new()
+			var entry := Entry.new()
+			entry.kind = "main_text"
+			entry.text = line[0]
+			entry.append = line[1] if line.size() > 1 else "Off"
+			entry.speaker = line[2] if line.size() > 2 else "藍"
+			entry.display_name = line[3] if line.size() > 3 else "Main"
+			part.objects.assign([entry])
+			made.add_child(part)
+		section.add_child(made)
+		var shown: String = book.describe_segment(made, true).text
+		check(shown == item[1], "%s: %s" % [item[1], shown])
+		made.free()
 	book.queue_free()
 	await process_frame

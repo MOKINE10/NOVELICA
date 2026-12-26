@@ -1,13 +1,17 @@
 extends TextureRect
-# The knob of the seek bar, or of a slider, while the player holds it, drawn larger over the
-# usual one. The bar itself does not change, so the way of the knob is the same.
+# The knob of the seek bar, or of a slider, while the player holds it, drawn larger in place
+# of the usual one. That one only turns transparent, so the way of the knob is the same.
 const Model = preload("res://Core/UI/SeekPreview.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const SHRINK := 0.1
+const ICONS := ["grabber", "grabber_highlight", "grabber_disabled"]
 
 var _age := 0.0
 var _zoom := 1.0
 var _made := []
+# The usual knob while it is hidden, and the icons which the slider had of its own.
+var _usual: Texture2D
+var _icons := {}
 # Only as a part of a slider: [zoom, design and part, whose Themes count]
 var _own := []
 var _held := false
@@ -46,8 +50,11 @@ func follow(bar: HSlider, held: bool, zoom: float, place: float, styled: Array, 
 		_age = 0.0
 		_zoom = move_toward(_zoom, 1.0, (zoom - 1.0) * delta / SHRINK)
 	visible = _zoom > 1.0 and bar.is_visible_in_tree() and place >= 0.0
-	if not visible: return
-	var usual := bar.get_theme_icon("grabber")
+	if not visible:
+		_restore(bar)
+		return
+	if _usual == null: _hide_usual(bar)
+	var usual := _usual
 	var key := [usual, zoom, styled]
 	if key != _made:
 		_made = key
@@ -58,6 +65,22 @@ func follow(bar: HSlider, held: bool, zoom: float, place: float, styled: Array, 
 	var inside := get_parent() == bar
 	position = (Vector2.ZERO if inside else bar.position) + center - Vector2(size.x * 0.5, Model.knob_above(usual.get_height(), size.y, lower))
 	if not inside: modulate = bar.modulate
+
+# Otherwise it would show through a knob which is not opaque.
+func _hide_usual(bar: HSlider) -> void:
+	_usual = bar.get_theme_icon("grabber")
+	for item in ICONS:
+		if bar.has_theme_icon_override(item): _icons[item] = bar.get_theme_icon(item)
+	var empty := ImageTexture.create_from_image(Image.create_empty(maxi(1, _usual.get_width()), maxi(1, _usual.get_height()), false, Image.FORMAT_RGBA8))
+	for item in ICONS: bar.add_theme_icon_override(item, empty)
+
+func _restore(bar: HSlider) -> void:
+	if _usual == null: return
+	for item in ICONS:
+		if _icons.has(item): bar.add_theme_icon_override(item, _icons[item])
+		else: bar.remove_theme_icon_override(item)
+	_usual = null
+	_icons = {}
 
 # Drawn anew at the full size, so that the edge stays sharp.
 func _large(usual: Texture2D, zoom: float, styled: Array) -> Texture2D:

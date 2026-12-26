@@ -642,9 +642,12 @@ func _texts(block: Node) -> Array:
 	var result := []
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text" or entry.text.strip_edges().is_empty(): continue
-		result.append({"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
-			"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()})
+		result.append(_plain_text(block, entry))
 	return result
+
+func _plain_text(block: Node, entry: Resource) -> Dictionary:
+	return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
+		"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
 
 # The Segments before the running one, on the path which has been taken.
 # names: of the Sections, one per line, or empty for all of them.
@@ -660,7 +663,8 @@ func scenes(names := "") -> Array:
 	return result
 
 # The same as describe_scene(), for any Segment.
-# whole: every text of it, one after another, instead of the first.
+# whole: every text of it, one after another, instead of the first. A text which
+# is only shown again to stay on the screen is not told twice.
 func describe_segment(segment: Node, whole := false) -> Dictionary:
 	var result := {"chapter": "", "speaker": "", "text": ""}
 	for section in _sections:
@@ -669,10 +673,20 @@ func describe_segment(segment: Node, whole := false) -> Dictionary:
 		if index < 0: continue
 		var data := segments.map(func(item): return {"chapter": item.chapter, "label": item.seek_label, "mode": item.seek_preview})
 		result.chapter = localized_seek_text(SeekModel.describe(data, range(data.size()), index).chapter)
+	var blocks: Array = segment.get_blocks()
+	if not whole:
+		for block in blocks:
+			var first := _first_text(block)
+			if not first.is_empty(): return result.merged(first, true)
+		return result
+	var entries := blocks.map(func(block): return block.objects.filter(func(entry): return entry != null and entry.kind == "main_text"))
+	var news := SeekModel.new_texts(range(blocks.size()).map(func(i): return entries[i].map(func(entry):
+		return {"window": entry.display_name, "speaker": blocks[i]._speaker(entry), "text": Inline.plain(entry.text, variables, text_names()), "continues": entry.append != "Off"})))
 	var texts := PackedStringArray()
-	for block in segment.get_blocks():
-		for found in _texts(block):
-			if not whole: return result.merged(found, true)
+	for i in blocks.size():
+		for j in entries[i].size():
+			if not news[i][j]: continue
+			var found := _plain_text(blocks[i], entries[i][j])
 			if texts.is_empty(): result.speaker = found.speaker
 			texts.append(found.text)
 	result.text = " ".join(texts)
