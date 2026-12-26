@@ -43,14 +43,16 @@ static func ruby_part(ruby: String, from: int, to: int, count: int) -> String:
 	var first := roundi(ruby.length() * float(from) / count)
 	return ruby.substr(first, roundi(ruby.length() * float(to) / count) - first)
 
-static func regions(window: Array, font_size: int, padding := PADDING) -> Dictionary:
+# speaker_size: 0 follows the size of the text. gap: from the top of the speaker
+# to the top of the text.
+static func regions(window: Array, font_size: int, padding := PADDING, speaker_size := 0, gap := SPEAKER_ROOM) -> Dictionary:
 	var width := maxf(1.0, window[0] - padding[0] - padding[2])
-	var body_y: float = padding[1] + SPEAKER_ROOM
+	var body_y: float = padding[1] + gap
 	return {
 		"pivot": Objects.center(window),
 		"speaker_position": [padding[0], padding[1]],
 		"speaker_size": [width, 48.0],
-		"speaker_font_size": maxi(16, roundi(font_size * 0.8)),
+		"speaker_font_size": speaker_size if speaker_size > 0 else maxi(16, roundi(font_size * 0.8)),
 		"body_position": [padding[0], body_y],
 		"body_size": [width, maxf(1.0, window[1] - body_y - padding[3])]
 	}

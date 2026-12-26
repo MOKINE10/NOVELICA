@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `text_speed` | 1秒あたりの文字数。0は一度に表示 | [クリックで読み進める](Segment.md#クリックで読み進める)Segment |
 | `speed_level` | −3〜3の[7段階](BookPlayback.md#再生速度と一時停止) | 自動で進むSegment |
-| `language` | [言語コード](Translation.md)。空欄は元の言語 | 台詞、UI、画像、動画 |
+| `language` | [言語コード](Translation.md)。空欄は元の言語。[端末に合わせる](Translation.md)こともできる | 台詞、UI、画像、動画 |
 | `set_volume(種類, 値)` | 0〜100%。種類は `Master`、`BGM`、`Ambient`、`Voice`、`SE`、`Video` | 作者が決めた音量に掛ける。Masterはゲームの音すべて |
 | `fullscreen` | true、false | ゲームの窓 |
 | `ui_scale` | 80〜130% | 物語に重ねる本文のウィンドウとUIの大きさ。作者が決めた[UI Scale](Game.md#画面の大きさに合わせる)に掛ける |

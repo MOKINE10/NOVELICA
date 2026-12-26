@@ -4,6 +4,7 @@ extends RefCounted
 # the Scene Picker.
 #   view: {"scenes", "slider", "number", "picture", "text", "shown"} and, when the
 #   chapter has a label of its own, "chapter".
+#   "whole" shows all texts of the scene and not only the first.
 #   host: the element, which keeps the pictures in _pictures.
 const Pictures = preload("res://Runtime/Godot/UI/SeekPictures.gd")
 
@@ -16,7 +17,7 @@ static func show(host: Control, view: Dictionary, lines: int, least: Array) -> v
 		if own: view.chapter.text = "章の名前"
 		view.text.text = "場面の最初の文章" if own else "章の名前\n場面の最初の文章"
 		return
-	var info: Dictionary = host._find_book().describe_segment(view.scenes[index])
+	var info: Dictionary = host._find_book().describe_segment(view.scenes[index], view.get("whole", false))
 	if own: view.chapter.text = info.chapter
 	view.text.text = info.text if own else "\n".join([info.chapter, info.text].filter(func(text): return not text.is_empty()))
 	view.shown = index

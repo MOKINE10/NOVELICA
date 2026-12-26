@@ -15,7 +15,7 @@ const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderI
 # so that the files of older works stay as they are.
 const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
 	"Gauge.reveal_sound": null, "SpeedSlider.icons": [], "SpeedSlider.hide_after": 0.0, "Form.confirm_text": "", "Form.yes_text": "はい", "Form.no_text": "修正する", "Form.sent_text": "", "Form.close_text": "OK",
-	"Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "InputPanel.paged": false, "InputPanel.missing_element": "", "Button.area": false,
+	"Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "ScenePicker.shown_text": "First", "ScenePicker.lines": 3, "InputPanel.paged": false, "InputPanel.missing_element": "", "Button.area": false,
 	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0}
 # The same for a setting which many elements have.
 const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true}

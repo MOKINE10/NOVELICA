@@ -64,7 +64,8 @@ NovelicaSettings.shared().language = ""     # 元の言語
 
 - 言語は全Bookに共通の[プレイヤーの設定](Settings.md)です。`$Book.get_languages()` で使える言語の一覧、設定のシグナル `language_changed(language)` で変更を受け取れます。
 - 再生中に変えると、台詞とUIはすぐ、画像と動画は次のBlockから変わります。入力の途中なら、その部品の内容は最初の状態に戻ります。
-- 選んだ言語は[設定の保存](Settings.md#保存)で残せます。最初の言語はProject Settingsでも決められます。
+- 選んだ言語は[設定の保存](Settings.md#保存)で残せます。最初の言語はProject Settingsの `novelica/settings/language` でも決められます。
+- `auto` と書くと、端末の言語で始まります。`novelica/settings/auto_languages` に、元の言語を先頭にして `ja, en` のように並べてください。端末の言語が並びになければ、最後の言語になります。読む人が選んだ言語は、これより優先します。
 - 訳のない箇所は元の言語で表示します。
 - 選択肢の表示だけが変わり、変数に入る値は全言語で同じです。
 - ゲームのスクリプトが書き換えた文言には手を加えません。

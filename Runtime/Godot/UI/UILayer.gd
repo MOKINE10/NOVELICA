@@ -116,7 +116,8 @@ func _show_knob(delta: float) -> void:
 		if _preview != null:
 			for item in [_preview.center_number, _preview, _preview.tag]: item.move_to_front()
 	var section = book.get_current_section()
-	_knob.follow(seek_bar, _dragging, seek_knob_zoom, section.seek_count() if section != null else 0, "SeekBar%d" % seek_bar_design if _styled else "", delta)
+	var count: int = section.seek_count() if section != null else 0
+	_knob.follow(seek_bar, _dragging, seek_knob_zoom, seek_bar.value / count if count > 0 else -1.0, ["SeekBar%d" % seek_bar_design, "bar"] if _styled else [], delta)
 
 func _show_preview(delta: float) -> void:
 	if Engine.is_editor_hint(): return

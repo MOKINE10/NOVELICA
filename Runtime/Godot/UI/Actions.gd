@@ -45,7 +45,9 @@ static func values(from: Control) -> Dictionary:
 # What holds the elements around a control: the UI of a Book, or a screen.
 static func root_of(from: Control) -> Node:
 	var layer := _layer(from)
-	return layer.ui_root if layer != null else _around(from, "is_element_root")
+	if layer == null: return _around(from, "is_element_root")
+	# The elements are ready before the UI around them is.
+	return layer.ui_root if layer.ui_root != null else layer.get_node_or_null("Root")
 
 static func panel_at(from: Control, path: String) -> Node:
 	var root := root_of(from)

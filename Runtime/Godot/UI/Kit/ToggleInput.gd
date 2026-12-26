@@ -5,6 +5,7 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 ## a key answers true or false. Keys add variables such as answer_key.
 
 ## One toggle per line, as "Text | key". Start a line with [x] to turn it on.
+## Write \n where the text of a toggle goes on in the next line.
 @export_multiline var toggles := "知っている":
 	set(value):
 		toggles = value
@@ -33,7 +34,7 @@ func _build() -> void:
 	for item in Rules.toggles(toggles):
 		var button := _button("", "option")
 		button.toggle_mode = true
-		button.toggled.connect(func(on: bool): _mark_state(button, _frame.option, on, item.text))
+		button.toggled.connect(func(on: bool): _mark_state(button, _frame.option, on, _broken(item.text)))
 		_body.add_child(button)
 		_items.append(button)
 	var submit := _button(submit_text, "submit")

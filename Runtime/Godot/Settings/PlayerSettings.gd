@@ -9,12 +9,15 @@ const Overrides = preload("res://Core/Block/Overrides.gd")
 const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
 const Mixer = preload("res://Runtime/Godot/Audio/Mixer.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
+const StartLanguage = preload("res://Core/Text/StartLanguage.gd")
 const PATH := "user://novelica/settings.json"
 const PERCENT := {"value": 100.0, "type": TYPE_FLOAT, "hint": PROPERTY_HINT_RANGE, "hint_string": "0,100,1,suffix:%"}
 const INITIAL := {
 	"text_speed": {"name": "novelica/settings/text_speed", "value": TextSpeed.INITIAL, "type": TYPE_FLOAT, "hint": PROPERTY_HINT_RANGE, "hint_string": "0,100,1,or_greater"},
 	"speed_level": {"name": "novelica/settings/playback_speed", "value": 0, "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "-3,3,1"},
 	"language": {"name": "novelica/settings/language", "value": "", "type": TYPE_STRING, "hint": PROPERTY_HINT_NONE, "hint_string": ""},
+	# For "auto": first the original, last the one for all other devices.
+	"auto_languages": {"name": "novelica/settings/auto_languages", "value": "ja, en", "type": TYPE_STRING, "hint": PROPERTY_HINT_NONE, "hint_string": ""},
 	"volume_Master": {"name": "novelica/settings/volume_master"},
 	"volume_BGM": {"name": "novelica/settings/volume_bgm"},
 	"volume_Ambient": {"name": "novelica/settings/volume_ambient"},
@@ -103,6 +106,7 @@ static func shared() -> NovelicaSettings:
 static func initial(setting: String) -> Variant:
 	var item := _item(setting)
 	var value: Variant = ProjectSettings.get_setting(item.name, item.value)
+	if setting == "language" and str(value).strip_edges().to_lower() == StartLanguage.AUTO: return StartLanguage.choose(initial("auto_languages"), OS.get_locale())
 	return type_convert(value, item.type)
 
 # Segments which advance on their own always type at this speed, so that their

@@ -131,6 +131,10 @@ func check_picker() -> void:
 	check(picker._ranks.size() == 3 and picker._ranks[0].disabled, "No scene has been seen yet")
 	check(panel.is_open() and not panel._complete(panel), "Needed")
 	picker._view.scenes = [book.get_sections()[0].get_segments()[0]]
+	picker.shown_text = "All"
+	picker.lines = 5
+	check(picker._view.whole and picker._ranks.size() == 3, "All texts of a scene")
+	picker._view.scenes = [book.get_sections()[0].get_segments()[0]]
 	picker._take(1)
 	check(picker.held_value() == [null, 1, null] and picker._ranks[1].text.ends_with("1"), "Taken: %s" % [picker.held_value()])
 	picker._take(1)

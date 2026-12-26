@@ -41,14 +41,17 @@ const TREES := {
 	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
 const SEEK_CORNER := 48
-const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "corner": [SEEK_CORNER, SEEK_CORNER]}
+const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "corner": [SEEK_CORNER, SEEK_CORNER],
+	"arrow": "", "arrow_size": 0, "knob_zoom": 1, "placeholder_italic": false}
+# The arrow of a list, drawn over the button.
+const ArrowMark = preload("res://Runtime/Godot/UI/Kit/ArrowMark.gd")
 const LATER := {"SeekBar": ["frame"]}
 # What lies directly behind them.
 const LATER_BEHIND := {"frame": "preview"}
 const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定", "value": "50", "name": "名前", "field": "入力した文字", "guide": "読み込むデータを選んでください", "previous": "≪", "restart": "Again",
-	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください　▼", "lines": "", "cancel": "同意しない", "rank": "1位"}
+	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください", "lines": "", "cancel": "同意しない", "rank": "1位"}
 # Frames which take all the room a screen gives them.
-const OWN_SAMPLES := {"Form.next": "次へ", "Dropdown.button": "選んでください　▼"}
+const OWN_SAMPLES := {"Form.next": "次へ", "Dropdown.button": "選んでください"}
 const ROOM := {"Page": Vector2(1800, 900), "Encyclopedia": Vector2(1800, 660), "Panel": Vector2(1000, 600), "Form": Vector2(1640, 1000)}
 const CAPTIONS := {"normal": "通常", "hover": "カーソルを重ねたとき", "pressed": "押したとき", "on": "オン", "on_hover": "オンに重ねたとき", "disabled": "選べないとき"}
 const CLASSES := {"Button": "Button", "Toggle": "Button", "Label": "Label", "Bar": "ProgressBar", "Panel": "Panel", "Field": "LineEdit", "Slider": "HSlider"}
@@ -77,6 +80,7 @@ var _used := {}
 var _captions := []
 var _kept := {}
 var _knobs_drawn := 0
+var _arrow: ArrowMark
 
 static func node_name(part: String) -> String: return part.to_pascal_case()
 
@@ -163,6 +167,10 @@ func show_design(styles: Styles) -> void:
 			rules[part] = {"marks": source[part].marks}
 			if part == "option": rules[part].merge({"mark_images": source[part].get("mark_images", ["", ""]), "mark_size": source[part].get("mark_size", 0)})
 	if frame() == "PlaybackButtons": rules.pause.paused_design = source.pause.get("paused_design", 0)
+	for part in _nodes:
+		if kind(part) == "Field": rules.get_or_add(part, {}).placeholder_italic = source[part].get("placeholder_italic", false)
+		elif kind(part) == "Slider" and frame() != "SeekBar": rules.get_or_add(part, {}).knob_zoom = source[part].get("knob_zoom", 1.0)
+	if frame() == "Dropdown": rules.get_or_add("button", {}).merge({"arrow": source.button.get("arrow", ""), "arrow_size": source.button.get("arrow_size", 0)})
 	if frame() == "SeekBar": rules.preview.corner = source.preview.get("corner", [SEEK_CORNER, SEEK_CORNER])
 	for part in UiStyle.PARTS[frame()]:
 		if kind(part) in UiStyle.PRESSED: rules.get_or_add(part, {}).sound = source[part].get("sound", "")
@@ -213,6 +221,10 @@ func _get_property_list() -> Array:
 					if rules[part].direction == "grid": add.call(path, TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
 				"gap", "size", "min_size", "corner": add.call(path, TYPE_VECTOR2)
 				"mark_size": add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,1,or_greater,suffix:px")
+				"arrow": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
+				"arrow_size": add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,1,or_greater,suffix:px")
+				"knob_zoom": add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "1,4,0.1,or_greater,suffix:x")
+				"placeholder_italic": add.call(path, TYPE_BOOL)
 				"mark_images":
 					for state in ["off", "on"]: add.call("%s/image_%s" % [part, state], TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
 				"paused_design": add.call(path, TYPE_INT, PROPERTY_HINT_ENUM, ",".join(["Same:0"] + range(1, UiStyle.DESIGNS.Button + 1).map(func(i): return "Button %d:%d" % [i, i])))
@@ -252,6 +264,7 @@ func _get(property: StringName) -> Variant:
 	if rule in ["mark_on", "mark_off"]: return rules[part].marks[1 if rule == "mark_on" else 0]
 	var value: Variant = rules[part].get(rule)
 	if rule == "sound": return UiSound.from(value)
+	if rule == "arrow": return Styles.asset(value) as Texture2D
 	if rule == "order" and value != null: return PackedStringArray(value)
 	if rule == "direction": return DIRECTIONS.find(value)
 	if rule in ["gap", "size", "min_size", "corner"]:
@@ -281,6 +294,7 @@ func _set(property: StringName, value: Variant) -> bool:
 		rules[part].align = align
 		return true
 	if rule == "order": rules[part].order = Array(value)
+	elif rule == "arrow": rules[part].arrow = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
 	elif rule == "sound": rules[part].sound = Data.GodotAssets.stored_path(value.resource_path) if value != null else ""
 	elif rule.begins_with("image_"):
 		var images: Array = rules[part].mark_images.duplicate()
@@ -305,6 +319,7 @@ func _process(_delta: float) -> void:
 	_used.clear()
 	_captions.clear()
 	_draw_knobs()
+	if frame() == "Dropdown": _show_arrow()
 	var design_rules: Dictionary = Styles.at(folder()).design(design)
 	for part in rules: design_rules[part].merge(rules[part], true)
 	var tree: Array = TREES[frame()]
@@ -316,6 +331,14 @@ func _process(_delta: float) -> void:
 	for list in _copies:
 		for i in _copies[list].size(): _copies[list][i].visible = i < _used.get(list, 0)
 	queue_redraw()
+
+func _show_arrow() -> void:
+	if not is_instance_valid(_arrow):
+		_arrow = ArrowMark.new()
+		_nodes.button.add_child(_arrow, false, INTERNAL_MODE_BACK)
+	_arrow.picture = Styles.asset(rules.button.arrow) as Texture2D
+	_arrow.height = rules.button.arrow_size
+	_arrow.queue_redraw()
 
 # The design and the part of it which draws a borrowed part.
 func _source(part: String) -> Array:
@@ -564,6 +587,7 @@ func save_design() -> String:
 		if UiStyle.BORROWED.has(kind(part)) and rules[part].size[0] == 0 and rules[part].size[1] == 0 and not Styles.at(folder()).data.designs[design][part].has("size"): result[part].erase("size")
 	for part in rules:
 		var sound: String = rules[part].get("sound", "")
+		if str(rules[part].get("arrow", "")).contains("://"): data.error = "%s Arrow: put the image into the Assets folder first. %s" % [node_name(part), rules[part].arrow]
 		if sound.contains("://"): data.error = "%s Sound: put the file into the Assets folder first. %s" % [node_name(part), sound]
 	for state in knobs:
 		if str(knobs[state].get("image", "")).contains("://"): data.error = "Knob: put the image into the Assets folder first. " + knobs[state].image

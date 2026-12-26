@@ -8,6 +8,8 @@ const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
 const PartBox = preload("res://Runtime/Godot/UI/Kit/PartBox.gd")
 const UiTexts = preload("res://Core/UI/UiTexts.gd")
+const SeekKnob = preload("res://Runtime/Godot/UI/SeekKnob.gd")
+const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const UiSound = preload("res://Runtime/Godot/Audio/UiSound.gd")
 
 const FIT := "Fit Node"
@@ -152,6 +154,7 @@ func _part(control: Control, part: String) -> Control:
 	if rules.has("min_size"): control.custom_minimum_size = Vector2(rules.min_size[0], rules.min_size[1])
 	if rules.has("drawn"): _look(control, rules.drawn)
 	if rules.get("hidden", false): control.hide()
+	if control is HSlider and rules.get("knob_zoom", 1.0) > 1.0 and not Engine.is_editor_hint(): SeekKnob.attach(control, rules.knob_zoom, rules.drawn, self)
 	if control is Label or control is Button: control.resized.connect(_measure_later)
 	if control is BaseButton and not control.has_meta(&"sounds"):
 		control.set_meta(&"sounds", true)
@@ -213,6 +216,9 @@ static func _mark_state(button: Button, rules: Dictionary, on: bool, text: Strin
 	var picture := Styles.asset(rules.mark_images[state]) as Texture2D
 	if button.icon != picture: button.icon = picture
 	button.add_theme_constant_override("icon_max_width", int(rules.get("mark_size", 0)))
+
+# In a list with one entry per line, \n breaks the text of an entry.
+static func _broken(text: String) -> String: return text.replace("\\n", "\n")
 
 func _label(text := "", part := "value") -> Label:
 	var label := Label.new()
@@ -291,7 +297,22 @@ func _text_field(placeholder: String, lines: int, max_length: int, numeric: bool
 			result.set_caret_column(caret[1]))
 	result.placeholder_text = placeholder
 	_part(result, part)
+	if _frame.get(part, {}).get("placeholder_italic", false): result.draw.connect(_lean.bind(result), CONNECT_DEFERRED)
 	return result
+
+# Godot draws the text of a field and its placeholder with one font. It would not
+# draw again what changes while it draws, so this comes right after it.
+static func _lean(field: Variant) -> void:
+	if not is_instance_valid(field): return
+	var wanted: bool = field.text.is_empty() and not field.has_ime_text()
+	if wanted == field.has_theme_font_override("font"): return
+	if not wanted:
+		field.remove_theme_font_override("font")
+		return
+	var face := FontVariation.new()
+	face.base_font = field.get_theme_font("font")
+	face.variation_transform = Transform2D(Vector2(1, DialogueText.SLANT), Vector2(0, 1), Vector2.ZERO)
+	field.add_theme_font_override("font", face)
 
 # Godot puts a composed text into the field without text_changed when the player
 # clicks elsewhere before confirming it. Tells about a text which is not known.

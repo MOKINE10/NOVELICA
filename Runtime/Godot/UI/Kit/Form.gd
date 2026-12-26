@@ -269,7 +269,7 @@ func _options(q: Dictionary) -> Control:
 		for i in found.size():
 			var on: bool = i == chosen if single else values[q.name][i]
 			buttons[i].set_pressed_no_signal(on)
-			_mark_state(buttons[i], rules, on, found[i].text)
+			_mark_state(buttons[i], rules, on, _broken(found[i].text))
 	for i in found.size():
 		var button := _button("", "option")
 		button.toggle_mode = true
