@@ -56,6 +56,28 @@ static func knob_scale(zoom: float, age: float) -> float:
 static func knob_above(usual: float, now: float, lower: float) -> float:
 	return usual * 0.5 if lower > 0.0 else now - usual * 0.5 if lower < 0.0 else now * 0.5
 
+# Which texts of a scene say something new, in the same shape as blocks. A Block
+# may repeat the words which are already in its window only to keep them there.
+# blocks: for each Block its texts, as {"window", "speaker", "text", "continues"}.
+# The texts are those of the author, so that every language leaves out the same.
+static func new_texts(blocks: Array) -> Array:
+	var shown := {}
+	var before := {}
+	var result := []
+	for block in blocks:
+		var now := {}
+		var news := []
+		for item in block:
+			# Where a line breaks makes no difference.
+			var words := "".join(str(item.text).split("\n")).replace(" ", "").replace("\t", "").replace("　", "")
+			var same: bool = not item.continues and before.has(item.window) and before[item.window] == [item.speaker, words]
+			news.append(not words.is_empty() and not same)
+			shown[item.window] = (shown.get(item.window, "") if item.continues else "") + words
+			now[item.window] = [item.speaker, shown[item.window]]
+		result.append(news)
+		before = now
+	return result
+
 # How strong the number still is, some time after the player has moved.
 static func strength(age: float) -> float: return clampf((STAY + FADE - age) / FADE, 0.0, 1.0)
 
