@@ -60,7 +60,7 @@ UI.tscn                     GodotのUIツリーを保持するテキストシー
 
 UIはGodotのシーンなので、`Assets`の外に置く。`Assets/Books/SuKawaii`のUIは`Books/SuKawaii/UI.tscn`になる。Script Rootが`res://Assets/`の外なら、これまでどおり他のファイルと同じフォルダに保存する。
 
-[UI.json](UiSpec.md)とUI.tscnの両方に書けることは、Reload TXTではUI.jsonを優先する。UI.jsonで表せない設定は、UI.tscnから読む。`Style.json`は[デザインの編集](UI.md#デザインを編集する)で保存するファイルで、Save TXTでは書き換えず、外部変更の確認にも含めない。
+[UI.json](UiSpec.md)とUI.tscnの両方に書けることは、Reload TXTではUI.jsonを優先する。UI.jsonで表せない設定は、UI.tscnから読む。`Style.json`は[デザインの編集](UI.md#スタイルを編集する)で保存するファイルで、Save TXTでは書き換えず、外部変更の確認にも含めない。
 
 `Assets`だけを別のプロジェクトへ移してUI.tscnがない場合は、UI.jsonからUIを作る。独自のノードは空の枠になる。どちらもなければ、シークバーだけの標準のUIで開く。UIを保存済みのBookでUI.tscnとUI.jsonが両方なくなったときは、独自のUIを失わないようReload TXTを中止する。
 

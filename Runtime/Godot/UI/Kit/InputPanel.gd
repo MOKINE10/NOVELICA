@@ -42,11 +42,15 @@ func _ready() -> void:
 	_timer.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_timer.offset_top = 4
 	_timer.offset_bottom = 14
-	Styles.of(self).dress(_timer, [design_name(), "timer"], self)
+	_dress()
 	_timer.hide()
 	if not Engine.is_editor_hint(): reset()
 
 func _closes() -> bool: return false
+
+func _dress() -> void:
+	super()
+	if _timer != null: _style().dress(_timer, [design_name(), "timer"], self)
 
 # Empty again and on the first page.
 func reset() -> void:

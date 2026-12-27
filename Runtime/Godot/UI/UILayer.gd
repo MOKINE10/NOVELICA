@@ -29,13 +29,16 @@ signal variables_changed
 @export var follow_text_window := true
 @export var text_window_label: String = ""
 @export_range(8,100,1) var seek_bar_height := 24.0
-## Which of the designs of the seek bar is used.
-@export_range(1, 2) var seek_bar_design := 1:
+# Which of the styles the seek bar has, and what it has otherwise. Look of the
+# seek bar shows both.
+@export_storage var seek_bar_design := 1:
 	set(value):
 		seek_bar_design = clampi(value, 1, 2)
-		if is_node_ready():
-			_update_style()
-			if _preview != null: _preview.refresh()
+		_restyle_bar()
+@export_storage var seek_bar_changes := {}:
+	set(value):
+		seek_bar_changes = value
+		_restyle_bar()
 ## Shows the destination while the seek bar is dragged, and its number
 ## for a moment after moving.
 @export var seek_preview := true
@@ -143,6 +146,7 @@ func _show_knob(delta: float) -> void:
 	if Engine.is_editor_hint() or seek_knob_zoom <= 1.0 or _knob == null and not _dragging: return
 	if _knob == null:
 		_knob = SeekKnob.new()
+		_knob.styles = seek_style()
 		# Behind the preview, which is made after it.
 		ui_root.add_child(_knob, false, Node.INTERNAL_MODE_BACK)
 		if _preview != null:
@@ -454,12 +458,20 @@ func _notification(what: int) -> void:
 			_update_style()
 			_process(0.0)
 
+func _restyle_bar() -> void:
+	if not is_node_ready(): return
+	_update_style()
+	if _preview != null: _preview.refresh()
+
+func seek_style() -> Styles: return Styles.of(self).with("SeekBar%d" % seek_bar_design, seek_bar_changes)
+
 # The look of the seek bar comes from Style.json, unless the scene gives it one.
 func _update_style() -> void:
 	_clear_style()
 	var standard := ThemeDB.get_default_theme().get_stylebox("slider", "HSlider")
 	if seek_bar.theme != null or not seek_bar.theme_type_variation.is_empty() or ui_root.get_theme_stylebox("slider", "HSlider") != standard: return
-	var styles := Styles.of(self)
+	var styles := seek_style()
+	if _knob != null: _knob.styles = styles
 	styles.dress(seek_bar, ["SeekBar%d" % seek_bar_design, "bar"], ui_root)
 	_styled = true
 

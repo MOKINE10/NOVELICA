@@ -5,6 +5,8 @@ const Design = preload("res://addons/novelica_block/Design.gd")
 const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
 const LookPanel = preload("res://addons/novelica_block/LookPanel.gd")
 const ElementLook = preload("res://addons/novelica_block/ElementLook.gd")
+const StyledElement = preload("res://addons/novelica_block/StyledElement.gd")
+const BasicLook = preload("res://addons/novelica_block/BasicLook.gd")
 const SeekLine = preload("res://addons/novelica_block/SeekLine.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Game = preload("res://Runtime/Godot/Game/Player.gd")
@@ -71,11 +73,11 @@ func _add_design_look(design: Design, parts: Array) -> void:
 	add_custom_control(look)
 
 # Look of an element in a scene which is being edited.
-func _add_look(element: Node, design_name: String, folder: String) -> void:
+func _add_look(element: Control, folder: String, seek_ui: Node = null) -> void:
 	var scene := EditorInterface.get_edited_scene_root()
 	if scene == null or element != scene and not scene.is_ancestor_of(element): return
 	var look := ElementLook.new()
-	look.setup(scene, design_name, folder, history)
+	look.setup(scene, StyledElement.new(element, folder, seek_ui), history)
 	add_custom_control(look)
 
 func _parse_begin(object: Object) -> void:
@@ -111,29 +113,34 @@ func _parse_begin(object: Object) -> void:
 		place.node = object
 		place.history = history
 		add_custom_control(place)
-	if object is Design or object is Book or _is_kit(object):
+	if _is_kit(object):
+		var book: Node = object
+		while book != null and not book is Book: book = book.get_parent()
+		_add_look(object, book.text_data_directory if book != null else "")
+	elif PlaceEditor.can_place(object) and BasicLook.fits(object):
+		var look := BasicLook.new()
+		look.history = history
+		look.setup(object)
+		add_custom_control(look)
+	if object is Design or object is Book:
 		var links := DesignLinks.new()
 		links.history = history
 		if object is Design: links.setup_design(object)
-		else:
-			var book: Node = object
-			while book != null and not book is Book: book = book.get_parent()
-			var folder: String = book.text_data_directory if book != null else ""
-			if _is_kit(object): _add_look(object, object.design_name(), folder)
-			links.setup(DesignLinks.Data.UiStyle.names() if object is Book else [object.design_name()], folder)
+		else: links.setup(DesignLinks.Data.UiStyle.names(), object.text_data_directory)
 		add_custom_control(links)
 		if object is Design: _add_design_look(object, [])
 	elif object is Control and object.get_parent() is Design and object in object.get_parent()._nodes.values():
 		_add_design_look(object.get_parent(), [object.get_parent()._nodes.find_key(object)])
 	var seek_ui := _seek_bar_ui(object)
 	if seek_ui != null:
-		var links := DesignLinks.new()
-		links.history = history
 		var book := seek_ui.get_parent()
 		var folder: String = book.text_data_directory if book is Book else ""
-		if object != seek_ui: _add_look(object, "SeekBar%d" % seek_ui.seek_bar_design, folder)
-		links.setup_seek_bar(seek_ui, folder, object == seek_ui)
-		add_custom_control(links)
+		if object != seek_ui: _add_look(object, folder, seek_ui)
+		else:
+			var links := DesignLinks.new()
+			links.history = history
+			links.setup_seek_bar(seek_ui, folder)
+			add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
 		windows.setup(null, object, history)

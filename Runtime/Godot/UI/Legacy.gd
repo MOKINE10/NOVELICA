@@ -51,6 +51,7 @@ static func _apply(node: Control, item: Dictionary, path: String) -> void:
 		node.set_script(load(Elements.KIT + Elements.SCRIPTS[item.type] + ".gd"))
 		for key in kept:
 			if key in node and key not in ["condition", "pauses_story"]: node.set(key, kept[key])
+		if kept.get("area", false): node.area = true
 	var settings: Dictionary = item.get("settings", {})
 	if was_button:
 		for key in settings: node.set(key, settings[key])

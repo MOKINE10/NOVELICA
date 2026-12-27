@@ -8,7 +8,7 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
 
-const VERSION := 2
+const VERSION := 3
 const PATH := "Screens.json"
 const Upgrade = preload("res://Core/UI/UiUpgrade.gd")
 
@@ -32,7 +32,7 @@ const BOOK := {"book": "", "title": "", "description": "", "picture": "", "condi
 # Texts which name a file in Assets.
 const FILES := ["background", "music", "picture", "select_sound", "icons", "bars_image"]
 # The same within the elements of a screen.
-const ELEMENT_FILES := ["image", "font", "press_sound", "sound"]
+const ELEMENT_FILES := ["image", "font", "press_sound", "sound", "arrow", "mark_images"]
 const DESIGNS := 2
 # The variables of the player, which every Book can share.
 const VARIABLE := {"name": "", "type": "Number", "initial": 0}
@@ -75,6 +75,8 @@ func resolve(data: Variant) -> Dictionary:
 	var opens: Array = result.screens.keys().filter(func(name): return result.screens[name].role == "Screen")
 	if version < 2:
 		for name in result.screens: _upgrade(name, result.screens[name])
+	if version < 3:
+		for name in result.screens: Upgrade.areas(result.screens[name].elements)
 	for name in result.screens: _finish_screen(name, result.screens[name], opens)
 	if not result.ending_screen.is_empty() and result.ending_screen not in opens: warnings.append("ending_screen: there is no screen " + result.ending_screen)
 	return result if error.is_empty() else {}
@@ -166,6 +168,10 @@ static func files(value: Variant, where := "", known := FILES) -> Array:
 					if not str(file).is_empty(): result.append([place, file])
 			else: result.append_array(files(value[key], place, known))
 	return result
+
+# What a file needs to have for these screens. Older ones can read all below 3.
+static func version_for(screens: Dictionary) -> int:
+	return maxi(2, screens.values().map(func(screen): return UiFile.version_for(screen.get("elements", []))).max()) if not screens.is_empty() else 2
 
 static func write(data: Dictionary) -> String: return _write(data, "") + "\n"
 

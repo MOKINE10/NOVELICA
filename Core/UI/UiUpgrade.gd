@@ -26,6 +26,16 @@ static func by_path(elements: Array, parent := "") -> Dictionary:
 		if item.get("children") is Array: result.merge(by_path(item.children, parent + item.name + "/"))
 	return result
 
+# Until ui_version 2 a button without a style was an area.
+static func areas(list: Variant) -> void:
+	if not list is Array: return
+	var found := by_path(list)
+	for path in found:
+		var settings: Variant = found[path].get("settings")
+		if not settings is Dictionary or not settings.has("area"): continue
+		if settings.area is bool and settings.area: settings.design = 0.0
+		settings.erase("area")
+
 func elements(list: Variant, on_screen: bool) -> Variant:
 	events = {}
 	lost = []

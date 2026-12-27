@@ -166,6 +166,26 @@ func save(folder: String, name: String, design: Dictionary) -> bool:
 	Styles.renew_design(folder, name)
 	return true
 
+# What the file says about a design, or null.
+static func entry(folder: String, name: String) -> Variant:
+	var path := style_path(folder)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return data.get("designs", {}).get(name) if data is Dictionary else null
+
+func put_entry(folder: String, name: String, value: Variant) -> void:
+	if JSON.stringify(entry(folder, name)) == JSON.stringify(value): return
+	var path := style_path(folder)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary: push_error(path + " is damaged. Restore it before saving."); return
+	var designs: Dictionary = data.get_or_add("designs", {})
+	if value == null: designs.erase(name)
+	else: designs[name] = value
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null: push_error("Cannot write " + path); return
+	file.store_string(UiStyle.write(data))
+	file.close()
+	Styles.renew_design(folder, name)
+
 # Settings which came later are only written when they say something.
 static func _drop_unused(look_now: Dictionary, before: Dictionary) -> void:
 	if look_now.get("outline") == 0 and not before.has("outline"):

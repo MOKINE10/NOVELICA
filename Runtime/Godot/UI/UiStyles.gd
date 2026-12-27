@@ -48,8 +48,6 @@ class Store extends RefCounted:
 	var cache := {}
 	# {folder of a Book: the file used for it}
 	var folders := {}
-	# {file: {design: values}} which the editor shows before they are saved.
-	var drafts := {}
 	# {design: true} of those which a change is about, or empty for all of them.
 	var changing := {}
 
@@ -86,6 +84,7 @@ static func _at_size(folder: String, factor: float) -> RefCounted:
 	if not known.cache.has(key):
 		var result := new()
 		result.data = UiStyle.scaled(usual.data, factor)
+		result._factor = factor
 		result.theme = usual.theme
 		result._built = usual._built
 		if usual._built: result.theme = result._build(_file(folder))
@@ -94,7 +93,7 @@ static func _at_size(folder: String, factor: float) -> RefCounted:
 
 static func _file(folder: String) -> String:
 	var path := folder.path_join(UiStyle.PATH)
-	return path if not folder.is_empty() and (FileAccess.file_exists(path) or store().drafts.has(path)) else STANDARD
+	return path if not folder.is_empty() and (FileAccess.file_exists(path)) else STANDARD
 
 # The style of the Book around a node, or the standard one.
 static func of(node: Node) -> RefCounted:
@@ -108,30 +107,6 @@ static func refresh() -> void:
 		var entry: RefCounted = known.cache.get(_file(folder))
 		return entry != null and entry._time == FileAccess.get_modified_time(known.folders[folder]) and entry._below == FileAccess.get_modified_time(STANDARD)
 	if not known.folders.keys().all(same): renew()
-
-# For the editor: a design as it is being edited. Dropped when it is saved or given up.
-static func draft(folder: String, name: String, values: Dictionary) -> void:
-	var path := folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD
-	var known := store()
-	known.drafts.get_or_add(path, {})[name] = values
-	# While a value is dragged this happens again and again, so only this design is
-	# made anew. The Books build on the shared designs, and Scene borrows from Form.
-	var style: RefCounted = known.cache.get(path)
-	if style != null and style._built and path != STANDARD and not name.begins_with("Form"):
-		style._replace(name, values)
-		for key in known.cache.keys():
-			if key.begins_with(path + "@"): known.cache.erase(key)
-	else: known.cache.clear()
-	_tell_about(folder, name)
-
-static func drop_draft(folder: String, name: String, tell := true) -> void:
-	var path := folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD
-	var drafts: Dictionary = store().drafts
-	if not drafts.get(path, {}).has(name): return
-	drafts[path].erase(name)
-	if drafts[path].is_empty(): drafts.erase(path)
-	if tell: renew_design(folder, name)
-	else: store().cache.clear()
 
 # One design has been written. The others stay as they are.
 static func renew_design(folder: String, name: String) -> void:
@@ -178,29 +153,51 @@ func _load(path: String) -> void:
 	theme = BUILT_IN_THEME if path == STANDARD else standard().theme
 	_built = path != STANDARD and standard()._built
 	if path == STANDARD: _lend(data)
-	var drafts: Dictionary = store().drafts.get(path, {})
-	if not FileAccess.file_exists(path) and drafts.is_empty(): return
+	if not FileAccess.file_exists(path): return
 	var reader := UiStyle.new()
-	var read: Dictionary = reader.read(FileAccess.get_file_as_string(path), data) if FileAccess.file_exists(path) else data.duplicate(true)
+	var read: Dictionary = reader.read(FileAccess.get_file_as_string(path), data)
 	if not reader.error.is_empty():
 		push_error("%s: %s" % [path, reader.error])
 		return
 	data = read
-	for name in drafts: data.designs[name] = drafts[name].duplicate(true)
 	_lend(data)
 	theme = _build(path)
 	_built = true
 
-func _replace(name: String, values: Dictionary) -> void:
-	data = data.duplicate()
-	data.designs = data.designs.duplicate()
-	data.designs[name] = values.duplicate(true)
-	for part in values: _single.erase(type_of([name, part]))
-	_build_design(theme, name, "Style.json")
+# The same with the values which one element has of its own. Such a style draws
+# the parts of its design and leaves all others to this one.
+#   changes: as a design in Style.json, only with what differs.
+var _factor := 1.0
+var _own_name := ""
+var _below_own: RefCounted
+# {design and changes: a weak reference}, as those which come of it hold this one.
+var _own := {}
+func with(name: String, changes: Dictionary) -> RefCounted:
+	if name.is_empty() or changes.is_empty() and not UiStyle.is_none(name): return self
+	var key := name + JSON.stringify(changes)
+	var known: RefCounted = _own[key].get_ref() if _own.has(key) else null
+	if known != null: return known
+	if _own.size() > 200: _own = _own.keys().filter(func(item): return _own[item].get_ref() != null).reduce(func(kept, item): kept[item] = _own[item]; return kept, {})
+	var result := new()
+	result.data = data.duplicate()
+	result.data.designs = data.designs.duplicate()
+	result.data.designs[name] = UiStyle.merged(data.designs[name], UiStyle.scaled(changes, _factor))
+	result._factor = _factor
+	result._below_own = self
+	result._own_name = name
+	result._built = true
+	result.theme = Theme.new()
+	result._build_design(result.theme, name, "The changes of an element")
+	_own[key] = weakref(result)
+	return result
+
+# Whether the Themes around a control draw this part, and not this style.
+func leaves(around: Control, drawn: Array) -> bool: return drawn[0] != _own_name and is_themed(around, drawn)
 
 # A style made before a frame was added has no look for its parts.
 const LENT := {"Scene": {"chapter": "label", "text": "text", "value": "value", "view": "form", "timer": "timer"}}
 static func _lend(style: Dictionary) -> void:
+	for frame in UiStyle.CAN_BE_NONE: style.designs["%s%d" % [frame, UiStyle.NONE]] = UiStyle.none(style.designs)
 	for frame in LENT:
 		for i in UiStyle.DESIGNS[frame]:
 			for part in LENT[frame]:
@@ -240,10 +237,13 @@ static func is_themed(around: Control, drawn: Array) -> bool:
 	if kind == "Label": return around.has_theme_color("font_color", former_type(drawn))
 	return around.has_theme_stylebox(PROBES[kind], former_type(drawn))
 
+# Without Style.json, only what an element says itself comes from a style.
+func draws(drawn: Array) -> bool: return _built if _below_own == null or drawn[0] == _own_name else _below_own.draws(drawn)
+
 # Draws a control as a part of a design. around: whose Themes count.
 func dress(control: Control, drawn: Array, around: Control) -> void:
-	var themed := is_themed(around, drawn)
-	control.theme_type_variation = former_type(drawn) if themed or not _built else type_of(drawn)
+	var themed := leaves(around, drawn)
+	control.theme_type_variation = former_type(drawn) if themed or not draws(drawn) else type_of(drawn)
 	var next: Theme = null if themed else only(control.theme_type_variation)
 	if control.theme != next: control.theme = next
 	var align: Variant = look(drawn[0], drawn[1]).get("text_align")
@@ -258,6 +258,7 @@ const ALIGNS := ["start", "center", "end"]
 # which is opened or shown again.
 var _single := {}
 func only(type: StringName) -> Theme:
+	if _below_own != null and theme.get_type_variation_base(type).is_empty(): return _below_own.only(type)
 	if not _built: return theme
 	if not _single.has(type):
 		var result := Theme.new()

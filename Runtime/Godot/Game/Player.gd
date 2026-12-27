@@ -311,7 +311,7 @@ func save_file() -> String:
 	warnings = file.warnings
 	if not file.error.is_empty(): return "Screens.json was not saved. " + file.error
 	# A file of an older version is written anew, although it says the same.
-	if not before.is_empty() and ScreenFile.same(before, text) and ScreenFile.version_of(before) == Builder.UiScreens.VERSION: return ""
+	if not before.is_empty() and ScreenFile.same(before, text) and ScreenFile.version_of(before) == ScreenFile.version_of(text): return ""
 	DirAccess.make_dir_recursive_absolute(_path().get_base_dir())
 	var target := FileAccess.open(_path(), FileAccess.WRITE)
 	if target == null: return "Cannot write " + _path()

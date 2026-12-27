@@ -60,13 +60,18 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and is_node_ready(): refresh()
 
-func _design() -> String:
+func _layer() -> Node:
 	var layer := get_parent()
 	while layer != null and not "seek_bar_design" in layer: layer = layer.get_parent()
+	return layer
+
+func _design() -> String:
+	var layer := _layer()
 	return "SeekBar%d" % (layer.seek_bar_design if layer != null else 1)
 
 func refresh() -> void:
-	var styles := Styles.of(self)
+	var layer := _layer()
+	var styles: Styles = layer.seek_style() if layer != null else Styles.of(self)
 	_frame = styles.design(_design())
 	_column.rules = _frame.preview
 	for item in [[_picture_frame, "picture"], [_text, "number"], [_chapter, "chapter"]]: item[0].set_meta(PartBox.PART, item[1])

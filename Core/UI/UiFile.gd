@@ -3,8 +3,10 @@ extends RefCounted
 # Reads and checks UI.json: which elements the UI of a Book has, where they are
 # and what they do. The runtime builds them in its own way.
 
-# 1 had actions and conditions, which UiUpgrade.gd turns into events.
-const VERSION := 2
+# 1 had actions and conditions, which UiUpgrade.gd turns into events. 2 had no
+# changes, and "area" for a button without a style.
+const VERSION := 3
+const UiStyle = preload("res://Core/UI/UiStyle.gd")
 const PATH := "UI.json"
 const SEEK_BAR := "SeekBar"
 # Elements whose contents and layout come from a frame.
@@ -19,7 +21,7 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel"]
 # Custom stands for something which only one runtime has.
 const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Custom"]
-const FIELDS := ["name", "type", "place", "min_size", "visible", "settings", "events", "children"]
+const FIELDS := ["name", "type", "place", "min_size", "visible", "settings", "changes", "events", "children"]
 # These need the player around the Books.
 const ONLY_ON_SCREENS := ["UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 # What a screen of Screens.json can have. The others belong to a story.
@@ -43,11 +45,15 @@ var _on_screen := false
 var _types := {}
 
 static func write(elements: Array, events := {}) -> String:
-	# The files of older works stay as they are while they have nothing newer.
-	var newer := not events.is_empty() or all(elements).any(func(item): return item[1].has("events") or item[1].type in Links.BUTTONS or item[1].type in Links.PANELS)
-	var data := {"ui_version": VERSION if newer else 1}
+	var data := {"ui_version": version_for(elements, events)}
 	if not events.is_empty(): data.events = events
 	return _line(data.merged({"elements": elements}), "") + "\n"
+
+# The files of older works stay as they are while they have nothing newer.
+static func version_for(elements: Array, events := {}) -> int:
+	var items := all(elements).map(func(item): return item[1])
+	if items.any(func(item): return item.has("changes") or item.get("settings", {}).get("design", 1) == UiStyle.NONE): return 3
+	return 2 if not events.is_empty() or items.any(func(item): return item.has("events") or item.type in Links.BUTTONS or item.type in Links.PANELS) else 1
 
 # One line for every entry, with short lists of numbers in the same line.
 static func _line(value: Variant, indent: String) -> String:
@@ -78,6 +84,7 @@ func read(text: String) -> Array:
 			data.elements = upgrade.elements(data.elements, false)
 			data.events = upgrade.events
 			warnings = upgrade.lost.map(func(item): return item + " has no place in this version")
+		if data.ui_version < 3.0: Upgrade.areas(data.elements)
 		_types = _types_of(data.elements)
 		_check(data.elements, "")
 		_check_events(data.get("events", {}), Links.UI, "events")
@@ -164,9 +171,18 @@ func _check(elements: Array, parent: String) -> void:
 		if item.has("min_size") and not _numbers(item.min_size, 2): _fail(where + ": min_size needs 2 numbers")
 		if not item.get("visible", true) is bool: _fail(where + ": visible must be true or false")
 		if not item.get("settings", {}) is Dictionary: _fail(where + ": settings must be an object")
+		if item.has("changes"): _check_changes(item.changes, type, where)
 		if item.has("events"): _check_events(item.events, type, where)
 		if not item.get("children", []) is Array or (item.has("children") and FRAMES.has(type) and type not in HOLDERS): _fail(where + ": cannot have these children"); return
 		_check(item.get("children", []), where)
+
+# The frame of the styles which an element can have, or an empty text.
+static func frame_of(type: String) -> String: return SEEK_BAR if type == SEEK_BAR else UiStyle.ELEMENTS.get(FRAMES.get(type, ""), "")
+
+func _check_changes(changes: Variant, type: String, where: String) -> void:
+	var frame := frame_of(type)
+	var problem := UiStyle.new().problem_of(changes, frame) if not frame.is_empty() else "%s has no style" % type
+	if not problem.is_empty(): _fail("%s/changes: %s" % [where, problem])
 
 func _numbers(value: Variant, count: int) -> bool:
 	return value is Array and value.size() == count and value.all(func(item): return item is float or item is int)

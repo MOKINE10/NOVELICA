@@ -15,7 +15,7 @@
 - `UI` の **Seek Bar Height** を **Line Above Window** に、**Seek Knob Zoom** を **Knob Zoom While Held** にしました。保存する値は同じです。
 - 何も変えずにデザインを保存したときは、`Style.json` を書き直しません。これまでは、手で書いたファイルの改行や、標準と同じ項目が書き直されていました。
 
-使い方は[デザインを編集する](../UI.md#デザインを編集する)、互換性は[見た目のInspector](../CorePortingLog.md#見た目のinspector)にあります。
+使い方は[デザインを編集する](../UI.md#スタイルを編集する)、互換性は[見た目のInspector](../CorePortingLog.md#見た目のinspector)にあります。
 
 ## 次の作業者への注意
 
