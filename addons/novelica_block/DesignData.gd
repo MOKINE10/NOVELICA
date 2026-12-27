@@ -119,13 +119,8 @@ static func same(a: Variant, b: Variant) -> bool:
 	if a is int or a is float: return (b is int or b is float) and is_equal_approx(float(a), float(b))
 	return typeof(a) == typeof(b) and a == b
 
-# design: the parts of it which its scene shows. The other rules stay.
-func save(folder: String, name: String, design: Dictionary) -> bool:
-	if not error.is_empty(): return false
-	var path := style_path(folder)
-	var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
-	var data: Variant = JSON.parse_string(text) if not text.is_empty() else {"ui_version": UiStyle.VERSION}
-	if not data is Dictionary: error = path + " is damaged. Restore it before saving."; return false
+# The design with everything its scene does not show.
+static func combined(folder: String, name: String, design: Dictionary) -> Dictionary:
 	var below: Dictionary = UiStyle.standard() if folder.is_empty() else Styles.standard().data
 	var full: Dictionary = Styles.at(folder).data.designs[name].duplicate(true)
 	for part in design:
@@ -137,6 +132,17 @@ func save(folder: String, name: String, design: Dictionary) -> bool:
 		# No sound is only written to silence that of the standard.
 		if rules.get("sound") == "" and (folder.is_empty() or below.designs[name].get(part, {}).get("sound", "").is_empty()): rules.erase("sound")
 		full[part] = rules
+	return full
+
+# design: the parts of it which its scene shows. The other rules stay.
+func save(folder: String, name: String, design: Dictionary) -> bool:
+	if not error.is_empty(): return false
+	var path := style_path(folder)
+	var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	var data: Variant = JSON.parse_string(text) if not text.is_empty() else {"ui_version": UiStyle.VERSION}
+	if not data is Dictionary: error = path + " is damaged. Restore it before saving."; return false
+	var below: Dictionary = UiStyle.standard() if folder.is_empty() else Styles.standard().data
+	var full := combined(folder, name, design)
 	if not folder.is_empty(): full = difference(below.designs[name], full)
 	var designs: Dictionary = data.get("designs", {})
 	if full.is_empty(): designs.erase(name)

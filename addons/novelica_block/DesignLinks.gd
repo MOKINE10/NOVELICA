@@ -31,8 +31,8 @@ func setup_seek_bar(ui: NovelicaUI, folder: String, titled: bool) -> void:
 func setup_design(design: Control) -> void:
 	var folder: String = design.folder()
 	var label := Label.new()
-	label.text = "Shared design" if folder.is_empty() else "Only for the Book " + folder.get_file()
-	label.text += "\nSave the scene to write " + Data.style_path(folder)
+	label.text = "Applies to: " + ("All Books and screens" if folder.is_empty() else "Only " + folder.get_file())
+	label.text += "\nSaving the scene writes " + Data.style_path(folder)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(label)
 	if not folder.is_empty():

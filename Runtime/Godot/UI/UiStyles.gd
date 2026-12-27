@@ -48,6 +48,8 @@ class Store extends RefCounted:
 	var cache := {}
 	# {folder of a Book: the file used for it}
 	var folders := {}
+	# {file: {design: values}} which the editor shows before they are saved.
+	var drafts := {}
 
 var data := {}
 var theme: Theme
@@ -90,7 +92,7 @@ static func _at_size(folder: String, factor: float) -> RefCounted:
 
 static func _file(folder: String) -> String:
 	var path := folder.path_join(UiStyle.PATH)
-	return path if not folder.is_empty() and FileAccess.file_exists(path) else STANDARD
+	return path if not folder.is_empty() and (FileAccess.file_exists(path) or store().drafts.has(path)) else STANDARD
 
 # The style of the Book around a node, or the standard one.
 static func of(node: Node) -> RefCounted:
@@ -104,6 +106,20 @@ static func refresh() -> void:
 		var entry: RefCounted = known.cache.get(_file(folder))
 		return entry != null and entry._time == FileAccess.get_modified_time(known.folders[folder]) and entry._below == FileAccess.get_modified_time(STANDARD)
 	if not known.folders.keys().all(same): renew()
+
+# For the editor: a design as it is being edited. Dropped when it is saved or given up.
+static func draft(folder: String, name: String, values: Dictionary) -> void:
+	store().drafts.get_or_add(folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD, {})[name] = values
+	renew()
+
+static func drop_draft(folder: String, name: String, tell := true) -> void:
+	var path := folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD
+	var drafts: Dictionary = store().drafts
+	if not drafts.get(path, {}).has(name): return
+	drafts[path].erase(name)
+	if drafts[path].is_empty(): drafts.erase(path)
+	if tell: renew()
+	else: store().cache.clear()
 
 static func renew() -> void:
 	var known := store()
@@ -123,13 +139,15 @@ func _load(path: String) -> void:
 	theme = BUILT_IN_THEME if path == STANDARD else standard().theme
 	_built = path != STANDARD and standard()._built
 	if path == STANDARD: _lend(data)
-	if not FileAccess.file_exists(path): return
+	var drafts: Dictionary = store().drafts.get(path, {})
+	if not FileAccess.file_exists(path) and drafts.is_empty(): return
 	var reader := UiStyle.new()
-	var read := reader.read(FileAccess.get_file_as_string(path), data)
+	var read: Dictionary = reader.read(FileAccess.get_file_as_string(path), data) if FileAccess.file_exists(path) else data.duplicate(true)
 	if not reader.error.is_empty():
 		push_error("%s: %s" % [path, reader.error])
 		return
 	data = read
+	for name in drafts: data.designs[name] = drafts[name].duplicate(true)
 	_lend(data)
 	theme = _build(path)
 	_built = true
