@@ -12,13 +12,16 @@ var _made := []
 # The usual knob while it is hidden, and the icons which the slider had of its own.
 var _usual: Texture2D
 var _icons := {}
+# Where the look of the knob comes from.
+var styles: RefCounted
 # Only as a part of a slider: [zoom, design and part, whose Themes count]
 var _own := []
 var _held := false
 
 # Lets the knob of a slider grow while it is held.
-static func attach(slider: HSlider, zoom: float, drawn: Array, around: Control) -> void:
+static func attach(slider: HSlider, zoom: float, drawn: Array, around: Control, from: RefCounted) -> void:
 	var knob := new()
+	knob.styles = from
 	knob.name = "Knob"
 	knob._own = [zoom, drawn, around]
 	knob.z_index = 1
@@ -30,7 +33,7 @@ func _process(delta: float) -> void:
 	if _own.is_empty() or not _held and not visible: return
 	var slider: HSlider = get_parent()
 	var ratio := (slider.value - slider.min_value) / maxf(0.0001, slider.max_value - slider.min_value)
-	follow(slider, _held, _own[0], ratio, [] if Styles.is_themed(_own[2], _own[1]) else _own[1], delta)
+	follow(slider, _held, _own[0], ratio, [] if styles.leaves(_own[2], _own[1]) else _own[1], delta)
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -87,7 +90,7 @@ func _restore(bar: HSlider) -> void:
 # Drawn anew at the full size, so that the edge stays sharp.
 func _large(usual: Texture2D, zoom: float, styled: Array) -> Texture2D:
 	if styled.is_empty(): return usual
-	var entry: Dictionary = Styles._state(Styles.of(self).look(styled[0], styled[1]), "knob_hover").duplicate()
+	var entry: Dictionary = Styles._state(styles.look(styled[0], styled[1]), "knob_hover").duplicate()
 	if entry.has("image"): return Styles.knob(entry)
 	entry.size = usual.get_width() * zoom
 	entry.border = float(entry.get("border", 0)) * zoom

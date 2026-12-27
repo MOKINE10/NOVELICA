@@ -1,7 +1,7 @@
 @tool
 extends VBoxContainer
 # Look: the look of a design in the Inspector, by the parts one sees. It edits the
-# Design it is given: a design scene, or the hidden one of an element.
+# Design it is given: a design scene, or the one which shows an element.
 const Look = preload("res://addons/novelica_block/Look.gd")
 const Design = preload("res://addons/novelica_block/Design.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -9,7 +9,7 @@ const SidesRow = preload("res://addons/novelica_block/SidesRow.gd")
 const TITLES := {"track": "Bar", "fill": "Filled", "fill_hover": "Hover", "knob": "Knob", "knob_hover": "Hover", "knob_disabled": "Disabled", "on_hover": "On Hover"}
 const BASE_TITLES := {"on_hover": "On", "fill_hover": "Filled", "knob_hover": "Knob", "knob_disabled": "Knob"}
 const PIXELS := "0,200,1,or_greater,suffix:px"
-const LABELS := {"knob_zoom": "Zoom While Held", "design": "Design", "sound": "Press Sound", "min_size": "Minimum Size"}
+const LABELS := {"knob_zoom": "Zoom While Held", "design": "Style", "paused_design": "Paused Style", "sound": "Press Sound", "min_size": "Minimum Size"}
 # Which sections are open. {design/section: bool}
 static var _open := {}
 
@@ -28,6 +28,7 @@ func setup(of: Control, parts := []) -> void:
 	var title := Label.new()
 	title.text = "Look: " + design.design.left(-1).capitalize() + " " + design.design.right(1)
 	title.theme_type_variation = &"HeaderSmall"
+	title.visible = design.element == null
 	add_child(title)
 	_list = VBoxContainer.new()
 	add_child(_list)
@@ -46,16 +47,20 @@ func _process(delta: float) -> void:
 	refresh()
 
 func refresh() -> void:
+	design.follow()
 	if not design.is_ready_to_edit(): return
 	if _form() != _shape: _build()
 	else:
 		for row in _rows:
 			# Drawing a row costs far more than asking for its value.
-			if row.is_visible_in_tree() and (not row.has_meta("shown") or _value_of(row) != row.get_meta("shown")): _update(row)
+			if not row.is_visible_in_tree(): continue
+			_mark(row)
+			if (not row.has_meta("shown") or _value_of(row) != row.get_meta("shown")): _update(row)
 
 func _value_of(row: Control) -> Variant: return row.get_meta("value").call()
 
 func _update(row: Control) -> void:
+	_mark(row)
 	var value: Variant = _value_of(row)
 	row.set_meta("shown", value.duplicate() if value is Array else value)
 	row.update_property()
@@ -201,9 +206,7 @@ func _add_row(box: Container, path: String, label: String, type: int, hint: int,
 	row.set_meta("path", path)
 	row.property_changed.connect(func(_property, value, _field, _changing): commit(part, path, label, change.bind(value)))
 	row.set_meta("value", design.get.bind(path))
-	box.add_child(row)
-	_update(row)
-	_rows.append(row)
+	_put_row(box, row, label)
 	return row
 
 func _sides(box: Container, part: String, section: String, field: String, label: String, names: Array) -> void:
@@ -213,17 +216,60 @@ func _sides(box: Container, part: String, section: String, field: String, label:
 	row.set_meta("path", path)
 	row.set_meta("value", func(): return design.look.value(part, section, field))
 	row.changed.connect(func(value): commit(part, path, label, func(): design.look.change(part, section, field, value)))
-	box.add_child(row)
-	_update(row)
+	_put_row(box, row, label)
+
+# Before a value which only this element has stands a dot, and behind it the way
+# back to its style.
+func _put_row(box: Container, row: Control, label: String) -> void:
 	_rows.append(row)
+	if design.element == null: box.add_child(row)
+	else:
+		var path: String = row.get_meta("path")
+		var line := HBoxContainer.new()
+		var dot := Label.new()
+		dot.text = "●"
+		dot.tooltip_text = "Only this element has this value."
+		dot.mouse_filter = MOUSE_FILTER_STOP
+		line.add_child(dot)
+		row.size_flags_horizontal = SIZE_EXPAND_FILL
+		line.add_child(row)
+		var back := Button.new()
+		back.text = "↺"
+		back.flat = true
+		back.tooltip_text = "As in the style again."
+		back.pressed.connect(func(): revert(path, label))
+		line.add_child(back)
+		row.set_meta("marks", [dot, back])
+		box.add_child(line)
+	_update(row)
+
+func _mark(row: Control) -> void:
+	if not row.has_meta("marks"): return
+	var marks: Array = row.get_meta("marks")
+	var own: bool = design.element.owns(row.get_meta("path"))
+	if marks[0].has_meta("own") and marks[0].get_meta("own") == own: return
+	marks[0].set_meta("own", own)
+	marks[0].modulate = get_theme_color("accent_color", "Editor") if own else Color.TRANSPARENT
+	marks[1].visible = own
+
+func revert(path: String, label: String) -> void:
+	design.element.put_changes(history, "Revert %s of %s" % [label, design.element.node.name], design.element.without(path))
+	_later()
 
 func commit(part: String, path: String, label: String, change: Callable) -> void:
 	var before: Dictionary = design.look.snapshot(part)
 	change.call()
+	if design.element != null:
+		design.write_changes(history, "%s of %s (%s)" % [label, design.element.node.name, path.trim_prefix("look/")])
+		_told(path)
+		return
 	history.create_action("%s of %s (%s)" % [label, design.design, path.trim_prefix("look/")], UndoRedo.MERGE_ENDS, design)
 	history.add_do_method(design, "restore_look", part, design.look.snapshot(part))
 	history.add_undo_method(design, "restore_look", part, before)
 	history.commit_action()
+	_told(path)
+
+func _told(path: String) -> void:
 	# Also when the value was not taken, which the row does not know.
 	for row in _rows:
 		if row.get_meta("path") == path: row.remove_meta("shown")

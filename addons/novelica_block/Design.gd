@@ -4,8 +4,7 @@ extends Control
 # writes the design to Style.json, and opening it reads it from there.
 #   Look in the Inspector edits it. The nodes below this one are the parts, whose
 #   size and Theme Overrides are the same values.
-# An element shows Look without such a scene. It then has one of these which is
-# hidden, and which is saved together with the scene of the element.
+# Look at an element shows one of these which is not a scene, see "element" below.
 const Data = preload("res://addons/novelica_block/DesignData.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -39,7 +38,6 @@ const TREES := {
 	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
 const SEEK_CORNER := 48
-signal look_changed
 const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "corner": [SEEK_CORNER, SEEK_CORNER],
 	"arrow": "", "arrow_size": 0, "knob_zoom": 1, "placeholder_italic": false}
 # The arrow of a list, drawn over the button.
@@ -73,11 +71,14 @@ var knob_image_size := 0.0
 var preview_count := 3
 
 var look := preload("res://addons/novelica_block/Look.gd").new(self)
-# Edited from an element, and not a scene of its own.
-var hidden_one := false
-var _own_folder := ""
-# {instance id: true} of the hidden ones, also of scenes in other tabs.
-static var _hidden := {}
+# Shows an element which has this design and changes of its own. Then it is not
+# a scene, and what is edited goes into the changes.
+var element: RefCounted
+# The design without the changes, and the changes which are shown.
+var _plain := {}
+var _shown_changes := ""
+# {part: its size}, as a node grows with a larger text and would tell another one.
+var _sizes := {}
 # What the files say, to tell whether anything has been edited.
 var _said := ""
 var _from := {}
@@ -124,7 +125,7 @@ static func _new_node(name_of_design: String, part: String) -> Control:
 	return node
 
 func frame() -> String: return UiStyle.frame_of(design)
-func folder() -> String: return _own_folder if hidden_one else Data.book_folder(scene_file_path)
+func folder() -> String: return element.folder if element != null else Data.book_folder(scene_file_path)
 func kind(part: String) -> String: return UiStyle.PARTS[frame()][part]
 func part_node(part: String) -> Control: return _nodes.get(part)
 func _boxes() -> Array: return UiStyle.PARTS[frame()].keys().filter(func(part): return kind(part) == "Box" and part != "content" or kind(part) in ["Button", "Panel"] and _is_box(TREES[frame()], part))
@@ -145,22 +146,62 @@ func _ready() -> void:
 	if not _loaded and not _nodes.values().has(null): _read()
 	if Engine.is_editor_hint(): Styles.store().changed.connect(_read_again)
 
-# The hidden one for the elements of a scene which have this design.
-static func hidden_in(scene: Node, name_of_design: String, of_folder: String) -> Control:
-	for child in scene.get_children(true):
-		if child.get_script() == load("res://addons/novelica_block/Design.gd") and child.hidden_one and child.design == name_of_design and child._own_folder == of_folder: return child
-	var result := create(name_of_design)
-	result.hidden_one = true
-	_hidden[result.get_instance_id()] = true
-	result._own_folder = of_folder
+static func of_element(target: RefCounted) -> Control:
+	var result := create(target.design())
+	result.element = target
 	result.visible = false
 	result.process_mode = PROCESS_MODE_DISABLED
-	scene.add_child(result, false, INTERNAL_MODE_BACK)
 	return result
 
 func _read() -> void:
-	show_design(Styles.at(folder()))
+	show_design(Styles.at(folder()).with(design, {}))
 	_remember()
+	if element == null: return
+	_plain = _describe(Data.new())
+	_shown_changes = JSON.stringify(element.changes())
+	if not element.changes().is_empty(): show_design(Styles.at(folder()).with(design, element.changes()))
+
+# The changes of the element may be others by now, for example after undoing.
+func follow() -> void:
+	if element != null and element.is_there() and is_ready_to_edit() and JSON.stringify(element.changes()) != _shown_changes: _read()
+
+# Gives the element what is edited here.
+func write_changes(history: EditorUndoRedoManager, title: String) -> void:
+	var data := Data.new()
+	var next := _own_changes(data)
+	if not data.error.is_empty():
+		_tell(data.error, true)
+		_read()
+		return
+	if JSON.stringify(next) == _shown_changes: return
+	_shown_changes = JSON.stringify(next)
+	element.put_changes(history, title, next, UndoRedo.MERGE_ENDS)
+
+func _own_changes(data: Data) -> Dictionary:
+	var result := Data.difference(_plain, _describe(data))
+	if not data.error.is_empty(): return {}
+	# A state which says only a part follows its base in the rest. Where the base has
+	# changed and the state shall not, the state has to say it.
+	var before: Dictionary = Styles.at(folder()).data.designs[design]
+	var after := UiStyle.merged(before, result)
+	for part in _nodes:
+		for state in look.states(part):
+			var wanted: Dictionary = look.describe(part, state)
+			var was := _state_of(before, part, state)
+			var now := _state_of(after, part, state)
+			for key in wanted:
+				if Data.same(was.get(key), now.get(key)) or Data.same(now.get(key), wanted[key]): continue
+				# An image and a color stand for each other.
+				var own: Dictionary = result.get_or_add(part, {}).get_or_add("look", {}).get_or_add(state, {})
+				if now.has("image") != wanted.has("image"): own.merge(wanted, true)
+				else: own[key] = wanted[key]
+	return result
+
+static func _state_of(rules: Dictionary, part: String, state: String) -> Dictionary:
+	var looks: Dictionary = rules.get(part, {}).get("look", {})
+	var result := Styles._state(looks, state)
+	if not result.has("text_color") and looks.has("text_color"): result.text_color = looks.text_color
+	return result
 
 func _remember() -> void:
 	_from = Styles.at(folder()).data.designs[design].duplicate(true)
@@ -168,44 +209,22 @@ func _remember() -> void:
 
 func is_ready_to_edit() -> bool: return _loaded and _kept.is_empty() and _nodes.values().all(func(node): return is_instance_valid(node) and node.get_parent() == self)
 
+func size_of(part: String) -> Vector2: return _nodes[part].size if element == null else _sizes[part]
+func set_size_of(part: String, to: Vector2) -> void:
+	_nodes[part].size = to
+	_sizes[part] = to
+
 # Whether a part has a size of its own.
-func sizes(part: String) -> bool: return Styles.at(folder()).data.designs[design].get(part, {}).has("size")
+func sizes(part: String) -> bool: return (element == null or not element.fills()) and Styles.at(folder()).data.designs[design].get(part, {}).has("size")
 
 func is_edited() -> bool: return is_ready_to_edit() and _say() != _said
 func _say() -> String: return JSON.stringify(_describe(Data.new()))
 
 # Another place has saved the same design. What is edited here stays.
 func _read_again() -> void:
-	if is_ready_to_edit() and Styles.at(folder()).data.designs[design] != _from and not is_edited(): _read()
+	if is_ready_to_edit() and Styles.at(folder()).data.designs[design] != _from and (element != null or not is_edited()): _read()
 
-func restore_look(part: String, from: Dictionary) -> void:
-	look.restore(part, from)
-	if hidden_one: _show_soon()
-	look_changed.emit()
-
-# The elements show what is edited before it is saved. Once in a frame is enough
-# while a value is dragged, and a large scene gets time in between.
-var _showing_soon := false
-var _show_after := 0
-func _show_soon() -> void:
-	if _showing_soon: return
-	_showing_soon = true
-	var wait := _show_after - Time.get_ticks_msec()
-	if wait <= 0 or not is_inside_tree(): _show_draft.call_deferred()
-	else: get_tree().create_timer(wait / 1000.0).timeout.connect(_show_draft)
-
-func _show_draft() -> void:
-	_showing_soon = false
-	var began := Time.get_ticks_msec()
-	_show_now()
-	_show_after = 2 * Time.get_ticks_msec() - began
-
-func _show_now() -> void:
-	var data := Data.new()
-	var described := _describe(data)
-	if not data.error.is_empty(): return
-	if JSON.stringify(described) == _said: Styles.drop_draft(folder(), design)
-	else: Styles.draft(folder(), design, data.combined(folder(), design, described))
+func restore_look(part: String, from: Dictionary) -> void: look.restore(part, from)
 
 # Shows a design with values which belong to this scene alone.
 func show_design(styles: Styles) -> void:
@@ -222,6 +241,7 @@ func show_design(styles: Styles) -> void:
 		elif node is Button or node is LineEdit: node.alignment = align
 		var size_of: Array = source[part].get("size", source[part].get("min_size", [0, 0]))
 		node.size = Vector2(size_of[0], size_of[1])
+		_sizes[part] = node.size
 		if kind(part) == "Slider":
 			knobs = {}
 			knob_image_size = float(looks.get("knob_image_size", 0))
@@ -630,11 +650,7 @@ func _draw() -> void:
 # --- Saving
 
 func _notification(what: int) -> void:
-	if not Engine.is_editor_hint(): return
-	if hidden_one:
-		if what == NOTIFICATION_EDITOR_PRE_SAVE and is_edited(): save_design()
-		elif what == NOTIFICATION_PREDELETE: Styles.drop_draft.call_deferred(_own_folder, design)
-		return
+	if not Engine.is_editor_hint() or element != null: return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and _loaded and _kept.is_empty():
 		# The scene keeps only its nodes. On a problem it keeps the design as well.
 		if save_design().is_empty(): _undress()
@@ -653,7 +669,8 @@ func _describe(data: Data) -> Dictionary:
 			data.error = "The node %s is missing. Close the scene without saving, or undo." % node_name(part)
 			break
 		var entry: Dictionary = result.get_or_add(part, {})
-		var measure := [Data.number(roundf(node.size.x)), Data.number(roundf(node.size.y))]
+		var now := size_of(part)
+		var measure := [Data.number(roundf(now.x)), Data.number(roundf(now.y))]
 		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
 		entry.look = data.look(node, kind(part), part, knobs.merged({"knob_image_size": Data.number(knob_image_size)}) if kind(part) == "Slider" else {})
@@ -685,7 +702,7 @@ func _describe(data: Data) -> Dictionary:
 # has a state of its own.
 func _leave_out(part: String, looks: Dictionary) -> void:
 	var before: Dictionary = _from.get(part, {}).get("look", {})
-	var below: Dictionary = {} if folder().is_empty() else Styles.standard().data.designs[design][part].get("look", {})
+	var below: Dictionary = _from.get(part, {}).get("look", {}) if element != null else {} if folder().is_empty() else Styles.standard().data.designs[design][part].get("look", {})
 	for state in look.states(part):
 		if not looks.has(state) or below.has(state) or not look.linked(part, state): continue
 		if before.has(state) and look.alike(Styles._state(before, state).merged({"text_color": before.get("text_color", "#ffffff")}) if looks[state].has("text_color") else Styles._state(before, state), looks[state]): continue
@@ -697,26 +714,11 @@ func save_design() -> String:
 	var result := _describe(data)
 	# Nothing to write leaves the file as it is, also its layout.
 	if data.error.is_empty() and JSON.stringify(result) != _said:
-		if hidden_one: Styles.drop_draft(folder(), design, false)
 		data.save(folder(), design, result)
-		if data.error.is_empty():
-			_remember()
-			if not hidden_one: _take_over()
-		if hidden_one: Styles.renew_design(folder(), design)
+		if data.error.is_empty(): _remember()
 	if not data.error.is_empty(): _tell("%s was not saved to Style.json. %s" % [name, data.error], true)
 	elif not data.unsaved.is_empty(): _tell("%s: Style.json cannot keep %s." % [name, ", ".join(data.unsaved)], false)
 	return data.error
-
-# What an element has not saved was already shown here, so it is saved with this.
-# Otherwise the scene of the element would later write its older values.
-func _take_over() -> void:
-	for id in _hidden.keys():
-		var other: Object = instance_from_id(id)
-		if other == null: _hidden.erase(id)
-		elif other.design == design and other.folder() == folder():
-			Styles.drop_draft(folder(), design, false)
-			other._read()
-	Styles.renew_design(folder(), design)
 
 func _tell(message: String, failed: bool) -> void:
 	if failed: push_error(message)

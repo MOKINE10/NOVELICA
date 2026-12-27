@@ -102,6 +102,7 @@ func export(player: Node) -> Dictionary:
 	result.screens = {}
 	for child in player.get_children():
 		if child is Screen: result.screens[str(child.name)] = export_entry(child)
+	result.ui_version = UiScreens.version_for(result.screens)
 	return result
 
 static func _display(player: Node) -> Dictionary:

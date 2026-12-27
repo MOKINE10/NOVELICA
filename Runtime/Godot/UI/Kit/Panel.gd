@@ -10,9 +10,14 @@ const Links = preload("res://Runtime/Godot/UI/Links.gd")
 const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const AWAY := {"Up": Vector2(0, -1), "Down": Vector2(0, 1), "Left": Vector2(-1, 0), "Right": Vector2(1, 0)}
 
-@export_range(1, 2) var design := 1:
+# Which of the styles it has, and what it has otherwise. As in KitControl.gd.
+@export_storage var design := 1:
 	set(value):
 		design = clampi(value, 1, 2)
+		if is_node_ready(): _dress()
+@export_storage var changes := {}:
+	set(value):
+		changes = value
 		if is_node_ready(): _dress()
 ## Without it only the elements are seen.
 @export var background := true:
@@ -70,6 +75,8 @@ var _held := false
 
 func design_count() -> int: return 2
 func design_name() -> String: return "Panel%d" % design
+func can_be_none() -> bool: return false
+func _style() -> Styles: return Styles.of(self).with(design_name(), changes)
 func takes_focus() -> bool: return true
 
 # Chosen as Is Shown.
@@ -100,7 +107,7 @@ func _restyle() -> void:
 	if Styles.concerns(design_name()): _dress()
 
 func _dress() -> void:
-	Styles.of(self).dress(_back, [design_name(), "panel"], self)
+	_style().dress(_back, [design_name(), "panel"], self)
 	_back.self_modulate.a = 1.0 if background else 0.0
 	_back.mouse_filter = MOUSE_FILTER_STOP if blocks_clicks else MOUSE_FILTER_IGNORE
 

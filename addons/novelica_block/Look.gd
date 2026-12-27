@@ -87,8 +87,8 @@ func value(part: String, section: String, field: String) -> Variant:
 				var margins := _margins(_box(part, "track"))
 				return margins[1] + margins[3]
 			"offset": return control.get_theme_constant("grabber_offset")
-			"size": return control.size
-			"height": return control.size.y
+			"size": return design.size_of(part)
+			"height": return design.size_of(part).y
 			"knob_image_size": return design.knob_image_size
 		return null
 	var key := part + "/" + section
@@ -227,8 +227,8 @@ func _change_all(part: String, field: String, to: Variant) -> void:
 			var margins := _margins(_box(part, "track"))
 			_set_margins(part, [margins[0], to * 0.5, margins[2], to * 0.5])
 		"offset": control.add_theme_constant_override("grabber_offset", int(to))
-		"size": control.size = to
-		"height": control.size.y = to
+		"size": design.set_size_of(part, to)
+		"height": design.set_size_of(part, Vector2(design.size_of(part).x, to))
 		"knob_image_size": design.knob_image_size = to
 
 # All states keep the same distance to what is inside.

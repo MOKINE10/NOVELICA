@@ -17,7 +17,7 @@
 
 `Assets` の下では、作品の中で見せる絵を `Bg`（背景）、`Fg`（立ち絵）、`Img`（その他の画像。単色と透明の画像も含む）に分けます。音と動画は `Audio` と `Video`、フォントは `Font`、残りの画像は `Others` に入れます。画像の横の `.import` はGodotの取り込み設定で、他のランタイムでは要りません。`UI` には、標準の見た目と並べ方を書いた `Style.json`、[ゲームの画面](Game.md#画面を作る)を書いた `Screens.json`、ボタンやウィンドウなどUI用の画像を置きます。
 
-UIの部品、位置、見た目は[UIの仕様](UiSpec.md)の形で `Assets` に入ります。描画と入力は各ランタイムが実装します。`UI.tscn` はGodotの画面そのものなので外に残ります。ゲームの画面は、`NovelicaProject.tscn` のようなゲームのシーンで[編集し](Game.md#画面を作る)、`Assets/UI/Screens.json` に保存されます。見本のGameDemoの分は `Assets/UI/GameDemo` に入ります。`Designs/` には、[デザインを編集する](UI.md#デザインを編集する)シーンを置きます。値は `Assets/UI/Style.json` に保存されます。`Designs/` のシーンは編集用で、ゲームでは使いません。
+UIの部品、位置、見た目は[UIの仕様](UiSpec.md)の形で `Assets` に入ります。描画と入力は各ランタイムが実装します。`UI.tscn` はGodotの画面そのものなので外に残ります。ゲームの画面は、`NovelicaProject.tscn` のようなゲームのシーンで[編集し](Game.md#画面を作る)、`Assets/UI/Screens.json` に保存されます。見本のGameDemoの分は `Assets/UI/GameDemo` に入ります。`Designs/` には、[デザインを編集する](UI.md#スタイルを編集する)シーンを置きます。値は `Assets/UI/Style.json` に保存されます。`Designs/` のシーンは編集用で、ゲームでは使いません。
 
 ### シーンと保存フォルダ
 

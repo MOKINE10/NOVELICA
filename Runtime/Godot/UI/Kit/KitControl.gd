@@ -25,11 +25,17 @@ const DESIGN := "Design"
 		sizing = value
 		notify_property_list_changed()
 		_changed()
-## Which of the designs is used. They are edited in the scenes of the Designs folder.
-@export_range(1, 4) var design := 1:
+# Which of the styles it has. 0 is none, for those which can be without. Look in
+# the Inspector shows it by its name.
+@export_storage var design := 1:
 	set(value):
-		design = maxi(value, 1)
+		design = maxi(value, 1 if not can_be_none() else UiStyle.NONE)
 		_changed()
+# What this element has otherwise than its style, in the words of Style.json.
+@export_storage var changes := {}:
+	set(value):
+		changes = value
+		if not _repaint(): _changed()
 
 ## Played when a button of this element is pressed, instead of the sound of its design.
 @export var press_sound: AudioStream
@@ -86,7 +92,9 @@ func _ready() -> void:
 func _element() -> String: return ""
 func design_count() -> int: return UiStyle.DESIGNS.get(UiStyle.ELEMENTS.get(_element(), ""), 0)
 func design_name() -> String: return UiStyle.ELEMENTS[_element()] + str(mini(design, design_count())) if design_count() > 0 else ""
-func _designed() -> bool: return design_count() > 0 and sizing == DESIGN
+func can_be_none() -> bool: return UiStyle.ELEMENTS.get(_element(), "") in UiStyle.CAN_BE_NONE
+# Without a style it is as large as its node.
+func _designed() -> bool: return design_count() > 0 and sizing == DESIGN and design != UiStyle.NONE
 # A list shows its cards within the node, however many there are.
 func _scrolls() -> bool: return false
 # Settings of the node which count only while it fills its place.
@@ -101,8 +109,8 @@ func _takes_input() -> bool: return design_count() > 0 and _element() not in ["G
 
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "press_sound" and not _has_buttons() or property.name == "enabled" and not _takes_input(): property.usage = PROPERTY_USAGE_NONE
-	elif property.name in ["sizing", "design"] and design_count() == 0: property.usage = PROPERTY_USAGE_NONE
-	elif property.name == "design": property.hint_string = "1,%d" % design_count()
+	elif property.name in ["sizing", "design", "changes"] and design_count() == 0: property.usage = PROPERTY_USAGE_NONE
+	elif property.name == "sizing" and design == UiStyle.NONE: property.usage &= ~PROPERTY_USAGE_EDITOR
 	elif property.name in _fit_settings() and _designed(): property.usage &= ~PROPERTY_USAGE_EDITOR
 
 # In the middle of the node, or over all of it.
@@ -157,7 +165,26 @@ func _restyle() -> void:
 
 func _changed() -> void:
 	update_configuration_warnings()
-	if is_node_ready(): _rebuild()
+	# The body is made in _ready.
+	if is_node_ready() and _body != null: _rebuild()
+
+# Frames whose parts take nothing but their Theme from a look.
+const PAINTED := ["Button", "Toggle", "Choice", "Gauge"]
+# Gives the parts another look without making them anew. The editor goes through
+# its whole scene for every new part, which is felt while a value is dragged.
+func _repaint() -> bool:
+	if not is_node_ready() or _styles == null or _stale or UiStyle.ELEMENTS.get(_element(), "") not in PAINTED: return false
+	var before := [_styles.design(design_name()), _text_seen(), _unseen()]
+	var was := _styles
+	_styles = Styles.of(self).with(design_name(), changes)
+	if [_styles.design(design_name()), _text_seen(), _unseen()] != before:
+		_styles = was
+		return false
+	_update_theme()
+	_place()
+	_measure_later()
+	queue_redraw()
+	return true
 
 func _rebuild() -> void:
 	_stale = false
@@ -166,7 +193,7 @@ func _rebuild() -> void:
 		child.queue_free()
 		_styled.erase(child)
 		for nested in child.find_children("*", "", true, false): _styled.erase(nested)
-	_styles = Styles.of(self)
+	_styles = Styles.of(self).with(design_name(), changes)
 	_frame = {}
 	if design_count() > 0:
 		var parts := _styles.design(design_name())
@@ -178,6 +205,27 @@ func _rebuild() -> void:
 	_update_theme()
 	_place()
 	_update_enabled()
+	queue_redraw()
+
+# Whether nothing of a button is seen: no style, and nothing added to it.
+func _unseen() -> bool:
+	if design != UiStyle.NONE or not can_be_none(): return false
+	var look := _styles.look(design_name(), "button")
+	return not _text_seen() and UiStyle.STATES.Button.all(func(state):
+		var entry := Styles._state(look, state)
+		var border: Array = Styles._sides(entry.get("border", 0))
+		return not entry.has("image") and Styles._color(entry, "color", Color.TRANSPARENT).a == 0.0 and (border.max() == 0 or Styles._color(entry, "border_color", Color.TRANSPARENT).a == 0.0))
+
+func _text_seen() -> bool:
+	if design != UiStyle.NONE: return true
+	var look := _styles.look(design_name(), "button")
+	return UiStyle.STATES.Button.any(func(state): return Styles._color(Styles._state(look, state), "text_color", Styles._color(look, "text_color", Color.WHITE)).a > 0.0)
+
+# Only the editor shows where such a button is.
+func _draw() -> void:
+	if not Engine.is_editor_hint() or _styles == null or not _unseen(): return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5), false, 2.0)
 
 # Without it neither the mouse nor a key reaches its parts.
 func _update_enabled() -> void:
@@ -195,7 +243,7 @@ func _part(control: Control, part: String) -> Control:
 	if rules.has("min_size"): control.custom_minimum_size = Vector2(rules.min_size[0], rules.min_size[1])
 	if rules.has("drawn"): _look(control, rules.drawn)
 	if rules.get("hidden", false): control.hide()
-	if control is HSlider and rules.get("knob_zoom", 1.0) > 1.0 and not Engine.is_editor_hint(): SeekKnob.attach(control, rules.knob_zoom, rules.drawn, self)
+	if control is HSlider and rules.get("knob_zoom", 1.0) > 1.0 and not Engine.is_editor_hint(): SeekKnob.attach(control, rules.knob_zoom, rules.drawn, self, _styles)
 	if control is Label or control is Button: control.resized.connect(_measure_later)
 	if control is BaseButton and not control.has_meta(&"sounds"):
 		control.set_meta(&"sounds", true)
@@ -242,8 +290,10 @@ func _update_theme() -> void:
 
 func _button(text: String, part := "button") -> Button:
 	var button := Button.new()
-	button.text = text
+	# A text which is not seen would still need its room.
+	button.text = text if _text_seen() else ""
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if _unseen(): button.focus_mode = FOCUS_NONE
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_part(button, part)
 	return button

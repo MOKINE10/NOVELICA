@@ -11,6 +11,10 @@ const DESIGNS := {"Button": 4, "Toggle": 4, "Slider": 4, "TextInput": 4, "Gauge"
 	"Choice": 2, "PlaybackButtons": 2, "SeekBar": 2, "BookList": 2, "BookmarkList": 2, "Dialog": 2,
 	"Slides": 2, "Page": 2, "Gallery": 2, "Encyclopedia": 2,
 	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2, "Scene": 2}
+# The style of an element which draws nothing by itself, only what its changes add.
+# It has the number 0, no place in Style.json, and is as large as its element.
+const NONE := 0
+const CAN_BE_NONE := ["Button"]
 # The frame which draws an element of UI.json.
 const ELEMENTS := {"Choice": "Choice", "Press": "Button", "Slider": "Slider", "Toggle": "Toggle", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "Slider", "TextSpeedSlider": "Slider", "VolumeSlider": "Slider",
@@ -153,7 +157,23 @@ static func names() -> Array:
 # The frame of a design, or an empty text.
 static func frame_of(name: String) -> String:
 	var frame := name.left(-1)
-	return frame if DESIGNS.has(frame) and name.right(1).is_valid_int() and int(name.right(1)) in range(1, DESIGNS[frame] + 1) else ""
+	return frame if DESIGNS.has(frame) and name.right(1).is_valid_int() and int(name.right(1)) in range(NONE if frame in CAN_BE_NONE else 1, DESIGNS[frame] + 1) else ""
+
+static func is_none(name: String) -> bool: return name.ends_with(str(NONE)) and not frame_of(name).is_empty()
+
+# What such an element begins with. below: the shared designs, for the font.
+static func none(below: Dictionary) -> Dictionary:
+	var look := {"font_size": 40, "text_align": "center", "padding": 0, "text_color": "#ffffff00", "normal": {"color": "#ffffff00"}}
+	var font: String = below.get("Button1", {}).get("button", {}).get("look", {}).get("font", "")
+	if not font.is_empty(): look.font = font
+	var bar := {"hidden": true, "look": {"track": {"color": "#ffffff00"}, "fill": {"color": "#ffffff00"}}}
+	return {"body": {"direction": "column", "gap": 0}, "button": {"size": [360, 88], "look": look}, "bar": {"min_size": [0, 14]}.merged(bar), "timer": {"min_size": [0, 10]}.merged(bar.duplicate(true))}
+
+# What is wrong with the changes which one element makes to its style, or nothing.
+func problem_of(changes: Variant, frame: String) -> String:
+	error = ""
+	_check_parts(changes, frame, "designs/%s1" % frame)
+	return error.trim_prefix("designs/%s1/" % frame)
 
 static func standard() -> Dictionary:
 	var result := {"designs": {}, "fit_node": FIT_NODE.duplicate(true)}
@@ -206,7 +226,7 @@ func read(text: String, below: Dictionary) -> Dictionary:
 		if key == "ui_version": continue
 		if not data[key] is Dictionary: return _fail("%s must be an object" % key)
 		for name in data[key]:
-			var frame: String = frame_of(name) if key == "designs" else ELEMENTS.get(name, "")
+			var frame: String = (frame_of(name) if name in names() else "") if key == "designs" else ELEMENTS.get(name, "")
 			if frame.is_empty(): return _fail("%s/%s: unknown name. Known are %s" % [key, name, ", ".join(names() if key == "designs" else ELEMENTS.keys())])
 			_check_parts(data[key][name], frame, "%s/%s" % [key, name])
 	return merged(below, {"designs": data.get("designs", {}), "fit_node": data.get("fit_node", {})}) if error.is_empty() else {}

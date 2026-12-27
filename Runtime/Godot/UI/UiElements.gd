@@ -24,13 +24,13 @@ const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.
 	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0,
 	"Choice.start_open": false, "Press.start_open": false, "Slider.start_open": false, "Toggle.start_open": false, "TextInput.start_open": false, "Dropdown.start_open": false, "Form.start_open": false, "ScenePicker.start_open": false, "FreeMap.start_open": false, "InputPanel.start_open": false}
 # The same for a setting which many elements have.
-const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true, "enabled": true, "area": false, "question": ""}
+const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true, "enabled": true, "question": ""}
 # Elements of the kit which hold others.
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel", "List", "Effect"]
 const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
 const Links = preload("res://Runtime/Godot/UI/Links.gd")
 # Written in another place, or only for scenes of ui_version 1.
-const APART := ["events", "condition", "pauses_story"]
+const APART := ["area", "changes", "events", "condition", "pauses_story"]
 # The entries of a list in the settings.
 const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"),
 	"pictures": preload("res://Runtime/Godot/Game/GalleryItem.gd"), "items": preload("res://Runtime/Godot/Game/EncyclopediaEntry.gd"), "parts": preload("res://Runtime/Godot/Game/PagePart.gd"), "slides": preload("res://Runtime/Godot/Game/Slide.gd")}
@@ -100,11 +100,18 @@ func _element(node: Control, ui: Node, path: String) -> Dictionary:
 	if type == "Custom": only_godot.append(path)
 	elif SCRIPTS.has(type): _export_kit(node, type, result, path)
 	else: _export_basic(node, ui, type, result, path)
+	var changes := _changes_of(node, type, ui)
+	if not changes.is_empty(): result.changes = changes
 	if not SCRIPTS.has(type) or type in HOLDERS:
 		var children := _children(node, ui, path + "/")
 		if not children.is_empty(): result.children = children
 	elif node.get_child_count() > 0: only_godot.append(path + "/" + str(node.get_child(0).name))
 	return result
+
+# What an element has otherwise than its style.
+static func _changes_of(node: Control, type: String, ui: Node) -> Dictionary:
+	if type == "SeekBar": return ui.seek_bar_changes
+	return node.changes if SCRIPTS.has(type) and "changes" in node else {}
 
 static func _fields(node: Object) -> Array:
 	return node.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE)
@@ -284,6 +291,9 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 		if settings[key] == before.get(key): continue
 		if SCRIPTS.has(item.type): _set_kit(node, item.type, key, settings[key], path)
 		else: _set_basic(node, ui, item.type, key, settings[key], path)
+	if item.get("changes", {}) != now.get("changes", {}):
+		if item.type == "SeekBar": ui.seek_bar_changes = item.get("changes", {})
+		else: node.changes = item.get("changes", {})
 	if item.type == "SeekBar":
 		for key in SEEK_SETTINGS:
 			if is_added("SeekBar", key) and not settings.has(key) and ui.get(SEEK_SETTINGS[key]) != usual("SeekBar", key): ui.set(SEEK_SETTINGS[key], usual("SeekBar", key))
@@ -315,7 +325,7 @@ func _set_kit(node: Control, type: String, key: String, value: Variant, path: St
 		_set_pictures(node, key, value, path)
 		return
 	var next: Variant = _read(value, property.type, "%s: %s" % [path, key])
-	if error.is_empty() and key == "design" and (next < 1 or next > node.design_count()): _fail("%s: design must be 1 to %d" % [path, node.design_count()])
+	if error.is_empty() and key == "design" and (next < (0 if node.can_be_none() else 1) or next > node.design_count()): _fail("%s: design must be 1 to %d" % [path, node.design_count()])
 	if error.is_empty(): node.set(key, next)
 
 func _set_pictures(node: Control, key: String, value: Variant, path: String) -> void:
