@@ -125,6 +125,9 @@ func check_knob() -> void:
 	root.add_child(slider)
 	await process_frame
 	await process_frame
+	# The editor searches the Theme of what is in the Inspector for every node of a scene.
+	var types: PackedStringArray = slider._slider.theme.get_type_list()
+	check(types == PackedStringArray([slider._slider.theme_type_variation]) and slider._slider.theme.is_type_variation(types[0], "HSlider"), "Only the look of its own: %s" % [types])
 	var knob: Control = slider._slider.get_node("Knob")
 	check(not knob.visible, "As usual at first")
 	# An input is hidden until something shows it.
