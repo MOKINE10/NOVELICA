@@ -794,7 +794,7 @@ Godotでは、自作スクリプトのメソッドにもつなげます。`UI.js
 | 文字、窓 | `normal` |
 | 入力欄 | `normal`、`focus`。`placeholder_color`、`caret_color`、`caret_width`、`selection_color` も書ける |
 | ゲージ、残り時間 | `track`、`fill` |
-| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
+| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。つまみが画像のときは `size` を使わず、`knob_image_size` に長い辺のpxを書く。縦横の比は保ち、0か省略なら画像の大きさのまま描く。シークバーの線の位置は変わらない。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
 
 - 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob` を使います。
 - `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`radius` は一つの数か、左上から時計回りの4つの数です。

@@ -51,6 +51,7 @@
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
 | [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
+| [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -411,6 +412,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **セーブ**　プレイヤーの変数は、`system.json` のこれまでの `shared` に入ります。ブックマークの形は変わりません。
 - **移植**　[イベントと基本機能の表](UiSpec.md#イベントとつなぎ)をすべて実装します。Godotのスクリプトを呼ぶつなぎはJSONに入らないので、対応は要りません。
 - **確認**　[つなぎと置き換え](../tests/test_events.gd)と、[エディタの操作](../tests/editor_events_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-ui-events.md)にあります。
+
+## 画像のつまみの大きさ
+
+- **対象**　規則は[UiStyle](../Core/UI/UiStyle.gd)、描画は[UiStyles](../Runtime/Godot/UI/UiStyles.gd)と[UILayer](../Runtime/Godot/UI/UILayer.gd)、編集は[Design](../addons/novelica_block/Design.gd)と[DesignLinks](../addons/novelica_block/DesignLinks.gd)にあります。
+- **保存**　スライダーとシークバーの `look` に、任意の `knob_image_size`（長い辺のpx）が加わりました。書いた `Style.json` は、この変更より前の版では読めません。
+- **既存作品**　省くか0なら、画像の大きさのままです。画像のつまみに `size` が書いてあっても、これまでどおり使いません。
+- **移植**　縦横の比を保って画像を拡大縮小します。本文ウィンドウに付くシークバーは、線の縦の位置を、画像が元の大きさのときと同じに保ちます。
+- **確認**　[大きさと規則](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-seek-knob-size.md)にあります。
 
 ## Groupの終了音声
 

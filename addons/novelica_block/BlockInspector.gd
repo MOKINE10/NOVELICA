@@ -55,6 +55,12 @@ func _is_game(object: Object) -> bool:
 func _is_kit(object: Object) -> bool:
 	return object is Control and object.has_method("design_name") and not object.design_name().is_empty()
 
+# The UI of a Book for itself and its seek bar. Null for everything else.
+func _seek_bar_ui(object: Object) -> NovelicaUI:
+	if object is NovelicaUI: return object
+	if not object is Control or object.name != &"SeekBar" or object.get_parent() == null: return null
+	return object.get_parent().get_parent() as NovelicaUI
+
 func _parse_begin(object: Object) -> void:
 	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUI:
 		var tools := ScreenTools.new()
@@ -97,6 +103,13 @@ func _parse_begin(object: Object) -> void:
 			while book != null and not book is Book: book = book.get_parent()
 			var folder: String = book.text_data_directory if book != null else ""
 			links.setup(DesignLinks.Data.UiStyle.names() if object is Book else [object.design_name()], folder)
+		add_custom_control(links)
+	var seek_ui := _seek_bar_ui(object)
+	if seek_ui != null:
+		var links := DesignLinks.new()
+		links.history = history
+		var book := seek_ui.get_parent()
+		links.setup_seek_bar(seek_ui, book.text_data_directory if book is Book else "", object == seek_ui)
 		add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()

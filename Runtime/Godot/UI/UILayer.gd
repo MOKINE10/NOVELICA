@@ -518,6 +518,9 @@ func _follow(block: Control) -> bool:
 		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
 		seek_bar.position = LayoutData.vector(bounds.position)
 		seek_bar.size = LayoutData.vector(bounds.size)
+		# The bar grows with its knob. The line stays where it is with the usual size of the picture.
+		var knob := seek_bar.get_theme_icon("grabber")
+		if knob.has_meta("height_before"): seek_bar.position.y -= (seek_bar.size.y - maxf(bounds.size[1], knob.get_meta("height_before"))) * 0.5
 		return true
 	return false
 
