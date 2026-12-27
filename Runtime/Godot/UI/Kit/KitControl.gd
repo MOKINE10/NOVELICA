@@ -11,6 +11,8 @@ const UiTexts = preload("res://Core/UI/UiTexts.gd")
 const SeekKnob = preload("res://Runtime/Godot/UI/SeekKnob.gd")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const UiSound = preload("res://Runtime/Godot/Audio/UiSound.gd")
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
 
 const FIT := "Fit Node"
 const DESIGN := "Design"
@@ -31,7 +33,24 @@ const DESIGN := "Design"
 
 ## Played when a button of this element is pressed, instead of the sound of its design.
 @export var press_sound: AudioStream
+## Off, it is dimmed and does not react. Links and scripts can change it.
+@export var enabled := true:
+	set(value):
+		enabled = value
+		if is_node_ready(): _update_enabled()
+# What happens when this element tells something, as Links.gd describes.
+@export_storage var events := {}
 
+## Whether it is shown. The box in the Inspector says with what the game begins,
+## and a script can read and change it at any time.
+var is_shown: bool:
+	get: return Shown.of(self)
+	set(value): Shown.put(self, value)
+signal shown_changed(value: bool)
+signal hovered
+signal unhovered
+
+var _was_shown := true
 var _sizing_known := false
 var _outer: PartBox
 var _measuring := false
@@ -56,6 +75,9 @@ func _ready() -> void:
 		_body.set_meta(PartBox.RULES, {"grow": 1})
 		_outer.add_child(_body)
 		Styles.store().changed.connect(_changed)
+		if not Engine.is_editor_hint():
+			mouse_entered.connect(func(): Links.tell(self, "hovered"))
+			mouse_exited.connect(func(): Links.tell(self, "unhovered"))
 	_rebuild()
 
 # The name of this element in UiStyle.ELEMENTS.
@@ -72,8 +94,11 @@ func _fit_settings() -> Array: return []
 func _has_buttons() -> bool:
 	return design_count() > 0 and UiStyle.PARTS[UiStyle.ELEMENTS[_element()]].values().any(func(kind): return kind in UiStyle.PRESSED)
 
+# Whether the player can do anything with it.
+func _takes_input() -> bool: return design_count() > 0 and _element() not in ["Gauge", "Toast", "Slides", "Page"]
+
 func _validate_property(property: Dictionary) -> void:
-	if property.name == "press_sound" and not _has_buttons(): property.usage = PROPERTY_USAGE_NONE
+	if property.name == "press_sound" and not _has_buttons() or property.name == "enabled" and not _takes_input(): property.usage = PROPERTY_USAGE_NONE
 	elif property.name in ["sizing", "design"] and design_count() == 0: property.usage = PROPERTY_USAGE_NONE
 	elif property.name == "design": property.hint_string = "1,%d" % design_count()
 	elif property.name in _fit_settings() and _designed(): property.usage &= ~PROPERTY_USAGE_EDITOR
@@ -113,6 +138,9 @@ func _get_minimum_size() -> Vector2:
 	return _outer.get_combined_minimum_size() if _outer != null else Vector2.ZERO
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible != _was_shown:
+		_was_shown = visible
+		if is_node_ready(): Links.tell(self, "shown_changed", visible)
 	if what == NOTIFICATION_THEME_CHANGED and _outer != null: _update_theme()
 	# A node which the author has just added. Loaded ones already have an owner.
 	elif what == NOTIFICATION_ENTER_TREE:
@@ -140,6 +168,13 @@ func _rebuild() -> void:
 	_build()
 	_update_theme()
 	_place()
+	_update_enabled()
+
+# Without it neither the mouse nor a key reaches its parts.
+func _update_enabled() -> void:
+	_outer.mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED if enabled else MOUSE_BEHAVIOR_DISABLED
+	_outer.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED if enabled else FOCUS_BEHAVIOR_DISABLED
+	_body.modulate.a = 1.0 if enabled else 0.4
 
 func _build() -> void: pass
 

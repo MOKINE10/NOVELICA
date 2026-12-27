@@ -49,6 +49,9 @@
 | [翻訳](#翻訳) | 言語ごとの訳をIDで保存し、表示するときだけ差し替える |
 | [Groupの連番](#groupの連番) | SectionとRouteごとにGroupを採番し、TXTにはラベルを保存する |
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
+| [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
+| [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
+| [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -388,6 +391,35 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　`UI.json` は、そのまま読めます。`Screens.json` は、画面をすべて `elements` で書き直す必要があります。以前の項目が残っていると、名前を挙げて止まります。`Style.json` の `Menu`、`Screen`、`Settings`、`StoryButtons` のデザインもなくなったので、書いてあれば消してください。`Designs/Screens.tscn`、`Designs/Layouts/` と **Edit Screens** はなくなりました。`Style.json` に `screen` を書いていた作品は、その項目を消して、部品で測る所を選んでください。台本と演出の再生結果は変わりません。新しい書き方の作品は、これより前の版では開けません。
 - **移植**　部品は `ScreenPlace.read()` の「割合 × 親の大きさ + px」だけで置けます。再生中に近い端を推測する処理は、本文のウィンドウの `Auto` だけに残ります。`text_window` の部品は、本文のウィンドウと同じ量だけ動かします。Bookの大きさがゲームと違うときは、Bookを丸ごとゲームの画面に収めます。画面は、開いた順に手前へ重ねます。`role` が `Story` の画面には `ui_scale` を掛けます。行き先のない `Open` は警告にとどめ、画面は出します。テンプレートは編集用なので、移植は要りません。
 - **確認**　[ゲームと画面](../tests/test_player.gd)、[エディタの操作](../tests/editor_player_review.gd)のテストを加えました。結果と未確認事項は[作業記録](worklog/2026-12-27-novelica-player.md)にあります。
+
+## UIの表示と入力の部品
+
+- **対象**　Godotでは[Shown](../Runtime/Godot/UI/Shown.gd)、[NovelicaUI](../Runtime/Godot/UI/UILayer.gd)、[入力の部品](../Runtime/Godot/UI/Kit/InputControl.gd)、[Segment](../Runtime/Godot/Book/Segment.gd)。編集は[ShownEditor](../addons/novelica_block/ShownEditor.gd)と[NewUi](../addons/novelica_block/NewUi.gd)にあります。Coreの変更は、画面に置ける部品の一覧だけです。
+- **名前**　`NovelicaUILayer` クラスは `NovelicaUI` に変わりました。ノード名 `UI` とシーンのファイル名は同じです。入力の部品の `open()` と `close()` はなくなり、`is_shown`、`value`、`reset()`、`submitted` を使います。
+- **保存**　入力の部品の `settings` に `start_open` が加わりました。初期値の `false` は、既にある `UI.json` を保存し直しても書き足しません。窓は以前から `start_open`、地図は `always_shown`、ほかの部品は `visible` を使います。Inspectorではどれも **Is Shown** です。目のアイコンの状態は、どのファイルにも残りません。
+- **再生**　入力の部品は、表示していれば操作できます。Wait Inputは、部品の表示を覚えてから見せ、答えの後に戻します。隠れていた部品は、隠し終えてから入力を空にします。借りている間の表示は、物語の状態として記録しません。
+- **既存作品**　`UI.json` は、そのまま読めます。入力の部品は以前と同じく、待つ間だけ現れます。以前の版で目のアイコンを閉じて保存した部品は、Is Shownがオフとして開きます。始めから出す部品は、チェックを入れてください。
+- **移植**　`start_open`（地図は `always_shown`）が真の入力の部品は始めから表示し、いつでも操作できるようにします。答えは、Wait Inputが始まってから決定したものだけを受け取ります。
+- **確認**　[部品とWait Input](../tests/test_shown.gd)と、[エディタの操作](../tests/editor_player_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-ui-elements.md)にあります。
+
+## イベントとつなぎ
+
+- **対象**　規則は[UiLinks](../Core/UI/UiLinks.gd)、以前の形からの置き換えは[UiUpgrade](../Core/UI/UiUpgrade.gd)、検査は[UiFile](../Core/UI/UiFile.gd)と[UiScreens](../Core/UI/UiScreens.gd)にあります。Godotでは[Links](../Runtime/Godot/UI/Links.gd)がつなぎを行い、以前のシーンは[Legacy](../Runtime/Godot/UI/Legacy.gd)が読みます。編集は[EventsEditor](../addons/novelica_block/EventsEditor.gd)です。
+- **保存**　`UI.json` と `Screens.json` は `ui_version: 2` になり、部品、UI、画面に `events` を持ちます。`Button` の `actions`、部品の `condition`、`pauses_story` はなくなり、機能付きのボタンと `StoryPanel` が加わりました。`Screens.json` の `variables` は、プレイヤーの変数です。イベントも新しい部品もない `UI.json` は、これまでと同じ1で書きます。
+- **既存作品**　1のファイルとシーンは、開くときに置き換え、保存すると2になります。`SendMessage` のボタンだけは置き換えられず、警告が出ます。2のファイルは、この変更より前の版では読めません。
+- **名前**　`NovelicaMenuButton` は `NovelicaButton` と[機能付きのボタン](Game.md#画面の部品)に分かれました。`NovelicaUiAction` はなくなりました。
+- **再生**　シークとロードの後は、つなぎで変えた表示、文字、画像を最初に戻し、UIのイベントを今の変数と一時停止で一度ずつ出します。入力の途中の値は変えません。`Panel` は物語を止めず、`StoryPanel` は読者が開いている間だけ止めます。
+- **セーブ**　プレイヤーの変数は、`system.json` のこれまでの `shared` に入ります。ブックマークの形は変わりません。
+- **移植**　[イベントと基本機能の表](UiSpec.md#イベントとつなぎ)をすべて実装します。Godotのスクリプトを呼ぶつなぎはJSONに入らないので、対応は要りません。
+- **確認**　[つなぎと置き換え](../tests/test_events.gd)と、[エディタの操作](../tests/editor_events_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-ui-events.md)にあります。
+
+## 画像のつまみの大きさ
+
+- **対象**　規則は[UiStyle](../Core/UI/UiStyle.gd)、描画は[UiStyles](../Runtime/Godot/UI/UiStyles.gd)と[UILayer](../Runtime/Godot/UI/UILayer.gd)、編集は[Design](../addons/novelica_block/Design.gd)と[DesignLinks](../addons/novelica_block/DesignLinks.gd)にあります。
+- **保存**　スライダーとシークバーの `look` に、任意の `knob_image_size`（長い辺のpx）が加わりました。書いた `Style.json` は、この変更より前の版では読めません。
+- **既存作品**　省くか0なら、画像の大きさのままです。画像のつまみに `size` が書いてあっても、これまでどおり使いません。
+- **移植**　縦横の比を保って画像を拡大縮小します。本文ウィンドウに付くシークバーは、線の縦の位置を、画像が元の大きさのときと同じに保ちます。
+- **確認**　[大きさと規則](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-seek-knob-size.md)にあります。
 
 ## Groupの終了音声
 

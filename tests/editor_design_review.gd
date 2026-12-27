@@ -125,11 +125,11 @@ func _run() -> void:
 	button.owner = book
 	await settle()
 	check(button.sizing == "Design" and button.size == Vector2(360, 88), "New part: " + str(button.size))
-	for object in [button, book, root]:
+	for object in [book.get_node("UI"), ui.get_node("SeekBar"), button, book, root]:
 		var inspector := EditorInterface.get_inspector()
 		EditorInterface.edit_node(object) if object != root else null
 		await settle()
-		if object != root: check(find_panel(inspector, "res://addons/novelica_block/DesignLinks.gd") != null, "Design buttons in the Inspector")
+		if object != root: check(find_panel(inspector, "res://addons/novelica_block/DesignLinks.gd") != null, "Design buttons in the Inspector of " + object.name)
 	# What came later: an outline, the place of a knob, the paused look, and the seek bar.
 	root = await opened("Button3", "")
 	root.part_node("button").add_theme_constant_override("outline_size", 12)
@@ -176,6 +176,18 @@ func _run() -> void:
 	EditorInterface.save_scene()
 	await settle()
 	check(Styles.standard().data.designs.Slider3.slider.get("knob_zoom") == 2.6, "Growing knob")
+	# A knob which is a picture has one size of its own, instead of that of a round one.
+	root = await opened("SeekBar1", "")
+	var listed := func(): return root.get_property_list().map(func(p): return p.name)
+	check("knob/size" in listed.call() and not "knob/image_size" in listed.call(), "A round knob")
+	for part in ["knob", "knob_on_hover", "knob_disabled"]: root.set(part + "/image", load("res://Assets/UI/Face1.svg"))
+	check(not "knob/size" in listed.call() and "knob/image_size" in listed.call(), "A picture as the knob")
+	root.set("knob/image_size", 30.0)
+	await settle()
+	check(maxi(root.part_node("bar").get_theme_icon("grabber").get_width(), root.part_node("bar").get_theme_icon("grabber").get_height()) == 30, "Shown in the design")
+	EditorInterface.save_scene()
+	await settle()
+	check(Styles.standard().data.designs.SeekBar1.bar.look.get("knob_image_size") == 30 and not Styles.standard().data.designs.SeekBar2.bar.look.has("knob_image_size"), "Size of a picture as the knob")
 	root = await opened("TextInput2", "")
 	root.set("field/placeholder_italic", true)
 	EditorInterface.save_scene()

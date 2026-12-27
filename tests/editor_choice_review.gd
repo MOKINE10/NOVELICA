@@ -21,7 +21,7 @@ func _run() -> void:
 	await settle()
 	var choice = ui.get_node_or_null("Choice")
 	check(choice != null and choice.owner == book and intro.on_start[0].input == "Choice", "New Choice is linked")
-	check(choice._outer.visible, "Visible for layout while idle")
+	check(choice.visible and not choice.is_shown, "Seen while it is made, and hidden in the game")
 	var undo: UndoRedo = controls.history.get_history_undo_redo(controls.history.get_object_history_id(intro))
 	undo.undo()
 	await settle()
@@ -55,10 +55,10 @@ func _run() -> void:
 	panel._answer(0)
 	await settle(6)
 	check(intro.variables.choice == true and intro.current_index >= 0, "Answer from the toolbar")
-	check(not choice._outer.visible, "Hidden during playback")
+	check(not choice.visible, "Hidden during playback")
 	panel._stop_segment()
 	await settle()
-	check(choice._outer.visible, "Visible again after Stop")
+	check(choice.visible and choice.modulate.a == 1.0, "The eye is as before after Stop")
 	# Every other kind can be created, linked, saved and answered from the toolbar.
 	for kind in ["Button", "Slider", "Toggle", "Text"]:
 		EditorInterface.edit_node(intro)
@@ -67,7 +67,7 @@ func _run() -> void:
 		controls._new_input(kind, "on_start", 0)
 		await settle()
 		var control = ui.get_node_or_null(kind)
-		check(control != null and intro.on_start[0].input == kind and control._outer.visible, "New " + kind)
+		check(control != null and intro.on_start[0].input == kind and control.visible, "New " + kind)
 		if control == null: continue
 		# Unsaved changes would open the save prompt instead of playing.
 		EditorInterface.save_scene()

@@ -29,6 +29,9 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 		submit_text = value
 		_changed()
 
+signal reached(value: float)
+signal dropped(value: float)
+
 var _slider: HSlider
 var _readout: Label
 
@@ -61,6 +64,19 @@ func _show_value(_value: float) -> void:
 func _can_be_held() -> bool: return true
 func held_question() -> Dictionary: return super().merged({"type": "Slider", "min_value": min_value, "max_value": max_value}, true)
 func current_value() -> Variant: return Rules.number(_slider.value)
+
+func set_value(next: Variant) -> void:
+	if next is float or next is int: _slider.value = next
+	else: push_warning("%s needs a number." % name)
+
+func add_value(by: Variant) -> void: set_value(_slider.value + by if by is float or by is int else by)
+
+# Links to these events say at which number.
+func _value_changed(before: Variant, now: Variant) -> void:
+	super(before, now)
+	for event in ["reached", "dropped"]:
+		var up: bool = event == "reached"
+		if (now > before) == up: Links.tell(self, event, now, false, func(link): return before < link.at and now >= link.at if up else before > link.at and now <= link.at)
 
 func suggestions() -> Array:
 	return [min_value, initial_value, max_value].map(func(v): return {"text": str(Rules.number(v)), "value": Rules.number(v)})

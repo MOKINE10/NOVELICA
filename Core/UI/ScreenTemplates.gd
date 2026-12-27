@@ -47,9 +47,9 @@ func make(kind: String, title := "") -> Dictionary:
 		"Title": return {"elements": [_shade("#0d172b")] + _column(title if not title.is_empty() else "題名", _title_buttons())}
 		"Menu": return {"elements": [_shade("#0d172bb3")] + _column("", _menu_buttons())}
 		"Loading": return {"elements": [_shade("#000000"), _text("Text", "読み込み中", 44, WHOLE)]}
-		"Config": return {"elements": [_shade("#0d172bf5"), _title("コンフィグ")] + _settings() + [_below(_button("Reset", "初期設定に戻す", {"do": "ResetSettings", "question": RESET_QUESTION}), -240), _below(_back(), 240)]}
+		"Config": return {"elements": [_shade("#0d172bf5"), _title("コンフィグ")] + _settings() + [_below(_button("Reset", "初期設定に戻す", "ResetSettingsButton", {"question": RESET_QUESTION}), -240), _below(_back(), 240)]}
 		"StoryButtons": return {"role": "Story", "elements": [
-			_put(_button("Menu", "メニュー", {"do": "Open", "target": "Menu"}), {"from": "top_left", "distance": _of([40, 30]), "size": _of([240, 79])}),
+			_put(_button("Menu", "メニュー", "OpenScreenButton", {"screen": "Menu"}), {"from": "top_left", "distance": _of([40, 30]), "size": _of([240, 79])}),
 			{"name": "Hide", "type": "HideButton", "place": {"from": "top_left", "distance": _of([296, 30]), "size": _of([160, 79])}, "settings": {"sizing": "Fit Node"}}]}
 	if not LISTS.has(kind): return {"elements": [_shade("#0d172b")]}
 	var settings := {"sizing": "Design"} if kind in ["Books", "Load", "Save"] else {"text": "ここに文章を書きます。"} if kind == "Text" else {}
@@ -57,7 +57,12 @@ func make(kind: String, title := "") -> Dictionary:
 	var result := [_shade("#0d172bf5"), _title(title if not title.is_empty() else LISTS[kind][0]), {"name": "List" if kind != "Text" else "Text", "type": LISTS[kind][1], "place": {"stretch": "both", "margin": _of([60, 137, 60, 144])}, "settings": settings}]
 	if kind != "Load": return {"elements": result + [_below(_back(), 0)]}
 	# In a row, so that the other one moves to the middle while nothing can be deleted.
-	var row := [_button("Delete", "データを削除する", {"do": "DeleteMode"}), _back()]
+	var delete := _button("Delete", "データを削除する", "Button")
+	delete.events = {"pressed": [{"target": "List", "do": "ToggleDeleting"}]}
+	# The list knows whether there is something to delete.
+	result[2].events = {"can_delete_changed": [{"target": "Buttons/Delete", "do": "SetShown", "value": "value"}],
+		"deleting_changed": [{"target": "Buttons/Delete", "do": "SetText", "text": "削除をやめる", "when": "value"}, {"target": "Buttons/Delete", "do": "SetText", "text": "データを削除する", "when": "not value"}]}
+	var row := [delete, _back()]
 	for item in row: item.min_size = _of([440, 84])
 	return {"elements": result + [{"name": "Buttons", "type": "Row", "place": {"from": "bottom", "distance": _of([0, 36]), "size": _of([920, 84])}, "settings": {"gap": roundi(40 * unit), "align": "center"}, "children": row}]}
 
@@ -80,21 +85,21 @@ func _text(name: String, text: String, letters: int, place: Dictionary, align :=
 func _title(text: String) -> Dictionary: return _text("Title", text, 56, {"from": "top", "stretch": "x", "margin": _of([60, 60]), "distance": _of([0, 30]), "size": _of([0, 83])})
 
 # The node has the size of the button, so that it is changed in the 2D view.
-func _button(name: String, text: String, action: Dictionary) -> Dictionary: return {"name": name, "type": "Button", "settings": {"sizing": "Fit Node", "text": text}, "actions": [action]}
-func _back() -> Dictionary: return _button("Back", "戻る", {"do": "Back"})
+func _button(name: String, text: String, type: String, more := {}) -> Dictionary: return {"name": name, "type": type, "settings": {"sizing": "Fit Node", "text": text}.merged(more)}
+func _back() -> Dictionary: return _button("Back", "戻る", "BackButton")
 func _below(item: Dictionary, side: float) -> Dictionary: return _put(item, {"from": "bottom", "distance": _of([side, 36]), "size": _of([440, 84])})
 
 func _title_buttons() -> Array:
-	var result := [_button("Start", "話を選ぶ", {"do": "Open", "target": "Books"}) if "Books" in screens else _button("Start", "はじめから", {"do": "NewGame"})]
-	return result + _leading(TITLE_BUTTONS) + [_button("Quit", "終了", {"do": "Quit"})]
+	var result := [_button("Start", "話を選ぶ", "OpenScreenButton", {"screen": "Books"}) if "Books" in screens else _button("Start", "はじめから", "StartButton")]
+	return result + _leading(TITLE_BUTTONS) + [_button("Quit", "終了", "QuitButton")]
 
-func _menu_buttons() -> Array: return [_button("Back", "続ける", {"do": "Back"})] + _leading(MENU_BUTTONS) + [_button("Title", "タイトルへ", {"do": "Title", "question": LEAVE_QUESTION})]
+func _menu_buttons() -> Array: return [_button("Back", "続ける", "BackButton")] + _leading(MENU_BUTTONS) + [_button("Title", "タイトルへ", "TitleButton", {"question": LEAVE_QUESTION})]
 
 func _leading(texts: Dictionary) -> Array:
 	var result := []
 	for name in texts:
 		if name not in screens: continue
-		var item := _button(name, texts[name], {"do": "Open", "target": name})
+		var item := _button(name, texts[name], "OpenScreenButton", {"screen": name})
 		if name == "Load": item.settings.needs_bookmark = true
 		result.append(item)
 	return result

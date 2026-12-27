@@ -2,7 +2,7 @@
 class_name NovelicaFreeMap
 extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 ## Buttons at any place of a picture. As the input of Wait Input the chosen one
-## gives the answer. Buttons with actions do those instead.
+## gives the answer.
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 
 @export var background: Texture2D:
@@ -24,8 +24,11 @@ const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 	set(value):
 		unknown = value
 		_changed()
-## Also shown while the story does not wait for it, for example in a Panel.
-@export var always_shown := false
+# Shown before anybody asks for it, as start_open of the others.
+@export_storage var always_shown := false
+
+## value is that of the spot. Also for one which does not answer.
+signal spot_pressed(value: Variant)
 
 var translated := {}:
 	set(value):
@@ -40,6 +43,7 @@ var _area: Control
 func _init() -> void: sizing = DESIGN
 func _element() -> String: return "FreeMap"
 func _scrolls() -> bool: return true
+func starts_by() -> StringName: return &"always_shown"
 func _body_part() -> String: return ""
 func _validate_property(property: Dictionary) -> void:
 	super(property)
@@ -117,8 +121,8 @@ func _arrange() -> void:
 func press(i: int) -> void:
 	var spot: Dictionary = _data[i]
 	if Engine.is_editor_hint() or not _shown[i]: return
-	if not spot.actions.is_empty(): Actions.run(NovelicaUiAction.entries(shown_spots()[i].actions), self)
-	else: _send(_answer(i))
+	Links.tell(self, "spot_pressed", _answer(i))
+	if spot.answers and is_inside_tree(): _send(_answer(i))
 
 # The answer is the same in every language.
 func _answer(i: int) -> Variant: return answer_of(NovelicaMapSpot.plain_list(spots)[i])
@@ -127,7 +131,7 @@ static func answer_of(spot: Dictionary) -> Variant:
 	return Rules.literal(spot.value) if not spot.value.strip_edges().is_empty() else spot.label
 
 func suggestions() -> Array:
-	return range(_data.size()).filter(func(i): return _data[i].actions.is_empty()).map(func(i): return {"text": _data[i].label, "value": _answer(i)})
+	return range(_data.size()).filter(func(i): return _data[i].answers).map(func(i): return {"text": _data[i].label, "value": _answer(i)})
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -137,7 +141,6 @@ func _process(delta: float) -> void:
 			_seen = now
 			_changed()
 		return
-	if always_shown: _outer.show()
 	if _states() != _shown: _rebuild()
 
 # The spot below a place on the canvas, or -1. For the editor.
@@ -161,7 +164,7 @@ func _problem() -> String:
 	var seen := {}
 	for spot in _data:
 		if spot.label.is_empty() and spot.picture == null: return "A spot needs a label or a picture."
-		if not spot.actions.is_empty(): continue
+		if not spot.answers: continue
 		var answer: Variant = answer_of(spot)
 		if str(answer).is_empty(): return "A spot without a label needs a value."
 		if seen.has(var_to_str(answer)): return "Two spots answer with " + str(answer)

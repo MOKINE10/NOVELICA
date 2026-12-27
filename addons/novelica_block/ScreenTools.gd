@@ -2,6 +2,7 @@
 extends VBoxContainer
 # The buttons in the Inspector of a NovelicaPlayer, of its screens and of its Books.
 const NewScreen = preload("res://addons/novelica_block/NewScreen.gd")
+const NewUi = preload("res://addons/novelica_block/NewUi.gd")
 const ScreenSize = preload("res://addons/novelica_block/ScreenSize.gd")
 const BookEntry = preload("res://Runtime/Godot/Game/BookEntry.gd")
 
@@ -37,7 +38,11 @@ func setup_book(entry: Node) -> void:
 	button.disabled = path.is_empty() or not ResourceLoader.exists(path)
 
 func setup_ui(ui: Node) -> void:
-	_button("+ New Screen", "Adds a screen to the UI of this Book. Selecting it hides the others while editing.", func(): new_screen(ui.get_node("Root")))
+	_button("+ New UI", "Adds an element to the UI of this Book.", func():
+		var dialog := NewUi.new()
+		dialog.parent = ui.get_node("Root")
+		dialog.history = history
+		_open(dialog))
 
 func new_screen(parent: Node) -> void:
 	var dialog := NewScreen.new()

@@ -137,6 +137,14 @@ GameDemoでは「消えたお弁当」を最後まで読むと、玄関の項目
 
 保存の形は[UIの仕様](UiSpec.md#ゲームの画面)にあります。
 
+### 画面で変数を使う
+
+プレイヤーを選び、Inspectorの **+ Add Variable** で名前、型、初期値を決めます。画面の部品の[Events](UI.md#部品をつなぐ)で **Variable** を選ぶと値を変えられ、画面の文字に `{名前}` と書くと今の値が出ます。
+
+- 値は一つだけで、ブックマークを読み込んでも、最初から始めても戻りません。ゲームを閉じても残ります。
+- Bookでも使うときは、Bookの変数の一覧に、同じ名前と型を **Save In** がSharedで登録します。
+- 画面を選ぶと、**Opened**、**Closed**、**Variables Changed** のイベントが出ます。変数に合わせて部品を出すときは、**Variables Changed** から **Set Shown** へつなぎます。
+
 ### 話を並べる
 
 Bookは[一作品をまとめる単位](Book.md)です。章はBookを増やさず、一つのBookの中に[Section](Section.md#章を構成する)として作ります。Bookの入口を二つ以上並べるのは、短編集のように、互いに独立した作品を一つのアプリにまとめる場合です。
@@ -245,9 +253,11 @@ func _ready() -> void:
 | `new_game(Book)`、`continue_game()`、`load_bookmark(枠)` | 物語を始める。Bookは `books` の要素で指定し、省略すると先頭 |
 | `save_bookmark(枠)` | 今の場面を保存する。画面を開いている間に使う |
 | `open_screen(名前)`、`back()`、`show_title()` | 画面を移る |
+| 画面の `is_shown` | 開いているか。`true` を入れると開き、`false` を入れると閉じる。中の部品も[同じように切り替える](UI.md#表示と非表示を切り替える) |
 | `ask(質問, 処理)`、`say(文)` | 確認か、お知らせの窓を出す |
 | `book` | 再生中のBook。タイトルではnull。`book.hide_interface()` と `book.show_interface()` で本文とUIを隠す、戻す |
-| `shared` | [Shared](Variables.md#変数の一覧)の変数の辞書。読み取り用 |
+| `set_variable(名前, 値)`、`get_variable(名前)` | [プレイヤーの変数](#画面で変数を使う)を変える、読む。型が合わなければfalseを返す |
+| `shared` | [Shared](Variables.md#変数の一覧)とプレイヤーの変数の辞書。読み取り用 |
 | シグナル `story_ready(book)`、`story_ended`、`screen_changed(名前)` | 開始の直前、最後まで読んだとき、画面が変わったとき |
 
 独自のセーブ画面を作るときは、Bookを直接使えます。`capture_bookmark()` はJSONに保存できる辞書を返し、`restore_bookmark(辞書)` はそこから再生します。読めなければfalseを返し、理由を `last_error` に残して、再生中の物語には触れません。ファイルに書くときは、`JSON.stringify(辞書, "", false, true)` のように、並び順と小数の精度を保ってください。
@@ -263,7 +273,11 @@ func _ready() -> void:
 
 | ノード | 役割 |
 | --- | --- |
-| `NovelicaMenuButton` | **Action** で動作を選ぶ。New Game、Continue、Open Screen、Back、Title、Delete Mode、Reset Settings、Quit。**Question** を書くと確認してから動く。New Gameは先頭のBookを始める。**Needs Bookmark** をオンにすると、データがない間は押せない |
+| `NovelicaStartButton`、`NovelicaContinueButton` | 先頭のBookを始める、続きから始める |
+| `NovelicaOpenScreenButton` | **Screen** の画面を開く。**Needs Bookmark** をオンにすると、データがない間は押せない |
+| `NovelicaBackButton`、`NovelicaTitleButton`、`NovelicaQuitButton` | 前の画面、タイトルへ戻る、終わる |
+| `NovelicaResetSettingsButton`、`NovelicaLinkButton`、`NovelicaImageButton` | 設定を最初に戻す、ホームページを開く、絵を全画面で見せる |
+| `NovelicaButton` | 決まった機能のないボタン。[Events](UI.md#部品をつなぐ)で、窓や変数などにつなぐ |
 | `NovelicaVolumeSlider` | 全体か、種類ごとの音量 |
 | `NovelicaSettingToggle` | 全画面か、[演出の上書き](Settings.md#演出の上書き)のオン／オフ |
 | `NovelicaLanguageButtons` | 言語。1行に `English \| en` のように書く。空欄は元の言語 |
@@ -278,4 +292,4 @@ func _ready() -> void:
 
 [文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目と並べ方は[入力部品](UI.md#入力部品uiキット)と同じく[編集用のシーン](UI.md#デザインを編集する)で変えます。確認の窓のデザインは **Dialog Design** で選びます。Themeを使うなら、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
 
-`NovelicaMenuButton` は、BookのUIにも置けます。Bookを単独で再生したときは表示されません。
+機能の付いたボタンは、どれも **Question** を書くと確認してから動きます。BookのUIにも置けますが、画面を移るボタンは、Bookを単独で再生したときには表示されません。

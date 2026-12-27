@@ -3,40 +3,51 @@ extends RefCounted
 # Reads and checks UI.json: which elements the UI of a Book has, where they are
 # and what they do. The runtime builds them in its own way.
 
-const VERSION := 1
+# 1 had actions and conditions, which UiUpgrade.gd turns into events.
+const VERSION := 2
 const PATH := "UI.json"
 const SEEK_BAR := "SeekBar"
 # Elements whose contents and layout come from a frame.
 const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Toggle": "Toggle", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
-	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker",
+	"Button": "MenuButton", "StartButton": "MenuButton", "ContinueButton": "MenuButton", "OpenScreenButton": "MenuButton", "BackButton": "MenuButton", "TitleButton": "MenuButton", "QuitButton": "MenuButton",
+	"SegmentButton": "MenuButton", "LinkButton": "MenuButton", "ResetSettingsButton": "MenuButton", "ImageButton": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
+	"Panel": "Panel", "StoryPanel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker",
 	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
 # Frames which hold other elements.
-const HOLDERS := ["Panel", "InputPanel"]
+const HOLDERS := ["Panel", "StoryPanel", "InputPanel"]
 # Custom stands for something which only one runtime has.
 const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Custom"]
-const FIELDS := ["name", "type", "place", "min_size", "visible", "condition", "settings", "actions", "children"]
-# Elements which can appear while a condition is true.
-const CONDITIONAL := ["Panel", "Button"]
+const FIELDS := ["name", "type", "place", "min_size", "visible", "settings", "events", "children"]
 # These need the player around the Books.
 const ONLY_ON_SCREENS := ["UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 # What a screen of Screens.json can have. The others belong to a story.
-const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Button", "Panel", "SpeedSlider", "TextSpeedSlider", "VolumeSlider",
-	"SettingToggle", "LanguageButtons", "HideButton", "BookList", "BookmarkList", "Custom", "UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
-const Actions = preload("res://Core/UI/UiActions.gd")
+const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "LinkButton", "ResetSettingsButton", "ImageButton",
+	"Panel", "SpeedSlider", "TextSpeedSlider", "VolumeSlider",
+	"SettingToggle", "LanguageButtons", "HideButton", "BookList", "BookmarkList", "Custom",
+	"Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
+const Links = preload("res://Core/UI/UiLinks.gd")
+const Upgrade = preload("res://Core/UI/UiUpgrade.gd")
 const Places = preload("res://Core/Layout/ScreenPlace.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 
 var error := ""
 # What leads nowhere, but does not keep the rest from working.
 var warnings := []
+# What the UI itself tells, after read().
+var events := {}
 # The elements are those of a screen.
 var _on_screen := false
+# {path: type} of all of them.
+var _types := {}
 
-static func write(elements: Array) -> String:
-	return _line({"ui_version": VERSION, "elements": elements}, "") + "\n"
+static func write(elements: Array, events := {}) -> String:
+	# The files of older works stay as they are while they have nothing newer.
+	var newer := not events.is_empty() or all(elements).any(func(item): return item[1].has("events") or item[1].type in Links.BUTTONS or item[1].type in Links.PANELS)
+	var data := {"ui_version": VERSION if newer else 1}
+	if not events.is_empty(): data.events = events
+	return _line(data.merged({"elements": elements}), "") + "\n"
 
 # One line for every entry, with short lists of numbers in the same line.
 static func _line(value: Variant, indent: String) -> String:
@@ -51,6 +62,8 @@ static func _line(value: Variant, indent: String) -> String:
 
 func read(text: String) -> Array:
 	error = ""
+	warnings = []
+	events = {}
 	var parser := JSON.new()
 	if parser.parse(text) != OK:
 		_fail("line %d: %s" % [parser.get_error_line(), parser.get_error_message()])
@@ -60,25 +73,33 @@ func read(text: String) -> Array:
 	elif data.ui_version > VERSION: _fail("Needs a newer NOVELICA (ui_version %d)" % data.ui_version)
 	elif not data.get("elements") is Array: _fail("elements must be a list")
 	else:
+		if data.ui_version < 2.0:
+			var upgrade := Upgrade.new()
+			data.elements = upgrade.elements(data.elements, false)
+			data.events = upgrade.events
+			warnings = upgrade.lost.map(func(item): return item + " has no place in this version")
+		_types = _types_of(data.elements)
 		_check(data.elements, "")
+		_check_events(data.get("events", {}), Links.UI, "events")
+		events = data.get("events", {}) if error.is_empty() else {}
 		if error.is_empty() and not data.elements.any(func(item): return item.name == SEEK_BAR and item.type == SEEK_BAR): _fail("The SeekBar is missing")
 	return data.elements if error.is_empty() else []
 
 # The elements of a screen. opens: the names of the screens and pages there are.
-func check_screen(elements: Variant, where: String, opens: Array) -> void:
+func check_screen(elements: Variant, where: String, opens: Array, screen_events: Variant = {}) -> void:
 	error = ""
 	warnings = []
 	_on_screen = true
 	if not elements is Array: _fail(where + " must be a list")
-	else: _check(elements, where)
+	else:
+		_types = _types_of(elements)
+		_check(elements, where)
+		_check_events(screen_events, Links.SCREEN, where.get_base_dir() + "/events")
 	_on_screen = false
 	if not error.is_empty(): return
-	var panels := paths(elements, "Panel")
 	for item in all(elements):
 		var here := "%s/%s" % [where, item[0]]
-		for action in item[1].get("actions", []):
-			if action.do == "Open" and action.target not in opens and action.target not in panels: warnings.append("%s: there is no Panel or screen %s to open" % [here, action.target])
-			elif action.do == "Close" and not action.get("target", "").is_empty() and action.target not in panels: _fail("%s: there is no Panel %s to close" % [here, action.target])
+		if item[1].type == "OpenScreenButton" and item[1].get("settings", {}).get("screen", "") not in opens: warnings.append("%s: there is no screen %s to open" % [here, item[1].get("settings", {}).get("screen", "")])
 		_check_entries(item[1], here, opens)
 
 # The lists in the settings of the larger elements.
@@ -105,8 +126,19 @@ static func all(elements: Array, parent := "") -> Array:
 		result.append_array(all(item.get("children", []), parent + item.name + "/"))
 	return result
 
-static func paths(elements: Array, type: String) -> Array:
-	return all(elements).filter(func(item): return item[1].type == type).map(func(item): return item[0])
+static func _types_of(elements: Array) -> Dictionary:
+	var found := Upgrade.by_path(elements)
+	for path in found: found[path] = str(found[path].get("type", ""))
+	return found
+
+func _check_events(value: Variant, type: String, where: String) -> void:
+	var problem := Links.validate(value, type, _types)
+	if problem.is_empty() and _on_screen:
+		for event in value:
+			for link in value[event]:
+				if link.do in Links.STORY: problem = link.do + " needs a story, and is not for a screen"
+	if not problem.is_empty(): _fail("%s: %s" % [where, problem]); return
+	for target in Links.missing(value, _types): warnings.append("%s: there is no element %s" % [where, target])
 
 func _fail(message: String) -> void:
 	if error.is_empty(): error = message
@@ -132,11 +164,7 @@ func _check(elements: Array, parent: String) -> void:
 		if item.has("min_size") and not _numbers(item.min_size, 2): _fail(where + ": min_size needs 2 numbers")
 		if not item.get("visible", true) is bool: _fail(where + ": visible must be true or false")
 		if not item.get("settings", {}) is Dictionary: _fail(where + ": settings must be an object")
-		if item.has("actions"): _check_actions(item.actions, where)
-		if item.has("condition"):
-			if type not in CONDITIONAL: _fail("%s: only %s can have a condition" % [where, " and ".join(CONDITIONAL)])
-			elif not item.condition is String: _fail(where + ": condition must be a text")
-			elif not item.condition.strip_edges().is_empty() and not Formula.new(item.condition).error.is_empty(): _fail("%s: %s" % [where, Formula.new(item.condition).error])
+		if item.has("events"): _check_events(item.events, type, where)
 		if not item.get("children", []) is Array or (item.has("children") and FRAMES.has(type) and type not in HOLDERS): _fail(where + ": cannot have these children"); return
 		_check(item.get("children", []), where)
 
@@ -145,11 +173,4 @@ func _numbers(value: Variant, count: int) -> bool:
 
 func _check_place(place: Variant, where: String) -> void:
 	var problem := Places.problem(place)
-	if not problem.is_empty(): _fail("%s: %s" % [where, problem])
-
-func _check_actions(actions: Variant, where: String) -> void:
-	var problem := Actions.validate(actions)
-	if problem.is_empty() and _on_screen:
-		for action in actions:
-			if action.do in Actions.STORY: problem = action.do + " needs a story, and is not for a screen"
 	if not problem.is_empty(): _fail("%s: %s" % [where, problem])

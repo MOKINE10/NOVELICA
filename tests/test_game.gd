@@ -119,7 +119,7 @@ func run() -> void:
 	list = game.get_node("Load/List")
 	list.deleting = true
 	await process_frame
-	check(not list.deleting and not game.get_node("Load/Delete")._button_node.visible, "No deletion during the story")
+	check(not list.deleting and not game.get_node("Load/Delete").visible, "No deletion during the story")
 	check(not list._cards["2"].button.disabled and list._cards["3"].button.disabled and not list._cards["auto"].button.disabled, "What can be loaded")
 	game.back()
 

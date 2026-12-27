@@ -62,6 +62,7 @@ static func _apply_settings(player: Node, plan: Dictionary) -> void:
 	player.bars = Color.html(display.bars)
 	player.bars_image = Builder.asset(display.bars_image) as Texture2D
 	player.autosave = plan.autosave
+	player.variable_definitions = plan.variables
 	player.transition = plan.transition
 	player.ending_screen = plan.ending_screen
 	player.dialog_design = int(plan.dialog.design)
@@ -72,7 +73,7 @@ func apply_entry(screen: Screen, entry: Dictionary) -> void:
 	for key in UiScreens.SCREEN:
 		var value: Variant = entry[key]
 		match key:
-			"elements": pass
+			"elements", "events": pass
 			"icons":
 				var icons: Array[Texture2D] = []
 				icons.assign(value.map(func(item): return Builder.asset(item) as Texture2D))
@@ -81,6 +82,7 @@ func apply_entry(screen: Screen, entry: Dictionary) -> void:
 			_: screen.set(key, Builder.asset(value) if key in UiScreens.FILES else value)
 	var elements := Elements.new()
 	if Elements.plain(elements.export_screen(screen)) != Elements.plain(entry.elements): elements.build(screen, entry.elements)
+	elements.apply_events(screen, "", entry.events)
 	if not elements.error.is_empty(): error = "%s/elements/%s" % [screen.name, elements.error]
 
 # --- From the nodes into the file
@@ -96,6 +98,7 @@ func export(player: Node) -> Dictionary:
 		if player.get(key) != UiScreens.TOP[key]: result[key] = player.get(key)
 	var dialog := _changed({"design": player.dialog_design, "yes": player.yes_text, "no": player.no_text, "close": player.close_text, "failed": player.failed_text}, UiScreens.DIALOG)
 	if not dialog.is_empty(): result.dialog = dialog
+	if not player.variable_definitions.is_empty(): result.variables = player.variable_definitions.map(func(item): return {"name": item.name, "type": item.type, "initial": item.initial})
 	result.screens = {}
 	for child in player.get_children():
 		if child is Screen: result.screens[str(child.name)] = export_entry(child)
@@ -122,13 +125,15 @@ static func place_of(asset: Resource) -> String:
 func export_entry(screen: Screen) -> Dictionary:
 	var result := {}
 	for key in UiScreens.SCREEN:
-		if key == "elements": continue
+		if key in ["elements", "events"]: continue
 		var value: Variant = screen.get(key)
 		if key == "icons": value = value.filter(func(item): return item != null).map(place_of)
 		elif key == "icon_size": value = [value.x, value.y]
 		elif key in UiScreens.FILES: value = place_of(value)
 		if not _same(value, UiScreens.SCREEN[key]): result[key] = value
 	var elements := Elements.new()
+	var events := elements.export_events(screen, "")
+	if not events.is_empty(): result.events = events
 	var list: Array = Elements.plain(elements.export_screen(screen))
 	if not elements.only_godot.is_empty(): only_godot[str(screen.name)] = elements.only_godot
 	if not list.is_empty(): result.elements = list
@@ -181,6 +186,10 @@ static func ordered(now: Variant, before: Variant) -> Variant:
 # Whether two texts of the file say the same.
 static func same(a: String, b: String) -> bool:
 	return JSON.stringify(_all(a), "", true) == JSON.stringify(_all(b), "", true)
+
+static func version_of(text: String) -> int:
+	var data: Variant = JSON.parse_string(text)
+	return int(data.get("ui_version", 0)) if data is Dictionary else 0
 
 static func _all(text: String) -> Dictionary:
 	return JSON.parse_string(JSON.stringify(UiScreens.new().read(text)))

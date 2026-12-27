@@ -27,12 +27,15 @@ func check_openers() -> void:
 	var group := Control.new()
 	var holder := NovelicaPanel.new()
 	var made := []
-	for item in [[ui, "Target"], [group, "Target"], [holder, "Target"], [ui, "Nothing"]]:
-		var opener := NovelicaMenuButton.new()
-		opener.action = "Open Screen"
-		opener.screen = item[1]
+	for item in [[ui, ^"../Target"], [group, ^"../../Target"], [holder, ^"../../Target"]]:
+		var opener := NovelicaButton.new()
+		opener.events = {"pressed": [{"target": item[1], "do": "Show"}]}
 		item[0].add_child(opener)
 		made.append(opener)
+	var alone := NovelicaOpenScreenButton.new()
+	alone.screen = "Nothing"
+	ui.add_child(alone)
+	made.append(alone)
 	var target := NovelicaPanel.new()
 	target.name = "Target"
 	for node in [group, holder, target]: ui.add_child(node)
@@ -66,7 +69,8 @@ func check_language() -> void:
 
 func check_rules() -> void:
 	for item in [['"Dropdown1": {"button": {"arrow": "UI/a.png", "arrow_size": 20}}', true], ['"Slider1": {"slider": {"knob_zoom": 2.6}}', true], ['"TextInput1": {"field": {"placeholder_italic": true}}', true],
-			['"Dropdown1": {"item": {"arrow": "UI/a.png"}}', false], ['"SeekBar1": {"bar": {"knob_zoom": 2}}', false], ['"Slider1": {"slider": {"knob_zoom": 0.5}}', false], ['"TextInput1": {"field": {"placeholder_italic": 1}}', false]]:
+			['"Dropdown1": {"item": {"arrow": "UI/a.png"}}', false], ['"SeekBar1": {"bar": {"knob_zoom": 2}}', false], ['"Slider1": {"slider": {"knob_zoom": 0.5}}', false], ['"TextInput1": {"field": {"placeholder_italic": 1}}', false],
+			['"SeekBar1": {"bar": {"look": {"knob_image_size": 30}}}', true], ['"SeekBar1": {"bar": {"look": {"knob_image_size": -1}}}', false], ['"SeekBar1": {"number": {"look": {"knob_image_size": 30}}}', false]]:
 		var reader := UiStyle.new()
 		reader.read('{"ui_version": 1, "designs": {%s}}' % item[0], UiStyle.standard())
 		check(reader.error.is_empty() == item[1], "%s: %s" % [item[0], reader.error])
@@ -102,6 +106,14 @@ func check_inputs() -> void:
 
 func check_knob() -> void:
 	var designs: Dictionary = Styles.standard().data.designs
+	# A picture as the knob keeps its form, and its own size without a setting.
+	var picture := ImageTexture.create_from_image(Image.create_empty(9, 21, false, Image.FORMAT_RGBA8))
+	check(Styles.resized(picture, 0) == picture and Styles.resized(picture, 42).get_size() == Vector2(18, 42) and picture.get_size() == Vector2(9, 21), "Size of a picture")
+	var own_picture := {"image": "UI/Face1.svg"}
+	var natural: Vector2 = Styles.knob(own_picture).get_size()
+	check(maxf(Styles.knob(own_picture, 30).get_size().x, Styles.knob(own_picture, 30).get_size().y) == 30 and Styles.knob(own_picture).get_size() == natural, "The file itself stays")
+	check(Styles.resized(picture, 42).get_meta("height_before") == 21, "The line of the seek bar can stay")
+	check(Styles.knob({"size": 20}, 30).get_size() == Vector2(20, 20), "A round one has its own size")
 	var usual := NovelicaSlider.new()
 	root.add_child(usual)
 	check(not usual._slider.has_node("Knob"), "Nothing is added without a zoom")
@@ -115,8 +127,8 @@ func check_knob() -> void:
 	await process_frame
 	var knob: Control = slider._slider.get_node("Knob")
 	check(not knob.visible, "As usual at first")
-	# An input shows itself only while it is asked.
-	slider.open()
+	# An input is hidden until something shows it.
+	slider.is_shown = true
 	slider._slider.drag_started.emit()
 	knob._process(1.0)
 	var bar: HSlider = slider._slider
@@ -129,9 +141,11 @@ func check_knob() -> void:
 	var own := PlaceholderTexture2D.new()
 	own.size = Vector2(12, 12)
 	bar.add_theme_icon_override("grabber_highlight", own)
+	bar.add_theme_icon_override("grabber", Styles.resized(ImageTexture.create_from_image(Image.create_empty(9, 21, false, Image.FORMAT_RGBA8)), 42))
 	bar.drag_started.emit()
 	knob._process(1.0)
 	check(bar.get_theme_icon("grabber_highlight") != own, "Also hidden")
+	check(bar.get_theme_icon("grabber").get_size() == Vector2(18, 42) and bar.get_theme_icon("grabber").get_meta("height_before", 0) == 21, "The line stays while a picture is held")
 	bar.hide()
 	knob._process(1.0)
 	check(bar.get_theme_icon("grabber_highlight") == own, "Back when the slider goes away")

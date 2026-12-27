@@ -68,7 +68,7 @@ func press(i: int) -> void:
 	match entry.on_press:
 		"Show Image": game.show_image(entry.image if entry.image != null else entry.picture)
 		"Open Screen": game.open_screen(entry.screen)
-		"Open Link": Actions.run([{"do": "OpenLink", "link": entry.link}], self)
+		"Open Link": Actions.open_link(entry.link, "", self)
 
 func _fit() -> void:
 	# The room for the scroll bar is always kept.

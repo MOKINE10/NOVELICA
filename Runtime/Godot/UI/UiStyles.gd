@@ -219,7 +219,7 @@ func _build(path: String) -> Theme:
 					result.set_constant("caret_width", type, int(look.get("caret_width", 1)))
 				"Slider":
 					result.set_constant("grabber_offset", type, int(look.get("knob_offset", 0)))
-					for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item])))
+					for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item]), look.get("knob_image_size", 0)))
 	return result
 
 # What a state does not say is as in the state it belongs to.
@@ -267,10 +267,22 @@ static func _box(entry: Dictionary, look: Dictionary) -> StyleBox:
 	for i in 4: box.set_content_margin(i, padding[i])
 	return box
 
+# The same picture with another size: longest is that of its longer side, and 0
+# keeps it as it is.
+static func resized(texture: Texture2D, longest: float) -> Texture2D:
+	if longest <= 0.0: return texture
+	var image := texture.get_image()
+	if image == null or image.is_empty(): return texture
+	var result := ImageTexture.create_from_image(image)
+	var now := Vector2(texture.get_size())
+	result.set_size_override(Vector2i((now * longest / maxf(now.x, now.y)).round().max(Vector2.ONE)))
+	result.set_meta("height_before", texture.get_height())
+	return result
+
 # A round knob with a soft edge, or a picture.
-static func knob(entry: Dictionary) -> Texture2D:
+static func knob(entry: Dictionary, image_size := 0.0) -> Texture2D:
 	var texture := _picture(entry)
-	if texture != null: return texture
+	if texture != null: return resized(texture, image_size)
 	var size := maxi(1, int(entry.get("size", 44)))
 	var color := _color(entry, "color", Color.WHITE)
 	var ring := _color(entry, "border_color", color)

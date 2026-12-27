@@ -129,9 +129,9 @@ const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], 
 	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"],
 	"Slider": ["track", "fill", "fill_hover", "knob", "knob_hover", "knob_disabled"]}
 const BOX := ["color", "border", "border_color", "radius", "image", "slice", "tint", "text_color"]
-const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "knob_offset"]
+const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "knob_offset", "knob_image_size"]
 # Only for a slider, and for a part with a text.
-const OF_SLIDER := ["knob_offset"]
+const OF_SLIDER := ["knob_offset", "knob_image_size"]
 const OF_TEXT := ["outline", "outline_color"]
 const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design", "arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
 # Rules of a part which also count where another frame borrows it.
@@ -170,7 +170,7 @@ static func merged(earlier: Dictionary, later: Dictionary) -> Dictionary:
 	return result
 
 # The settings which are lengths, for a game drawn for another size.
-const LENGTHS := ["gap", "min_size", "size", "padding", "mark_size", "corner", "arrow_size", "font_size", "border", "radius", "knob_offset", "caret_width", "outline"]
+const LENGTHS := ["gap", "min_size", "size", "padding", "mark_size", "corner", "arrow_size", "font_size", "border", "radius", "knob_offset", "knob_image_size", "caret_width", "outline"]
 static func scaled(value: Variant, factor: float, key := "") -> Variant:
 	if value is Dictionary:
 		var result := {}

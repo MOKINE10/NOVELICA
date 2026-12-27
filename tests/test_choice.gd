@@ -74,11 +74,11 @@ func check_playback(ask_again: bool) -> void:
 	await process_frame
 	check(book.play(), "Play " + book.last_error)
 	book.advance(0.5)
-	check(not choice.is_open() and not choice._outer.visible, "Hidden before the wait")
+	check(not choice.is_shown and not choice.visible, "Hidden before the wait")
 	press(choice, 0)
 	check(not book.variables.has("chosen"), "Ignore input while closed")
 	book.advance(0.6)
-	check(choice.is_open() and choice._outer.is_visible_in_tree(), "Shown while waiting")
+	check(choice.is_shown and choice._outer.is_visible_in_tree(), "Shown while waiting")
 	check(not book.seek_segment(1), "Cannot seek past an unopened Group")
 	press(choice, 0)
 	check(not choice.is_open(), "Hidden after the answer")
@@ -137,7 +137,7 @@ func check_consecutive() -> void:
 	key.pressed = true
 	choice._unhandled_key_input(key)
 	check(root.gui_get_focus_owner() == choice._body.get_child(0), "Focus with arrow keys")
-	choice.hide()
+	choice.is_shown = false
 	book.play()
 	check(choice.is_visible_in_tree(), "Show an input hidden by its author")
 	press(choice, 0)

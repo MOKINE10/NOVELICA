@@ -37,7 +37,7 @@ func _can_be_held() -> bool: return true
 
 func _build() -> void:
 	var book := _find_book() if not Engine.is_editor_hint() else null
-	_view = {"scenes": book.scenes(sections) if book != null and _open else [], "shown": -1, "whole": shown_text == "All"}
+	_view = {"scenes": book.scenes(sections) if book != null else [], "shown": -1, "whole": shown_text == "All"}
 	_view.chapter = _long_text("", "chapter")
 	_body.add_child(_view.chapter)
 	var panel := PanelContainer.new()
@@ -91,6 +91,9 @@ func _take(i: int) -> void:
 func _write() -> void:
 	var found := FormRules.places(buttons)
 	for i in _ranks.size(): _ranks[i].text = found[i].text + ("" if _picked[i] == null else "　%d" % _picked[i])
+
+# The player has read more since the last time.
+func _came() -> void: _rebuild()
 
 func _reset() -> void:
 	# Another language or other variables may have come since the last time.

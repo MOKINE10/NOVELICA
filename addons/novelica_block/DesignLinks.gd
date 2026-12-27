@@ -17,6 +17,16 @@ func setup(frames: Array, folder: String) -> void:
 	if not folder.is_empty():
 		_button("Edit Design for This Book", "Only this Book changes. It starts as a copy of the shared design.", func(): open(choose.get_item_text(choose.selected), folder))
 
+# For the seek bar, which is part of the UI of a Book. The UI tells which design it has.
+func setup_seek_bar(ui: NovelicaUI, folder: String, titled: bool) -> void:
+	if titled:
+		var label := Label.new()
+		label.text = "Seek Bar"
+		add_child(label)
+	_button("Edit Shared Design", "The seek bar, its knob and its preview, for every Book without a design of its own.", func(): open("SeekBar%d" % ui.seek_bar_design, ""))
+	if not folder.is_empty():
+		_button("Edit Design for This Book", "The seek bar, its knob and its preview, only for this Book. It starts as a copy of the shared design.", func(): open("SeekBar%d" % ui.seek_bar_design, folder))
+
 # For the design scene itself.
 func setup_design(design: Control) -> void:
 	var folder: String = design.folder()
@@ -31,9 +41,9 @@ func setup_design(design: Control) -> void:
 			design.show_design(Styles.standard())
 			var after := _values(design)
 			history.create_action("Use Shared Design", UndoRedo.MERGE_DISABLE, design)
-			for item in after:
-				history.add_do_property(item[0], item[1], after[item])
-				if before.has(item): history.add_undo_property(item[0], item[1], before[item])
+			for item in after: history.add_do_property(item[0], item[1], after[item])
+			# Some are only listed for a knob which is a picture.
+			for item in before: history.add_undo_property(item[0], item[1], before[item])
 			history.commit_action())
 
 func _values(design: Control) -> Dictionary:

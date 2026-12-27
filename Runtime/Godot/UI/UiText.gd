@@ -67,17 +67,17 @@ static func _nested(root: Node, node: Node, property: String) -> Array:
 	var plain: Array = node.get(property).filter(func(item): return item != null).map(func(item): return item.plain())
 	return UiTexts.collect(property, plain).map(func(item): return [item[0], item[1], "ui:%s:%s" % [root.get_path_to(node), item[0]]])
 
-# {text: true} of the questions and messages of the actions.
+# {text: true} of the questions of the buttons and the texts of the links.
 static func messages(root: Node) -> Dictionary:
 	var result := {}
-	for node in _nodes(root):
-		var lists: Array = [node.entries()] if node.has_method("submits") and node.has_method("entries") else []
-		if "spots" in node: lists = node.spots.filter(func(spot): return spot != null).map(func(spot): return NovelicaUiAction.entries(spot.actions))
-		for list in lists:
-			for action in list:
-				for key in ["question", "text"]:
-					if not action.get(key, "").is_empty(): result[action[key]] = true
-				if action.get("do") == "OpenLink" and action.get("question", "").is_empty(): result[LEAVE] = true
+	for node in [root.get_parent()] + _nodes(root):
+		if node == null: continue
+		if "question" in node and node.question is String and not node.question.is_empty(): result[node.question] = true
+		elif "link" in node and "question" in node: result[LEAVE] = true
+		if not "events" in node: continue
+		for event in node.events:
+			for link in node.events[event]:
+				if _readable(link.get("text")): result[link.text] = true
 	return result
 
 static func _translated(property: String, key: String, source: String, entries: Dictionary) -> String:
@@ -109,17 +109,19 @@ static func _pages_around(node: Node) -> Node:
 
 # Writes the values into the texts. An unknown name stays as it is written, and
 # so does a text which a script has replaced.
-func fill(variables: Dictionary) -> void:
+# translate: puts the text into the language of the player first.
+func fill(variables: Dictionary, translate := Callable()) -> void:
 	for item in _filled:
 		if not is_instance_valid(item.node) or item.node.text != item.now: continue
 		var known_values: Dictionary = variables if item.pages == null else variables.merged(item.pages.page_values(), true)
 		var next := ""
 		var from := 0
-		for found in _names.search_all(item.text):
+		var text: String = translate.call(item.text) if translate.is_valid() else item.text
+		for found in _names.search_all(text):
 			var known: bool = known_values.has(found.get_string(1))
-			next += item.text.substr(from, found.get_start() - from) + (Inline.value_text(known_values[found.get_string(1)]) if known else found.get_string())
+			next += text.substr(from, found.get_start() - from) + (Inline.value_text(known_values[found.get_string(1)]) if known else found.get_string())
 			from = found.get_end()
-		next += item.text.substr(from)
+		next += text.substr(from)
 		if next == item.now: continue
 		item.now = next
 		item.node.text = next

@@ -9,12 +9,12 @@ func run() -> void:
 	print("Input panel ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
-func button(text: String, actions: Array) -> Node:
-	var result := NovelicaMenuButton.new()
+# A button directly below the Panel, with one function of it.
+func button(text: String, function: String) -> Node:
+	var result := NovelicaButton.new()
 	result.name = text
 	result.text = text
-	result.action = "Actions"
-	for item in actions: result.steps.append(preload("res://Runtime/Godot/UI/Data/UiAction.gd").from(item, func(_path): return null))
+	result.events = {"pressed": [{"target": ^"..", "do": function}]}
 	return result
 
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
@@ -53,16 +53,16 @@ func check_collecting() -> void:
 	toggle.name = "Agree"; toggle.answer_name = "agree"; toggle.toggles = "はい"
 	var missing := Label.new()
 	missing.name = "Missing"
-	for item in [text_input("name"), text_input("note", false), dropdown, slider, toggle, missing, button("Send", [{"do": "Submit", "question": "よろしいですか？"}])]: panel.add_child(item)
+	for item in [text_input("name"), text_input("note", false), dropdown, slider, toggle, missing, button("Send", "Submit")]: panel.add_child(item)
 	panel.missing_element = "Missing"
 	var opened: Array = await open_panel(panel)
 	var book: Node = opened[0]
-	check(panel._inputs(panel).size() == 5 and panel.get_node("name").is_open(), "Its inputs are held")
+	check(panel._inputs(panel).size() == 5 and panel.get_node("name").is_visible_in_tree(), "Its inputs are held")
 	check(not missing.visible, "Nothing is said at first")
 	check(panel.get_node("name").find_children("*", "Button", true, false).all(func(item): return not item.is_visible_in_tree()), "Without buttons of their own")
 	panel.get_node("Send").press()
 	await process_frame
-	check(panel.is_open() and missing.visible and book.get_ui_layer().get_node_or_null("NovelicaActionHost") == null or not book.get_ui_layer().get_node("NovelicaActionHost").has_dialog(), "A missing answer is told before the question")
+	check(panel.is_open() and missing.visible and book.get_ui_layer().get_node_or_null("NovelicaActionHost") == null or not book.get_ui_layer().get_node("NovelicaActionHost").has_dialog(), "A missing answer is told")
 	panel.get_node("name")._field.text = "藍"
 	dropdown._box_node.selected = 1
 	toggle._items[0].button_pressed = true
@@ -72,7 +72,7 @@ func check_collecting() -> void:
 	await process_frame
 	await process_frame
 	check(book.variables.get("chosen_name") == "藍" and book.variables.get("chosen_region") == 2 and is_same(book.variables.get("chosen_agree"), true) and not panel.is_open(), "Stored like those of a form: %s" % [book.variables])
-	check(not panel.get_node("name").is_open(), "Closed with it")
+	check(not panel.get_node("name").is_visible_in_tree() and panel.get_node("name").held_value() == "", "Closed with it, and empty again")
 	book.free()
 
 func check_pages() -> void:
@@ -87,13 +87,13 @@ func check_pages() -> void:
 		panel.add_child(page)
 	var number := Label.new()
 	number.name = "Number"; number.text = "{page} / {pages}"
-	for item in [number, button("Next", [{"do": "NextPage"}]), button("Back", [{"do": "PreviousPage"}]), button("Send", [{"do": "Submit"}])]: panel.add_child(item)
-	panel.get_node("Send").condition = "page == pages"
+	for item in [number, button("Next", "NextPage"), button("Back", "PreviousPage"), button("Send", "Submit")]: panel.add_child(item)
+	panel.events = {"page_changed": [{"target": ^"Send", "do": "SetShown", "value": "page == pages"}]}
 	var opened: Array = await open_panel(panel)
 	var book: Node = opened[0]
 	await process_frame
 	var shown := func(): return panel.pages().map(func(page): return page.visible)
-	check(shown.call() == [true, false, false] and number.text == "1 / 3", "The first page: %s %s" % [shown.call(), number.text])
+	check(shown.call() == [true, false, false] and number.text == "1 / 3" and not panel.get_node("Send").visible, "The first page: %s %s" % [shown.call(), number.text])
 	panel.get_node("Next").press()
 	check(panel.page == 0, "An answer is needed")
 	panel.get_node("Page1/t1")._field.text = "a"
@@ -105,7 +105,7 @@ func check_pages() -> void:
 	panel.get_node("Back").press()
 	panel.get_node("Next").press()
 	panel.get_node("Next").press()
-	check(panel.page == 2 and panel.get_node("Page1/t1")._field.text == "a", "Kept while turning")
+	check(panel.page == 2 and panel.get_node("Send").visible and panel.get_node("Page1/t1")._field.text == "a", "Kept while turning")
 	check(not book.paused, "Pages do not stop the story")
 	panel.get_node("Page3/t3")._field.text = "c"
 	panel.get_node("Page1/t1")._field.text = ""
@@ -125,7 +125,7 @@ func check_picker() -> void:
 	var picker := NovelicaScenePicker.new()
 	picker.name = "Scenes"; picker.answer_name = "scene"; picker.size = Vector2(1300, 600)
 	panel.add_child(picker)
-	panel.add_child(button("Send", [{"do": "Submit"}]))
+	panel.add_child(button("Send", "Submit"))
 	var opened: Array = await open_panel(panel)
 	var book: Node = opened[0]
 	check(picker._ranks.size() == 3 and picker._ranks[0].disabled, "No scene has been seen yet")

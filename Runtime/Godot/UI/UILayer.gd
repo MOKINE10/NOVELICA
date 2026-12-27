@@ -1,6 +1,8 @@
 @tool
-class_name NovelicaUILayer
+class_name NovelicaUI
 extends CanvasLayer
+## The UI which lies over a Book. Its elements stand below Root. Each of them is
+## complete in itself: the story, a button or a script shows it and uses it.
 const TextLayout = preload("res://Core/Layout/TextLayout.gd")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
@@ -12,6 +14,18 @@ const UiState = preload("res://Core/UI/UiState.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
+const Command = preload("res://Core/UI/UiCommand.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
+const Legacy = preload("res://Runtime/Godot/UI/Legacy.gd")
+
+## The story begins, or goes on from another place.
+signal started
+## The player has stopped the story, or lets it go on.
+signal pause_changed(value: bool)
+## Any variable has another value now.
+signal variables_changed
+
 @export var follow_text_window := true
 @export var text_window_label: String = ""
 @export_range(8,100,1) var seek_bar_height := 24.0
@@ -33,6 +47,8 @@ const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
 @export_range(80,960,1,"suffix:px") var seek_preview_width := 320.0
 ## How large the knob grows while the seek bar is dragged. 1 keeps its size.
 @export_range(1.0,4.0,0.1,"suffix:x") var seek_knob_zoom := 1.0
+# What happens when the UI tells something, as Links.gd describes.
+@export_storage var events := {}
 var book: Control
 var _dragging := false
 var _requested := -1
@@ -47,8 +63,22 @@ var _save_depth := 0
 var _styled := false
 # What ScreenView.bind has found, or null.
 var _bound: Variant = null
+# {element: whether it was shown before a function of the story took it}
+var _lent := {}
+# Those which become empty as soon as they are gone.
+var _leaving := {}
+# While something plays in the editor: {element: whether its eye was open}
+var _eyes := {}
+var _saved := {}
+# {element: {property: value}} before links have changed it.
+var firsts := {}
+# What has been told last, or null at a new place.
+var _paused: Variant
+var _variables: Variant
 @onready var ui_root: Control = $Root
 @onready var seek_bar: HSlider = $Root/SeekBar
+
+func _enter_tree() -> void: Legacy.upgrade(get_node_or_null("Root"), self, false)
 
 func _ready() -> void:
 	layer = 128
@@ -61,6 +91,9 @@ func _ready() -> void:
 		_request_seek(seek_bar.value))
 	Styles.store().changed.connect(_update_style)
 	_update_style()
+	if Engine.is_editor_hint():
+		Shown.watch(ui_root)
+		get_tree().node_added.connect(_added)
 	if not Engine.is_editor_hint():
 		if ScreenView.shared().active: _follow_screen()
 		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
@@ -80,7 +113,11 @@ func _follow_screen() -> void:
 	if not window.is_empty(): _bound.append({"rect": window[0], "share": ScreenView.Fit.anchor(window[0], window[1], [], ScreenView._pair(view.story_base()))})
 	view.hold(self, ui_root, func(): return view.scale_for(_bound, view.story.area), true)
 
+func _added(node: Node) -> void:
+	if node is Control and is_instance_valid(ui_root) and ui_root.is_ancestor_of(node): Shown.watch_new.call_deferred(ui_root, node)
+
 func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_added): get_tree().node_added.disconnect(_added)
 	if _bound != null: ScreenView.shared().set_elements(0.0)
 
 # The place of the first text window of the Book.
@@ -166,8 +203,99 @@ func _target(data: Dictionary) -> Control:
 	if node is Control and (node == ui_root or ui_root.is_ancestor_of(node)): return node
 	return null
 
+# --- Whether an element is shown
+
+func element(path: String) -> Control:
+	return _target({"target_id": path})
+
+func is_shown(path: String) -> bool:
+	var target := element(path)
+	return target != null and Shown.of(target)
+
+# fade: seconds for fading in or out.
+func set_shown(path: String, value: bool, fade := 0.0) -> void:
+	var target := element(path)
+	if target == null: push_warning("There is no element %s under UI/Root." % path)
+	else: Shown.put(target, value, fade)
+
+# A script does the same as the UI Controls of a Block: moving to another place
+# puts it back. Before the story begins, it decides how the story begins.
+func change_shown(target: Control, value: bool, fade := 0.0) -> void:
+	if _lent.has(target) or not _plays() or not ui_root.is_ancestor_of(target):
+		Shown.apply(target, value)
+		return
+	var id := str(ui_root.get_path_to(target))
+	var action: int = (Command.Action.FADE_IN if value else Command.Action.FADE_OUT) if fade > 0.0 else Command.Action.SHOW if value else Command.Action.HIDE
+	var data := {"target_id": id, "action": action, "fade_duration": fade}
+	if fade > 0.0:
+		var token := begin_data(data)
+		create_tween().tween_method(func(elapsed): step_data(data, token, elapsed), 0.0, fade, fade)
+		return
+	_state.observe(id, _read(target))
+	_state.begin(data)
+	_take_over(target)
+	if value and not Shown.now(target): target.modulate.a = 1.0
+	Shown.apply(target, value)
+
+# A function of the story uses an element, and gives it back as it was.
+func lend(target: Control) -> void:
+	if _lent.has(target): return
+	_begin_preview()
+	_empty(target)
+	_lent[target] = Shown.now(target)
+	Shown.apply(target, true)
+	if target.has_method("take_focus") and not Engine.is_editor_hint(): target.take_focus()
+
+func take_back(target: Control) -> void:
+	if not _lent.has(target): return
+	var before: bool = _lent[target]
+	_lent.erase(target)
+	if target.has_method("show_time"): target.show_time(-1.0)
+	if target.is_inside_tree(): Shown.apply(target, before)
+	else: target.visible = before
+	if before: return
+	# First out of sight, then empty.
+	_leaving[target] = true
+	if target.visible: target.visibility_changed.connect(_empty.bind(target), CONNECT_ONE_SHOT)
+	else: _empty(target)
+
+func _empty(target: Control) -> void:
+	if target.visibility_changed.is_connected(_empty.bind(target)): target.visibility_changed.disconnect(_empty.bind(target))
+	if not _leaving.erase(target) or not target.has_method("reset"): return
+	target.reset()
+	if target.has_method("forget_told"): target.forget_told()
+
+# --- What plays in the editor begins like the game, whatever the eyes say.
+
+func _plays() -> bool:
+	if not is_instance_valid(book): return false
+	var section = book.get_current_section()
+	var segment = section.get_current_segment() if section != null else null
+	var block = segment.get_current_block() if segment != null else null
+	return book.playing or section != null and section.playing or segment != null and segment.playing or block != null and block.playing
+
+func _begin_preview() -> void:
+	if not Engine.is_editor_hint() or not _eyes.is_empty() or not _plays(): return
+	_eyes = Shown.eyes(ui_root)
+	Shown.show_authored(ui_root)
+
+func _end_preview() -> void:
+	if _eyes.is_empty() or _plays(): return
+	_sync_controls()
+	_state.reset()
+	_apply_state(_state.capture())
+	Shown.look(_eyes)
+	_eyes = {}
+
 func _read(target: Control) -> Dictionary:
-	if target.has_method("story_state"): return target.story_state()
+	var result: Dictionary = target.story_state() if target.has_method("story_state") else _look_of(target)
+	# What a function has taken for a moment is not a state of the story.
+	if _lent.has(target): result.visible = _lent[target]
+	# Neither is what links have done.
+	elif firsts.get(target, {}).has("visible"): result.visible = firsts[target].visible
+	return result
+
+func _look_of(target: Control) -> Dictionary:
 	var color := target.modulate
 	return {"visible": target.visible, "modulate": [color.r, color.g, color.b, color.a]}
 
@@ -180,13 +308,19 @@ func _apply(target: Control, value: Dictionary) -> void:
 func begin_data(data: Dictionary) -> int:
 	var target := _target(data)
 	if target == null: return 0
+	_begin_preview()
 	# Canonicalize aliases (including native scene-unique paths) by actual target.
 	var id := str(ui_root.get_path_to(target))
 	_state.observe(id, _read(target))
 	if id != data.target_id: data = data.merged({"target_id": id}, true)
 	var token := _state.begin(data)
+	_take_over(target)
 	_apply(target, _state.value(id))
 	return token
+
+# From now on the story says whether it is shown.
+func _take_over(target: Control) -> void:
+	if firsts.has(target): firsts[target].erase("visible")
 
 func step_data(data: Dictionary, token: int, elapsed: float) -> void:
 	if token == 0: return
@@ -222,7 +356,9 @@ func _capture_controls(node: Node, snapshot: Dictionary) -> void:
 func _apply_state(snapshot: Dictionary) -> void:
 	for id in snapshot:
 		var target := ui_root.get_node_or_null(NodePath(id))
-		if target is Control: _apply(target, snapshot[id])
+		if not target is Control: continue
+		if _lent.has(target): _lent[target] = snapshot[id].visible
+		else: _apply(target, snapshot[id])
 
 func capture_state() -> Dictionary:
 	_sync_controls()
@@ -248,18 +384,38 @@ func clear_toasts() -> void:
 	for node in ui_root.find_children("*", "Control", true, false) + ui_root.get_children(true):
 		if node.has_method("show_toast"): node.clear()
 
-func restore_state(snapshot: Dictionary) -> void:
+# Another place in the story: links begin again from what is there.
+func _new_place() -> void:
 	_direct_tokens.clear()
+	Links.restore(self)
+	_paused = null
+
+func _tell_events() -> void:
+	if Engine.is_editor_hint(): return
+	var new_place := _paused == null
+	if new_place: Links.tell(self, "started", null, true)
+	if new_place or _paused != book.paused:
+		_paused = book.paused
+		Links.tell(self, "pause_changed", _paused, new_place)
+	if new_place or _variables != book.variables:
+		_variables = book.variables.duplicate(true)
+		Links.tell(self, "variables_changed", null, new_place)
+	if new_place: Links.settle(ui_root)
+
+func restore_state(snapshot: Dictionary) -> void:
+	_new_place()
 	_sync_controls()
 	_state.restore(snapshot)
 	_apply_state(_state.capture())
 
 func reset_state() -> void:
+	_begin_preview()
 	clear_toasts()
-	_direct_tokens.clear()
+	_new_place()
 	_sync_controls()
 	_state.reset()
 	_apply_state(_state.capture())
+	_end_preview()
 
 func mark_section() -> void:
 	_sync_controls()
@@ -270,7 +426,7 @@ func section_changes() -> Dictionary:
 
 func rewind_section() -> void:
 	clear_toasts()
-	_direct_tokens.clear()
+	_new_place()
 	_sync_controls()
 	_state.rewind_section()
 	_apply_state(_state.capture())
@@ -287,10 +443,13 @@ func _notification(what: int) -> void:
 		if _save_depth > 1: return
 		_sync_controls()
 		_apply_state(_state.authored())
+		_saved = Shown.before_save(ui_root)
 		_save_bar()
 	elif what == NOTIFICATION_EDITOR_POST_SAVE and _save_depth > 0:
 		_save_depth -= 1
 		if _save_depth == 0:
+			Shown.after_save(_saved)
+			_saved = {}
 			_apply_state(_state.capture())
 			_update_style()
 			_process(0.0)
@@ -332,10 +491,14 @@ func _sync_bar() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(book): return
+	if Engine.is_editor_hint():
+		_begin_preview()
+		_end_preview()
 	_sync_bar()
 	_follow_current()
 	_show_knob(delta)
 	_show_preview(delta)
+	_tell_events()
 	if book.has_method("fill_ui"): book.fill_ui()
 
 func _follow_current() -> void:
@@ -355,6 +518,9 @@ func _follow(block: Control) -> bool:
 		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
 		seek_bar.position = LayoutData.vector(bounds.position)
 		seek_bar.size = LayoutData.vector(bounds.size)
+		# The bar grows with its knob. The line stays where it is with the usual size of the picture.
+		var knob := seek_bar.get_theme_icon("grabber")
+		if knob.has_meta("height_before"): seek_bar.position.y -= (seek_bar.size.y - maxf(bounds.size[1], knob.get_meta("height_before"))) * 0.5
 		return true
 	return false
 

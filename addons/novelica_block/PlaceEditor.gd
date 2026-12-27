@@ -22,7 +22,7 @@ var _setting := false
 static func root_of(node: Node) -> Node:
 	var parent := node.get_parent()
 	while parent != null:
-		if parent.has_method("is_element_root") or parent.name == "Root" and parent.get_parent() is NovelicaUILayer: return parent
+		if parent.has_method("is_element_root") or parent.name == "Root" and parent.get_parent() is NovelicaUI: return parent
 		parent = parent.get_parent()
 	return null
 

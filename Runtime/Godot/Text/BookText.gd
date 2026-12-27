@@ -23,7 +23,6 @@ const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","a
 var error := ""
 var codec := Values.new()
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
-const ShownAlone = preload("res://Runtime/Godot/UI/ShownAlone.gd")
 const STANDARD_UI := "res://Runtime/Godot/UI/UILayer.tscn"
 var assets := GodotAssets.new()
 
@@ -51,12 +50,14 @@ func capture_ui(book: Node, files: Dictionary) -> String:
 		files[UiFile.PATH]=UiFile.write(elements.export_elements(ui))
 		ui.free()
 		return FileAccess.get_file_as_string(STANDARD_UI)
+	UiElements.Legacy.upgrade(ui.get_node_or_null("Root"),ui,false)
 	var owners := {}
 	_owners(ui,ui,owners)
 	ui.notification(Node.NOTIFICATION_EDITOR_PRE_SAVE)
 	var packed := PackedScene.new()
 	var status := packed.pack(ui)
-	files[UiFile.PATH]=UiFile.write(elements.export_elements(ui))
+	var listed := elements.export_elements(ui)
+	files[UiFile.PATH]=UiFile.write(listed,elements.export_events(ui,UiElements.Links.ABOVE))
 	only_godot=elements.only_godot
 	ui.notification(Node.NOTIFICATION_EDITOR_POST_SAVE)
 	for node in owners: node.owner=owners[node]
@@ -95,7 +96,6 @@ func _owners(node: Node, root: Node, owners: Dictionary) -> void:
 
 func export_files(book: Node) -> Dictionary:
 	error=""; codec.error=""
-	if ui_of(book)!=null: ShownAlone.restore(ui_of(book).get_node_or_null("Root"))
 	var validation: String=book.validate()
 	if not validation.is_empty(): fail(validation); return {}
 	var files := {}

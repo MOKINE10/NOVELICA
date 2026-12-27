@@ -72,6 +72,8 @@ func _hide_usual(bar: HSlider) -> void:
 	for item in ICONS:
 		if bar.has_theme_icon_override(item): _icons[item] = bar.get_theme_icon(item)
 	var empty := ImageTexture.create_from_image(Image.create_empty(maxi(1, _usual.get_width()), maxi(1, _usual.get_height()), false, Image.FORMAT_RGBA8))
+	# The line of the seek bar is placed by it.
+	if _usual.has_meta("height_before"): empty.set_meta("height_before", _usual.get_meta("height_before"))
 	for item in ICONS: bar.add_theme_icon_override(item, empty)
 
 func _restore(bar: HSlider) -> void:

@@ -40,21 +40,22 @@ Assets/
 ```
 
 - 素材の場所は、ほかの作品データと同じく `UI/button.png` のように `Assets` から見た形で書きます。
-- 各ファイルの先頭に `"ui_version": 1` を書きます。項目の追加では番号を変えず、以前のデータの意味が変わるときだけ上げます。
+- `UI.json` と `Screens.json` の先頭に `"ui_version": 2`、`Style.json` に `"ui_version": 1` を書きます。項目の追加では番号を変えず、以前のデータの意味が変わるときだけ上げます。[以前の版](#以前の版)も読めます。
 - 知らない部品や機能があれば、ランタイムは再生前に名前と場所を知らせます。黙って省きません。
 
 ## 部品の書き方
 
 ```json
 {
-  "ui_version": 1,
+  "ui_version": 2,
+  "events": {"pause_changed": [{"target": "Menu", "do": "SetShown", "value": "value"}]},
   "elements": [
     {
       "name": "Menu",
       "type": "Button",
       "place": {"from": "top_left", "distance": [32, 32], "size": [200, 64]},
       "settings": {"text": "メニュー"},
-      "actions": [{"do": "Open", "target": "Phone"}]
+      "events": {"pressed": [{"target": "Phone", "do": "Show"}]}
     }
   ]
 }
@@ -66,10 +67,10 @@ Assets/
 | `type` | [部品](#部品)の種類 |
 | `place` | [位置と大きさ](#部品の位置) |
 | `min_size` | 最小の `[幅, 高さ]` |
-| `visible` | 最初に表示するか。初期値は `true` |
-| `condition` | 書くと、[条件式](Variables.md)が真の間だけ表示する。`Panel` と `Button` に書ける。ほかの部品は `Panel` に入れて使う。`story_paused` は、読者が物語を止めている間だけ真になる |
+| `visible` | 最初に表示するか。初期値は `true`。窓と入力の部品は、代わりに `settings` の `start_open` を使う |
 | `settings` | 種類ごとの設定 |
-| `actions` | 押したときなどに上から順に行う[機能](#機能) |
+| `enabled` | 操作できるか。初期値は `true`。`settings` に書く |
+| `events` | [イベントとつなぎ](#イベントとつなぎ)。`elements` と同じ段に書くと、UI全体のイベントになる |
 | `children` | 中に置く部品。後に書いたものを手前に描く |
 
 ### 部品の位置
@@ -158,7 +159,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | `FreeMap` | 背景の好きな位置にボタンを置く。[地図や部屋の探索](#freemap)に使う | なし |
 | `Toast` | 少しの間だけ出て消える知らせ。「メッセージが届いた」など | Sub Textで作る |
 
-一覧から一つ選ぶ `Dropdown`、複数行の `TextInput`、外部のページを開く `OpenLink` もあります。`Phone` 以外は実装済みです。
+一覧から一つ選ぶ `Dropdown`、複数行の `TextInput`、外部のページを開く `LinkButton` もあります。`Phone` 以外は実装済みです。
 
 #### Panel、List、InputPanel
 
@@ -168,15 +169,15 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 | --- | --- |
 | `background` | 窓の背景を描くか |
 | `blocks_clicks` | 何もない所のクリックを、後ろの物語に通さない |
-| `start_open` | 最初から開いておく |
-| `pauses_story` | 読者が開いている間、物語を止める。初期値は `true` |
+| `start_open` | 最初から開いておく。Inspectorでは **Is Shown** |
 | `closable` | 窓の外のクリック、右クリック、キャンセルキーでも閉じる |
-| `close_after` | 読者が開いてから、中の部品を使わないままこの秒数がたつと閉じる。初期値は0で、閉じない。中を押している間は数えない。`condition` で開いた窓では働かない |
+| `close_after` | 読者が開いてから、中の部品を使わないままこの秒数がたつと閉じる。初期値は0で、閉じない。中を押している間は数えない |
 | `motion` `duration` | 出入りの動きと秒数。`None`、`Fade`、`Up`、`Down`、`Left`、`Right`（その方向から出て、同じ方向へ戻る） |
 
-- `condition` を書くと、真になったとき自動で開き、偽になると閉じます。この間は物語を止めず、クリックやキーでも閉じません。
+- `Panel` は物語を止めません。読者が開いている間だけ物語を止める窓は、`StoryPanel` にします。設定は `Panel` と同じです。UI Controlsで開いたときは止めません。
+- 変数や一時停止に合わせて開く窓は、[UIのイベント](#イベント)から `SetShown` へつなぎ、`closable` を `false` にします。
 - 後に書いた窓が手前に出ます。外のクリックやキーで閉じるのは、一番手前の窓です。
-- `InputPanel` は、[Wait Input](Interaction.md#選択肢で入力を受け取る)で待つ間だけ開く窓です。中の `Button` の `Submit` が答えになります。[複数の入力をまとめる](#inputpanelで複数の入力をまとめる)こともできます。
+- `InputPanel` は、[Wait Input](Interaction.md#選択肢で入力を受け取る)の入力先にする窓です。中の `Button` から[つないだ](#イベントとつなぎ) `Submit` が答えになります。[複数の入力をまとめる](#inputpanelで複数の入力をまとめる)こともできます。
 - `List` は中の部品を `direction` の向きに並べ、はみ出せばスクロールします。`begins_at` を `End` にすると、メッセージのように最後から見せます。見た目を持たないので、デザインの番号はありません。
 
 #### InputPanelで複数の入力をまとめる
@@ -184,11 +185,11 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 決まった並びの `Form` では足りないときに、入力部品を好きな位置に置き、答えを一度に受け取ります。
 
 - `InputPanel` の中の `TextInput`、`Dropdown`、`Toggle`、`Slider`、`ScenePicker` に `answer_name` を書くと、部品ごとの決定ボタンは出ず、`InputPanel` が開いている間は常に使えます。
-- 中の `Button` の `Submit` から `value` を省くと、すべての答えをまとめて渡します。変数の名前と値の決まりは[フォーム](#form)と同じで、`変数名_answer_name` に入ります。
-- `required` の初期値は `true` です。必須の答えが足りない間は渡しません。`Submit` の `question` も出しません。
+- `Submit` の `value` を省くと、すべての答えをまとめて渡します。変数の名前と値の決まりは[フォーム](#form)と同じで、`変数名_answer_name` に入ります。
+- `required` の初期値は `true` です。必須の答えが足りない間は渡さず、同じイベントの後のつなぎも行いません。
 - `missing_element` に `InputPanel` の中の部品の道筋を書くと、答えが足りないまま進もうとしたときだけ、その部品を表示します。
 - `paged` を `true` にすると、直下の `Panel` をステップとして一つずつ見せます。`NextPage` と `PreviousPage` でめくります。次へ進むには、そのステップの必須の答えが要ります。戻るときは要りません。`Submit` で前のステップの答えが足りなければ、そのステップに戻ります。
-- ステップのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、条件式の `page`、`pages` に、今のステップと数が入ります。`"condition": "page == pages"` で、最後のステップだけのボタンになります。
+- ステップのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、式の `page`、`pages` に、今のステップと数が入ります。窓の `page_changed` からボタンの `SetShown` へ `"value": "page == pages"` とつなぐと、最後のステップだけのボタンになります。
 
 `ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。`shown_text` を `All` にすると、場面の最初の文章だけでなく、すべての文章を空白でつないで見せます。このとき、文を画面に残すために出し直しただけのBlockは飛ばします。同じウィンドウ、同じ話者で、直前のBlockまでに出ていた文（書き足した分を含む）と同じ文がそれに当たります。空白と改行の違いは問いません。間に別の文や、文のないBlockが入れば、同じ台詞でも見せます。`lines` は文章に空ける行数で、入りきらない文章は `…` で終わります。初期値は3です。
 
@@ -300,7 +301,7 @@ Gallery
 ```
 
 - `picture` と `label` のどちらか、または両方を書きます。
-- `on_press` は押したときの動きです。`Show Image`（初期値）は `image` の絵を全画面で開き、押すと戻ります。`image` を省くと `picture` を見せます。`Open Screen` は `screen` の画面を開きます。`Open Link` は、確認してから `link` のページを外部で開きます。ほかの[機能](#機能)とは組み合わせられません。
+- `on_press` は押したときの動きです。`Show Image`（初期値）は `image` の絵を全画面で開き、押すと戻ります。`image` を省くと `picture` を見せます。`Open Screen` は `screen` の画面を開きます。`Open Link` は、確認してから `link` のページを外部で開きます。ほかの[機能](#機能付きの部品)とは組み合わせられません。
 
 #### 解放の条件
 
@@ -338,20 +339,20 @@ FreeMap
 - `position` は背景の左上を0、右下を1とした、ボタンの中心です。背景の大きさを変えても、絵の同じ場所に付いていきます。
 - `fit` が `Contain` なら背景の全体を収め、`Cover` なら置いた枠いっぱいに広げます。
 - Godotでは、背景の上でボタンをドラッグして置けます。
-- [Wait Input](Interaction.md#選択肢で入力を受け取る)の入力先にすると、選んだ場所の `value` が答えになります。省くと `label` が答えです。選択肢と同じように、続きをGroupとRouteで分けられます。場所に `actions` を書くと、答える代わりにその[機能](#機能)を行います。`always_shown` を `true` にすると、待っていない間も出ます。
+- [Wait Input](Interaction.md#選択肢で入力を受け取る)の入力先にすると、選んだ場所の `value` が答えになります。省くと `label` が答えです。選択肢と同じように、続きをGroupとRouteで分けられます。場所の `answers` を `false` にすると答えにならず、`spot_pressed` のイベントだけを出します。`value` にその場所の値が入ります。`always_shown` を `true` にすると、始めから出ます。Inspectorでは **Is Shown** です。
 
 ### 用意しないもの
 
-台詞の履歴、既読スキップとオート再生の操作、会員登録とログイン、アンケートなどの送信、開発用のメニューは用意しません。送信が必要な作品は `SendMessage` で受け取り、作者が実装します。
+台詞の履歴、既読スキップとオート再生の操作、会員登録とログイン、アンケートなどの送信、開発用のメニューは用意しません。送信が必要な作品は、Functionの[Send Message](Interaction.md#ゲーム連携)か部品のシグナルで受け取り、作者が実装します。
 
 ## ゲームの画面
 
-ゲームの画面は、どれも[部品](#部品の書き方)の並びです。題名もボタンも一覧も部品で、画面を開くのはボタンの `Open` です。画面の数、名前、移り方は作者が決めます。NOVELICAは、次の名前の画面だけを自分で開きます。
+ゲームの画面は、どれも[部品](#部品の書き方)の並びです。題名もボタンも一覧も部品で、画面を開くのは `OpenScreenButton` です。画面の数、名前、移り方は作者が決めます。NOVELICAは、次の名前の画面だけを自分で開きます。
 
 | 名前 | 開くとき |
 | --- | --- |
 | `Startup` | 最初。なければ `Title` から始まる |
-| `Title` | `Startup` の後、機能の `Title`、物語の終わり |
+| `Title` | `Startup` の後、`TitleButton`、物語の終わり |
 | `Menu` | 物語の途中で、Escか右クリックを押したとき |
 | `Loading` | Bookの読み込みが間に合わない間 |
 
@@ -368,7 +369,8 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 | 項目 | 初期値 | 内容 |
 | --- | --- | --- |
 | `elements` | `[]` | 部品の並び。後に書いたものを手前に描く |
-| `role` | `Screen` | `Screen` はボタンで開く画面。`Story` は、ほかの画面が出ていない間だけ物語に重ねる。`ui_scale` が効き、`Open` では開けない |
+| `role` | `Screen` | `Screen` はボタンで開く画面。`Story` は、ほかの画面が出ていない間だけ物語に重ねる。`ui_scale` が効き、`OpenScreenButton` では開けない |
+| `events` | `{}` | [画面のイベント](#イベント) |
 | `over` | `false` | `true` なら、下の画面や物語を隠さずに重ねる。下に見えている画面は操作できない |
 | `background` | なし | 画面を埋める背景の絵 |
 | `music` `music_volume` | なし、100 | この画面と、ここから開いた画面で流す曲 |
@@ -389,7 +391,7 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
         {"name": "Glow", "type": "Effect", "settings": {"appear": 1.0}, "children": [
           {"name": "Logo", "type": "Text", "place": {"from": "top", "distance": [0, 120], "size": [1320, 180]}, "settings": {"text": "題名", "font_size": 110, "outline": 6, "outline_color": "#d0407a"}}
         ]},
-        {"name": "Start", "type": "Button", "place": {"from": "bottom", "distance": [0, 190], "size": [400, 90]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame", "music_fade": 1.5, "transition": 0}]}
+        {"name": "Start", "type": "StartButton", "place": {"from": "bottom", "distance": [0, 190], "size": [400, 90]}, "settings": {"text": "はじめから", "music_fade": 1.5, "transition": 0}}
       ]
     }
   }
@@ -398,9 +400,9 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 
 | 項目 | 内容 |
 | --- | --- |
-| 使える部品 | `Group`、`Row`、`Column`、`Grid`、`List`、`Effect`、`Text`、`Image`、`Box`、`Button`、`Panel`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`SettingToggle`、`LanguageButtons`、`HideButton`、`BookList`、`BookmarkList` |
+| 使える部品 | `Group`、`Row`、`Column`、`Grid`、`List`、`Effect`、`Text`、`Image`、`Box`、`Button`、`SegmentButton` を除く[機能付きのボタン](#機能付きの部品)、`Panel`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`SettingToggle`、`LanguageButtons`、`HideButton`、`BookList`、`BookmarkList`、`Choice`、`Press`、`Slider`、`Toggle`、`TextInput`、`Dropdown`、`Form`、`FreeMap` |
 | 画面だけの部品 | `Slides`、`Gallery`、`Encyclopedia`、`PageText`、`UiScaleSlider`。物語の `UI.json` には書けない |
-| 使える機能 | 物語に働く `SetVariable`、`Submit`、`NextPage`、`PreviousPage`、`GoTo`、`SendMessage`、`Toast` 以外 |
+| つなぎ | 同じ画面の中の部品と、[プレイヤーの変数](#保存)。`ShowToast` と `Submit` は使えない |
 
 画面だけの部品は、`settings` に中身の並びを持ちます。
 
@@ -412,8 +414,9 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 | `PageText` | `text`、`parts`（`picture`、`text`。両方書けば絵が上） |
 | `UiScaleSlider` | なし。80〜130% |
 
-- `Open` で開けるのは、画面と、同じ画面の中の `Panel` です。ない名前は警告になります。読み込みは続け、押しても何も起きません。
-- 画面を閉じると、中の `Panel`、`Slides`、選んだボタンは最初の状態に戻ります。
+- `OpenScreenButton` の `screen` に、ない画面の名前を書くと警告になります。読み込みは続け、押しても何も起きません。
+- 画面を閉じると、中の `Panel`、`Slides`、入力の部品、選んだボタン、つなぎで変えた文字や表示は最初の状態に戻ります。変数の値は残ります。
+- 画面の入力の値を残すときは、`value_changed` か `submitted` から変数へつなぎます。
 - `Save` だけを使い `Load` を省く構成は、保存しても開けません。`Load` だけなら、自動保存から再開できます。
 - 画面の名前に `.`、`:`、`@`、`/`、`%`、`"`、`|` は使えません。
 
@@ -429,7 +432,8 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 
 ```json
 {
-  "ui_version": 1,
+  "ui_version": 2,
+  "variables": [{"name": "visits", "type": "Number", "initial": 0}],
   "books": [{"book": "SuKawaii", "title": "作品の題名", "picture": "Img/cover.png"}],
   "ending_screen": "Staff",
   "screens": {
@@ -437,14 +441,14 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
       "background": "Bg/title.png",
       "music": "Audio/title.ogg",
       "elements": [
-        {"name": "Start", "type": "Button", "place": {"from": "center", "distance": [0, 0], "size": [520, 84]}, "settings": {"text": "はじめから"}, "actions": [{"do": "NewGame"}]},
-        {"name": "Album", "type": "Button", "place": {"from": "center", "distance": [0, 104], "size": [520, 84]}, "settings": {"text": "思い出"}, "actions": [{"do": "Open", "target": "Album"}]}
+        {"name": "Start", "type": "StartButton", "place": {"from": "center", "distance": [0, 0], "size": [520, 84]}, "settings": {"text": "はじめから"}},
+        {"name": "Album", "type": "OpenScreenButton", "place": {"from": "center", "distance": [0, 104], "size": [520, 84]}, "settings": {"text": "思い出", "screen": "Album"}}
       ]
     },
     "Album": {
       "elements": [
         {"name": "List", "type": "Gallery", "place": {"stretch": "both", "margin": [60, 140, 60, 140]}, "settings": {"pictures": [{"picture": "Img/beach.png", "label": "海", "condition": "seen_beach"}]}},
-        {"name": "Back", "type": "Button", "place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}, "settings": {"text": "戻る"}, "actions": [{"do": "Back"}]}
+        {"name": "Back", "type": "BackButton", "place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}, "settings": {"text": "戻る"}}
       ]
     },
     "Staff": {"elements": [{"name": "Text", "type": "PageText", "place": {"stretch": "both", "margin": [60, 60, 60, 60]}, "settings": {"text": "脚本　…"}}]}
@@ -455,12 +459,13 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 }
 ```
 
+- `variables` は、プレイヤーが持つ変数です。画面のつなぎで変え、画面の文字に `{visits}` のように書いて出します。物語を始めても画面を移っても戻らず、ゲームを閉じても残ります。同じ名前を[Shared](Variables.md#変数の一覧)で登録したBookとは、同じ値を使います。
 - `ending_screen` は、物語の終わりに見せる画面です。閉じるとタイトルへ戻ります。
 - `transition` は物語と画面の間の暗転の秒数です。
 - 訳は `Assets/UI/Translations/<言語>.json` に置きます。`entries` の `source` が元の文字、`text` が訳です。画面の文字が `source` と同じなら `text` に差し替え、なければ元の文字を出します。`{value}` は表示する直前の値に置き換えます。作り方は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。
 - `books` の `scene` は、GodotがBookのシーンを探すためだけの項目です。`Books/<Book名>.tscn` にあれば省けます。ほかのランタイムは `book` の名前で `Assets/Books` を探します。
 - 使える項目と、省いたときの値は[UiScreens](../Core/UI/UiScreens.gd)にすべて書いてあります。知らない項目があれば、名前を挙げて止まります。
-- 画面はBookの外にあるので、`condition` には[Shared](Variables.md#変数の一覧)の変数を使います。
+- 画面はBookの外にあるので、`condition` やつなぎの式には、プレイヤーの変数と[Shared](Variables.md#変数の一覧)の変数を使います。
 
 ### 画面の大きさ
 
@@ -495,17 +500,22 @@ Godotでは、画面に[Godotだけの部品](Game.md#完全カスタマイズ)�
 
 | 種類 | 役割 | 主な設定 | 今の実装 |
 | --- | --- | --- | --- |
-| `Panel` | 部品をまとめる枠。開閉できる | 開閉の動き、開いている間に物語を止めるか | `NovelicaPanel` |
+| `Panel` | 部品をまとめる枠。開閉できる | 開閉の動き | `NovelicaPanel` |
 | `Image` | 画像 | 画像、収め方 | Godotのノード |
 | `Text` | 文字。`outline`（px）と `outline_color` で縁取りを付けられる。`答え {score}` のように書くと変数の今の値を表示する。値のない名前は書いたまま残る | 文字、揃え方 | Godotのノード |
-| `Button` | 押すと機能を行う。`area` を `true` にすると何も描かず、`place` の範囲全体で押下を受け取る。キーボードでは選べない | 文字、[機能](#機能)、`area` | `NovelicaMenuButton` |
+| `Button` | 押したことを[イベント](#イベント)で知らせる。`area` を `true` にすると何も描かず、`place` の範囲全体で押下を受け取る。キーボードでは選べない | 文字、`area` | `NovelicaButton` |
 | `Effect` | 中の部品を、出るたびに薄い状態から現す。または明るさをゆっくり往復させる。自分では何も描かない | `appear`（現れる秒数）、`delay`（始めるまでの秒数）、`pulse_from`、`pulse_to`（濃さ。0〜1）、`pulse_seconds`（往復の秒数） | `NovelicaEffect` |
 | `Row` `Column` `Grid` | 横、縦、格子に並べる | 間隔、列数 | Godotのノード |
 | `List` | 同じ形の項目を並べ、はみ出せばスクロールする | 向き、間隔、最初に見せる端 | `NovelicaList` |
 
 ### 入力
 
-[Wait Input](Interaction.md#選択肢で入力を受け取る)で待つ間だけ表示し、答えを変数に入れます。値の決まりは今の部品と同じです。
+表示していれば、いつでも操作できます。部品は物語を知らず、値と「決定した」という知らせだけを持ちます。
+
+- `settings` の `start_open` を `true` にすると、始めから表示します。初期値は `false` です。
+- [Wait Input](Interaction.md#選択肢で入力を受け取る)は、部品を表示して物語を止め、決定した値を変数に入れます。その後、始めに隠れていた部品は、隠してから入力を空に戻します。窓が動きながら閉じるときは、消え終わってから空にします。始めから出ていた部品は、表示も入力も変えません。
+- 待つ前に決定した値は、答えになりません。待つ前に入れた文字やつまみの位置は、そのまま使えます。
+- 窓や `Form` の中の入力は、窓と一緒に開閉し、まとめて答えます。
 
 | 種類 | 答え | 今の実装 |
 | --- | --- | --- |
@@ -514,7 +524,7 @@ Godotでは、画面に[Godotだけの部品](Game.md#完全カスタマイズ)�
 | `Slider` | 数値 | `NovelicaSlider` |
 | `Toggle` | オン／オフ | `NovelicaToggle` |
 | `TextInput` | 文字か数値 | `NovelicaTextInput` |
-| `InputPanel` | 中のボタンの `Submit` が渡した値か、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)。スマホの返信などに使う | `NovelicaInputPanel` |
+| `InputPanel` | つないだ `Submit` が渡した値か、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)。スマホの返信などに使う | `NovelicaInputPanel` |
 | `ScenePicker` | 選んだ場面の番号。`InputPanel` の中だけで使う | `NovelicaScenePicker` |
 | `Dropdown` | 一覧から選んだ値 | `NovelicaDropdown` |
 | `FreeMap` | 選んだ場所の値 | `NovelicaFreeMap` |
@@ -650,27 +660,109 @@ BookmarkList
 
 CSSそのものは採用しません。すべてのランタイムで同じ結果にするため、項目を上の表と[見た目](#見た目)に絞り、並べ方の計算もこの仕様で決めます。計算は `Core/` に置き、結果を対応の確認に使います。
 
-## 機能
+## イベントとつなぎ
 
-`actions` に書きます。上から順に行い、画面を離れる機能の後は行いません。どの機能にも `condition` を付けられ、偽ならその機能だけを飛ばします。確認の窓で断ると、残りの機能も行いません。
+部品は、起きたことを**イベント**で知らせ、外から頼めることを**基本機能**として持ちます。イベントから、部品の基本機能か変数の操作へつなぐものが**つなぎ**です。ここに書いた範囲は、どのランタイムでも同じに動きます。
 
-| 機能 | 内容 | 今の実装 |
+```json
+{"name": "Plus", "type": "Button", "settings": {"text": "＋"}, "events": {"pressed": [
+  {"target": "Level", "do": "AddValue", "value": "1"},
+  {"do": "SetVariable", "variable": "count", "operation": "Add", "expression": "1"}
+]}}
+```
+
+| 項目 | 内容 |
+| --- | --- |
+| `target` | 相手の部品。UIの一番上からの道筋で書く。同じ `UI.json` か、同じ画面の中だけ |
+| `do` | [基本機能](#基本機能) |
+| `value` `expression` | [式](Variables.md#条件と計算式)。文字列は `"\"はい\""` のように書く |
+| `when` | 式が真のときだけ行う。省くといつも行う |
+| `at` | `reached` と `dropped` だけ。境目の数 |
+
+- 上から順に行います。
+- 式の `value` はイベントの値、`story_paused` は一時停止の間だけ真、ほかの名前は変数です。画面では、プレイヤーの変数です。
+- つなぎで値が変わったときも `value_changed` を出します。同じ値なら出しません。つなぎが輪になって止まらないときは、32回で打ち切って警告を出します。
+- 計算できない式と、ない部品への道筋は警告になり、そのつなぎだけを飛ばします。
+
+### イベント
+
+| イベント | 出す部品 | 起きたとき | `value` |
+| --- | --- | --- | --- |
+| `pressed` `released` | `Button` と機能付きのボタン | 押した、離した | |
+| `value_changed` | `Press`、`Slider`、`Toggle`、`TextInput`、`Dropdown`、`Form`、`ScenePicker` | 値が変わった | 今の値 |
+| `submitted` | 入力の部品と `InputPanel` | 決定した | 答え |
+| `reached` `dropped` | `Slider` | 値が `at` 以上になった、以下になった | 今の値 |
+| `turned_on` `turned_off` | `Toggle` | オンにした、オフにした | 項目の値 |
+| `spot_pressed` | `FreeMap` | 場所を押した | 場所の値 |
+| `page_changed` | `InputPanel`、`Form` | ページが変わった | 番号 |
+| `deleting_changed` `can_delete_changed` | `BookmarkList` | 削除モード、消せるものの有無が変わった | 真か偽 |
+| `shown_changed` | すべて | 表示が変わった | 真か偽 |
+| `hovered` `unhovered` | すべて | 指した、外れた | |
+| `started` | UI | Bookが始まった | |
+| `pause_changed` | UI | 一時停止が変わった | 真か偽 |
+| `variables_changed` | UI、画面 | 変数が変わった | |
+| `opened` `closed` | 画面 | 開いた、閉じた | |
+
+`Text`、`Image`、並べる枠、`Effect`、`SeekBar` はイベントを出しません。UIのイベントは、シークとロードの後にも、今の変数と一時停止で一度ずつ出します。このときは動きを付けず、`SetVariable` も行いません。
+
+### 基本機能
+
+| 機能 | 持つ部品 | 内容 |
 | --- | --- | --- |
-| `Open` `Close` | `target` の `Panel` か、用意された[ゲームの画面](#ゲームの画面)を開く、閉じる。`Close` の `target` を省くと、ボタンを囲む `Panel` を閉じる | ある |
-| `Back` | 一つ前の画面へ戻る | ある |
-| `SetVariable` | `expression` の値を `variable` に入れる。`operation` はUpdate Variableと同じ | ある |
-| `Submit` | `value` を `InputPanel` の答えにする。省くと、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)をまとめて渡す | ある |
-| `NextPage` `PreviousPage` | `InputPanel` のステップを進める、戻す | ある |
-| `GoTo` | `segment` に書いたIDのSegmentへ移る | ある |
-| `ShowImage` | `picture` を全画面で見せ、押すと戻る | ある |
-| `PlaySound` | `sound` を一度鳴らす。`volume` は%で、効果音の音量設定も効く | ある |
-| `OpenLink` | URLを見せて確認してから `link` を開く。`https://`、`http://`、`mailto:` だけを使える。`{変数}` は値に置き換える | ある |
-| `SendMessage` | `message` と `payload` をゲームのプログラムへ知らせる | ある |
-| `Toast` | `text` を[知らせ](#toast)として出す。`{変数}` を使える | ある |
-| `NewGame` `Continue` `Title` `Quit` | ゲーム全体の移動。`NewGame` には `music_fade`（画面の曲を小さくする秒数。終わってから始める）と `transition`（暗転の秒数。0なら暗転しない。−1か省略でゲームの設定）を書ける | ある |
-| `DeleteMode` `ResetSettings` | 削除モード、設定の初期化 | ある |
+| `Show` `Hide` `ToggleShown` `SetShown` | すべて | 表示する、隠す、切り替える、`value` が真なら表示する |
+| `SetEnabled` | 操作できる部品 | `value` が真なら操作できる |
+| `SetValue` | `Slider`、`Toggle`、`TextInput`、`Dropdown` | 値を `value` にする |
+| `AddValue` | `Slider` | `value` を足す |
+| `ToggleValue` | `Toggle` | オンとオフを反転する |
+| `Reset` | 入力の部品、`InputPanel` | 初期値に戻す |
+| `SetText` | `Text`、`Press`、ボタン | 文字を `text` にする。`{value}` と `{変数}` を使える |
+| `SetImage` | `Image` | 画像を `image` にする |
+| `Submit` | `InputPanel` | `value` を答えにする。省くと、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)をまとめて渡す |
+| `NextPage` `PreviousPage` | `InputPanel`、`Form` | ページを進める、戻す |
+| `ToggleDeleting` | `BookmarkList` | 削除モードを切り替える |
+| `ShowToast` | `Toast` | `text` を[知らせ](#toast)として出す。`target` を省くと標準の場所に出す |
+| `SetVariable` | 変数 | `variable` を `expression` で更新する。`operation` はUpdate Variableと同じ |
 
-`question` を書くと、行う前に確認の窓を出し、その間は物語を止めます。ゲーム全体の移動は、Bookを単独で再生しているときは何もしません。`SendMessage` の受け手はランタイムごとの拡張なので、受け手がなくても作品が止まらないように作ります。
+### 機能付きの部品
+
+NOVELICAの機能が付いた部品です。何が起きるかはこの仕様で決め、ランタイムが実装します。ボタンは、`pressed` のつなぎを先に行い、最後に自分の機能を行います。
+
+| 種類 | 押すと | 設定 |
+| --- | --- | --- |
+| `StartButton` | 先頭のBookを最初から始める | `music_fade`（画面の曲を小さくする秒数。終わってから始める）、`transition`（暗転の秒数。0なら暗転せず、−1ならゲームの設定） |
+| `ContinueButton` | 一番新しいブックマークから続ける。なければ押せない | |
+| `OpenScreenButton` | 画面を開く | `screen`、`needs_bookmark`（データがない間は押せない） |
+| `BackButton` `TitleButton` `QuitButton` | 一つ前の画面へ戻る、タイトルへ戻る、ゲームを終える | |
+| `SegmentButton` | Segmentへ移る。`UI.json` だけで使える | `segment`（ID） |
+| `LinkButton` | URLを見せて確かめてから開く | `link`。`https://`、`http://`、`mailto:` だけ。`{変数}` は値に置き換える |
+| `ResetSettingsButton` | 設定を最初に戻す | |
+| `ImageButton` | 絵を全画面で見せ、押すと戻る | `picture` |
+| `StoryPanel` | 読者が開いている間、物語を止める窓 | `Panel` と同じ |
+
+どのボタンにも `question` を書けます。書くと、機能の前に確認の窓を出し、その間は物語を止めます。画面を移るボタンは、Bookを単独で再生しているときは出ません。
+
+[再生と設定](#再生と設定)の部品、`Gallery`、`Encyclopedia`、`Slides`、`BookList`、`BookmarkList`、`ScenePicker` も機能付きの部品です。
+
+### 作者が決めること
+
+NOVELICAが保証するのは、部品と、この節のつなぎの動きです。何を表示し、いつ隠すかは作者が決めます。必要なボタンを隠したり、テンプレートのつなぎを消したりすると、その画面は使えなくなります。
+
+Godotでは、自作スクリプトのメソッドにもつなげます。`UI.json` には入らず、保存後に **Only in Godot** として名前が出ます。
+
+### 以前の版
+
+`ui_version` が1のファイルは、読み込むときに次の形へ置き換えます。
+
+| 以前の形 | 今の形 |
+| --- | --- |
+| `Button` の `actions` | つなぎか、機能付きのボタン |
+| `condition`（`Panel` と `Button`） | 始めは隠し、UI、画面、`InputPanel` のイベントから `SetShown` |
+| `pauses_story` が真で、ボタンから開く `Panel` | `StoryPanel` |
+| `FreeMap` の場所の `actions` | `spot_pressed` のつなぎ |
+| `PlaySound` | 部品の `press_sound` |
+| `SendMessage` | なくなった。置き換えずに警告を出す |
+
+イベントも新しい種類の部品もない `UI.json` は、これまでどおり1で保存します。
 
 ## 見た目
 
@@ -702,7 +794,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | 文字、窓 | `normal` |
 | 入力欄 | `normal`、`focus`。`placeholder_color`、`caret_color`、`caret_width`、`selection_color` も書ける |
 | ゲージ、残り時間 | `track`、`fill` |
-| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
+| スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。つまみが画像のときは `size` を使わず、`knob_image_size` に長い辺のpxを書く。縦横の比は保ち、0か省略なら画像の大きさのまま描く。シークバーの線の位置は変わらない。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
 
 - 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob` を使います。
 - `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`radius` は一つの数か、左上から時計回りの4つの数です。
@@ -721,8 +813,8 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 
 | 画面 | 組み立て |
 | --- | --- |
-| 本体 | `Panel` と画像。`Open` と `Close` で出し入れする |
-| ホーム | `Grid` に並べた `Button`。未読の印は `condition` を付けた `Image` |
+| 本体 | `Panel` と画像。`Show` と `Hide` で出し入れする |
+| ホーム | `Grid` に並べた `Button`。未読の印の `Image` は、UIの `variables_changed` から `SetShown` へつなぐ |
 | メッセージ | `List` に吹き出し。返信は `InputPanel` の中の `Button` と `Submit` |
 | 通話 | `Panel` に `Image` と `Text`。応答と拒否は `Submit` |
 | 写真 | `Grid` の `Button` から、大きな `Image` の `Panel` を開く |
@@ -734,9 +826,10 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | 状態 | シーク | ブックマーク |
 | --- | --- | --- |
 | [UI Controls](UI.md#blockのui-controls)による表示 | 今と同じく復元する | 保存する |
-| `condition` による表示 | 今の変数で決め直す | 変数から決まる |
-| `Panel` の開閉 | 閉じる | 閉じた状態から始める |
-| 決定前の入力、`List` の位置 | 残さない | 残さない |
+| [UIのイベント](#イベント)からのつなぎ | 今の変数と一時停止で決め直す | 変数から決まる |
+| `Panel` の開閉、ほかのつなぎで変えた表示、文字、画像 | 最初に戻す | 最初の状態から始める |
+| 入力の途中の値 | そのまま残す | 残さない |
+| `List` の位置 | 残さない | 残さない |
 
 物語の途中で必ず開いて見せたい `Panel` は、読者の操作に任せず、UI Controlsで表示します。
 
@@ -767,7 +860,7 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | タイトル、規約とスタッフの長い文章、設定 | `Title`、`Page`、`Config` |
 | 再生中の前後、やり直し、一時停止 | `PlaybackButtons` |
 | シーク中と移動した直後の大きな数字、左上の画像と章名 | `SeekBar` の `number_place` を `Center`、`picture_place` を `Top Left` |
-| 一時停止の間だけ出るボタン | `Button` の `condition` に `story_paused` |
+| 一時停止の間だけ出るボタン | UIの `pause_changed` から `SetShown` |
 | 考える、OK、タッチなどのボタン | `Press`、`InputPanel` |
 | 五問の四択テスト。前の問題に戻って直せる | `Form` と `Choice`。値に点数を書く |
 | 重み付きの採点と、点数で変わる反応 | Update Variable、[GroupとRoute](Interaction.md#groupとroute) |
@@ -789,8 +882,8 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | 欄の右端の矢印、斜体の案内文、つまむと大きくなるスライダー | `arrow`、`placeholder_italic`、`knob_zoom` |
 | 曲線で変わるBGMの音量 | 音声の[Fade Curve](Audio.md#操作とフェード) |
 | 英語の画面 | `Assets/UI/Translations` |
-| ホームページ、投稿、フォロー、メール | `OpenLink` |
-| 回答の送信 | `SendMessage`。送り先のプログラムは作品が用意する |
+| ホームページ、投稿、フォロー、メール | `LinkButton` |
+| 回答の送信 | Functionの `Send Message`。送り先のプログラムは作品が用意する |
 
 A01の台詞の履歴は、[用意しないもの](#用意しないもの)に含まれるため再現できません。
 
@@ -800,14 +893,14 @@ A01の台詞の履歴は、[用意しないもの](#用意しないもの)に含
 2. **デザインの編集**（実装済み）：フレームごとにデザインを分け、編集用のシーンを作る
 3. **ゲームの画面**（実装済み）：`Screens.json` と、今ある画面の移り方。`Menu` と `Settings` を作り、タイトル、メニュー、コンフィグ、セーブ、ロード、話の一覧を対応させる
 4. **画面の追加**（実装済み）：`Page`、`Gallery`、`Encyclopedia`、`ShowImage`、Functionの `Open Screen`
-5. **物語の中の部品**（実装済み）：`Panel`、`List`、`InputPanel` と機能の割り当て。`FreeMap`、`Toast`、`Form`、`Dropdown`、複数行の `TextInput`、`OpenLink`
+5. **物語の中の部品**（実装済み）：`Panel`、`List`、`InputPanel` とイベントのつなぎ。`FreeMap`、`Toast`、`Form`、`Dropdown`、複数行の `TextInput`、`LinkButton`
 6. **スマホ**：ひな形と見本作品
 
 ## 決めていないこと
 
 | 論点 | 案 |
 | --- | --- |
-| メッセージの追加 | 全部を `UI.json` に並べ、`condition` で現す。台本のTXTから書く方法は、使ってみて必要なら加える |
+| メッセージの追加 | 全部を `UI.json` に並べ、`variables_changed` からのつなぎで現す。台本のTXTから書く方法は、使ってみて必要なら加える |
 | 巻き戻したときの既読やメッセージ | 変数は巻き戻らないので、出たまま残る。巻き戻しに合わせて消すかは、スマホを作るときに決める |
 | 図鑑とギャラリーの解放 | 変数で決める。物語に出た絵を自動で解放する方法は、使ってみて手間なら加える |
 | ギャラリーと図鑑の数 | ゲームに一つずつ。図鑑は分類で分ける。ギャラリーにも分類が必要かは、作るときに決める |

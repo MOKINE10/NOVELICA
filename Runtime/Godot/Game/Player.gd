@@ -22,6 +22,7 @@ const ScreenTranslations = preload("res://Runtime/Godot/Text/ScreenTranslations.
 
 const ScreenFile = preload("res://Runtime/Godot/Game/ScreenFile.gd")
 const ShownAlone = preload("res://Runtime/Godot/UI/ShownAlone.gd")
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 
 ## Where the screens and settings are written for every runtime. A change in the
@@ -67,6 +68,10 @@ const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 @export_group("")
 # The text of the file with which the nodes agree.
 @export_storage var synced := ""
+# The variables of the player, for its screens. They outlive every story, and a
+# Book which lists the same name with Save In Shared has the same value.
+@export_storage var variable_definitions: Array = []:
+	set(value): variable_definitions = Variables.normalized(value)
 
 ## The Book is in the tree, but does not play yet. Connect a game script here.
 signal story_ready(book: Node)
@@ -103,6 +108,8 @@ var _system := {}
 # {variable: value} with Save In Shared, for the conditions of the Books.
 var shared := {}
 var _unsaved := false
+var _saving_soon := false
+var last_error := ""
 var _music := AudioStreamPlayer.new()
 var _music_screen := ""
 var _music_fade: Tween
@@ -128,6 +135,8 @@ var problem := "":
 		if problem == value: return
 		problem = value
 		update_configuration_warnings()
+# What the author looks at, while the scene is being saved.
+var _eyes := {}
 var _locale := ""
 var _translation: Translation
 # What leads nowhere, such as a button to a missing screen.
@@ -148,6 +157,8 @@ func _find_books() -> void: books.assign(get_children().filter(func(child): retu
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_open_in_editor()
+		Shown.watch(self)
+		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(self, node))
 		return
 	settings.keep(save_folder.path_join("settings.json"))
 	bookmarks = Bookmarks.new(save_folder.path_join("bookmarks"))
@@ -173,6 +184,11 @@ func _ready() -> void:
 	layer.add_child(_cover)
 	add_child(layer, false, INTERNAL_MODE_BACK)
 	problem = _build_screens()
+	# The file can be newer than the scene, also for the variables.
+	var types := Variables.types(variable_definitions)
+	for variable in types:
+		if shared.has(variable) and not Variables.fits(types[variable], shared[variable]): shared.erase(variable)
+	Variables.start(shared, variable_definitions, false)
 	ScreenView.shared().start(get_tree().root, _display)
 	ScreenView.shared().changed.connect(_fit_story)
 	_find_books()
@@ -200,6 +216,7 @@ func _build_screens() -> String:
 		if text.md5_text() != synced:
 			var file := ScreenFile.new()
 			if not file.apply(self, text): return file.error
+			_own(self)
 		_display = builder.data.display
 	else: _display = ScreenView.Fit.full(ScreenFile._display(self))
 	# Behind the screens while there is no story.
@@ -293,7 +310,8 @@ func save_file() -> String:
 	problem = file.error
 	warnings = file.warnings
 	if not file.error.is_empty(): return "Screens.json was not saved. " + file.error
-	if not before.is_empty() and ScreenFile.same(before, text): return ""
+	# A file of an older version is written anew, although it says the same.
+	if not before.is_empty() and ScreenFile.same(before, text) and ScreenFile.version_of(before) == Builder.UiScreens.VERSION: return ""
 	DirAccess.make_dir_recursive_absolute(_path().get_base_dir())
 	var target := FileAccess.open(_path(), FileAccess.WRITE)
 	if target == null: return "Cannot write " + _path()
@@ -330,9 +348,13 @@ func _notification(what: int) -> void:
 		# Only while editing are the other screens hidden.
 		ShownAlone.restore(self)
 		var failed := save_file()
+		_eyes = Shown.before_save(self)
 		if failed.is_empty(): return
 		push_error(failed)
 		Engine.get_singleton(&"EditorInterface").get_editor_toaster().push_toast(failed, 2)
+	if what == NOTIFICATION_EDITOR_POST_SAVE:
+		Shown.after_save(_eyes)
+		_eyes = {}
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and bookmarks != null:
 		if _stack.is_empty(): _take_picture()
 		_save_picture()
@@ -668,9 +690,27 @@ func _checkpoint_reached() -> void:
 func _variable_changed(variable: String, _value: Variant) -> void:
 	if not book.is_system_variable(variable): return
 	_remember_system()
-	if _unsaved: return
+	_save_soon()
+
+func _save_soon() -> void:
 	_unsaved = true
-	get_tree().create_timer(0.5).timeout.connect(_save_system)
+	if _saving_soon: return
+	_saving_soon = true
+	get_tree().create_timer(0.5).timeout.connect(func():
+		_saving_soon = false
+		_save_system())
+
+# A variable of the player, from a screen or a script. The running story sees it
+# as well when its Book shares the name.
+func set_variable(variable: String, value: Variant) -> bool:
+	last_error = Variables.problem(Variables.types(variable_definitions), variable, value)
+	if last_error.is_empty() and in_story() and book.shared_variables().has(variable) and not book.set_variable(variable, value): last_error = book.last_error
+	if not last_error.is_empty(): return false
+	shared[variable] = value
+	_save_soon()
+	return true
+
+func get_variable(variable: String, fallback: Variant = null) -> Variant: return shared.get(variable, fallback)
 
 func _remember_system() -> void:
 	var now: Dictionary = book.capture_system_variables()

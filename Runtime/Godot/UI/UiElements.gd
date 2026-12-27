@@ -6,27 +6,33 @@ const UiFile = preload("res://Core/UI/UiFile.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
+static var Legacy: Script = load("res://Runtime/Godot/UI/Legacy.gd")
 const KIT := "res://Runtime/Godot/UI/Kit/"
 const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderInput", "Toggle": "ToggleInput", "TextInput": "TextInput", "Gauge": "Gauge",
 	"PlaybackButtons": "PlaybackButtons", "SpeedSlider": "SpeedSlider", "TextSpeedSlider": "TextSpeedSlider", "VolumeSlider": "VolumeSlider",
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
-	"Button": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker",
+	"Button": "Button", "StartButton": "StartButton", "ContinueButton": "ContinueButton", "OpenScreenButton": "OpenScreenButton", "BackButton": "BackButton", "TitleButton": "TitleButton", "QuitButton": "QuitButton",
+	"SegmentButton": "SegmentButton", "LinkButton": "LinkButton", "ResetSettingsButton": "ResetSettingsButton", "ImageButton": "ImageButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
+	"Panel": "Panel", "StoryPanel": "StoryPanel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker",
 	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
 const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
 	"Gauge.reveal_sound": null, "SpeedSlider.icons": [], "SpeedSlider.hide_after": 0.0, "Form.confirm_text": "", "Form.yes_text": "はい", "Form.no_text": "修正する", "Form.sent_text": "", "Form.close_text": "OK",
-	"Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "ScenePicker.shown_text": "First", "ScenePicker.lines": 3, "InputPanel.paged": false, "InputPanel.missing_element": "", "Button.area": false,
-	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0}
+	"Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "ScenePicker.shown_text": "First", "ScenePicker.lines": 3, "InputPanel.paged": false, "InputPanel.missing_element": "",
+	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0,
+	"Choice.start_open": false, "Press.start_open": false, "Slider.start_open": false, "Toggle.start_open": false, "TextInput.start_open": false, "Dropdown.start_open": false, "Form.start_open": false, "ScenePicker.start_open": false, "FreeMap.start_open": false, "InputPanel.start_open": false}
 # The same for a setting which many elements have.
-const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true}
+const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true, "enabled": true, "area": false, "question": ""}
 # Elements of the kit which hold others.
-const HOLDERS := ["Panel", "InputPanel", "List", "Effect"]
+const HOLDERS := ["Panel", "StoryPanel", "InputPanel", "List", "Effect"]
 const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
-const UiAction = preload("res://Runtime/Godot/UI/Data/UiAction.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
+# Written in another place, or only for scenes of ui_version 1.
+const APART := ["events", "condition", "pauses_story"]
 # The entries of a list in the settings.
-const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"), "actions": UiAction,
+const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"),
 	"pictures": preload("res://Runtime/Godot/Game/GalleryItem.gd"), "items": preload("res://Runtime/Godot/Game/EncyclopediaEntry.gd"), "parts": preload("res://Runtime/Godot/Game/PagePart.gd"), "slides": preload("res://Runtime/Godot/Game/Slide.gd")}
 const CLASSES := {"Group": "Control", "Row": "HBoxContainer", "Column": "VBoxContainer", "Grid": "GridContainer", "Text": "Label", "Image": "TextureRect", "Box": "ColorRect"}
 const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window_label": "text_window_label", "height": "seek_bar_height", "design": "seek_bar_design", "preview": "seek_preview", "preview_width": "seek_preview_width", "number_place": "seek_number_place", "picture_place": "seek_picture_place", "knob_zoom": "seek_knob_zoom"}
@@ -34,7 +40,6 @@ const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window
 const SEEK_WORDS := {"number_place": ["Knob", "Center"], "picture_place": ["Knob", "Top Left"]}
 # Numbers of an enum, written as words.
 const WORDS := {"Press.mode": ["Press", "Hold", "Repeat"], "Gauge.display": ["BarAndValue", "Bar", "Value"]}
-const DO := {"New Game": "NewGame", "Continue": "Continue", "Open Screen": "Open", "Back": "Back", "Title": "Title", "Delete Mode": "DeleteMode", "Reset Settings": "ResetSettings", "Quit": "Quit"}
 # Marks the empty place of a custom part which this project does not have.
 const CUSTOM := &"novelica_custom"
 const ALIGNS := ["start", "center", "end", "stretch"]
@@ -42,7 +47,7 @@ const FITS := {"stretch": TextureRect.STRETCH_SCALE, "tile": TextureRect.STRETCH
 	"contain_start": TextureRect.STRETCH_KEEP_ASPECT, "contain": TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "cover": TextureRect.STRETCH_KEEP_ASPECT_COVERED}
 # Part of the place, or only of interest while editing.
 const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anchor_top", "anchor_right", "anchor_bottom", "offset_left", "offset_top", "offset_right", "offset_bottom",
-	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_", "metadata/novelica_from",
+	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_", "metadata/novelica_from", "metadata/_is_shown",
 	"rotation", "scale", "pivot_offset", "pivot_offset_ratio"]
 const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color",
 	"theme_override_constants/outline_size": "outline", "theme_override_colors/font_outline_color": "outline_color"}
@@ -91,7 +96,7 @@ func _element(node: Control, ui: Node, path: String) -> Dictionary:
 	if not node.get_parent() is Container and not (type == "SeekBar" and ui.follow_text_window):
 		result.place = Places.write(node)
 	if node.custom_minimum_size != Vector2.ZERO: result.min_size = [node.custom_minimum_size.x, node.custom_minimum_size.y]
-	if not node.visible: result.visible = false
+	if Shown.key_of(node).is_empty() and not Shown.authored(node): result.visible = false
 	if type == "Custom": only_godot.append(path)
 	elif SCRIPTS.has(type): _export_kit(node, type, result, path)
 	else: _export_basic(node, ui, type, result, path)
@@ -107,20 +112,23 @@ static func _fields(node: Object) -> Array:
 func _export_kit(node: Control, type: String, result: Dictionary, path: String) -> void:
 	var settings := {}
 	for p in _fields(node):
-		if p.name == "condition" and type in UiFile.CONDITIONAL:
-			if not node.condition.is_empty(): result.condition = node.condition
-			continue
-		if type == "Button" and p.name in ["action", "screen", "question", "steps"]: continue
+		if p.name in APART: continue
 		if is_added(type, p.name) and usual(type, p.name) == node.get(p.name): continue
 		settings[p.name] = _write(node.get(p.name), "%s.%s" % [type, p.name], path)
 	result.settings = settings
-	if type == "Button" and node.action == "Actions": result.actions = _write(node.steps, "", path)
-	elif type == "Button":
-		var action := {"do": DO[node.action]}
-		if node.action == "Open Screen": action.target = node.screen
-		if not node.question.is_empty(): action.question = node.question
-		result.actions = [action]
+	var events := export_events(node, path)
+	if not events.is_empty(): result.events = events
 	_extras(node, _fields(node).map(func(p): return p.name), path)
+
+# What a node tells, with paths from the root.
+func export_events(node: Node, path: String) -> Dictionary:
+	if not "events" in node: return {}
+	for item in Links.calls(node.events): only_godot.append("%s (%s)" % [path if path not in ["", Links.ABOVE] else str(node.name), item])
+	return Links.plain(node.events, path, func(picture): return _write(picture, "", path) if picture != null else "")
+
+func apply_events(node: Node, path: String, events: Dictionary) -> void:
+	if Links.Core.same(export_events(node, path), events): return
+	node.events = Links.native(events, path, func(place): return _read(place, TYPE_OBJECT, path + ": image") if not place.is_empty() else null, node.events)
 
 func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, path: String) -> void:
 	var settings := {}
@@ -185,14 +193,10 @@ func _write(value: Variant, key: String, path: String) -> Variant:
 
 # One entry of a list, without what nobody has changed.
 func _entry(item: Resource, path: String) -> Dictionary:
-	if item is UiAction:
-		var action: Dictionary = item.entry()
-		for key in ["picture", "sound"]:
-			if action.has(key): action[key] = _write(action[key], "", path)
-		return action
 	var usual: Resource = item.get_script().new()
 	var result := {}
 	for p in _fields(item):
+		if p.name == "actions": continue
 		var value: Variant = item.get(p.name)
 		if value is Array and value.is_empty() or not value is Array and value == usual.get(p.name): continue
 		result[p.name] = _write(value, "", path)
@@ -219,7 +223,10 @@ func apply(ui: Node, text: String) -> bool:
 	var file := UiFile.new()
 	var wanted := file.read(text)
 	if not file.error.is_empty(): _fail(file.error)
-	elif plain(export_elements(ui)) != wanted: _arrange(ui.get_node("Root"), wanted, ui, "")
+	else:
+		Legacy.upgrade(ui.get_node("Root"), ui, false)
+		if plain(export_elements(ui)) != plain(wanted): _arrange(ui.get_node("Root"), plain(wanted), ui, "")
+		apply_events(ui, Links.ABOVE, file.events)
 	return error.is_empty()
 
 func _fail(message: String) -> void:
@@ -268,7 +275,7 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 	if item.get("min_size", [0.0, 0.0]) != now.get("min_size", [0.0, 0.0]):
 		var least: Array = item.get("min_size", [0, 0])
 		node.custom_minimum_size = Vector2(least[0], least[1])
-	if item.get("visible", true) != now.get("visible", true): node.visible = item.get("visible", true)
+	if item.get("visible", true) != now.get("visible", true): Shown.author(node, item.get("visible", true))
 	if item.type == "Custom": return
 	var settings: Dictionary = item.get("settings", {})
 	var before: Dictionary = now.get("settings", {})
@@ -286,18 +293,7 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 		var value: Variant = usual(item.type, key)
 		if value is Array: _set_pictures(node, key, value, path)
 		else: node.set(key, value)
-	if item.type in UiFile.CONDITIONAL: node.condition = item.get("condition", "")
-	if item.type == "Button" and item.get("actions", []) != now.actions:
-		var actions: Array = item.get("actions", [])
-		if actions.size() != 1 or not DO.values().has(actions[0].do) or actions[0].keys().any(func(key): return key not in ["do", "target", "question"]):
-			node.action = "Actions"
-			var steps: Array[UiAction] = []
-			steps.assign(_items(actions, "actions", path))
-			node.steps = steps
-			return
-		node.action = DO.find_key(actions[0].do)
-		node.screen = actions[0].get("target", "")
-		node.question = actions[0].get("question", "")
+	apply_events(node, path, item.get("events", {}))
 
 func _set_kit(node: Control, type: String, key: String, value: Variant, path: String) -> void:
 	var known := _fields(node).filter(func(p): return p.name == key)
@@ -333,10 +329,6 @@ func _set_pictures(node: Control, key: String, value: Variant, path: String) -> 
 func _items(value: Variant, key: String, path: String) -> Array:
 	var where := "%s: %s" % [path, key]
 	if not value is Array: _fail(where + " must be a list"); return []
-	if key == "actions":
-		var problem := UiFile.Actions.validate(value)
-		if not problem.is_empty(): _fail("%s: %s" % [path, problem]); return []
-		return value.map(func(item): return UiAction.from(item, func(place): return _read(place, TYPE_OBJECT, where)))
 	return range(value.size()).map(func(i):
 		var result: Resource = LISTS[key].new()
 		if not value[i] is Dictionary: _fail(where + ": an entry must be an object"); return result

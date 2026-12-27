@@ -2,11 +2,12 @@
 class_name NovelicaPanel
 extends Control
 ## Holds other elements and opens and closes with them. Place it under
-## UI/Root and put the elements below it. The editor always shows it.
+## UI/Root and put the elements below it.
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
-const Formula = preload("res://Core/Interaction/Formula.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const AWAY := {"Up": Vector2(0, -1), "Down": Vector2(0, 1), "Left": Vector2(-1, 0), "Right": Vector2(1, 0)}
 
 @export_range(1, 2) var design := 1:
@@ -24,15 +25,9 @@ const AWAY := {"Up": Vector2(0, -1), "Down": Vector2(0, 1), "Left": Vector2(-1, 
 		blocks_clicks = value
 		if is_node_ready(): _dress()
 @export var start_open := false
-## Opens by itself while this is true and closes afterwards, for example
-## story_paused or messages > 0. Empty leaves it to the actions.
-@export var condition := "":
-	set(value):
-		condition = value
-		_formula = null
-		update_configuration_warnings()
-## The story waits while the player has it open.
-@export var pauses_story := true
+# Only in scenes of ui_version 1, until UiUpgrade.gd has read them.
+@export_storage var condition := ""
+@export_storage var pauses_story := true
 ## Also a click beside it, the cancel key and a right click close it.
 @export var closable := true
 ## Closes by itself after this time without use. 0 leaves it open.
@@ -41,17 +36,32 @@ const AWAY := {"Up": Vector2(0, -1), "Down": Vector2(0, 1), "Left": Vector2(-1, 
 @export_enum("None", "Fade", "Up", "Down", "Left", "Right") var motion := "Fade"
 @export_range(0.0, 2.0, 0.01, "or_greater", "suffix:s") var duration := 0.2
 
+# What happens when this Panel tells something, as Links.gd describes.
+@export_storage var events := {}
+
 signal opened
 signal closed
+signal hovered
+signal unhovered
 
-var _open := false
+## Whether it is shown. The box in the Inspector says with what the game begins,
+## and a script can read and change it at any time.
+var is_shown: bool:
+	get: return Shown.of(self)
+	set(value): Shown.put(self, value)
+signal shown_changed(value: bool)
+
+var _open := false:
+	set(value):
+		if _open == value: return
+		_open = value
+		if is_node_ready(): Links.tell(self, "shown_changed", value, _tells_at_once)
 var _by_player := false
-var _stopped: Node
+var _tells_at_once := false
 var _back: Panel
 var _tween: Tween
 var _home := Vector2.ZERO
 var _alpha := 1.0
-var _formula: Formula
 # One of the pages of an Input Panel, which opens and closes it.
 var is_page := false
 var _idle := 0.0
@@ -62,6 +72,13 @@ func design_count() -> int: return 2
 func design_name() -> String: return "Panel%d" % design
 func takes_focus() -> bool: return true
 
+# Chosen as Is Shown.
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "start_open": property.usage &= ~PROPERTY_USAGE_EDITOR
+
+func starts_by() -> StringName: return &"start_open"
+func shown_now() -> bool: return _open if _tween != null else visible
+
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if _back == null:
@@ -71,12 +88,13 @@ func _ready() -> void:
 		_back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_back.gui_input.connect(_pressed_back)
 		Styles.store().changed.connect(_dress)
+		if not Engine.is_editor_hint():
+			mouse_entered.connect(func(): Links.tell(self, "hovered"))
+			mouse_exited.connect(func(): Links.tell(self, "unhovered"))
 	_dress()
 	if Engine.is_editor_hint(): return
-	_open = _begins_open()
+	_open = start_open
 	visible = _open
-
-func _begins_open() -> bool: return start_open
 
 func _dress() -> void:
 	Styles.of(self).dress(_back, [design_name(), "panel"], self)
@@ -86,20 +104,25 @@ func _dress() -> void:
 # A press on the empty part must not read the story on.
 func _pressed_back(_event: InputEvent) -> void: pass
 
-func is_open() -> bool: return _open
+func is_open() -> bool: return shown_now()
 
-func open_by_player() -> void:
+func appear(value: bool) -> void:
+	if not value: _leave(duration)
+	else:
+		_by_player = false
+		_show()
+
+# at_once: without its motion, when a place in the story begins with it.
+func open_by_player(at_once := false) -> void:
 	if _open: return
 	_by_player = true
+	_tells_at_once = at_once
 	_show()
-	if pauses_story and _stopped == null:
-		var book := _find_book()
-		if book != null and book.can_pause():
-			_stopped = book
-			book.pause()
+	_tells_at_once = false
+	if at_once: _stop_motion()
 
-func close_by_player() -> void:
-	if _open: _leave(duration)
+func close_by_player(at_once := false) -> void:
+	if _open: _leave(0.0 if at_once else duration)
 
 func _show() -> void:
 	_stop_motion()
@@ -136,9 +159,6 @@ func _leave(seconds: float) -> void:
 		if motion == "Fade": _tween.tween_property(self, "modulate:a", 0.0, seconds)
 		_tween.chain().tween_callback(_gone)
 	_by_player = false
-	var book := _stopped
-	_stopped = null
-	if is_instance_valid(book) and book.playing: book.resume()
 	closed.emit()
 
 func _gone() -> void:
@@ -169,28 +189,15 @@ func leave_player() -> void:
 		visible = _open
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint():
-		# Hidden in the preview without changing what is saved.
-		RenderingServer.canvas_item_set_visible(get_canvas_item(), visible and _in_preview())
-		return
+	if Engine.is_editor_hint(): return
 	if _tween == null: _open = visible
-	if close_after > 0.0 and _open and _by_player and condition.strip_edges().is_empty():
+	if close_after > 0.0 and _open and _by_player:
 		_idle = 0.0 if _held else _idle + _delta
 		if _idle >= close_after: close_by_player()
-	if condition.strip_edges().is_empty(): return
-	if _formula == null: _formula = Formula.new(condition)
-	var wanted: bool = _formula.matches(Actions.values(self))
-	if wanted and not _open:
-		_by_player = true
-		_show()
-	elif not wanted and _open and _by_player: _leave(duration)
-
-# Whether the editor draws it now.
-func _in_preview() -> bool: return start_open or _playing_segment() == null
 
 func _is_top() -> bool:
 	var game := _find_game()
-	var layer := Actions._layer(self)
+	var layer := Actions.layer_of(self)
 	var root := Actions.root_of(self)
 	if root == null: return true
 	# A Panel of a screen counts while that screen is the one on top.
@@ -212,7 +219,7 @@ func begin_again() -> void:
 	visible = start_open
 	_open = start_open
 
-func _closes() -> bool: return not is_page and _open and _by_player and closable and condition.strip_edges().is_empty()
+func _closes() -> bool: return not is_page and _open and _by_player and closable
 
 # Any use of what lies inside begins the time anew.
 func _notice_use(event: InputEvent) -> void:
@@ -251,16 +258,10 @@ func _find_game() -> Node:
 	while parent != null and not parent.has_method("open_screen"): parent = parent.get_parent()
 	return parent
 
-func _find_book() -> Node:
-	var layer := Actions._layer(self)
-	return layer.book if layer != null and is_instance_valid(layer.book) else null
+func _find_book() -> Node: return Actions.book_of(self)
 
 func _playing_segment() -> Node:
 	var book := _find_book()
 	var section = book.get_current_section() if book != null else null
 	var segment = section.get_current_segment() if section != null else null
 	return segment if segment != null and (book.playing or section.playing or segment.playing) else null
-
-func _get_configuration_warnings() -> PackedStringArray:
-	var problem := "" if condition.strip_edges().is_empty() else Formula.new(condition).error
-	return PackedStringArray() if problem.is_empty() else PackedStringArray([problem])

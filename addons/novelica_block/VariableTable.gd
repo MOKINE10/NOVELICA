@@ -5,15 +5,22 @@ const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
+# A Book, or a NovelicaPlayer, whose variables are all shared.
 var book: Control
 var history: EditorUndoRedoManager
 var _shown := []
 var _queued := false
 
 func _ready() -> void:
-	book.configuration_changed.connect(_schedule)
+	if not _is_player(): book.configuration_changed.connect(_schedule)
 	_refresh()
+
+func _is_player() -> bool: return book.has_method("open_screen")
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(book) and _is_player(): _schedule()
 
 func _schedule() -> void:
 	if _queued or _shown == book.variable_definitions: return
@@ -30,20 +37,21 @@ func _refresh() -> void:
 	add_child(HSeparator.new())
 	var add := Button.new()
 	add.text = "+ Add Variable"
-	add.tooltip_text = "Saved in Variables.yaml, which may also be edited by hand. Show it in dialogue as {name} and use it in Conditions and Expressions."
+	add.tooltip_text = "Saved in Screens.json, for the screens of this player. Show it in a text as {name} and change it with Events. It outlives every story, and a Book which lists the name with Save In Shared has the same value." if _is_player() else "Saved in Variables.yaml, which may also be edited by hand. Show it in dialogue as {name} and use it in Conditions and Expressions."
 	add.pressed.connect(_add.bind("variable"))
 	add_child(add)
 	if not _shown.is_empty():
 		var table := GridContainer.new()
-		table.columns = 5
+		table.columns = 4 if _is_player() else 5
 		add_child(table)
-		for title in ["Name", "Type", "Initial Value", "Save In", ""]:
+		for title in ["Name", "Type", "Initial Value", ""] if _is_player() else ["Name", "Type", "Initial Value", "Save In", ""]:
 			var label := Label.new()
 			label.text = title
 			table.add_child(label)
 		for i in _shown.size(): _row(table, i)
 	var issue := Variables.validate(_shown)
 	if not issue.is_empty(): _note(issue, Color.SANDY_BROWN)
+	if _is_player(): return
 	var missing := unlisted(book)
 	if missing.is_empty(): return
 	_note("Used but not listed: " + ", ".join(missing), Color.SANDY_BROWN)
@@ -98,7 +106,8 @@ func _row(table: Control, i: int) -> void:
 	place.select(Variables.PLACES.find(item.save_in))
 	place.tooltip_text = "Bookmark: starts with the Initial Value, and every bookmark keeps its own. System: one value for the whole game, such as a video which has been seen. Shared: as System, but every Book of the game which lists the name has the same value."
 	place.item_selected.connect(func(index): _edit(i, "save_in", Variables.PLACES[index]))
-	table.add_child(place)
+	if _is_player(): place.free()
+	else: table.add_child(place)
 	var remove := Button.new()
 	remove.text = "×"
 	remove.tooltip_text = "Delete Variable"
@@ -125,7 +134,7 @@ func _add(base: String) -> void:
 	while title in names:
 		number += 1
 		title = "%s%d" % [base, number]
-	items.append(Variables.define(title))
+	items.append(Variables.define(title).merged({"save_in": "Shared" if _is_player() else "Bookmark"}, true))
 	_commit(items, "Add Variable")
 
 func _add_missing() -> void:
@@ -177,23 +186,20 @@ static func unlisted(target: Node) -> Array:
 						for name in Inline.names(text): read[name] = true
 	var layer: Node = target.get_ui_layer()
 	if layer != null:
-		for node in layer.ui_root.find_children("*", "Control", true, false):
-			var actions: Array = node.entries() if node.has_method("submits") and node.has_method("entries") else []
-			var conditions: Array = [node.condition] if "condition" in node and node.condition is String else []
+		for node in [layer] + layer.ui_root.find_children("*", "Control", true, false):
+			var conditions := []
+			if "link" in node:
+				for name in Inline.names(node.link): read[name] = true
 			if "spots" in node:
 				for spot in node.spots.filter(func(item): return item != null):
 					conditions.append(spot.condition)
-					actions.append_array(NovelicaUiAction.entries(spot.actions))
-			for action in actions:
-				conditions.append(action.get("condition", ""))
-				if action.do == "SetVariable":
-					_expression(action.expression, read)
-					known[action.variable] = true
-				for text in [action.get("text", ""), action.get("link", "")]:
-					for name in Inline.names(text): read[name] = true
+			for link in Links.all(node.events) if "events" in node else []:
+				conditions.append_array([link.get("when", ""), link.get("value", ""), link.get("expression", "")])
+				if link.do == "SetVariable": known[link.variable] = true
+				for name in Inline.names(link.get("text", "")): read[name] = true
 			for condition in conditions:
 				if not condition.strip_edges().is_empty(): _expression(condition, read)
-		read.erase("story_paused")
+		for name in ["story_paused", "value", "page", "pages"]: read.erase(name)
 	var database: Resource = target.get_character_database()
 	for entry in characters:
 		var profile: Resource = database.find_character(entry.character_id) if database != null else null

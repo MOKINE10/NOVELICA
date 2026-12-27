@@ -1,5 +1,24 @@
 {
-	"ui_version": 1,
+	"ui_version": 2,
+	"events": {
+		"variables_changed": [
+			{
+				"target": "Skip",
+				"do": "SetShown",
+				"value": "ready"
+			},
+			{
+				"target": "Link",
+				"do": "SetShown",
+				"value": "score > 0 and not show_score"
+			},
+			{
+				"target": "Score",
+				"do": "SetShown",
+				"value": "show_score"
+			}
+		]
+	},
 	"elements": [
 		{
 			"name": "SeekBar",
@@ -76,69 +95,55 @@
 			},
 			"settings": {
 				"text": "メッセージ",
-				"needs_bookmark": false,
-				"active_text": "削除をやめる",
 				"sizing": "Fit Node",
 				"design": 1
 			},
-			"actions": [
-				{
-					"do": "Open",
-					"target": "Phone"
-				},
-				{
-					"do": "SetVariable",
-					"variable": "unread",
-					"expression": "0"
-				}
-			]
+			"events": {
+				"pressed": [
+					{
+						"target": "Phone",
+						"do": "Show"
+					},
+					{
+						"do": "SetVariable",
+						"variable": "unread",
+						"expression": "0"
+					}
+				]
+			}
 		},
 		{
 			"name": "Skip",
-			"type": "Button",
+			"type": "SegmentButton",
 			"place": {
 				"from": "center",
 				"distance": [785, -250],
 				"size": [290, 80]
 			},
-			"condition": "ready",
+			"visible": false,
 			"settings": {
+				"segment": "7126443f101ab2e6",
+				"question": "最後まで進みますか？",
 				"text": "問題を飛ばす",
-				"needs_bookmark": false,
-				"active_text": "削除をやめる",
 				"sizing": "Fit Node",
 				"design": 4
-			},
-			"actions": [
-				{
-					"do": "GoTo",
-					"segment": "7126443f101ab2e6",
-					"question": "最後まで進みますか？"
-				}
-			]
+			}
 		},
 		{
 			"name": "Link",
-			"type": "Button",
+			"type": "LinkButton",
 			"place": {
 				"from": "center",
 				"distance": [785, -150],
 				"size": [290, 80]
 			},
-			"condition": "score > 0 and not show_score",
+			"visible": false,
 			"settings": {
+				"link": "https://example.com/?score={score}",
 				"text": "感想を送る",
-				"needs_bookmark": false,
-				"active_text": "削除をやめる",
 				"sizing": "Fit Node",
 				"design": 2
-			},
-			"actions": [
-				{
-					"do": "OpenLink",
-					"link": "https://example.com/?score={score}"
-				}
-			]
+			}
 		},
 		{
 			"name": "Messages",
@@ -234,17 +239,18 @@
 					},
 					"settings": {
 						"text": "はい",
-						"needs_bookmark": false,
-						"active_text": "削除をやめる",
 						"sizing": "Fit Node",
 						"design": 1
 					},
-					"actions": [
-						{
-							"do": "Submit",
-							"value": true
-						}
-					]
+					"events": {
+						"pressed": [
+							{
+								"target": "Ready",
+								"do": "Submit",
+								"value": "true"
+							}
+						]
+					}
 				},
 				{
 					"name": "No",
@@ -256,17 +262,17 @@
 					},
 					"settings": {
 						"text": "まだ",
-						"needs_bookmark": false,
-						"active_text": "削除をやめる",
 						"sizing": "Fit Node",
 						"design": 1
 					},
-					"actions": [
-						{
-							"do": "Toast",
-							"text": "待っています。"
-						}
-					]
+					"events": {
+						"pressed": [
+							{
+								"do": "ShowToast",
+								"text": "待っています。"
+							}
+						]
+					}
 				}
 			]
 		},
@@ -350,14 +356,12 @@
 				"distance": [0, -130],
 				"size": [800, 420]
 			},
-			"condition": "show_score",
 			"settings": {
 				"design": 1,
 				"background": true,
 				"blocks_clicks": true,
 				"start_open": false,
-				"pauses_story": true,
-				"closable": true,
+				"closable": false,
 				"motion": "Fade",
 				"duration": 0.2
 			},
@@ -501,7 +505,7 @@
 		},
 		{
 			"name": "Phone",
-			"type": "Panel",
+			"type": "StoryPanel",
 			"place": {
 				"from": "right",
 				"distance": [30, 0],
@@ -512,8 +516,8 @@
 				"background": true,
 				"blocks_clicks": true,
 				"start_open": false,
-				"pauses_story": true,
 				"closable": true,
+				"close_after": 0,
 				"motion": "Right",
 				"duration": 0.2
 			},
@@ -546,16 +550,17 @@
 					},
 					"settings": {
 						"text": "×",
-						"needs_bookmark": false,
-						"active_text": "削除をやめる",
 						"sizing": "Fit Node",
 						"design": 4
 					},
-					"actions": [
-						{
-							"do": "Close"
-						}
-					]
+					"events": {
+						"pressed": [
+							{
+								"target": "Phone",
+								"do": "Hide"
+							}
+						]
+					}
 				},
 				{
 					"name": "Talk",

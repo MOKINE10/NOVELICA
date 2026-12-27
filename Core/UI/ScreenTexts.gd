@@ -4,7 +4,7 @@ extends RefCounted
 # key, so that every place which says the same needs one translation.
 const TEXTS := ["title", "description", "locked_description", "yes", "no", "close", "failed"]
 # The settings of elements which hold a text, and those which hold several.
-const ELEMENT_TEXTS := ["text", "active_text", "format", "at_once_text", "on_text", "off_text", "save_guide", "load_guide", "delete_guide", "auto_text", "empty_text",
+const ELEMENT_TEXTS := ["text", "question", "format", "at_once_text", "on_text", "off_text", "save_guide", "load_guide", "delete_guide", "auto_text", "empty_text",
 	"overwrite_question", "load_question", "delete_question", "unknown"]
 const ELEMENT_LISTS := ["names"]
 # The lists of entries, and the texts of one entry.
@@ -31,6 +31,7 @@ static func _walk(value: Variant, place: String, each: Callable) -> Variant:
 	for part in value:
 		var here: String = part if place.is_empty() else "%s/%s" % [place, part]
 		if part == "elements": result[part] = _walk_elements(value[part], here, each)
+		elif part == "events": result[part] = _walk_events(value[part], here, each)
 		elif value[part] is String and part in TEXTS: result[part] = each.call(here, value[part])
 		else: result[part] = _walk(value[part], here, each)
 	return result
@@ -41,7 +42,6 @@ static func _walk_elements(list: Array, place: String, each: Callable) -> Array:
 		var here := "%s/%s" % [place, item.name]
 		var settings: Dictionary = result.get("settings", {})
 		var unused: Array = UNUSED.get(settings.get("mode"), []) if item.type == "BookmarkList" else []
-		if item.type == "Button" and not result.get("actions", []).any(func(action): return action.do == "DeleteMode"): unused = ["active_text"]
 		for key in settings:
 			if key in unused: continue
 			if key in ELEMENT_TEXTS and settings[key] is String: settings[key] = each.call("%s/%s" % [here, key], settings[key])
@@ -52,11 +52,19 @@ static func _walk_elements(list: Array, place: String, each: Callable) -> Array:
 					for part in ENTRIES[key]:
 						if entry.get(part) is String: entry[part] = each.call("%s/%s/%d/%s" % [here, key, i + 1, part], entry[part])
 					if entry.get("on_press") == "Open Link": each.call(here + "/question", LEAVE)
-		for action in result.get("actions", []):
-			if not action.get("question", "").is_empty(): action.question = each.call(here + "/question", action.question)
-			elif action.do == "OpenLink": each.call(here + "/question", LEAVE)
+		if item.type == "LinkButton" and settings.get("question", "").is_empty(): each.call(here + "/question", LEAVE)
+		if result.has("events"): result.events = _walk_events(result.events, here, each)
 		if result.has("children"): result.children = _walk_elements(result.children, here, each)
 		return result)
+
+# What links write into elements or tell the player.
+static func _walk_events(events: Dictionary, place: String, each: Callable) -> Dictionary:
+	var result := events.duplicate(true)
+	for event in result:
+		for i in result[event].size():
+			var link: Dictionary = result[event][i]
+			if link.has("text"): link.text = each.call("%s/%s/%d/text" % [place, event, i + 1], link.text)
+	return result
 
 # data: as UiScreens gives it. The items are those of Core/Text/Localization.gd.
 static func items(data: Dictionary) -> Array:

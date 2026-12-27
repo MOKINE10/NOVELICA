@@ -12,6 +12,7 @@ const PlaceEditor = preload("res://addons/novelica_block/PlaceEditor.gd")
 const BookTextActions = preload("res://addons/novelica_block/BookTextActions.gd")
 const UiControl = preload("res://Runtime/Godot/UI/UiControl.gd")
 const UiTargetPicker = preload("res://addons/novelica_block/UiTargetPicker.gd")
+const EventsEditor = preload("res://addons/novelica_block/EventsEditor.gd")
 const ActionTarget = preload("res://addons/novelica_block/ActionTarget.gd")
 const TextWindowPicker = preload("res://addons/novelica_block/TextWindowPicker.gd")
 const WindowDefaults = preload("res://addons/novelica_block/WindowDefaults.gd")
@@ -33,6 +34,7 @@ const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Actions = preload("res://addons/novelica_block/BlockActions.gd")
 const Objects = preload("res://addons/novelica_block/InspectorObjects.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
+const ShownEditor = preload("res://addons/novelica_block/ShownEditor.gd")
 const AssetPicker = preload("res://addons/novelica_block/AssetPicker.gd")
 const CharacterPicker = preload("res://addons/novelica_block/CharacterPicker.gd")
 const CharacterDefaultsButton = preload("res://addons/novelica_block/CharacterDefaultsButton.gd")
@@ -45,7 +47,7 @@ var desk: Node
 var _creating_duration_editor := false
 
 func _can_handle(object: Object) -> bool:
-	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is NovelicaUiAction or object is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUILayer or PlaceEditor.can_place(object)
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUI or PlaceEditor.can_place(object) or object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null
 
 func _is_game(object: Object) -> bool:
 	return object is Game and not object.screens_file.is_empty()
@@ -53,8 +55,14 @@ func _is_game(object: Object) -> bool:
 func _is_kit(object: Object) -> bool:
 	return object is Control and object.has_method("design_name") and not object.design_name().is_empty()
 
+# The UI of a Book for itself and its seek bar. Null for everything else.
+func _seek_bar_ui(object: Object) -> NovelicaUI:
+	if object is NovelicaUI: return object
+	if not object is Control or object.name != &"SeekBar" or object.get_parent() == null: return null
+	return object.get_parent().get_parent() as NovelicaUI
+
 func _parse_begin(object: Object) -> void:
-	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUILayer:
+	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUI:
 		var tools := ScreenTools.new()
 		tools.history = history
 		if object is Game: tools.setup_player(object)
@@ -71,6 +79,16 @@ func _parse_begin(object: Object) -> void:
 			var translations := ScreenTranslationTools.new()
 			translations.screens = desk
 			add_custom_control(translations)
+	if object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null:
+		var shown := ShownEditor.new()
+		shown.node = object
+		shown.history = history
+		add_custom_control(shown)
+	if EventsEditor.can_edit(object):
+		var events := EventsEditor.new()
+		events.node = object
+		events.history = history
+		add_custom_control(events)
 	if PlaceEditor.can_place(object):
 		var place := PlaceEditor.new()
 		place.node = object
@@ -85,6 +103,13 @@ func _parse_begin(object: Object) -> void:
 			while book != null and not book is Book: book = book.get_parent()
 			var folder: String = book.text_data_directory if book != null else ""
 			links.setup(DesignLinks.Data.UiStyle.names() if object is Book else [object.design_name()], folder)
+		add_custom_control(links)
+	var seek_ui := _seek_bar_ui(object)
+	if seek_ui != null:
+		var links := DesignLinks.new()
+		links.history = history
+		var book := seek_ui.get_parent()
+		links.setup_seek_bar(seek_ui, book.text_data_directory if book is Book else "", object == seek_ui)
 		add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
@@ -107,11 +132,12 @@ func _parse_begin(object: Object) -> void:
 		actions.section = object
 		actions.history = history
 		add_custom_control(actions)
-	if object is Book:
+	if object is Book or object is Game:
 		var variables := VariableTable.new()
 		variables.book = object
 		variables.history = history
 		add_custom_control(variables)
+	if object is Book:
 		var styles := TextNames.new()
 		styles.book = object
 		styles.history = history
@@ -151,8 +177,8 @@ func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: P
 			add_property_editor(name, UiTargetPicker.new(), false, "UI Element")
 			return true
 		return false
-	if object is NovelicaUiAction:
-		if name not in ["target", "segment"]: return false
+	if object is NovelicaSegmentButton or object is NovelicaOpenScreenButton:
+		if name not in ["screen", "segment"]: return false
 		add_property_editor(name, ActionTarget.new(), false, name.capitalize())
 		return true
 	if name in ["first_section_id", "next_section_id"] and (object is Book or object is Section):

@@ -22,7 +22,7 @@ func plan(more: String) -> Dictionary:
 var last := ""
 
 # The names of the elements of a screen which are buttons.
-func buttons(screen: Dictionary) -> Array: return screen.elements.filter(func(item): return item.type == "Button").map(func(item): return item.name)
+func buttons(screen: Dictionary) -> Array: return screen.elements.filter(func(item): return item.type.ends_with("Button")).map(func(item): return item.name)
 
 func check_file() -> void:
 	var one := '"books": [{"book": "A"}]'
@@ -225,7 +225,7 @@ func check_opening() -> void:
 
 # A game of templates around one Book.
 func small(kinds: Array, more := {}) -> String:
-	return Screens.write({"ui_version": 1, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn"}], "screens": Templates.new().several(kinds)}.merged(more, true))
+	return Screens.write({"ui_version": 2, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn"}], "screens": Templates.new().several(kinds)}.merged(more, true))
 
 func check_title() -> void:
 	var game := open()
@@ -268,7 +268,7 @@ func check_languages() -> void:
 	var one := '"books": [{"book": "A", "title": "題"}], "screens": {"Title": {"elements": [{"name": "B", "type": "Button", "settings": {"text": "押す", "active_text": "やめる"}, "actions": [{"do": "Title", "question": "戻る？"}]}]}}'
 	check(sources(one).has("題") and sources(one).has("押す") and sources(one).has("戻る？") and not sources(one).has("やめる"), "Only what this game shows: %s" % [sources(one)])
 	var all := []
-	var data := {"ui_version": 1, "screens": Templates.new().several(["Config", "Load", "Save"])}
+	var data := {"ui_version": 2, "screens": Templates.new().several(["Config", "Load", "Save"])}
 	var file_text := func(value: Dictionary) -> Dictionary: return Screens.new().resolve(JSON.parse_string(JSON.stringify(value)))
 	data.screens.Extra = {"elements": [{"name": "P", "type": "PageText", "settings": {"text": "文", "parts": [{"text": "部"}]}}, {"name": "S", "type": "Slides", "settings": {"slides": [{"text": "絵札"}]}},
 		{"name": "G", "type": "Gallery", "settings": {"unknown": "？？？", "pictures": [{"label": "絵", "on_press": "Open Link", "link": "https://a.b"}]}}, {"name": "E", "type": "Encyclopedia", "settings": {"items": [{"name": "人", "category": "類", "text": "説"}]}},
@@ -344,6 +344,8 @@ func run() -> void:
 	check(game.settings.get_volume("SE") == 30.0 and game.settings.get_override("main_text", "quake_enabled") == false, "Config")
 	press(game, "Config", "Reset")
 	answer(game, "はい")
+	await process_frame
+	await process_frame
 	check(game.settings.get_volume("SE") == 100.0, "Reset")
 	press(game, "Config", "Back")
 	press(game, "Title", "Start")

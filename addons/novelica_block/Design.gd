@@ -65,6 +65,8 @@ const KNOB_NAMES := {"knob": "knob", "knob_hover": "knob_on_hover", "knob_disabl
 var rules := {}
 # {state: values} of the knob of a slider.
 var knobs := {}
+# The longer side of a knob which is a picture. 0 keeps the size of the file.
+var knob_image_size := 0.0
 var preview_count := 3
 
 var _loaded := false
@@ -146,6 +148,7 @@ func show_design(styles: Styles) -> void:
 		node.size = Vector2(size_of[0], size_of[1])
 		if kind(part) == "Slider":
 			knobs = {}
+			knob_image_size = float(looks.get("knob_image_size", 0))
 			for state in KNOB_NAMES: knobs[state] = looks.get("knob", {}).merged(looks.get(state, {}), true)
 	rules = {}
 	for part in _boxes():
@@ -229,11 +232,13 @@ func _get_property_list() -> Array:
 					add.call(part + "/mark_off", TYPE_STRING)
 					add.call(part + "/mark_on", TYPE_STRING)
 	for state in knobs:
-		for field in KNOB_FIELDS:
+		# A picture brings its own form and colors.
+		for field in KNOB_FIELDS if not knobs[state].has("image") else ["image"]:
 			var path := "%s/%s" % [KNOB_NAMES[state], field]
 			if field == "image": add.call(path, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D")
 			elif field.ends_with("color"): add.call(path, TYPE_COLOR)
 			else: add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,0.01,or_greater")
+		if state == "knob" and knobs.values().any(func(knob): return knob.has("image")): add.call("knob/image_size", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,0.01,or_greater,suffix:px")
 	if JSON.stringify(TREES[frame()]).contains("*"): add.call("preview/count", TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
 	return result
 
@@ -241,6 +246,7 @@ func _get(property: StringName) -> Variant:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": return preview_count
+	if property == &"knob/image_size": return knob_image_size
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		var knob: Dictionary = knobs[state]
@@ -265,11 +271,13 @@ func _set(property: StringName, value: Variant) -> bool:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": preview_count = value; return true
+	if property == &"knob/image_size": knob_image_size = value; return true
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
 		if rule == "image":
 			knobs[state].erase("image")
 			if value is Texture2D: knobs[state].image = Data.GodotAssets.stored_path(value.resource_path)
+			notify_property_list_changed()
 		else: knobs[state][rule] = Data.color(value) if value is Color else Data.number(value)
 		return true
 	if not rules.has(part): return false
@@ -514,13 +522,13 @@ func _show_states(top: float) -> void:
 		_captions.append([copy.position, CAPTIONS.hover])
 
 func _draw_knobs() -> void:
-	var now := hash(knobs)
+	var now := hash([knobs, knob_image_size])
 	if knobs.is_empty() or now == _knobs_drawn: return
 	_knobs_drawn = now
 	for part in _nodes:
 		if kind(part) != "Slider": continue
 		for item in Styles.KNOBS:
-			var picture := Styles.knob(knobs[Styles.KNOBS[item]])
+			var picture := Styles.knob(knobs[Styles.KNOBS[item]], knob_image_size)
 			picture.set_meta("knob", true)
 			_nodes[part].add_theme_icon_override(item, picture)
 
@@ -554,7 +562,7 @@ func save_design() -> String:
 		var measure := [Data.number(roundf(node.size.x)), Data.number(roundf(node.size.y))]
 		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
-		entry.look = data.look(node, kind(part), part, knobs if kind(part) == "Slider" else {})
+		entry.look = data.look(node, kind(part), part, knobs.merged({"knob_image_size": Data.number(knob_image_size)}) if kind(part) == "Slider" else {})
 	var source: Dictionary = Styles.at(folder()).data.designs[design]
 	for part in rules:
 		# The usual order is not written.

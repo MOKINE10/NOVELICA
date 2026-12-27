@@ -11,70 +11,43 @@
 [ext_resource type="Texture2D" uid="uid://c63jhp4xjq5ct" path="res://Assets/UI/Speed7.svg" id="ext_9"]
 [ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_10"]
 [ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_11"]
-[ext_resource type="Script" uid="uid://dita781qb5yvh" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="ext_12"]
-[ext_resource type="Script" uid="uid://215jfl1b8qf1" path="res://Runtime/Godot/UI/Data/UiAction.gd" id="ext_13"]
-[ext_resource type="Script" uid="uid://bscey1lq4sr85" path="res://Runtime/Godot/UI/Kit/Toast.gd" id="ext_14"]
-[ext_resource type="Script" uid="uid://uct4gyymxdtr" path="res://Runtime/Godot/UI/Kit/FreeMap.gd" id="ext_15"]
-[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="ext_16"]
-[ext_resource type="Script" uid="uid://cc5thchupqljj" path="res://Runtime/Godot/UI/Data/MapSpot.gd" id="ext_17"]
-[ext_resource type="Script" uid="uid://dc4m7a3l7kswi" path="res://Runtime/Godot/UI/Kit/InputPanel.gd" id="ext_18"]
-[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="ext_19"]
-[ext_resource type="Script" uid="uid://ivtqcejxhklf" path="res://Runtime/Godot/UI/Kit/Form.gd" id="ext_20"]
-[ext_resource type="Script" uid="uid://cag7k0dwumxi" path="res://Runtime/Godot/UI/Data/FormPage.gd" id="ext_21"]
-[ext_resource type="Script" uid="uid://b57uxjh6y756h" path="res://Runtime/Godot/UI/Data/FormQuestion.gd" id="ext_22"]
-[ext_resource type="Script" uid="uid://b4aandp6vsak6" path="res://Runtime/Godot/UI/Kit/Panel.gd" id="ext_23"]
-[ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_24"]
-[ext_resource type="AudioStream" uid="uid://dnbe12781ax3i" path="res://Assets/Audio/Chime.wav" id="ext_25"]
-[ext_resource type="Script" uid="uid://c7parlnmtcqf6" path="res://Runtime/Godot/UI/Kit/List.gd" id="ext_26"]
-
-[sub_resource type="Resource" id="sub_27"]
-script = ExtResource("ext_13")
-target = "Phone"
-
-[sub_resource type="Resource" id="sub_28"]
-script = ExtResource("ext_13")
-action = "Set Variable"
-variable = "unread"
-expression = "0"
-
-[sub_resource type="Resource" id="sub_29"]
-script = ExtResource("ext_13")
-action = "Go To Segment"
-segment = "7126443f101ab2e6"
-question = "最後まで進みますか？"
+[ext_resource type="Script" uid="uid://cbuepk838r0ms" path="res://Runtime/Godot/UI/Kit/Button.gd" id="ext_12"]
+[ext_resource type="Script" uid="uid://cb53gvh2aq8xq" path="res://Runtime/Godot/UI/Kit/SegmentButton.gd" id="ext_13"]
+[ext_resource type="Script" uid="uid://xjl7gqa181fa" path="res://Runtime/Godot/UI/Kit/LinkButton.gd" id="ext_14"]
+[ext_resource type="Script" uid="uid://bscey1lq4sr85" path="res://Runtime/Godot/UI/Kit/Toast.gd" id="ext_15"]
+[ext_resource type="Script" uid="uid://uct4gyymxdtr" path="res://Runtime/Godot/UI/Kit/FreeMap.gd" id="ext_16"]
+[ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="ext_17"]
+[ext_resource type="Script" uid="uid://cc5thchupqljj" path="res://Runtime/Godot/UI/Data/MapSpot.gd" id="ext_18"]
+[ext_resource type="Script" uid="uid://215jfl1b8qf1" path="res://Runtime/Godot/UI/Data/UiAction.gd" id="ext_19"]
+[ext_resource type="Script" uid="uid://dc4m7a3l7kswi" path="res://Runtime/Godot/UI/Kit/InputPanel.gd" id="ext_20"]
+[ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="ext_21"]
+[ext_resource type="Script" uid="uid://ivtqcejxhklf" path="res://Runtime/Godot/UI/Kit/Form.gd" id="ext_22"]
+[ext_resource type="Script" uid="uid://cag7k0dwumxi" path="res://Runtime/Godot/UI/Data/FormPage.gd" id="ext_23"]
+[ext_resource type="Script" uid="uid://b57uxjh6y756h" path="res://Runtime/Godot/UI/Data/FormQuestion.gd" id="ext_24"]
+[ext_resource type="Script" uid="uid://b4aandp6vsak6" path="res://Runtime/Godot/UI/Kit/Panel.gd" id="ext_25"]
+[ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="ext_26"]
+[ext_resource type="AudioStream" uid="uid://dnbe12781ax3i" path="res://Assets/Audio/Chime.wav" id="ext_27"]
+[ext_resource type="Script" uid="uid://dnwhb2ipcy8dp" path="res://Runtime/Godot/UI/Kit/StoryPanel.gd" id="ext_28"]
+[ext_resource type="Script" uid="uid://c7parlnmtcqf6" path="res://Runtime/Godot/UI/Kit/List.gd" id="ext_29"]
 
 [sub_resource type="Resource" id="sub_30"]
-script = ExtResource("ext_13")
-action = "Open Link"
-link = "https://example.com/?score={score}"
-
-[sub_resource type="Resource" id="sub_31"]
-script = ExtResource("ext_17")
+script = ExtResource("ext_18")
 label = "窓ぎわ"
 position = Vector2(0.2, 0.35)
 
-[sub_resource type="Resource" id="sub_32"]
-script = ExtResource("ext_17")
+[sub_resource type="Resource" id="sub_31"]
+script = ExtResource("ext_18")
 label = "黒板の前"
 position = Vector2(0.62, 0.3)
 
-[sub_resource type="Resource" id="sub_33"]
-script = ExtResource("ext_17")
+[sub_resource type="Resource" id="sub_32"]
+script = ExtResource("ext_18")
 label = "廊下"
 position = Vector2(0.85, 0.7)
 condition = "place == \"\" and unread < 1"
 
-[sub_resource type="Resource" id="sub_34"]
-script = ExtResource("ext_13")
-action = "Submit"
-
-[sub_resource type="Resource" id="sub_35"]
-script = ExtResource("ext_13")
-action = "Show Toast"
-text = "待っています。"
-
-[sub_resource type="Resource" id="sub_36"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_33"]
+script = ExtResource("ext_24")
 name = "q1"
 label = "12 × 12 は？"
 options = "124 | 0
@@ -82,13 +55,13 @@ options = "124 | 0
 122 | 0
 142 | 0"
 
-[sub_resource type="Resource" id="sub_37"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_34"]
+script = ExtResource("ext_23")
 title = "第1問"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_36")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_33")])
 
-[sub_resource type="Resource" id="sub_38"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_35"]
+script = ExtResource("ext_24")
 name = "q2"
 label = "一番小さい素数は？"
 options = "0 | 0
@@ -96,13 +69,13 @@ options = "0 | 0
 2 | 1
 3 | 0"
 
-[sub_resource type="Resource" id="sub_39"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_36"]
+script = ExtResource("ext_23")
 title = "第2問"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_38")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_35")])
 
-[sub_resource type="Resource" id="sub_40"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_37"]
+script = ExtResource("ext_24")
 name = "q3"
 label = "三角形の内角の和は？"
 options = "90度 | 0
@@ -110,13 +83,13 @@ options = "90度 | 0
 270度 | 0
 360度 | 0"
 
-[sub_resource type="Resource" id="sub_41"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_38"]
+script = ExtResource("ext_23")
 title = "第3問"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_40")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_37")])
 
-[sub_resource type="Resource" id="sub_42"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_39"]
+script = ExtResource("ext_24")
 name = "q4"
 label = "2 の 5 乗は？"
 options = "10 | 0
@@ -124,13 +97,13 @@ options = "10 | 0
 25 | 0
 32 | 1"
 
-[sub_resource type="Resource" id="sub_43"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_40"]
+script = ExtResource("ext_23")
 title = "第4問"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_42")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_39")])
 
-[sub_resource type="Resource" id="sub_44"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_41"]
+script = ExtResource("ext_24")
 name = "q5"
 label = "1 から 10 までの和は？"
 options = "45 | 0
@@ -138,36 +111,36 @@ options = "45 | 0
 55 | 1
 60 | 0"
 
-[sub_resource type="Resource" id="sub_45"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_42"]
+script = ExtResource("ext_23")
 title = "第5問"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_44")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_41")])
 
-[sub_resource type="Resource" id="sub_46"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_43"]
+script = ExtResource("ext_24")
 name = "agree"
 label = "内容を読んで、同意しますか？"
 options = "同意する | true
 同意しない | false"
 
-[sub_resource type="Resource" id="sub_47"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_44"]
+script = ExtResource("ext_24")
 name = "name"
 type = "Text"
 label = "名前"
 placeholder = "名前"
 max_length = 20
 
-[sub_resource type="Resource" id="sub_48"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_45"]
+script = ExtResource("ext_24")
 name = "age"
 type = "Text"
 label = "年齢（なくてもよい）"
 required = false
 numeric = true
 
-[sub_resource type="Resource" id="sub_49"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_46"]
+script = ExtResource("ext_24")
 name = "region"
 type = "Dropdown"
 label = "住んでいる地域"
@@ -220,14 +193,14 @@ options = "地域1 | 1
 地域47 | 47"
 placeholder = "選んでください"
 
-[sub_resource type="Resource" id="sub_50"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_47"]
+script = ExtResource("ext_23")
 title = "アンケート"
 text = "答えは、この作品の中だけで使います。"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_46"), SubResource("sub_47"), SubResource("sub_48"), SubResource("sub_49")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_43"), SubResource("sub_44"), SubResource("sub_45"), SubResource("sub_46")])
 
-[sub_resource type="Resource" id="sub_51"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_48"]
+script = ExtResource("ext_24")
 name = "liked"
 type = "Toggle"
 label = "良かったところ（いくつでも）"
@@ -237,14 +210,14 @@ options = "絵 | art
 問題 | quiz"
 required = false
 
-[sub_resource type="Resource" id="sub_52"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_49"]
+script = ExtResource("ext_24")
 name = "level"
 type = "Slider"
 label = "難しさ"
 
-[sub_resource type="Resource" id="sub_53"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_50"]
+script = ExtResource("ext_24")
 name = "free"
 type = "Text"
 label = "自由な感想"
@@ -252,13 +225,13 @@ required = false
 placeholder = "思ったことを書いてください"
 lines = 4
 
-[sub_resource type="Resource" id="sub_54"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_51"]
+script = ExtResource("ext_23")
 title = "アンケート"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_51"), SubResource("sub_52"), SubResource("sub_53")])
+questions = Array[ExtResource("ext_24")]([SubResource("sub_48"), SubResource("sub_49"), SubResource("sub_50")])
 
-[sub_resource type="Resource" id="sub_55"]
-script = ExtResource("ext_22")
+[sub_resource type="Resource" id="sub_52"]
+script = ExtResource("ext_24")
 name = "scene"
 type = "Scene"
 label = "好きな場面はどれですか？（つまみを動かして、下のボタンで選んでください）"
@@ -267,14 +240,10 @@ options = "1位
 3位"
 required = false
 
-[sub_resource type="Resource" id="sub_56"]
-script = ExtResource("ext_21")
+[sub_resource type="Resource" id="sub_53"]
+script = ExtResource("ext_23")
 title = "アンケート"
-questions = Array[ExtResource("ext_22")]([SubResource("sub_55")])
-
-[sub_resource type="Resource" id="sub_57"]
-script = ExtResource("ext_13")
-action = "Close"
+questions = Array[ExtResource("ext_24")]([SubResource("sub_52")])
 
 [node name="UI" type="CanvasLayer" unique_id=2101926103]
 layer = 128
@@ -282,6 +251,21 @@ script = ExtResource("ext_1")
 seek_number_place = "Center"
 seek_picture_place = "Top Left"
 seek_knob_zoom = 2.6
+events = {
+"variables_changed": [{
+"do": "SetShown",
+"target": NodePath("Root/Skip"),
+"value": "ready"
+}, {
+"do": "SetShown",
+"target": NodePath("Root/Link"),
+"value": "score > 0 and not show_score"
+}, {
+"do": "SetShown",
+"target": NodePath("Root/Score"),
+"value": "show_score"
+}]
+}
 
 [node name="Root" type="Control" parent="." unique_id=482612771]
 layout_mode = 3
@@ -358,10 +342,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "メッセージ"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_27"), SubResource("sub_28")])
+events = {
+"pressed": [{
+"do": "Show",
+"target": NodePath("../Phone")
+}, {
+"do": "SetVariable",
+"expression": "0",
+"variable": "unread"
+}]
+}
 
 [node name="Skip" type="Control" parent="Root" unique_id=894442118]
+visible = false
 anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -374,14 +367,14 @@ offset_bottom = -210.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_12")
+script = ExtResource("ext_13")
+segment = "7126443f101ab2e6"
+question = "最後まで進みますか？"
 text = "問題を飛ばす"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_29")])
-condition = "ready"
 design = 4
 
 [node name="Link" type="Control" parent="Root" unique_id=1088695343]
+visible = false
 anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -394,11 +387,9 @@ offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_12")
+script = ExtResource("ext_14")
+link = "https://example.com/?score={score}"
 text = "感想を送る"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_30")])
-condition = "score > 0 and not show_score"
 design = 2
 
 [node name="Messages" type="Control" parent="Root" unique_id=1513331359]
@@ -414,7 +405,7 @@ offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_14")
+script = ExtResource("ext_15")
 sizing = "Design"
 
 [node name="Map" type="Control" parent="Root" unique_id=145435649]
@@ -430,9 +421,9 @@ offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_15")
-background = ExtResource("ext_16")
-spots = Array[ExtResource("ext_17")]([SubResource("sub_31"), SubResource("sub_32"), SubResource("sub_33")])
+script = ExtResource("ext_16")
+background = ExtResource("ext_17")
+spots = Array[ExtResource("ext_18")]([SubResource("sub_30"), SubResource("sub_31"), SubResource("sub_32")])
 while_locked = "Unknown"
 sizing = "Design"
 
@@ -449,7 +440,7 @@ offset_bottom = 40.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_18")
+script = ExtResource("ext_20")
 motion = "Up"
 
 [node name="Text" type="Label" parent="Root/Ready" unique_id=731645068]
@@ -459,7 +450,7 @@ offset_top = 40.0
 offset_right = 960.0
 offset_bottom = 140.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 44
 text = "準備はいいですか？"
 horizontal_alignment = 1
@@ -475,8 +466,13 @@ offset_bottom = 300.0
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "はい"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_34")])
+events = {
+"pressed": [{
+"do": "Submit",
+"target": NodePath(".."),
+&"value": "true"
+}]
+}
 
 [node name="No" type="Control" parent="Root/Ready" unique_id=1112528281]
 anchors_preset = 0
@@ -487,8 +483,12 @@ offset_bottom = 300.0
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "まだ"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_35")])
+events = {
+"pressed": [{
+"do": "ShowToast",
+"text": "待っています。"
+}]
+}
 
 [node name="Quiz" type="Control" parent="Root" unique_id=709981832]
 anchors_preset = 0
@@ -503,8 +503,8 @@ offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_20")
-pages = Array[ExtResource("ext_21")]([SubResource("sub_37"), SubResource("sub_39"), SubResource("sub_41"), SubResource("sub_43"), SubResource("sub_45")])
+script = ExtResource("ext_22")
+pages = Array[ExtResource("ext_23")]([SubResource("sub_34"), SubResource("sub_36"), SubResource("sub_38"), SubResource("sub_40"), SubResource("sub_42")])
 back_text = "前の問題"
 next_text = "次の問題"
 submit_text = "採点する"
@@ -523,8 +523,8 @@ offset_bottom = 80.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_23")
-condition = "show_score"
+script = ExtResource("ext_25")
+closable = false
 
 [node name="Title" type="Label" parent="Root/Score" unique_id=290546135]
 layout_mode = 0
@@ -533,7 +533,7 @@ offset_top = 40.0
 offset_right = 760.0
 offset_bottom = 110.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 40
 text = "あなたの点数"
 horizontal_alignment = 1
@@ -547,10 +547,10 @@ offset_top = 150.0
 offset_right = 700.0
 offset_bottom = 350.0
 mouse_filter = 2
-script = ExtResource("ext_24")
+script = ExtResource("ext_26")
 format = "{value}点"
 reveal = "Shuffle"
-reveal_sound = ExtResource("ext_25")
+reveal_sound = ExtResource("ext_27")
 
 [node name="Survey" type="Control" parent="Root" unique_id=312444372]
 anchors_preset = 0
@@ -565,8 +565,8 @@ offset_bottom = 500.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_20")
-pages = Array[ExtResource("ext_21")]([SubResource("sub_50"), SubResource("sub_54"), SubResource("sub_56")])
+script = ExtResource("ext_22")
+pages = Array[ExtResource("ext_23")]([SubResource("sub_47"), SubResource("sub_51"), SubResource("sub_53")])
 submit_text = "送信"
 confirm_text = "回答を送信します。よろしいですか？"
 sent_text = "送信しました。"
@@ -587,7 +587,7 @@ offset_bottom = 410.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("ext_23")
+script = ExtResource("ext_28")
 motion = "Right"
 
 [node name="Title" type="Label" parent="Root/Phone" unique_id=378613834]
@@ -597,7 +597,7 @@ offset_top = 20.0
 offset_right = 410.0
 offset_bottom = 80.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 36
 text = "メッセージ"
 horizontal_alignment = 1
@@ -613,9 +613,13 @@ offset_bottom = 80.0
 mouse_filter = 2
 script = ExtResource("ext_12")
 text = "×"
-action = "Actions"
-steps = Array[ExtResource("ext_13")]([SubResource("sub_57")])
 design = 4
+events = {
+"pressed": [{
+"do": "Hide",
+"target": NodePath("..")
+}]
+}
 
 [node name="Talk" type="Container" parent="Root/Phone" unique_id=935116604]
 layout_mode = 0
@@ -623,7 +627,7 @@ offset_left = 30.0
 offset_top = 100.0
 offset_right = 530.0
 offset_bottom = 790.0
-script = ExtResource("ext_26")
+script = ExtResource("ext_29")
 gap = 18.0
 begins_at = "End"
 
@@ -631,7 +635,7 @@ begins_at = "End"
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "エーコ：おはよう"
 vertical_alignment = 1
@@ -641,7 +645,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "スウ：今日の放課後、時間ある？"
 horizontal_alignment = 2
@@ -652,7 +656,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "エーコ：あるよ。どうしたの"
 vertical_alignment = 1
@@ -662,7 +666,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "スウ：問題を作ったから、解いてほしい"
 horizontal_alignment = 2
@@ -673,7 +677,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "エーコ：いいけど、難しい？"
 vertical_alignment = 1
@@ -683,7 +687,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "スウ：五つだけ。かんたんだよ"
 horizontal_alignment = 2
@@ -694,7 +698,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "エーコ：じゃあ行く"
 vertical_alignment = 1
@@ -704,7 +708,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "スウ：ありがとう。教室で待ってるね"
 horizontal_alignment = 2
@@ -715,7 +719,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "エーコ：ノートを持っていくね"
 vertical_alignment = 1
@@ -725,7 +729,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("ext_19")
+theme_override_fonts/font = ExtResource("ext_21")
 theme_override_font_sizes/font_size = 28
 text = "スウ：うん。よろしく"
 horizontal_alignment = 2

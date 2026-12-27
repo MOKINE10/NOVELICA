@@ -6,6 +6,10 @@ extends CanvasLayer
 ## What lies below this node is what the screen shows.
 
 const UiScreens = preload("res://Core/UI/UiScreens.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
+const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
+const Legacy = preload("res://Runtime/Godot/UI/Legacy.gd")
+const UiText = preload("res://Runtime/Godot/UI/UiText.gd")
 const ICON_GAP := 16.0
 
 ## Screen is opened by a button. Story lies over the running story while no
@@ -34,8 +38,28 @@ const ICON_GAP := 16.0
 ## Heard at the first press, instead of the sound of the button.
 @export var select_sound: AudioStream
 
+## Whether this screen is open. A script opens and closes it with this.
+var is_shown: bool:
+	get: return visible
+	set(value):
+		var player := get_parent()
+		if value == visible or Engine.is_editor_hint(): return
+		if role == "Story" or player == null or not player.has_method("open_screen"): push_warning("%s is shown together with the story." % name)
+		elif value: player.open_screen(str(name))
+		elif player.current_screen() == str(name): player.back()
+
 signal opened
 signal closed
+## Any variable which all Books share has another value now.
+signal variables_changed
+
+# What happens when this screen tells something, as Links.gd describes.
+@export_storage var events := {}
+# {element: {property: value}} before links have changed it, until it closes.
+var firsts := {}
+var _variables: Variant
+# The texts with {variables}, once the screen has been opened.
+var _texts: UiText
 
 # What Screens.json has no word for, after the last save.
 var only_godot := PackedStringArray():
@@ -62,6 +86,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if not only_godot.is_empty(): result.append("Only in Godot. Another runtime does not show: " + ", ".join(only_godot))
 	if get_parent() != null and not get_parent().has_method("open_screen"): result.append("A screen belongs directly below a NovelicaPlayer.")
 	return result
+
+func _enter_tree() -> void: Legacy.upgrade(self, self, true)
 
 func _ready() -> void:
 	if not Engine.is_editor_hint(): visibility_changed.connect(_hidden)
@@ -100,8 +126,33 @@ func set_open(value: bool, beneath := false) -> void:
 		child.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if beneath else Control.MOUSE_BEHAVIOR_INHERITED
 	if visible == value: return
 	visible = value
-	if value: opened.emit()
-	else: closed.emit()
+	if value:
+		if _texts == null:
+			_texts = UiText.new()
+			_texts._find_filled(self)
+		_variables = null
+		Links.tell(self, "opened", null, true)
+		_tell_variables()
+		Links.settle(self)
+		_fill_texts()
+	else:
+		Links.tell(self, "closed", null, true)
+		Links.restore(self)
+
+func _tell_variables() -> void:
+	var now := Actions.values(self)
+	if _variables == now: return
+	var first := _variables == null
+	_variables = now.duplicate(true)
+	Links.tell(self, "variables_changed", null, first)
+
+func _process(_delta: float) -> void:
+	if not visible or Engine.is_editor_hint(): return
+	_tell_variables()
+	_fill_texts()
+
+func _fill_texts() -> void:
+	if _texts != null: _texts.fill(Actions.values(self), func(text): return TranslationServer.translate(text))
 
 func _guard(parent: Node) -> void:
 	for node in parent.get_children():

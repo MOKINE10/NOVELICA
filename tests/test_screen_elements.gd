@@ -1,7 +1,6 @@
 extends "res://tests/test_screens.gd"
 # Screens whose elements the author has placed, and what is new for them.
 const UiFile = preload("res://Core/UI/UiFile.gd")
-const UiActions = preload("res://Core/UI/UiActions.gd")
 const Motion = preload("res://Core/UI/UiMotion.gd")
 const Texts = preload("res://Core/UI/ScreenTexts.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -22,18 +21,17 @@ func with_elements(elements: Array, screen := "Title", more := "") -> Dictionary
 	return plan(ONE + ', "screens": {"%s": {"elements": %s}}%s' % [screen, JSON.stringify(elements), more])
 
 func button(name: String, actions: Array, settings := {}, place := [100, 100, 400, 180]) -> Dictionary:
+	# As a file of ui_version 1 has it.
 	return {"name": name, "type": "Button", "place": {"offset": place}, "settings": {"text": name}.merged(settings), "actions": actions}
 
 func check_rules() -> void:
 	var good := [button("Go", [{"do": "NewGame", "music_fade": 1.5, "transition": 0}]), {"name": "Glow", "type": "Effect", "settings": {"appear": 1.0}, "children": [button("In", [{"do": "Open", "target": "Speed"}])]}, {"name": "Speed", "type": "Panel", "children": [{"name": "S", "type": "SpeedSlider"}]}]
 	with_elements(good)
 	check(last.is_empty(), "Elements: " + last)
-	for bad in [[{"name": "A", "type": "SeekBar"}], [{"name": "A", "type": "Choice"}], [{"name": "A", "type": "Form"}], [button("A", [{"do": "Close", "target": "Nowhere"}])], [button("A", [{"do": "GoTo", "place": "x"}])],
-			[button("A", [{"do": "SetVariable", "variable": "a", "expression": "1"}])], [button("A", [{"do": "Submit"}])], [button("A", [{"do": "NextPage"}])], [button("A", []), button("A", [])]]:
+	for bad in [[{"name": "A", "type": "SeekBar"}], [{"name": "A", "type": "SkipButton"}], [{"name": "A", "type": "ClickMark"}], [button("A", [{"do": "GoTo", "segment": "x"}])],
+			[button("A", [{"do": "SetVariable", "variable": "a b", "expression": "1"}])], [{"name": "A", "type": "Button", "events": {"pressed": [{"do": "Submit", "target": "A"}]}}], [button("A", []), button("A", [])]]:
 		with_elements(bad)
 		check(not last.is_empty(), "Reject %s" % [bad])
-	check(UiActions.validate([{"do": "Submit"}]).is_empty() and UiActions.validate([{"do": "NextPage"}, {"do": "PreviousPage"}]).is_empty(), "Submit collects without a value")
-	check(not UiActions.validate([{"do": "NewGame", "music_fade": "a"}]).is_empty(), "Seconds")
 	# The files in the elements, and the texts.
 	var data := with_elements([{"name": "P", "type": "Image", "settings": {"image": "Img/a.png"}}, button("B", [{"do": "OpenLink", "link": "https://a.b"}], {"press_sound": "Audio/a.wav"}), {"name": "V", "type": "SpeedSlider", "settings": {"icons": ["Img/b.png", "Img/c.png"], "names": ["おそい", "はやい"]}}])
 	check(Screens.files(data).map(func(item): return item[1]) == ["Img/a.png", "Audio/a.wav", "Img/b.png", "Img/c.png"], "Files: %s" % [Screens.files(data)])
@@ -58,7 +56,7 @@ func check_templates() -> void:
 		templates.size = size
 		var made := templates.several(Templates.KINDS.keys())
 		var reader := Screens.new()
-		reader.resolve(JSON.parse_string(JSON.stringify({"ui_version": 1, "display": {"size": size}, "screens": made})))
+		reader.resolve(JSON.parse_string(JSON.stringify({"ui_version": 2, "display": {"size": size}, "screens": made})))
 		check(reader.error.is_empty() and reader.warnings.is_empty(), "Every template: %s %s" % [reader.error, reader.warnings])
 		for name in made:
 			var built := ScreenElements.new()
@@ -72,7 +70,7 @@ func check_templates() -> void:
 	var few := Templates.new()
 	check(buttons(few.make("Title")) == ["Start", "Quit"] and buttons(few.make("Menu")) == ["Back", "Title"], "Only buttons which lead somewhere")
 	few.screens = ["Books", "Config"]
-	check(buttons(few.make("Title")) == ["Start", "Config", "Quit"] and few.make("Title").elements[2].actions == [{"do": "Open", "target": "Books"}], "To the screens which are there")
+	check(buttons(few.make("Title")) == ["Start", "Config", "Quit"] and few.make("Title").elements[2].type == "OpenScreenButton" and few.make("Title").elements[2].settings.screen == "Books", "To the screens which are there")
 
 # What is placed on the nodes is what the file says, and the other way round.
 func check_layout_scene() -> void:

@@ -1,7 +1,7 @@
 @tool
 extends EditorProperty
-# Where an action of a button leads: a Segment, or a Panel or screen to open.
-# A screen of another game can be typed.
+# Where a button leads: a Segment, or a screen of the player. One of another
+# player can be typed.
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 var line := LineEdit.new()
 var choose := MenuButton.new()
@@ -44,15 +44,15 @@ func _update_property() -> void:
 		if line.text == value and not value.is_empty(): line.text = "(Missing) " + value
 		line.tooltip_text = line.text
 	else:
-		line.placeholder_text = "The Panel around it" if object.action == "Close" else "Select Panel or Screen"
-		var layer: Node = book.get_ui_layer() if book != null else null
-		if layer != null:
-			for node in layer.ui_root.find_children("*", "Control", true, false):
-				if node is NovelicaPanel and not node is NovelicaInputPanel: _add(str(layer.ui_root.get_path_to(node)), str(layer.ui_root.get_path_to(node)))
-		var builder := Builder.new()
-		if object.action == "Open" and builder.read(Builder.STANDARD):
-			for screen in builder.data.screens.keys().filter(func(name): return builder.data.screens[name].role == "Screen" and name not in ["Startup", "Loading", "Title"]):
-				if screen not in _values: _add("Screen: " + screen, screen)
+		line.placeholder_text = "Select Screen"
+		var player := _find_player(object)
+		if player != null:
+			for screen in player._screens():
+				if screen.role == "Screen": _add(str(screen.name), str(screen.name))
+		else:
+			var builder := Builder.new()
+			if builder.read(Builder.STANDARD):
+				for screen in builder.data.screens.keys().filter(func(name): return builder.data.screens[name].role == "Screen" and name not in ["Startup", "Loading", "Title"]): _add(screen, screen)
 	choose.disabled = _values.is_empty()
 
 func _find_book(node: Node) -> Node:
@@ -61,3 +61,7 @@ func _find_book(node: Node) -> Node:
 		var found := _find_book(child)
 		if found != null: return found
 	return null
+
+func _find_player(node: Node) -> Node:
+	while node != null and not node.has_method("open_screen"): node = node.get_parent()
+	return node

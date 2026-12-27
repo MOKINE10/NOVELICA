@@ -8,8 +8,9 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 const ScreenFit = preload("res://Core/Layout/ScreenFit.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
 
-const VERSION := 1
+const VERSION := 2
 const PATH := "Screens.json"
+const Upgrade = preload("res://Core/UI/UiUpgrade.gd")
 
 # What a screen with one of these names is for. Any other name is free.
 #   Startup: comes first. Title: comes after it, and after the story.
@@ -22,10 +23,10 @@ const FORBIDDEN := [".", ":", "@", "/", "%", "\"", "|"]
 const ROLES := ["Screen", "Story"]
 const LOCKED := ["Disabled", "Hidden"]
 
-const TOP := {"display": {}, "books": [], "ending_screen": "", "dialog": {}, "autosave": true, "transition": 0.6, "screens": {}}
+const TOP := {"display": {}, "books": [], "ending_screen": "", "dialog": {}, "variables": [], "autosave": true, "transition": 0.6, "screens": {}}
 const DIALOG := {"design": 1, "yes": "はい", "no": "いいえ", "close": "閉じる", "failed": "この場面を開けませんでした。"}
 # What a screen has when the file leaves it out.
-const SCREEN := {"role": "Screen", "over": false, "background": "", "music": "", "music_volume": 100, "press_twice": false, "icons": [], "icon_size": [96, 96], "select_sound": "", "elements": []}
+const SCREEN := {"role": "Screen", "over": false, "background": "", "music": "", "music_volume": 100, "press_twice": false, "icons": [], "icon_size": [96, 96], "select_sound": "", "events": {}, "elements": []}
 # scene is only for Godot. Another runtime finds the work by the name in book.
 const BOOK := {"book": "", "title": "", "description": "", "picture": "", "condition": "", "while_locked": "Disabled", "locked_description": "", "scene": ""}
 # Texts which name a file in Assets.
@@ -33,6 +34,9 @@ const FILES := ["background", "music", "picture", "select_sound", "icons", "bars
 # The same within the elements of a screen.
 const ELEMENT_FILES := ["image", "font", "press_sound", "sound"]
 const DESIGNS := 2
+# The variables of the player, which every Book can share.
+const VARIABLE := {"name": "", "type": "Number", "initial": 0}
+const Variables = preload("res://Core/Interaction/Variables.gd")
 
 var error := ""
 # What still works, but leads nowhere, such as a button to a missing screen.
@@ -63,14 +67,32 @@ func resolve(data: Variant) -> Dictionary:
 		var book: Dictionary = result.books[i]
 		if book.book.is_empty() and book.scene.is_empty(): _fail("books/%d: book is missing" % (i + 1))
 		if book.while_locked not in LOCKED: _fail("books/%d: while_locked must be one of %s" % [i + 1, ", ".join(LOCKED)])
+	result.variables = _variables(result.variables)
 	for name in result.screens:
 		if not valid_name(name): return _fail("screens/%s: a name must not be empty or have one of %s" % [name, " ".join(FORBIDDEN)])
 		result.screens[name] = _filled(result.screens[name], SCREEN, "screens/" + name)
 	if not error.is_empty(): return {}
 	var opens: Array = result.screens.keys().filter(func(name): return result.screens[name].role == "Screen")
+	if version < 2:
+		for name in result.screens: _upgrade(name, result.screens[name])
 	for name in result.screens: _finish_screen(name, result.screens[name], opens)
 	if not result.ending_screen.is_empty() and result.ending_screen not in opens: warnings.append("ending_screen: there is no screen " + result.ending_screen)
 	return result if error.is_empty() else {}
+
+# With save_in, as Variables.gd has them.
+func _variables(list: Array) -> Array:
+	for item in list:
+		if not item is Dictionary or item.keys().any(func(key): return not VARIABLE.has(key)): _fail("variables: an entry has name, type and initial"); return []
+	var result := Variables.normalized(list.map(func(item): return item.merged({"save_in": "Shared"})))
+	var problem := Variables.validate(result)
+	if not problem.is_empty(): _fail("variables: " + problem)
+	return result
+
+func _upgrade(name: String, screen: Dictionary) -> void:
+	var upgrade := Upgrade.new()
+	screen.elements = upgrade.elements(screen.elements, true)
+	screen.events = screen.events.merged(upgrade.events, true)
+	for item in upgrade.lost: warnings.append("screens/%s/elements/%s has no place in this version" % [name, item])
 
 static func valid_name(name: String) -> bool:
 	return not name.is_empty() and name.strip_edges() == name and not FORBIDDEN.any(func(sign): return name.contains(sign))
@@ -80,7 +102,7 @@ func _finish_screen(name: String, screen: Dictionary, opens: Array) -> void:
 	if screen.role not in ROLES: _fail("%s/role must be one of %s" % [where, ", ".join(ROLES)])
 	if not screen.icons.all(func(icon): return icon is String and not icon.is_empty()): _fail(where + "/icons must name pictures")
 	var file := UiFile.new()
-	file.check_screen(screen.elements, where + "/elements", opens)
+	file.check_screen(screen.elements, where + "/elements", opens, screen.events)
 	if not file.error.is_empty(): _fail(file.error)
 	warnings.append_array(file.warnings)
 
@@ -136,7 +158,7 @@ static func files(value: Variant, where := "", known := FILES) -> Array:
 	elif value is Dictionary:
 		for key in value:
 			var place: String = key if where.is_empty() else "%s/%s" % [where, key]
-			if key == "elements": known = FILES + ELEMENT_FILES
+			if key in ["elements", "events"]: known = FILES + ELEMENT_FILES
 			if key in known and value[key] is String:
 				if not value[key].is_empty(): result.append([place, value[key]])
 			elif key in known and value[key] is Array:
