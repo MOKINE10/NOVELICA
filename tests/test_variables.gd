@@ -167,7 +167,8 @@ func check_folder() -> void:
 	book.variable_definitions = []
 	check(io.save_book(book, folder) and not FileAccess.file_exists(path), "Save without variables " + io.error)
 	write(path, "reset:\n  score: 0  # 点数\n")
-	check(not io.save_book(book, folder) and FileAccess.get_file_as_string(path).contains("点数"), "Never overwrite a new file")
+	check(io.save_book(book, folder) and not FileAccess.file_exists(path) and FileAccess.get_file_as_string(Text.previous_folder(folder) + "/Variables.yaml").contains("点数"), "A replaced file is kept once " + io.error)
+	write(path, "reset:\n  score: 0  # 点数\n")
 	var loaded = io.load_book(folder)
 	check(loaded != null and loaded.variable_definitions == [{"name":"score","type":"Number","initial":0,"save_in":"Bookmark"}], "Read a file written by hand " + io.error)
 	loaded.variable_definitions = loaded.variable_definitions + list
@@ -183,7 +184,7 @@ func check_folder() -> void:
 	check(io.save_book(loaded, folder) and not FileAccess.get_file_as_string(path).contains("score"), "Remove one variable " + io.error)
 	loaded.variable_source = loaded.variable_source.replace("  # 点数", "")
 	loaded.variable_definitions = []
-	check(io.save_book(loaded, folder) and not FileAccess.file_exists(path) and not loaded.text_sync_hashes.has("Variables.yaml"), "Remove the file with the last variable " + io.error)
+	check(io.save_book(loaded, folder) and not FileAccess.file_exists(path), "Remove the file with the last variable " + io.error)
 	book.free()
 	loaded.free()
 	finished += 1

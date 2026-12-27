@@ -20,13 +20,11 @@ func same(before: Dictionary, after: Dictionary, message: String) -> void:
 	check(before.size() == after.size(), message + ": file count")
 
 func _run() -> void:
-	var guard = find_panel(EditorInterface.get_base_control().get_tree().root, "res://addons/novelica_block/PlaybackGuard.gd")
 	for data in [["res://Examples/InteractionDemo.tscn", "res://Assets/Books/InteractionDemo"], ["res://Examples/BookDemo.tscn", "res://Assets/Books/BookDemo"], ["res://Examples/InputKitDemo.tscn", "res://Assets/Books/InputKitDemo"]]:
 		var path: String = data[0]
 		EditorInterface.open_scene_from_path(path)
 		await settle(25)
 		var book = EditorInterface.get_edited_scene_root()
-		check(guard.reasons(book).is_empty(), path + " plays without a new save: " + str(guard.reasons(book)))
 		check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + path)
 		await settle(10)
 		var first := contents(path, data[1])
@@ -48,7 +46,6 @@ func _run() -> void:
 				check(shown == [bar.value, bar.max_value, bar.tooltip_text, bar.position, bar.size], "Saving keeps the seek bar")
 				await settle(8)
 				same(first, contents(path, data[1]), "Selection")
-				check(guard.reasons(book).is_empty(), "A selection is not an unsaved change: " + str(guard.reasons(book)))
 		# Reopening and saving gives the same files, and shows only the first Block.
 		EditorInterface.reload_scene_from_path(path)
 		await settle(25)

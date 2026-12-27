@@ -18,7 +18,6 @@ func check_book(scene_path: String, folder: String) -> void:
 	check(io.error.is_empty(), folder + " " + io.error)
 	check(scene.text_data_directory == folder, "Scene links to " + folder)
 	check(Paths.book_name(scene) == folder.get_file(), "Book Name for " + folder)
-	check(scene.text_sync_hashes == Text.hashes(files), "Sync hashes for " + folder)
 	var id: String = scene.book_id
 	check(not id.is_empty(), "Book ID for " + folder)
 	check(id not in book_ids, "Sample Book IDs must be distinct")

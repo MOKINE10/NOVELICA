@@ -3,7 +3,7 @@ extends VBoxContainer
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
-const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
+const LinkedScene = preload("res://addons/novelica_block/LinkedScene.gd")
 const LISTS := {"conflicts": "Two different translations — the other one is in Note", "notation": "Variables differ from the original",
 	"overflow": "Longer than the text window", "missing": "File not found"}
 var book: Control
@@ -112,7 +112,7 @@ func update(language: String) -> bool:
 		_refresh()
 		return false
 	EditorInterface.mark_scene_as_unsaved()
-	PlaybackGuard.save_linked_scene.call_deferred(book)
+	LinkedScene.save.call_deferred(book)
 	_refresh()
 	_say(summary(language, report), ["conflicts", "notation", "overflow", "missing"].any(func(name): return not report[name].is_empty()))
 	return true

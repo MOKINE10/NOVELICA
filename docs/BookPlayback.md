@@ -9,7 +9,7 @@
 | [Segment](Segment.md) | Segment Playback → Play Segment | その会話の先頭から最後のBlockまで |
 | [Block](Block.md) | Block Timeline → Play | 選択した演出だけ |
 
-再生範囲を切り替えると、上位の再生は停止します。**Stop** はその時点の画面を残し、**Reset** は配置のプレビューに戻します。未保存の変更があるときは **Save and Play** で保存してから再生します。Book内ではどの範囲を選んでも[保存対象](BookTextSync.md#再生前の保存)はBook全体です。
+再生範囲を切り替えると、上位の再生は停止します。**Stop** はその時点の画面を残し、**Reset** は配置のプレビューに戻します。保存していない変更も[そのまま再生します](BookTextSync.md#再生と保存)。
 
 ## 経路をつなぐ
 

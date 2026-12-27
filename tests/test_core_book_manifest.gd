@@ -54,7 +54,9 @@ func _initialize() -> void:
 	check(added.id == "" and added.properties.is_empty() and added.blocks[0].id == "" and added.blocks[0].detail.is_empty(), "ID-less additions never use empty-key settings")
 	check(core.build(pending.book, pending.sections).is_empty() and not core.error.is_empty(), "Do not export unresolved IDs as empty keys")
 	changed[a.scenario] = "[Segment g]\n[Block moved]\n"
-	check(core.parse(changed).is_empty() and core.error == "Scenario/a.txt:2: Duplicate ID: moved", "No partial results on cross-Section ID collision")
+	changed["Direction/Blocks.json"] = JSON.stringify({"moved": {"properties": {"bg_softness": 0.1}}})
+	var copied: Dictionary = core.parse(changed).sections[1].segments[0].blocks[0]
+	check(copied.id == "" and copied.copy_of == "moved" and copied.detail == {"properties": {"bg_softness": 0.1}}, "The first keeps its ID, and a copy starts with its details %s" % [copied])
 	for path in ["../outside", "res://outside", "/outside", "C:\\outside", "Book.json", b.scenario]:
 		a.scenario = path
 		changed["Book.json"] = JSON.stringify(manifest)

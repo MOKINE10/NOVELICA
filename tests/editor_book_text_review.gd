@@ -47,7 +47,7 @@ func _run() -> void:
 	check(EditorInterface.save_scene()==OK,"Save after editing imported Book")
 	check(FileAccess.get_file_as_string(path).contains("GUIで再編集！"),"Normal save updates scenario TXT")
 	var scene=ResourceLoader.load("res://Examples/BookDemo.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE).instantiate()
-	check(scene.text_sync_hashes==book.text_sync_hashes,"Sync hashes persist in the same native scene save")
+	check(scene.get_node("Bell/Segment1/Block1").objects[0].text=="GUIで再編集！","The scene and the TXT are saved together")
 	scene.free()
 	book.play(); book.set_process(false); book.advance(0.7)
 	await settle(8)

@@ -12,9 +12,8 @@ func _run() -> void:
 	await settle(10)
 	var panel = find_panel(EditorInterface.get_base_control())
 	check(panel != null and panel.block == block, "Selected Block must bind the Timeline")
-	var guard = find_panel(EditorInterface.get_base_control().get_tree().root, "res://addons/novelica_block/PlaybackGuard.gd")
-	if panel == null or guard == null:
-		check(false, "Timeline and playback guard must exist")
+	if panel == null:
+		check(false, "Timeline must exist")
 		get_tree().quit(1)
 		return
 	var starts: Array = []
@@ -22,9 +21,6 @@ func _run() -> void:
 	var play_button: Button = panel.get_child(0).get_child(0)
 	check(play_button.text == "Play", "Use the Timeline Play button")
 	play_button.pressed.emit()
-	if guard.dialog.visible:
-		guard.dialog.hide()
-		guard._save_and_play()
 	var at_start: float = block.elapsed
 	print("Timeline start: playing=%s processing=%s can_process=%s" % [block.playing, block.is_processing(), block.can_process()])
 	await get_tree().create_timer(0.5).timeout

@@ -2,11 +2,8 @@
 extends "res://tests/editor_section_review.gd"
 
 # Run only in an isolated project; use actual editor frames, not advance().
-func start_from_button(button: Button, guard: Node) -> void:
+func start_from_button(button: Button) -> void:
 	button.pressed.emit()
-	if guard.dialog.visible:
-		guard.dialog.hide()
-		guard._save_and_play()
 
 func _run() -> void:
 	get_tree().create_timer(90.0).timeout.connect(func():
@@ -44,28 +41,27 @@ func _run() -> void:
 	for item in panels:
 		if item.section_mode: panel = item
 		elif not item.book_mode: segment_panel = item
-	var guard = find_panel(EditorInterface.get_base_control().get_tree().root, "res://addons/novelica_block/PlaybackGuard.gd")
-	check(panel != null and panel.segment == section and guard != null, "Section panel and Save guard must bind")
-	if panel == null or guard == null:
+	check(panel != null and panel.segment == section, "Section panel must bind")
+	if panel == null:
 		get_tree().quit(1)
 		return
 	var starts: Array = []
 	section.segment_started.connect(func(_index: int, id: String): starts.append(id))
 	print("Section editor: automatic playback")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	check(section.playing and section.is_processing() and section.can_process() and not book.playing, "Section owns the active editor clock")
 	await get_tree().create_timer(1.0).timeout
 	check(section.completed and not section.playing and is_equal_approx(section.elapsed, 0.6), "Actual frames traverse all Segments and discard overshoot")
 	check(starts == [segments[0].segment_id, segments[1].segment_id], "Core starts Segments in authored order")
 	check(segments[1].visible and not segments[0].visible, "Completion retains the final Segment display")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	panel._stop.pressed.emit()
 	var frozen: float = section.elapsed
 	await get_tree().create_timer(0.2).timeout
 	check(not section.playing and section.elapsed == frozen, "Stop freezes actual time")
 	panel._reset.pressed.emit()
 	check(section.current_index == 0 and section.elapsed == 0.0, "Reset restores the first Segment")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	check(section.seek_segment(1), "Section seek accepts a valid destination")
 	await get_tree().create_timer(0.6).timeout
 	check(section.completed and is_equal_approx(section.elapsed, 0.3), "Seek clock measures only playback from the destination")
@@ -73,14 +69,14 @@ func _run() -> void:
 	panel._list.item_selected.emit(1)
 	await settle(8)
 	check(segment_panel.segment == segments[1], "Section list selection opens the Segment panel")
-	start_from_button(segment_panel._play, guard)
+	start_from_button(segment_panel._play)
 	check(not section.playing and segments[1].playing, "Segment claims playback from its Section")
 	await get_tree().create_timer(0.6).timeout
 	check(segments[1].completed, "Selected Segment still advances on actual frames")
 	segment_panel._list.item_selected.emit(0)
 	await settle(8)
 	var timeline = find_panel(EditorInterface.get_base_control())
-	start_from_button(timeline.get_child(0).get_child(0), guard)
+	start_from_button(timeline.get_child(0).get_child(0))
 	await get_tree().create_timer(0.3).timeout
 	check(timeline.block.playing and timeline.block.elapsed > 0.1 and not section.playing and not segments[1].playing, "Block Timeline retains its independent editor clock")
 	timeline._reset()
@@ -90,7 +86,7 @@ func _run() -> void:
 	EditorInterface.edit_node(section)
 	await settle(8)
 	starts.clear()
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	await get_tree().create_timer(1.0).timeout
 	check(section.completed and starts == [segments[1].segment_id, segments[0].segment_id], "Reorder changes sequence while retaining stable IDs")
 	check(str(section.name) == original_section_name, "Free Section name must not be renumbered")

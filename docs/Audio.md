@@ -7,7 +7,7 @@
 1. シーンツリーでSegmentを選び、Inspectorの **+ Add Audio Control → SE Play** を選びます。
 2. **Choose Audio…** から `Assets/Audio/Chime.wav` を選びます。長さは1秒です。
 3. **Sync Block Head** をオンにし、**Block** で鳴らす位置を選びます。最後まで鳴らしてから次のBlockに進む場合は **Wait for Completion** もオンにします。
-4. **Segment Playback → Play Segment** で確認します。未保存のときは **Save and Play** で保存できます。
+4. **Segment Playback → Play Segment** で確認します。
 
 同じフォルダに0.25秒の `Tap.wav` もあります。速度の確認に使う `PlaceholderVoice1.wav` と `PlaceholderVoice2.wav` は、母音に似せた合成音です。いずれも確認用に作った音で、NOVELICAの[MIT License](../LICENSE)で利用できます。素材は `Assets/` 以下のWAV、Ogg Vorbis、MP3を指定できます。ファイルの移動や改名後は選び直してください。
 

@@ -7,7 +7,7 @@ const BookModel = preload("res://Core/Book/BookModel.gd")
 const VariableFile = preload("res://Core/Text/VariableFile.gd")
 const VERSION := 1
 const TRANSIENT := ["play_trigger", "reset_trigger", "text_data_directory",
-	"text_subdirectory", "text_sync_hashes", "text_window_defaults", "sync_text_on_save", "character_database", "variable_source", "translations"]
+	"text_subdirectory", "text_window_defaults", "sync_text_on_save", "character_database", "variable_source", "translations"]
 # Removed settings. Older works still list them.
 const RETIRED := ["auto_advance"]
 const FILES := ["Book.json", "Direction/Blocks.json", "Database/Windows.json", "Database/Characters.json", "UI.tscn"]
@@ -101,20 +101,25 @@ func parse_section(text: String, source: String, ids: Dictionary, settings: Dict
 		fail(parser.error)
 		return {}
 	for segment in segments:
-		var values: Variant = settings.get(segment.id, {}) if not segment.id.is_empty() else {}
+		# A copy starts with what the original has.
+		var key: String = segment.get("copy_of", segment.id)
+		var values: Variant = settings.get(key, {}) if not key.is_empty() else {}
 		if not values is Dictionary:
 			fail("Malformed Segment metadata: " + segment.id)
 			return {}
-		segment["properties"] = values.duplicate()
+		segment["properties"] = values.duplicate(segment.has("copy_of"))
 		segment.properties.erase("segment_id")
 		for block in segment.blocks:
-			block["detail"] = details.get(block.id, {}) if not block.id.is_empty() else {}
+			key = block.get("copy_of", block.id)
+			block["detail"] = details.get(key, {}) if not key.is_empty() else {}
+			if block.has("copy_of"): block.detail = block.detail.duplicate(true)
 	var result := {"segments": segments, "source": source, "end_line": parser.line_number}
 	if parser.structure.size() != segments.size(): result.structure = parser.structure
 	return result
 
 # Build the complete ordered hierarchy before the adapter decodes Resources.
-# All explicit IDs share one registry. Omitted IDs are allocated by the host.
+# All explicit IDs share one registry. The host allocates omitted IDs, and those
+# which another part has already.
 func parse(files: Dictionary, folder := "") -> Dictionary:
 	error = ""
 	var manifest: Variant = current(json(files.get("Book.json", ""), folder.path_join("Book.json")))
@@ -152,6 +157,10 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 	var names := {}
 	var section_ids := {}
 	var sections := []
+	# Routes lead to Sections, so these keep their IDs before what is in the TXT.
+	for data in manifest.sections:
+		var id: Variant = data.properties.get("section_id") if data.get("properties") is Dictionary else null
+		if id is String and not id.is_empty(): ids[id] = true
 	for data in manifest.sections:
 		if not data.get("properties") is Dictionary or not data.get("segments", {}) is Dictionary or not data.get("name") is String or not files.get(data.scenario) is String:
 			fail("Malformed Section metadata.")
@@ -161,16 +170,16 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 			return {}
 		names[data.name] = true
 		var properties: Dictionary = data.properties
+		# The host gives a new ID to a Section which has that of an earlier one.
+		if properties.get("section_id") is String and (properties.section_id.is_empty() or section_ids.has(properties.section_id) or properties.section_id == book.get("book_id")):
+			properties = properties.duplicate()
+			properties.erase("section_id")
 		for key in ["section_id", "next_section_id"]:
 			if not properties.get(key, "") is String:
 				fail("Invalid property type: " + key)
 				return {}
 		if properties.has("section_id"):
 			var id: String = properties.section_id
-			if id.is_empty() or ids.has(id):
-				fail("Duplicate/empty Section ID.")
-				return {}
-			ids[id] = true
 			section_ids[id] = true
 		var section := parse_section(files[data.scenario], folder.path_join(data.scenario), ids, data.get("segments", {}), details, windows)
 		if not error.is_empty(): return {}

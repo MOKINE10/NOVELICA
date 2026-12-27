@@ -75,7 +75,6 @@ func run() -> void:
 	var changed: String=files[path].replace("チャイム！","書き換えた本文！").replace(" [FI]0.15 [FT]Linear", "")
 	var handle:=FileAccess.open(folder.path_join(path),FileAccess.WRITE)
 	handle.store_string(changed); handle.close()
-	check(not text.save_book(book,folder) and text.error.contains("changed outside"),"External edits block automatic overwrite")
 	var edited=text.load_book(folder)
 	check(edited!=null,"Reload edited TXT: " + text.error)
 	if edited!=null:
@@ -87,11 +86,11 @@ func run() -> void:
 	var invalid=text.import_files(broken)
 	check(invalid==null and text.error.contains(path+":"),"Invalid TXT reports filename and line")
 	if invalid!=null: invalid.free()
-	for suffix in ["[Block duplicate]\n[Block duplicate]\n", "[Block]\n[W Main]\na\n[/W]\n[W Main]\nb\n[/W]\n", "[Block]\n[W Main]\na\n[/W]\n[O Picture] [Type]Img [L]20\n", "[Block]\n[Bg]missing_asset_xyz\n"]:
+	for suffix in ["[Block]\n[W Main]\na\n[/W]\n[W Main]\nb\n[/W]\n", "[Block]\n[W Main]\na\n[/W]\n[O Picture] [Type]Img [L]20\n", "[Block]\n[Bg]missing_asset_xyz\n"]:
 		broken=files.duplicate()
 		broken[path]=str(files[path])+suffix
 		invalid=text.import_files(broken)
-		check(invalid==null and text.error.contains(path+":"),"Duplicate IDs/labels/layers and missing assets reject the import")
+		check(invalid==null and text.error.contains(path+":"),"Duplicate labels/layers and missing assets reject the import")
 		if invalid!=null: invalid.free()
 	broken=files.duplicate()
 	broken[path]=str(files[path])+"[Segment]\n[Block]\n[W Main]\n新しいブロック\n[/W]\n"
@@ -202,10 +201,9 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	var draft := FileAccess.open(conflict, FileAccess.WRITE)
 	draft.store_string("Unmanaged draft")
 	draft.close()
-	check(not text.save_book(book,folder) and text.error.contains("Untracked"),"Do not overwrite root TXT during migration")
-	check(FileAccess.get_file_as_string(conflict)=="Unmanaged draft" and text.read_files(folder)==legacy,"Both copies survive a blocked migration")
-	DirAccess.remove_absolute(conflict)
 	check(text.save_book(book,folder),"Migrate legacy scenarios: " + text.error)
+	var previous := Text.previous_folder(folder)
+	check(FileAccess.get_file_as_string(previous.path_join("Bell.txt"))=="Unmanaged draft" and text.read_files(previous)==legacy,"What was there is kept")
 	for path in old_paths: check(not FileAccess.file_exists(folder.path_join(path)),"Retire migrated legacy filename")
 	check(FileAccess.file_exists(folder.path_join("Bell.txt")),"Migration writes readable filename")
 	var bell=book.get_node("Bell")
@@ -218,7 +216,6 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	check(source==bell_txt,"Legacy TXT gains Segment dividers once and stays identical after another save")
 	var handle := FileAccess.open(path,FileAccess.WRITE)
 	handle.store_string(source.replace("チャイム！","人間が編集した本文！")); handle.close()
-	check(not text.save_book(book,folder) and text.error.contains("changed outside"),"Named scenarios still protect external edits")
 	book.free()
 	book=text.load_book(folder)
 	check(book!=null,"Read manually edited Japanese filename: " + text.error)
@@ -234,8 +231,8 @@ func check_readable_scenarios(files: Dictionary) -> void:
 	bell.name="Draft"
 	handle=FileAccess.open(folder.path_join("Draft.txt"),FileAccess.WRITE)
 	handle.store_string("An unrelated writer's draft"); handle.close()
-	check(not text.save_book(book,folder) and text.error.contains("Untracked"),"Never overwrite unrelated files during rename")
-	check(FileAccess.get_file_as_string(folder.path_join("Bell.txt"))==existing,"Rejected rename leaves original scenario intact")
+	check(text.save_book(book,folder),"The Book in Godot wins: "+text.error)
+	check(FileAccess.get_file_as_string(previous.path_join("Draft.txt"))=="An unrelated writer's draft" and FileAccess.get_file_as_string(previous.path_join("Bell.txt"))==existing,"The replaced and the retired file are kept")
 	bell.name="sprint"
 	check(text.export_files(book).is_empty() and text.error.contains("same TXT filename"),"Reject case-insensitive filename collisions")
 	check(Text.scenario_path("日本語 ? 場面.")=="日本語 _ 場面.txt","Sanitize filesystem characters while preserving readable Japanese")

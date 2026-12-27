@@ -18,7 +18,9 @@ Book、Section、Segment、Blockのどれを選んでも、Inspector上部から
 
 **保存先** は **Project Settings → Novelica → Text → Script Root** で指定します。初期値は `res://Assets/Books` です。Inspectorの **Save Path** にはScript RootとBook Nameを合わせたパスが表示されます。
 
-**外部で台本を編集した場合** は、次にGodotで保存する前にReload TXTで読み戻してください。外部変更を検出すると同期は止まります。Godot側も別に残す場合は、空のフォルダにScript Rootを変更してSave TXTを使います。変更前のフォルダはそのまま残ります。
+**後から操作した方が勝ちます。** 保存すればGodotの内容でTXTを書き換え、Reload TXTを押せばTXTの内容でBookを置き換えます。外で編集したTXTは、Godotで保存する前にReload TXTで読み戻してください。NOVELICAは、TXTが外で変わったかどうかを調べません。履歴が必要な作品は、Gitなどで管理してください。
+
+保存でTXTが変わるときは、書き換える前の一式を1回分だけ `PreviousText/<Book Name>/` に残します。次に内容の違う保存をすると、置き換わります。Script Rootが `res://Assets/` の外なら、Script Rootの中に作ります。戻すには、必要なファイルを元のフォルダへ写してReload TXTを押します。
 
 ## Bookの名前を変える
 
@@ -27,17 +29,13 @@ Book、Section、Segment、Blockのどれを選んでも、Inspector上部から
 - 既存Bookは現在のフォルダ名を引き継ぐ。新規Bookの初期名にはシーンファイル名を使い、未保存ならノード名を使う。フォルダ名として使えない場合はBook IDを使う。初回保存後はシーン名を変更しても保存先は変わらない。
 - 現在のScript Rootに紐づいたフォルダがあれば、中に置いたメモ等も含めてフォルダごと改名する。初回保存、保存フォルダの消失、Script Root変更後の未連携時は、現在のシーンから新しいフォルダに書き出す。以前のRootにあるフォルダは移動しない。
 - 改名を確定するとBook全体のTXT一式とシーンを保存する。シーン未保存の場合は⌘Sでシーンも保存する。Book ID、Title、シーンファイル名、ノード名、Script Rootは変更しない。読み戻すときのBook Nameは開いたフォルダ名で決まる。
-- 別のファイルやフォルダと名前がぶつかった場合は上書きしない。紐づいたTXTに外部変更がある場合は、先にReload TXTで取り込む。複数のシーンが同じフォルダを参照している場合、他のシーンのリンクは自動更新されない。
+- 別のファイルやフォルダと名前がぶつかった場合は上書きしない。複数のシーンが同じフォルダを参照している場合、他のシーンのリンクは自動更新されない。
 
-## 再生前の保存
+## 再生と保存
 
-エディタ内のBook／Section／Segment／BlockのPlayとInspectorのPlay Triggerは、未保存状態では再生を開始しない。`Save Required`モーダルから`Save and Play`を押すと、所属Book全体のTXTとシーンを保存してから、選んだスコープだけを再生する。Cancelでは再生しない。新規シーンでは保存先を指定するダイアログも表示する。
+エディタでの再生は、保存していない変更も含めて、今のシーンの内容で始まります。TXTとの違いは再生に影響しません。
 
-Bookを含まない単独シーンではシーン保存を確認する。外部TXT変更・保存失敗時も再生を開始しない。自動進行による子Block／Segment／Sectionの開始時には繰り返しモーダルを出さない。`Sync Text On Save`がOFFでも、再生前には現在のBookとTXT一式の一致を確認する。シーンだけ保存してTXTが古い場合は、Save and PlayでBook全体を保存する。
-
-F6／F5のビルド前にも同じ確認を行う。Godot標準の実行前自動保存が先に成功している場合は保存済みとして扱う。ゲーム実行中の通常再生にはエディタ用の保存モーダルを出さない。
-
-ハロースウの台本は [HelloSu.txt](../Assets/Books/SuKawaii/HelloSu.txt)。BookDemoの冒頭の会話は [Bell.txt](../Assets/Books/BookDemo/Bell.txt) にある。現在の保存先はInspectorのSave Pathで確認する。
+F5とF6の実行では、Godotが先にシーンを保存します（Editor Settingsの **Save Before Running**）。**Sync Text On Save** がオンなら、TXTも一緒に書き換わります。
 
 ## 保存一式
 
@@ -60,15 +58,17 @@ UI.tscn                     GodotのUIツリーを保持するテキストシー
 
 UIはGodotのシーンなので、`Assets`の外に置く。`Assets/Books/SuKawaii`のUIは`Books/SuKawaii/UI.tscn`になる。Script Rootが`res://Assets/`の外なら、これまでどおり他のファイルと同じフォルダに保存する。
 
-[UI.json](UiSpec.md)とUI.tscnの両方に書けることは、Reload TXTではUI.jsonを優先する。UI.jsonで表せない設定は、UI.tscnから読む。`Style.json`は[デザインの編集](UI.md#スタイルを編集する)で保存するファイルで、Save TXTでは書き換えず、外部変更の確認にも含めない。
+[UI.json](UiSpec.md)とUI.tscnの両方に書けることは、Reload TXTではUI.jsonを優先する。UI.jsonで表せない設定は、UI.tscnから読む。`Style.json`は[デザインの編集](UI.md#スタイルを編集する)で保存するファイルで、Save TXTでは書き換えない。
 
-`Assets`だけを別のプロジェクトへ移してUI.tscnがない場合は、UI.jsonからUIを作る。独自のノードは空の枠になる。どちらもなければ、シークバーだけの標準のUIで開く。UIを保存済みのBookでUI.tscnとUI.jsonが両方なくなったときは、独自のUIを失わないようReload TXTを中止する。
+`Assets`だけを別のプロジェクトへ移してUI.tscnがない場合は、UI.jsonからUIを作る。独自のノードは空の枠になる。どちらもなければ、シークバーだけの標準のUIで開く。そのときは、Reload TXTの確認の窓で知らせる。
 
 `Translations/<言語>.csv` は[翻訳](Translation.md)の作業用で、Save TXTでは読み書きしない。
 
 [Variables.yaml](Variables.md#variablesyaml)は手でも編集できる。TXTと同じく、外で変更した後はReload TXTで読み込む。最後の変数を消して保存すると、コメントのないファイルは削除する。
 
-更新対象を全て検証・一時ファイルへ書き出してから置き換える。書き込み失敗時は置き換え済みファイルを元へ戻す。改名・削除・旧形式からの移行で不要になった管理対象のTXTは、変更されていないことを確認して保存時に削除する。無関係なファイルは削除・上書きしない。失敗時は削除した旧TXTも復元する。
+更新対象を全て検証・一時ファイルへ書き出してから置き換える。書き込み失敗時は置き換え済みファイルを元へ戻す。改名・削除・旧形式からの移行で不要になったTXT、言語、変数のファイルは、保存時に削除する。同じ名前のファイルがあれば、外で作ったものでも上書きする。どちらも書き換える前の一式に残る。保存一式に関係のないファイルには触らない。失敗時は削除したファイルも復元する。
+
+保存先に、Book IDの違うBookの `Book.json` があれば、保存を中止する。
 
 ## Section名とファイル名
 
@@ -130,7 +130,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 - 基本構造は`Segment`→`Block`。[分岐](Interaction.md)がある場合はGroupとRouteでSegment列を囲む。順序はTXTの記述順。名前はSegment1、Block1から振り直す。Section名・経路はBook.jsonで管理する。
 - Segment設定は所属Section内のSegment IDで照合し、Block詳細はBook全体のBlock IDで照合する。別Sectionへ移動したSegmentには移動先の設定を使い、同じIDのBlockには元の詳細を引き継ぐ。
-- `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。既存IDの重複はエラー。
+- `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。同じIDが2つあれば、先に出てくる方がそのIDを保ち、後の方に新しいIDを発行する。後の方は、元のIDの詳細設定を写して始まる。翻訳と、IDを指す移動先は、先の方につながったままになる。SectionのIDは、SegmentとBlockより先に決める。GodotのSceneツリーで複製したノードも、再生か保存のときに同じ規則で分ける。キャラクターIDなど、作者が付けるIDの重複はエラー。
 - `W`と`O`のラベル、解決後のLayerはBlock内で一意。改名は安定IDで追跡せず、「Block ID＋ラベル」で詳細設定と対応させる。外部でラベルを変えても元のラベルの詳細は引き継がれない。Main Textの新しいラベルはWindows.jsonにも登録する。
 - 話者指定は、同じBlock内の後続Wへ適用する。Wの`[Speaker]`で個別指定も可能。次のBlockでは空の話者へ戻る。
 - W本文の改行・空行・先頭末尾の空白を保持する。本文中で行頭に`[/W]`を書きたい場合は`\[/W]`、行頭のバックスラッシュは`\\`とする。本文中の他のタグ風文字列はそのまま書ける。[変数と上付き文字](Block.md#変数と上付き文字)も書いたまま保存する。行頭で`\{score}`と書くときだけ`\\{score}`とする。

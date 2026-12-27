@@ -11,14 +11,12 @@ const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
-const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
 const PlayerSettings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const FreeMap = preload("res://Runtime/Godot/UI/Kit/FreeMap.gd")
 var _map: FreeMap
 var _spot := -1
 var _spot_was := Vector2.ZERO
-var playback_guard: Node
 var book_panel: VBoxContainer
 var _editing_book := false
 var panel: VBoxContainer
@@ -40,10 +38,6 @@ var _shape: OptionButton
 func _enter_tree() -> void:
 	TextPaths.register()
 	PlayerSettings.register()
-	playback_guard = PlaybackGuard.new()
-	playback_guard.history = get_undo_redo()
-	add_child(playback_guard)
-	scene_saved.connect(playback_guard.remember_saved)
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(UiStyles.refresh)
 	desk = ScreenDesk.new()
 	add_child(desk)
@@ -80,7 +74,6 @@ func _enter_tree() -> void:
 	_shape.item_selected.connect(_show_shape)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 	scene_changed.connect(_scene_changed)
-	playback_guard.call_deferred("remember_loaded", EditorInterface.get_edited_scene_root())
 
 # Nothing in the scene changes.
 func _show_shape(index: int) -> void:
@@ -173,7 +166,6 @@ func _select_from_inspector(entry: Resource) -> void:
 		panel._refresh()
 
 func _scene_changed(_root: Node) -> void:
-	if is_instance_valid(playback_guard): playback_guard.remember_loaded(_root)
 	if is_instance_valid(panel):
 		panel.bind_block(null)
 	if is_instance_valid(segment_panel):
@@ -187,7 +179,6 @@ func _scene_changed(_root: Node) -> void:
 func _exit_tree() -> void:
 	var filesystem := EditorInterface.get_resource_filesystem()
 	if filesystem.filesystem_changed.is_connected(UiStyles.refresh): filesystem.filesystem_changed.disconnect(UiStyles.refresh)
-	if is_instance_valid(playback_guard): playback_guard.free()
 	if is_instance_valid(_shape):
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 		_shape.queue_free()
@@ -218,8 +209,3 @@ func _exit_tree() -> void:
 func _save_external_data() -> void:
 	if is_instance_valid(character_settings):
 		character_settings.save_database(true)
-
-func _build() -> bool:
-	var root := EditorInterface.get_edited_scene_root()
-	if root == null or not (root is Book or root is Section or root is Segment or root is BlockScript): return true
-	return playback_guard.request_play(root, EditorInterface.play_current_scene)

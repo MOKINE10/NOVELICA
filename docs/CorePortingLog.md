@@ -51,6 +51,7 @@
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
 | [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
+| [保存の確認の廃止と、重なったID](#保存の確認の廃止と重なったid) | TXTのハッシュを持たず、後から操作した方で書き換える。同じIDは後の方に新しく付ける |
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
@@ -422,6 +423,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　省くか0なら、画像の大きさのままです。画像のつまみに `size` が書いてあっても、これまでどおり使いません。
 - **移植**　縦横の比を保って画像を拡大縮小します。本文ウィンドウに付くシークバーは、線の縦の位置を、画像が元の大きさのときと同じに保ちます。
 - **確認**　[大きさと規則](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-seek-knob-size.md)にあります。
+
+## 保存の確認の廃止と、重なったID
+
+- **対象**　保存は[BookText](../Runtime/Godot/Text/BookText.gd)、IDを分ける規則は[BookManifest](../Core/Text/BookManifest.gd)、[ScenarioParser](../Core/Text/ScenarioParser.gd)、[UniqueIds](../Runtime/Godot/Book/UniqueIds.gd)にあります。再生前に保存を求める `PlaybackGuard` と `EditorPlayback` はなくしました。
+- **保存**　Bookのシーンに `text_sync_hashes` を書きません。以前のシーンにあれば、読み飛ばして次の保存で消します。TXTとJSONの形は変わりません。書き換える前の一式を `PreviousText/` に1回分残します。
+- **既存作品**　再生は変わりません。IDが重なってエラーになっていたTXTは、読めるようになりました。
+- **移植**　TXTを読むCoreは、重なったIDを空にし、`copy_of` に元のIDを入れて返します。IDのない項目と同じように、ランタイムが新しいIDを付けます。
+- **確認**　[エディタ](../tests/editor_save_review.gd)、[TXT](../tests/test_book_text.gd)、[Core](../tests/test_core_book_manifest.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-28-save-without-hashes.md)にあります。
 
 ## 部品だけの見た目
 

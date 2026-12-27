@@ -2,11 +2,8 @@
 extends "res://tests/editor_section_review.gd"
 
 # Isolated copy only: this test saves modified authoring data.
-func start_from_button(button: Button, guard: Node) -> void:
+func start_from_button(button: Button) -> void:
 	button.pressed.emit()
-	if guard.dialog.visible:
-		guard.dialog.hide()
-		guard._save_and_play()
 
 func _run() -> void:
 	get_tree().create_timer(90.0).timeout.connect(func():
@@ -45,9 +42,8 @@ func _run() -> void:
 	for item in panels:
 		if item.book_mode: panel = item
 		elif item.section_mode: section_panel = item
-	var guard = find_panel(EditorInterface.get_base_control().get_tree().root, "res://addons/novelica_block/PlaybackGuard.gd")
-	check(panel != null and panel.segment == book and section_panel != null and guard != null, "Book panel and Save guard bind")
-	if panel == null or guard == null or section_panel == null:
+	check(panel != null and panel.segment == book and section_panel != null, "Book panel bind")
+	if panel == null or section_panel == null:
 		get_tree().quit(1)
 		return
 	var picker = find_property_editor(EditorInterface.get_inspector(), "first_section_id")
@@ -64,13 +60,13 @@ func _run() -> void:
 	var starts: Array = []
 	book.section_started.connect(func(_index: int, id: String): starts.append(id))
 	print("Book editor: automatic route")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	check(book.playing and book.is_processing() and book.can_process(), "Book owns an active editor clock")
 	await get_tree().create_timer(2.4).timeout
 	check(book.completed and not book.playing and is_equal_approx(book.elapsed, 1.8), "Actual frames complete all Sections without adding overshoot")
 	check(starts == expected, "Core follows First/Next IDs independently of tree order")
 	check(sections[0].visible and not sections[1].visible and not sections[2].visible, "Final Section display is retained")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	panel._stop.pressed.emit()
 	var frozen: float = book.elapsed
 	await get_tree().create_timer(0.2).timeout
@@ -78,7 +74,7 @@ func _run() -> void:
 	panel._reset.pressed.emit()
 	check(book.current_index == 1 and book.elapsed == 0.0, "Reset previews First Section")
 	print("Book editor: slider and scope switching")
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	var ui = book.get_ui_layer()
 	ui.seek_bar.drag_started.emit()
 	frozen = book.elapsed
@@ -93,7 +89,7 @@ func _run() -> void:
 	panel._list.item_selected.emit(2)
 	await settle(8)
 	check(section_panel.segment == sections[2], "Book selection opens the Section panel")
-	start_from_button(section_panel._play, guard)
+	start_from_button(section_panel._play)
 	check(not book.playing and sections[2].playing, "Standalone Section claims playback")
 	await get_tree().create_timer(0.9).timeout
 	check(sections[2].completed, "Standalone Section clock remains active")
@@ -103,7 +99,7 @@ func _run() -> void:
 	EditorInterface.edit_node(book)
 	await settle(8)
 	starts.clear()
-	start_from_button(panel._play, guard)
+	start_from_button(panel._play)
 	await get_tree().create_timer(2.4).timeout
 	check(book.completed and starts == expected, "Reordering Sections preserves routing")
 	check(sections.map(func(section): return str(section.name)) == names, "Section names remain unchanged")

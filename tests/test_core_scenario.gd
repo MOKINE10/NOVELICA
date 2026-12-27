@@ -29,7 +29,7 @@ func _initialize() -> void:
 		check(block.items[2].text == "\n  日本語  \n[/W]literal\n\\slash", "Body whitespace and escaped structural lines survive")
 		check(block.items[2].line == 5 and block.items[2].close.line == 10, "Opening and closing source locations survive")
 	var other := parser.parse('[Segment s]\n', "other.txt")
-	check(other.is_empty() and parser.error == "other.txt:1: Duplicate ID: s", "ID registry spans Section parses")
+	check(parser.error.is_empty() and other[0].id == "" and other[0].copy_of == "s", "ID registry spans Section parses")
 	parser = Parser.new()
 	data = parser.parse('[Segment]\n[Block]\n[O A] [Type]Text [Text]"a\\nb" [FC]#ff0000\n', "new.txt")
 	check(parser.error.is_empty() and data[0].id.is_empty() and data[0].blocks[0].id.is_empty(), "Core leaves omitted IDs for host allocation")
