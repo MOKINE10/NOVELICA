@@ -180,7 +180,7 @@ static func is_themed(around: Control, drawn: Array) -> bool:
 func dress(control: Control, drawn: Array, around: Control) -> void:
 	var themed := is_themed(around, drawn)
 	control.theme_type_variation = former_type(drawn) if themed or not _built else type_of(drawn)
-	var next: Theme = null if themed else theme
+	var next: Theme = null if themed else only(control.theme_type_variation)
 	if control.theme != next: control.theme = next
 	var align: Variant = look(drawn[0], drawn[1]).get("text_align")
 	if themed or align == null: return
@@ -188,6 +188,20 @@ func dress(control: Control, drawn: Array, around: Control) -> void:
 	elif control is Button or control is LineEdit: control.alignment = ALIGNS.find(align)
 
 const ALIGNS := ["start", "center", "end"]
+
+# The Theme with the look of one part. A control does not get the Theme of all designs:
+# while it is in the Inspector, Godot searches all of its Theme for every node of a scene
+# which is opened or shown again.
+var _single := {}
+func only(type: StringName) -> Theme:
+	if not _built: return theme
+	if not _single.has(type):
+		var result := Theme.new()
+		result.set_type_variation(type, theme.get_type_variation_base(type))
+		for kind in Theme.DATA_TYPE_MAX:
+			for item in theme.get_theme_item_list(kind, type): result.set_theme_item(kind, item, type, theme.get_theme_item(kind, item, type))
+		_single[type] = result
+	return _single[type]
 
 func _build(path: String) -> Theme:
 	var result := Theme.new()

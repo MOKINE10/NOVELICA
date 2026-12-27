@@ -143,7 +143,8 @@ func check_consecutive() -> void:
 	press(choice, 0)
 	check(not choice.visible, "Restore its visibility")
 	# A Theme on an ancestor which styles the kit replaces the default.
-	check(choice._body.get_child(0).theme == Choice.Styles.standard().theme, "Default Theme")
+	var drawn: Control = choice._body.get_child(0)
+	check(drawn.theme != null and drawn.get_theme_stylebox("normal") == Choice.Styles.standard().theme.get_stylebox("normal", drawn.theme_type_variation), "Default Theme")
 	var theme := Theme.new()
 	theme.set_type_variation("InputButton", "Button")
 	theme.set_stylebox("normal", "InputButton", StyleBoxEmpty.new())
