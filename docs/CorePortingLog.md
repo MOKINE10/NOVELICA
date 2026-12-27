@@ -51,6 +51,7 @@
 | [SegmentからのGroup追加](#segmentからのgroup追加) | 同じSectionまたはRouteで選択中のSegmentの直後に分岐を挿入する |
 | [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
+| [見た目のInspector](#見た目のinspector) | 部品の見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
@@ -420,6 +421,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　省くか0なら、画像の大きさのままです。画像のつまみに `size` が書いてあっても、これまでどおり使いません。
 - **移植**　縦横の比を保って画像を拡大縮小します。本文ウィンドウに付くシークバーは、線の縦の位置を、画像が元の大きさのときと同じに保ちます。
 - **確認**　[大きさと規則](../tests/test_ui_details.gd)と、[デザインの編集](../tests/editor_design_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-seek-knob-size.md)にあります。
+
+## 見た目のInspector
+
+- **対象**　値の読み書きは[Look](../addons/novelica_block/Look.gd)、表示は[LookPanel](../addons/novelica_block/LookPanel.gd)、部品からの編集は[ElementLook](../addons/novelica_block/ElementLook.gd)、保存は[Design](../addons/novelica_block/Design.gd)にあります。[UiStyles](../Runtime/Godot/UI/UiStyles.gd)は、エディタで編集中の値を、保存前に部品へ見せられるようになりました。
+- **保存**　`Style.json` の形は変わりません。通常と同じ見た目の状態（Hoverなど）は、新しくは書きません。省いた状態が通常に従うのは、これまでの規則です。何も変えずに保存したときは、ファイルを書き直しません。
+- **既存作品**　再生と見た目は変わりません。`UI` の `seek_bar_height` と `seek_knob_zoom` は、表示名だけが **Line Above Window** と **Knob Zoom While Held** になりました。
+- **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。
+- **確認**　[Look](../tests/editor_look_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-look-inspector.md)にあります。
 
 ## Groupの終了音声
 

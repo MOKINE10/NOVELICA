@@ -2,8 +2,10 @@
 extends Control
 # A scene in which one design of a UI frame is edited by hand. Saving the scene
 # writes the design to Style.json, and opening it reads it from there.
-#   The nodes below this one are the parts: change their size and their Theme
-#   Overrides. Here are the rules which place them.
+#   Look in the Inspector edits it. The nodes below this one are the parts, whose
+#   size and Theme Overrides are the same values.
+# An element shows Look without such a scene. It then has one of these which is
+# hidden, and which is saved together with the scene of the element.
 const Data = preload("res://addons/novelica_block/DesignData.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -37,6 +39,7 @@ const TREES := {
 	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
 const SEEK_CORNER := 48
+signal look_changed
 const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "corner": [SEEK_CORNER, SEEK_CORNER],
 	"arrow": "", "arrow_size": 0, "knob_zoom": 1, "placeholder_italic": false}
 # The arrow of a list, drawn over the button.
@@ -68,6 +71,16 @@ var knobs := {}
 # The longer side of a knob which is a picture. 0 keeps the size of the file.
 var knob_image_size := 0.0
 var preview_count := 3
+
+var look := preload("res://addons/novelica_block/Look.gd").new(self)
+# Edited from an element, and not a scene of its own.
+var hidden_one := false
+var _own_folder := ""
+# {instance id: true} of the hidden ones, also of scenes in other tabs.
+static var _hidden := {}
+# What the files say, to tell whether anything has been edited.
+var _said := ""
+var _from := {}
 
 var _loaded := false
 var _nodes := {}
@@ -111,7 +124,7 @@ static func _new_node(name_of_design: String, part: String) -> Control:
 	return node
 
 func frame() -> String: return UiStyle.frame_of(design)
-func folder() -> String: return Data.book_folder(scene_file_path)
+func folder() -> String: return _own_folder if hidden_one else Data.book_folder(scene_file_path)
 func kind(part: String) -> String: return UiStyle.PARTS[frame()][part]
 func part_node(part: String) -> Control: return _nodes.get(part)
 func _boxes() -> Array: return UiStyle.PARTS[frame()].keys().filter(func(part): return kind(part) == "Box" and part != "content" or kind(part) in ["Button", "Panel"] and _is_box(TREES[frame()], part))
@@ -129,7 +142,54 @@ func _ready() -> void:
 		add_child(_nodes[part])
 		move_child(_nodes[part], _nodes[LATER_BEHIND[part]].get_index() + 1)
 		_nodes[part].owner = self
-	if not _loaded and not _nodes.values().has(null): show_design(Styles.at(folder()))
+	if not _loaded and not _nodes.values().has(null): _read()
+	if Engine.is_editor_hint(): Styles.store().changed.connect(_read_again)
+
+# The hidden one for the elements of a scene which have this design.
+static func hidden_in(scene: Node, name_of_design: String, of_folder: String) -> Control:
+	for child in scene.get_children(true):
+		if child.get_script() == load("res://addons/novelica_block/Design.gd") and child.hidden_one and child.design == name_of_design and child._own_folder == of_folder: return child
+	var result := create(name_of_design)
+	result.hidden_one = true
+	_hidden[result.get_instance_id()] = true
+	result._own_folder = of_folder
+	result.visible = false
+	result.process_mode = PROCESS_MODE_DISABLED
+	scene.add_child(result, false, INTERNAL_MODE_BACK)
+	return result
+
+func _read() -> void:
+	show_design(Styles.at(folder()))
+	_remember()
+
+func _remember() -> void:
+	_from = Styles.at(folder()).data.designs[design].duplicate(true)
+	_said = _say()
+
+func is_ready_to_edit() -> bool: return _loaded and _kept.is_empty() and _nodes.values().all(func(node): return is_instance_valid(node) and node.get_parent() == self)
+
+# Whether a part has a size of its own.
+func sizes(part: String) -> bool: return Styles.at(folder()).data.designs[design].get(part, {}).has("size")
+
+func is_edited() -> bool: return is_ready_to_edit() and _say() != _said
+func _say() -> String: return JSON.stringify(_describe(Data.new()))
+
+# Another place has saved the same design. What is edited here stays.
+func _read_again() -> void:
+	if is_ready_to_edit() and Styles.at(folder()).data.designs[design] != _from and not is_edited(): _read()
+
+func restore_look(part: String, from: Dictionary) -> void:
+	look.restore(part, from)
+	if hidden_one: _show_draft()
+	look_changed.emit()
+
+# The elements show at once what is edited, before it is saved.
+func _show_draft() -> void:
+	var data := Data.new()
+	var described := _describe(data)
+	if not data.error.is_empty(): return
+	if JSON.stringify(described) == _said: Styles.drop_draft(folder(), design)
+	else: Styles.draft(folder(), design, data.combined(folder(), design, described))
 
 # Shows a design with values which belong to this scene alone.
 func show_design(styles: Styles) -> void:
@@ -176,6 +236,7 @@ func show_design(styles: Styles) -> void:
 	for part in rules:
 		if rules[part].get("direction") == "grid": preview_count = maxi(2, int(rules[part].columns))
 	_loaded = true
+	look.clear()
 	notify_property_list_changed()
 
 # The properties of a node which belong to the design.
@@ -202,9 +263,18 @@ static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
 
 # --- The rules in the Inspector
 
+# Look shows them, so the Inspector does not list them again.
 func _get_property_list() -> Array:
+	var result := rule_list() + _knob_list()
+	if JSON.stringify(TREES[frame()]).contains("*"): result.append({"name": "preview/count", "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "1,12", "usage": PROPERTY_USAGE_EDITOR})
+	return result
+
+static func _add_to(result: Array, name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := "") -> void:
+	result.append({"name": name_of, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_NONE})
+
+func rule_list() -> Array:
 	var result := []
-	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): result.append({"name": name_of, "type": type, "hint": hint, "hint_string": text, "usage": PROPERTY_USAGE_EDITOR})
+	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): _add_to(result, name_of, type, hint, text)
 	for part in rules:
 		for rule in rules[part]:
 			var path := "%s/%s" % [part, rule]
@@ -231,6 +301,11 @@ func _get_property_list() -> Array:
 				"marks":
 					add.call(part + "/mark_off", TYPE_STRING)
 					add.call(part + "/mark_on", TYPE_STRING)
+	return result
+
+func _knob_list() -> Array:
+	var result := []
+	var add := func(name_of: String, type: int, hint := PROPERTY_HINT_NONE, text := ""): _add_to(result, name_of, type, hint, text)
 	for state in knobs:
 		# A picture brings its own form and colors.
 		for field in KNOB_FIELDS if not knobs[state].has("image") else ["image"]:
@@ -239,13 +314,13 @@ func _get_property_list() -> Array:
 			elif field.ends_with("color"): add.call(path, TYPE_COLOR)
 			else: add.call(path, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,0.01,or_greater")
 		if state == "knob" and knobs.values().any(func(knob): return knob.has("image")): add.call("knob/image_size", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,200,0.01,or_greater,suffix:px")
-	if JSON.stringify(TREES[frame()]).contains("*"): add.call("preview/count", TYPE_INT, PROPERTY_HINT_RANGE, "1,12")
 	return result
 
 func _get(property: StringName) -> Variant:
 	var part := property.get_slice("/", 0)
 	var rule := property.get_slice("/", 1)
 	if property == &"preview/count": return preview_count
+	if part == "look" and _loaded: return look.value(rule, property.get_slice("/", 2), property.get_slice("/", 3))
 	if property == &"knob/image_size": return knob_image_size
 	var state: Variant = KNOB_NAMES.find_key(part)
 	if state != null and knobs.has(state):
@@ -540,6 +615,10 @@ func _draw() -> void:
 
 func _notification(what: int) -> void:
 	if not Engine.is_editor_hint(): return
+	if hidden_one:
+		if what == NOTIFICATION_EDITOR_PRE_SAVE and is_edited(): save_design()
+		elif what == NOTIFICATION_PREDELETE: Styles.drop_draft.call_deferred(_own_folder, design)
+		return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and _loaded and _kept.is_empty():
 		# The scene keeps only its nodes. On a problem it keeps the design as well.
 		if save_design().is_empty(): _undress()
@@ -549,9 +628,8 @@ func _notification(what: int) -> void:
 		_kept.clear()
 		_knobs_drawn = 0
 
-# Writes Style.json. Returns what went wrong, or an empty text.
-func save_design() -> String:
-	var data := Data.new()
+# The whole design in the words of Style.json. data notes what it cannot say.
+func _describe(data: Data) -> Dictionary:
 	var result: Dictionary = rules.duplicate(true)
 	for part in _nodes:
 		var node: Control = _nodes[part]
@@ -563,6 +641,7 @@ func save_design() -> String:
 		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
 		entry.look = data.look(node, kind(part), part, knobs.merged({"knob_image_size": Data.number(knob_image_size)}) if kind(part) == "Slider" else {})
+		_leave_out(part, entry.look)
 	var source: Dictionary = Styles.at(folder()).data.designs[design]
 	for part in rules:
 		# The usual order is not written.
@@ -583,10 +662,45 @@ func save_design() -> String:
 		if sound.contains("://"): data.error = "%s Sound: put the file into the Assets folder first. %s" % [node_name(part), sound]
 	for state in knobs:
 		if str(knobs[state].get("image", "")).contains("://"): data.error = "Knob: put the image into the Assets folder first. " + knobs[state].image
-	data.save(folder(), design, result)
+	return result
+
+# A state which is like its base is not written, so that it follows the base. What
+# the file already says stays, and a Book has to say it where the shared design
+# has a state of its own.
+func _leave_out(part: String, looks: Dictionary) -> void:
+	var before: Dictionary = _from.get(part, {}).get("look", {})
+	var below: Dictionary = {} if folder().is_empty() else Styles.standard().data.designs[design][part].get("look", {})
+	for state in look.states(part):
+		if not looks.has(state) or below.has(state) or not look.linked(part, state): continue
+		if before.has(state) and look.alike(Styles._state(before, state).merged({"text_color": before.get("text_color", "#ffffff")}) if looks[state].has("text_color") else Styles._state(before, state), looks[state]): continue
+		looks.erase(state)
+
+# Writes Style.json. Returns what went wrong, or an empty text.
+func save_design() -> String:
+	var data := Data.new()
+	var result := _describe(data)
+	# Nothing to write leaves the file as it is, also its layout.
+	if data.error.is_empty() and JSON.stringify(result) != _said:
+		if hidden_one: Styles.drop_draft(folder(), design, false)
+		data.save(folder(), design, result)
+		if data.error.is_empty():
+			_remember()
+			if not hidden_one: _take_over()
+		if hidden_one: Styles.renew()
 	if not data.error.is_empty(): _tell("%s was not saved to Style.json. %s" % [name, data.error], true)
 	elif not data.unsaved.is_empty(): _tell("%s: Style.json cannot keep %s." % [name, ", ".join(data.unsaved)], false)
 	return data.error
+
+# What an element has not saved was already shown here, so it is saved with this.
+# Otherwise the scene of the element would later write its older values.
+func _take_over() -> void:
+	for id in _hidden.keys():
+		var other: Object = instance_from_id(id)
+		if other == null: _hidden.erase(id)
+		elif other.design == design and other.folder() == folder():
+			Styles.drop_draft(folder(), design, false)
+			other._read()
+	Styles.renew()
 
 func _tell(message: String, failed: bool) -> void:
 	if failed: push_error(message)

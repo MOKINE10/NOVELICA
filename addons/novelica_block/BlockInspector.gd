@@ -3,6 +3,9 @@ extends EditorInspectorPlugin
 
 const Design = preload("res://addons/novelica_block/Design.gd")
 const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
+const LookPanel = preload("res://addons/novelica_block/LookPanel.gd")
+const ElementLook = preload("res://addons/novelica_block/ElementLook.gd")
+const SeekLine = preload("res://addons/novelica_block/SeekLine.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Game = preload("res://Runtime/Godot/Game/Player.gd")
 const GameScreen = preload("res://Runtime/Godot/Game/Screen.gd")
@@ -47,7 +50,7 @@ var desk: Node
 var _creating_duration_editor := false
 
 func _can_handle(object: Object) -> bool:
-	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUI or PlaceEditor.can_place(object) or object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is Design or object is Control and object.get_parent() is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUI or PlaceEditor.can_place(object) or object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null
 
 func _is_game(object: Object) -> bool:
 	return object is Game and not object.screens_file.is_empty()
@@ -60,6 +63,20 @@ func _seek_bar_ui(object: Object) -> NovelicaUI:
 	if object is NovelicaUI: return object
 	if not object is Control or object.name != &"SeekBar" or object.get_parent() == null: return null
 	return object.get_parent().get_parent() as NovelicaUI
+
+func _add_design_look(design: Design, parts: Array) -> void:
+	var look := LookPanel.new()
+	look.history = history
+	look.setup(design, parts)
+	add_custom_control(look)
+
+# Look of an element in a scene which is being edited.
+func _add_look(element: Node, design_name: String, folder: String) -> void:
+	var scene := EditorInterface.get_edited_scene_root()
+	if scene == null or element != scene and not scene.is_ancestor_of(element): return
+	var look := ElementLook.new()
+	look.setup(scene, design_name, folder, history)
+	add_custom_control(look)
 
 func _parse_begin(object: Object) -> void:
 	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUI:
@@ -102,14 +119,20 @@ func _parse_begin(object: Object) -> void:
 			var book: Node = object
 			while book != null and not book is Book: book = book.get_parent()
 			var folder: String = book.text_data_directory if book != null else ""
+			if _is_kit(object): _add_look(object, object.design_name(), folder)
 			links.setup(DesignLinks.Data.UiStyle.names() if object is Book else [object.design_name()], folder)
 		add_custom_control(links)
+		if object is Design: _add_design_look(object, [])
+	elif object is Control and object.get_parent() is Design and object in object.get_parent()._nodes.values():
+		_add_design_look(object.get_parent(), [object.get_parent()._nodes.find_key(object)])
 	var seek_ui := _seek_bar_ui(object)
 	if seek_ui != null:
 		var links := DesignLinks.new()
 		links.history = history
 		var book := seek_ui.get_parent()
-		links.setup_seek_bar(seek_ui, book.text_data_directory if book is Book else "", object == seek_ui)
+		var folder: String = book.text_data_directory if book is Book else ""
+		if object != seek_ui: _add_look(object, "SeekBar%d" % seek_ui.seek_bar_design, folder)
+		links.setup_seek_bar(seek_ui, folder, object == seek_ui)
 		add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
@@ -168,6 +191,12 @@ func _parse_begin(object: Object) -> void:
 func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: PropertyHint, _hint_string: String, _usage: int, _wide: bool) -> bool:
 	if object is Entry and name in ["fade_in", "window_fade_in"]:
 		add_property_editor(name, FadeDirection.new(), false, "Direction")
+		return true
+	if object is NovelicaUI and name == "seek_bar_height":
+		add_property_editor(name, SeekLine.new(), false, "Line Above Window")
+		return true
+	if object is NovelicaUI and name == "seek_knob_zoom":
+		add_property_editor(name, SeekLine.new(true), false, "Knob Zoom While Held")
 		return true
 	if object is UiControl:
 		if name == "text_window_label":
