@@ -2,7 +2,7 @@
 extends VBoxContainer
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Paths = preload("res://Runtime/Godot/Text/Paths.gd")
-const PlaybackGuard = preload("res://addons/novelica_block/PlaybackGuard.gd")
+const LinkedScene = preload("res://addons/novelica_block/LinkedScene.gd")
 var book: Control
 var context: Node
 var history: EditorUndoRedoManager
@@ -136,7 +136,7 @@ static func _save_renamed_scene(target: Node, scene: Node) -> void:
 		await EditorInterface.get_base_control().get_tree().process_frame
 	if not is_instance_valid(target) or not is_instance_valid(scene): return
 	if EditorInterface.get_edited_scene_root()==scene and (target==scene or scene.is_ancestor_of(target)):
-		PlaybackGuard.save_linked_scene.call_deferred(target)
+		LinkedScene.save.call_deferred(target)
 
 func _process(delta: float) -> void:
 	_poll+=delta
@@ -157,15 +157,8 @@ func _refresh_status() -> void:
 	if folder!=book.text_data_directory or not FileAccess.file_exists(folder.path_join("Book.json")):
 		status.text="Entire Book — Save TXT to: "+folder if context!=book else "Entire Book — Not linked at this path."
 		return
-	var text:=Text.new()
-	var files:=text.read_files(folder)
-	if not text.error.is_empty(): status.text=text.error; return
-	var changed: bool = Text.hashes(files)!=book.text_sync_hashes
-	if context==book:
-		status.text="External changes — use Reload TXT." if changed else "Entire Book — Linked"
-		if not _only_godot.is_empty(): status.text+="\nNot in UI.json, only in Godot: "+", ".join(_only_godot)
-	else:
-		status.text=("External changes — use Reload TXT.\n" if changed else "Entire Book — ")+folder
+	status.text="Entire Book — Linked" if context==book else "Entire Book — "+folder
+	if context==book and not _only_godot.is_empty(): status.text+="\nNot in UI.json, only in Godot: "+", ".join(_only_godot)
 
 # Parts of the UI which the last save could not write to UI.json.
 var _only_godot := PackedStringArray()
@@ -174,7 +167,7 @@ func _save() -> void:
 	if not is_instance_valid(book): return
 	var folder:=Paths.directory_for(book)
 	if folder.is_empty(): _refresh_status(); return
-	if save_to(folder): PlaybackGuard.save_linked_scene.call_deferred(book)
+	if save_to(folder): LinkedScene.save.call_deferred(book)
 
 func save_to(folder: String) -> bool:
 	var text:=Text.new()
@@ -207,9 +200,6 @@ func prepare_reload(folder: String) -> bool:
 	_discard_pending()
 	var text:=Text.new()
 	_pending=text.load_book(folder)
-	if _pending!=null and book.text_sync_hashes.has(Paths.UI_FILE) and not _pending.text_sync_hashes.has(Paths.UI_FILE) and not _pending.text_sync_hashes.has(Text.UiFile.PATH):
-		text.fail("Missing file: "+Paths.file_path(folder,Paths.UI_FILE)+". Restore it, or the Book would lose its own UI.")
-		_discard_pending()
 	book.text_sync_error=text.error
 	if _pending==null: _refresh_status(); return false
 	var segments:=0
@@ -217,7 +207,8 @@ func prepare_reload(folder: String) -> bool:
 	for section in _pending.get_sections():
 		segments+=section.get_segments().size()
 		for segment in section.get_segments(): blocks+=segment.get_blocks().size()
-	confirm.dialog_text="Replace the entire Book with TXT data?\n%d Sections / %d Segments / %d Blocks\n\n%s\nScript Root: %s\n\nUnsaved Book edits will be replaced. This action can be undone."%[_pending.get_sections().size(),segments,blocks,folder,folder.get_base_dir()]
+	var no_ui := not FileAccess.file_exists(folder.path_join(Text.UiFile.PATH)) and not FileAccess.file_exists(Paths.file_path(folder,Paths.UI_FILE))
+	confirm.dialog_text="Replace the entire Book with TXT data?\n%d Sections / %d Segments / %d Blocks\n\n%s\nScript Root: %s\n\nThe Book as it is in Godot will be replaced%s. This action can be undone."%[_pending.get_sections().size(),segments,blocks,folder,folder.get_base_dir()," and gets the standard UI, as there is no UI.json" if no_ui else ""]
 	confirm.popup_centered(Vector2i(600,260))
 	return true
 

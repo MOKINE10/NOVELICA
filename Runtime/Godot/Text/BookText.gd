@@ -23,6 +23,7 @@ const LAYOUT := ["clip_contents","layout_mode","anchors_preset","anchor_left","a
 var error := ""
 var codec := Values.new()
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const PREVIOUS := "PreviousText"
 const STANDARD_UI := "res://Runtime/Godot/UI/UILayer.tscn"
 var assets := GodotAssets.new()
 
@@ -198,11 +199,6 @@ func read_files(folder: String) -> Dictionary:
 			if not Translations.language_of(path).is_empty(): files[path] = FileAccess.get_file_as_string(folder.path_join(path))
 	return files
 
-static func hashes(files: Dictionary) -> Dictionary:
-	var result := {}
-	for file in files: result[file]=str(files[file]).sha256_text()
-	return result
-
 func load_book(folder: String) -> Node:
 	var files := read_files(folder)
 	if not error.is_empty(): return null
@@ -210,7 +206,6 @@ func load_book(folder: String) -> Node:
 	if book!=null:
 		book.text_data_directory=folder
 		book.text_subdirectory=folder.trim_suffix("/").get_file()
-		book.text_sync_hashes=hashes(files)
 	return book
 
 func import_files(files: Dictionary, folder := "") -> Node:
@@ -312,7 +307,7 @@ static func own(node: Node, root: Node) -> void:
 
 static func linked_folder(book: Node) -> String:
 	var folder := Paths.directory_for(book)
-	if folder.is_empty() or book.text_data_directory.is_empty() or book.text_sync_hashes.is_empty(): return ""
+	if folder.is_empty() or book.text_data_directory.is_empty(): return ""
 	if ProjectSettings.globalize_path(folder)!=ProjectSettings.globalize_path(book.text_data_directory): return ""
 	return folder if DirAccess.dir_exists_absolute(folder) else ""
 
@@ -344,11 +339,6 @@ func rename_book(book: Node, new_name: String) -> bool:
 	if parent==null or parent.is_link(source.get_file()):
 		fail("Cannot rename the linked folder. Check Script Root and folder permissions.")
 		return false
-	var current := read_files(source)
-	if not error.is_empty(): return false
-	if hashes(current)!=book.text_sync_hashes:
-		fail("TXT changed outside Godot. Reload TXT before renaming.")
-		return false
 	var previous_path: String=book.text_data_directory
 	var previous_name: String=book.text_subdirectory
 	var result := DirAccess.rename_absolute(source,target)
@@ -376,6 +366,54 @@ func rename_book(book: Node, new_name: String) -> bool:
 		error+=" Could not restore the old folder. The files are at "+target
 	return false
 
+# The files as the last save or an editor left them, whether or not they can be read as a Book.
+func _stored(folder: String, files: Dictionary) -> Array:
+	var names := {"Book.json": true, Paths.UI_FILE: true, UiFile.PATH: true, VariableFile.PATH: true}
+	names.merge(files)
+	var manifest: Variant=_manifest(folder)
+	for section in manifest.get("sections",[]) if manifest.get("sections") is Array else []:
+		if section is Dictionary and section.get("scenario") is String and Manifest.safe_relative(section.scenario): names[section.scenario]=true
+	for name in DirAccess.get_files_at(folder.path_join(Translations.FOLDER)) if DirAccess.dir_exists_absolute(folder.path_join(Translations.FOLDER)) else PackedStringArray():
+		var path := Translations.FOLDER.path_join(name)
+		if not Translations.language_of(path).is_empty(): names[path]=true
+	return names.keys().filter(func(file): return FileAccess.file_exists(Paths.file_path(folder,file)))
+
+static func _manifest(folder: String) -> Dictionary:
+	var parser := JSON.new()
+	if not FileAccess.file_exists(folder.path_join("Book.json")) or parser.parse(FileAccess.get_file_as_string(folder.path_join("Book.json")))!=OK: return {}
+	return parser.data if parser.data is Dictionary else {}
+
+# The files of another Book are never replaced. Its ID tells which Book it is.
+static func _belongs(book: Node, folder: String) -> bool:
+	if not FileAccess.file_exists(folder.path_join("Book.json")): return true
+	var data: Variant=_manifest(folder).get("book")
+	var id: Variant=data.get("book_id") if data is Dictionary else null
+	return id==book.book_id if id is String and not id.is_empty() else book.text_data_directory==folder
+
+# Where the TXT files go which a save replaces. There is one set for each Book.
+static func previous_folder(folder: String) -> String:
+	var name := folder.trim_suffix("/").get_file()
+	return ("res://" if folder.begins_with(Paths.ASSETS) else folder.trim_suffix("/").get_base_dir()).path_join(PREVIOUS).path_join(name)
+
+# A courtesy and not a condition: the save goes on without it.
+func _keep_previous(folder: String, stored: Array) -> void:
+	var target := previous_folder(folder)
+	_clear(target)
+	if DirAccess.make_dir_recursive_absolute(target)!=OK: push_warning("Cannot keep the previous TXT at "+target); return
+	# Neither Godot nor an export has to look at them.
+	var mark := FileAccess.open(target.get_base_dir().path_join(".gdignore"),FileAccess.WRITE)
+	if mark!=null: mark.close()
+	for file in stored:
+		DirAccess.make_dir_recursive_absolute(target.path_join(file).get_base_dir())
+		if DirAccess.copy_absolute(Paths.file_path(folder,file),target.path_join(file))!=OK: push_warning("Cannot keep the previous TXT at "+target.path_join(file))
+
+static func _clear(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder): return
+	for name in DirAccess.get_directories_at(folder): _clear(folder.path_join(name))
+	for name in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
+# The Book as it is in Godot replaces the files, and Reload TXT does the opposite.
 func save_book(book: Node, folder: String) -> bool:
 	var files := export_files(book)
 	if not error.is_empty(): return false
@@ -383,30 +421,11 @@ func save_book(book: Node, folder: String) -> bool:
 	var validation_book := import_files(files,folder)
 	if validation_book==null: return false
 	validation_book.free()
-	var known: Dictionary=book.text_sync_hashes if book.text_data_directory==folder else {}
-	if FileAccess.file_exists(folder.path_join("Book.json")):
-		var current := read_files(folder)
-		if not error.is_empty(): return false
-		if known.is_empty() or hashes(current)!=known:
-			fail("TXT files changed outside Godot. Reload TXT before saving; files were not overwritten."); return false
-	elif not known.is_empty():
-		fail("Missing Book.json. Restore the saved bundle before saving."); return false
-	for file in files:
-		var path := Paths.file_path(folder, file)
-		if FileAccess.file_exists(path) and not known.has(file):
-			# A case-only rename can resolve to the old tracked file on macOS.
-			var alias := false
-			if not DirAccess.get_files_at(path.get_base_dir()).has(file.get_file()):
-				for old in known:
-					if old.to_lower()==file.to_lower(): alias=true; break
-			if alias: continue
-			fail("Untracked file already exists: " + path); return false
-	var obsolete := []
-	for file in known:
-		if (file == VariableFile.PATH or not Translations.language_of(file).is_empty()) and not files.has(file): obsolete.append(file)
-		# Only retire tracked root TXT and legacy Scenario/ files after verifying their hashes.
-		if file.ends_with(".txt") and not files.has(file) and (not file.contains("/") or file.begins_with("Scenario/")):
-			obsolete.append(file)
+	if not _belongs(book,folder):
+		fail("Another Book is in %s. Choose another Book Name." % folder); return false
+	var stored := _stored(folder,files)
+	var obsolete := stored.filter(func(file): return not files.has(file) and (file==VariableFile.PATH or (file.ends_with(".txt") and (not file.contains("/") or file.begins_with("Scenario/"))) or not Translations.language_of(file).is_empty()))
+	if not obsolete.is_empty() or stored.any(func(file): return files.has(file) and FileAccess.get_file_as_string(Paths.file_path(folder,file))!=files[file]): _keep_previous(folder,stored)
 	if not write_transaction(folder,files,obsolete): return false
 	# The style of the Book is edited by itself, but goes with it to another folder.
 	var style: String=book.text_data_directory.path_join(UiStyle.PATH)
@@ -414,7 +433,6 @@ func save_book(book: Node, folder: String) -> bool:
 		DirAccess.copy_absolute(style,folder.path_join(UiStyle.PATH))
 	book.text_data_directory=folder
 	book.text_subdirectory=folder.trim_suffix("/").get_file()
-	book.text_sync_hashes=hashes(files)
 	book.variable_source=files.get(VariableFile.PATH,"")
 	book.text_window_defaults=json(files["Database/Windows.json"],"Database/Windows.json")
 	return true
@@ -424,7 +442,7 @@ func write_transaction(folder: String, files: Dictionary, obsolete: Array = []) 
 	var originals := {}
 	var committed := []
 	var staged := []
-	# Only previously tracked, unchanged scenarios are retired by save_book.
+	# Files of Sections, languages and variables which the Book no longer has.
 	for file in obsolete:
 		var path := Paths.file_path(folder, file)
 		originals[path]=FileAccess.get_file_as_bytes(path)

@@ -21,3 +21,6 @@ Desktop.ini
 
 # Local editor path
 /.vscode/
+
+# The TXT files which the last save of a Book replaced
+/PreviousText/

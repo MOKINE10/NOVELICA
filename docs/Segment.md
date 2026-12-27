@@ -41,4 +41,4 @@ Inspectorの **+ Add Audio Control** からBGM、Ambient、Voice、SEを操作�
 - **Copy／Paste** は確認後に全Blockの内容を置き換えます。貼り付け先のSegment IDと位置は維持し、BlockのIDは先頭から再利用して不足分を発行します。
 - **Delete** は確認後に配下のBlockごと削除します。空から作る場合は[SectionのAdd Segment](Section.md#sectionからの編集操作)を使います。
 
-各操作はUndo／Redoに対応します。Block名はツリー順に `Block1`、`Block2` と振り直します。複製にはInspectorの操作を使うと新しいIDが発行されます。再生前にIDの重複、空のオブジェクト、各Block内の名前やLayerの重複を確認してください。
+各操作はUndo／Redoに対応します。Block名はツリー順に `Block1`、`Block2` と振り直します。複製したものには新しいIDが付きます。再生前に、空のオブジェクト、各Block内の名前やLayerの重複を確認してください。

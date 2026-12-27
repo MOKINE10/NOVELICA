@@ -36,7 +36,7 @@ const SectionModel = preload("res://Core/Section/SectionModel.gd")
 const CoreModel = preload("res://Core/Segment/SegmentModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/SegmentCoreData.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
-const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
+const UniqueIds = preload("res://Runtime/Godot/Book/UniqueIds.gd")
 
 const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
 const AudioSchedule = preload("res://Runtime/Godot/Audio/AudioSchedule.gd")
@@ -231,7 +231,7 @@ func audio_timeline() -> Dictionary:
 
 func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 		session: AudioSession = null, plan: Dictionary = {}, state: Variant = null, from_block := 0) -> bool:
-	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return false
+	if Engine.is_editor_hint(): UniqueIds.separate(self)
 	_claim_parent()
 	_initial_bg = previous_bg
 	_initial_entries = preceding_entries() if previous_entries == null else previous_entries

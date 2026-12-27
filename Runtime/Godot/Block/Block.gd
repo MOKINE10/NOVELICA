@@ -3,7 +3,6 @@ class_name NovelicaBlock
 extends Control
 
 const UiControl = preload("res://Runtime/Godot/UI/UiControl.gd")
-const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
 const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const CorePlayback = preload("res://Core/Block/BlockPlayback.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
@@ -621,7 +620,6 @@ func _begin_transitions(changes: Dictionary, entries: Array) -> void:
 		current.get_node("Output").modulate.a = 0.0
 
 func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> void:
-	if not EditorPlayback.allow(self, play.bind(previous_bg, previous_entries)): return
 	if not is_inside_tree(): return
 	if segment_managed:
 		get_parent().claim_block(self)

@@ -170,8 +170,7 @@ func check_files() -> void:
 	write(path, saved)
 	var text := read(folder + "/Main.txt")
 	write(folder + "/Main.txt", text + "\n")
-	check(tools.update(book, "en", save).is_empty() and tools.error.contains("outside") and read(path) == saved, "Stop at a scenario edited outside " + tools.error)
-	write(folder + "/Main.txt", text)
+	check(not tools.update(book, "en", save).is_empty() and read(folder + "/Main.txt") == text, "The Book in Godot wins " + tools.error)
 	check(not tools.update(book, "ko", save).is_empty() and tools.update(book, "KO", save).is_empty(), "A second language " + tools.error)
 	book.translations = {}
 	check(io.save_book(book, folder) and not FileAccess.file_exists(folder + "/Translations/en.json") and FileAccess.file_exists(path), "Removing a language keeps its table " + io.error)

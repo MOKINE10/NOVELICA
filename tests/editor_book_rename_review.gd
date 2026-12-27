@@ -82,8 +82,6 @@ func _run() -> void:
 	var restored=text.load_book(second)
 	check(restored!=null and restored.book_id==identity and restored.title==book.title and Paths.book_name(restored)=="SuKawaii","Open TXT restores the named Book")
 	if restored!=null: restored.free()
-	var guard=find_panel(EditorInterface.get_base_control().get_tree().root,"res://addons/novelica_block/PlaybackGuard.gd")
-	check(guard.reasons(book).is_empty(),"Rename leaves Book ready for playback: "+str(guard.reasons(book)))
 	DirAccess.make_dir_recursive_absolute(folder.path_join("Taken"))
 	check(not text.rename_book(book,"Taken") and Paths.directory_for(book)==second,"Do not merge into an existing directory")
 	DirAccess.make_dir_recursive_absolute(Paths.ui_folder(folder.path_join("TakenUi")))
@@ -91,7 +89,7 @@ func _run() -> void:
 	var section_file: String=JSON.parse_string(FileAccess.get_file_as_string(second.path_join("Book.json"))).sections[0].scenario
 	var external:=FileAccess.open(second.path_join(section_file),FileAccess.WRITE)
 	external.store_string("external edit"); external.close()
-	check(not text.rename_book(book,"Other") and text.error.contains("outside") and FileAccess.get_file_as_string(second.path_join(section_file))=="external edit","Protect external changes")
-	check(not DirAccess.dir_exists_absolute(folder.path_join("Other")) and Paths.directory_for(book)==second,"Failed rename keeps old path")
+	check(text.rename_book(book,"Other") and Paths.directory_for(book)==folder.path_join("Other"),"An edit outside does not stop a rename: "+text.error)
+	check(FileAccess.get_file_as_string(Text.previous_folder(folder.path_join("Other")).path_join(section_file))=="external edit","The edit is kept")
 	print("Book rename editor checks: %s (%d failures)"%["PASS" if failures==0 else "FAIL",failures])
 	get_tree().quit(0 if failures==0 else 1)

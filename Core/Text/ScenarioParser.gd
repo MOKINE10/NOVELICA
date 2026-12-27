@@ -75,9 +75,15 @@ func number(raw: String, integer := false) -> float:
 func identifier(raw: String) -> String:
 	var id := string_value(raw)
 	if id.is_empty(): return ""
-	if used_ids.has(id): fail("Duplicate ID: " + id)
+	if used_ids.has(id): return ""
 	used_ids[id] = true
 	return id
+
+# The first part with an ID keeps it. A later one is a copy, which gets its own.
+func _identify(item: Dictionary, raw: String) -> void:
+	item.id = identifier(raw)
+	var given := string_value(raw)
+	if item.id.is_empty() and not given.is_empty(): item.copy_of = given
 
 func operation(key: String, value: Variant, kind := "value") -> Dictionary:
 	return {"key": key, "value": value, "kind": kind}
@@ -270,13 +276,15 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 			if not parents.is_empty() and parents.back() == "group": fail("Expected Route."); break
 			structure.append({"kind": "segment", "index": segments.size()})
 			if tokens.size() != 1 or not tokens[0].raw.is_empty(): fail("Invalid Segment header."); break
-			segment = {"id": identifier(head.substr(7).strip_edges()), "line": line_number, "blocks": []}
+			segment = {"id": "", "line": line_number, "blocks": []}
+			_identify(segment, head.substr(7).strip_edges())
 			segments.append(segment)
 			block = {}
 		elif head == "Block" or head.begins_with("Block "):
 			if segment.is_empty(): fail("Block must follow Segment."); break
 			if tokens.size() != 1 or not tokens[0].raw.is_empty(): fail("Invalid Block header."); break
-			block = {"id": identifier(head.substr(5).strip_edges()), "line": line_number, "items": []}
+			block = {"id": "", "line": line_number, "items": []}
+			_identify(block, head.substr(5).strip_edges())
 			segment.blocks.append(block)
 			speaker = ""
 			bg_seen = false

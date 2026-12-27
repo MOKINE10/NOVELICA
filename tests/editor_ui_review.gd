@@ -21,17 +21,9 @@ func _run() -> void:
 	EditorInterface.edit_node(block)
 	await settle(5)
 	var timeline=find_panel(EditorInterface.get_base_control())
-	var guard=find_panel(EditorInterface.get_base_control().get_tree().root,"res://addons/novelica_block/PlaybackGuard.gd")
-	if guard==null:
-		check(false,"Playback guard is installed")
-		get_tree().quit(1)
-		return
 	check(timeline!=null and timeline.block==block,"Block Timeline selects the target Block")
 	if timeline!=null:
 		timeline._play()
-		if guard.dialog.visible:
-			guard.dialog.hide()
-			guard._save_and_play()
 		check(block.playing,"Block playback started before sampling UI")
 		block.set_process(false)
 		block.advance(0.4)
@@ -40,9 +32,6 @@ func _run() -> void:
 		check(is_equal_approx(ui.seek_bar.modulate.a,0.5),"Block Timeline executes its Window-synced UI Fade")
 	EditorInterface.edit_node(book)
 	book.play()
-	if guard.dialog.visible:
-		guard.dialog.hide()
-		guard._save_and_play()
 	check(book.playing,"Book playback started before sampling UI")
 	book.set_process(false)
 	check(not ui.seek_bar.visible,"Demo initially hides seek bar")

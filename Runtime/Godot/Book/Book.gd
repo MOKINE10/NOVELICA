@@ -11,7 +11,7 @@ const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
-const EditorPlayback = preload("res://Runtime/Godot/Book/EditorPlayback.gd")
+const UniqueIds = preload("res://Runtime/Godot/Book/UniqueIds.gd")
 const TextPaths = preload("res://Runtime/Godot/Text/Paths.gd")
 const AudioSession = preload("res://Runtime/Godot/Audio/AudioSession.gd")
 const VoiceCache = preload("res://Runtime/Godot/Audio/VoiceCache.gd")
@@ -129,7 +129,6 @@ var keep_variables_once := false
 @export_storage var text_data_directory := ""
 @export_storage var text_subdirectory := ""
 @export var sync_text_on_save := true
-@export_storage var text_sync_hashes: Dictionary = {}
 @export_storage var text_window_defaults: Dictionary = {}:
 	set(value):
 		text_window_defaults = value
@@ -154,6 +153,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_instance_valid(_ui_layer) and _ui_layer.has_node("Root"):
 		# Elements which were placed by hand get the nearest side or corner.
 		Places.choose(_ui_layer.get_node("Root"), screen_size, _ui_layer._text_window())
+	if what == NOTIFICATION_EDITOR_PRE_SAVE: UniqueIds.separate(self)
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and Engine.is_editor_hint() and sync_text_on_save:
 		var sync = load("res://Runtime/Godot/Text/BookText.gd").new()
 		var folder := TextPaths.directory_for(self)
@@ -376,7 +376,7 @@ func _sync_playback_state() -> void:
 	elapsed = _core_playback.elapsed
 
 func play(previous_bg: Texture2D = null) -> bool:
-	if not EditorPlayback.allow(self, play.bind(previous_bg)): return false
+	if Engine.is_editor_hint(): UniqueIds.separate(self)
 	_initial_bg = previous_bg
 	if not is_inside_tree(): return false
 	if _queued or _sections != get_sections(): _sync()
@@ -950,7 +950,6 @@ func get_character_database() -> Resource:
 	return character_database if character_database != null else CharacterDatabase.project_database()
 
 func seek_segment(index: int) -> bool:
-	if not EditorPlayback.allow(self, seek_segment.bind(index)): return false
 	var section := get_current_section()
 	if section == null: return false
 	index = section.routes.at_position(index)
