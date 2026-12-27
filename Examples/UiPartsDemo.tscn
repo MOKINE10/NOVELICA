@@ -14,7 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://biumo1qnecb2x" path="res://Assets/UI/Speed2.svg" id="11_awwhe"]
 [ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="11_epccm"]
 [ext_resource type="Texture2D" uid="uid://b0lseneblr4qn" path="res://Assets/UI/Speed3.svg" id="12_epccm"]
-[ext_resource type="Script" uid="uid://dita781qb5yvh" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="12_tf20c"]
 [ext_resource type="Texture2D" uid="uid://djcslbajj8cmb" path="res://Assets/UI/Speed4.svg" id="13_tf20c"]
 [ext_resource type="Script" uid="uid://215jfl1b8qf1" path="res://Runtime/Godot/UI/Data/UiAction.gd" id="13_y4vmp"]
 [ext_resource type="Script" uid="uid://bscey1lq4sr85" path="res://Runtime/Godot/UI/Kit/Toast.gd" id="14_bpvh3"]
@@ -25,14 +24,18 @@
 [ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="16_sra8p"]
 [ext_resource type="Script" uid="uid://cc5thchupqljj" path="res://Runtime/Godot/UI/Data/MapSpot.gd" id="17_x0x0j"]
 [ext_resource type="Script" uid="uid://dc4m7a3l7kswi" path="res://Runtime/Godot/UI/Kit/InputPanel.gd" id="18_q3ply"]
+[ext_resource type="Script" uid="uid://cbuepk838r0ms" path="res://Runtime/Godot/UI/Kit/Button.gd" id="19_tf20c"]
 [ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="19_w2ekr"]
 [ext_resource type="Script" uid="uid://ivtqcejxhklf" path="res://Runtime/Godot/UI/Kit/Form.gd" id="20_x8ics"]
+[ext_resource type="Script" uid="uid://cb53gvh2aq8xq" path="res://Runtime/Godot/UI/Kit/SegmentButton.gd" id="20_y4vmp"]
+[ext_resource type="Script" uid="uid://xjl7gqa181fa" path="res://Runtime/Godot/UI/Kit/LinkButton.gd" id="21_bpvh3"]
 [ext_resource type="Script" uid="uid://cag7k0dwumxi" path="res://Runtime/Godot/UI/Data/FormPage.gd" id="21_ktpld"]
 [ext_resource type="Script" uid="uid://b57uxjh6y756h" path="res://Runtime/Godot/UI/Data/FormQuestion.gd" id="22_oub2o"]
 [ext_resource type="Script" uid="uid://b4aandp6vsak6" path="res://Runtime/Godot/UI/Kit/Panel.gd" id="23_8pgop"]
 [ext_resource type="Script" uid="uid://bpr8s37n2m8bt" path="res://Runtime/Godot/UI/Kit/Gauge.gd" id="24_eiixd"]
 [ext_resource type="Script" uid="uid://c7parlnmtcqf6" path="res://Runtime/Godot/UI/Kit/List.gd" id="25_7d8nr"]
 [ext_resource type="AudioStream" uid="uid://dnbe12781ax3i" path="res://Assets/Audio/Chime.wav" id="32_sra8p"]
+[ext_resource type="Script" uid="uid://dnwhb2ipcy8dp" path="res://Runtime/Godot/UI/Kit/StoryPanel.gd" id="35_o8n51"]
 
 [sub_resource type="Resource" id="Resource_x0x0j"]
 resource_local_to_scene = true
@@ -244,27 +247,6 @@ obj_pos_x = -81.0
 obj_pos_y = 222.0
 obj_scale = 0.65
 
-[sub_resource type="Resource" id="Resource_hlfxw"]
-script = ExtResource("13_y4vmp")
-target = "Phone"
-
-[sub_resource type="Resource" id="Resource_ccv8n"]
-script = ExtResource("13_y4vmp")
-action = "Set Variable"
-variable = "unread"
-expression = "0"
-
-[sub_resource type="Resource" id="Resource_6kv7w"]
-script = ExtResource("13_y4vmp")
-action = "Go To Segment"
-segment = "7126443f101ab2e6"
-question = "最後まで進みますか？"
-
-[sub_resource type="Resource" id="Resource_is1s3"]
-script = ExtResource("13_y4vmp")
-action = "Open Link"
-link = "https://example.com/?score={score}"
-
 [sub_resource type="Resource" id="Resource_nsphn"]
 script = ExtResource("17_x0x0j")
 label = "窓ぎわ"
@@ -280,15 +262,6 @@ script = ExtResource("17_x0x0j")
 label = "廊下"
 position = Vector2(0.85, 0.7)
 condition = "place == \"\" and unread < 1"
-
-[sub_resource type="Resource" id="Resource_x2b7r"]
-script = ExtResource("13_y4vmp")
-action = "Submit"
-
-[sub_resource type="Resource" id="Resource_qkdfy"]
-script = ExtResource("13_y4vmp")
-action = "Show Toast"
-text = "待っています。"
 
 [sub_resource type="Resource" id="Resource_o0nm7"]
 script = ExtResource("22_oub2o")
@@ -489,10 +462,6 @@ script = ExtResource("21_ktpld")
 title = "アンケート"
 questions = Array[ExtResource("22_oub2o")]([SubResource("Resource_ipxi3")])
 
-[sub_resource type="Resource" id="Resource_w7vp3"]
-script = ExtResource("13_y4vmp")
-action = "Close"
-
 [node name="UiPartsDemo" type="Control" unique_id=1270500887]
 clip_contents = true
 layout_mode = 3
@@ -579,8 +548,8 @@ text_sync_hashes = {
 "Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
 "Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
 "Direction/Blocks.json": "b2238a34b677c845a8e386504bbe90562b86ba07d1b21dc628122eb7c799d5e6",
-"UI.json": "cc907f0eedfa7f31693d2db6a56096f2aa9458fa1f4a0ddb0a439b23fe48d845",
-"UI.tscn": "1b3d5e83009054ceb6a235b5a27719d09ac4409e74ed622e298e55cf36760543",
+"UI.json": "5d41cf1f9414e7562add9ce8b25d0fb8ff7a6d14311d5afc7989101deb3b188a",
+"UI.tscn": "758bb361fb2c9ca4d21db42ef0548f19dab1ad69738986b08fcd059a1b1a265f",
 "Variables.yaml": "669b6d4fc8c637d1152af879b218a0eef04a8c6844b47590deadbcbc008cf335",
 "部品.txt": "e5ca0a035343c78594c54d65c586b3a8f87f8daaa951c9200cc3ccbdcb791683"
 }
@@ -858,6 +827,21 @@ script = ExtResource("8_nbspk")
 seek_number_place = "Center"
 seek_picture_place = "Top Left"
 seek_knob_zoom = 2.6
+events = {
+"variables_changed": [{
+"do": "SetShown",
+"target": NodePath("Root/Skip"),
+"value": "ready"
+}, {
+"do": "SetShown",
+"target": NodePath("Root/Link"),
+"value": "score > 0 and not show_score"
+}, {
+"do": "SetShown",
+"target": NodePath("Root/Score"),
+"value": "show_score"
+}]
+}
 
 [node name="Root" type="Control" parent="UI" unique_id=482612771]
 layout_mode = 3
@@ -932,12 +916,21 @@ offset_bottom = -310.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("19_tf20c")
 text = "メッセージ"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_hlfxw"), SubResource("Resource_ccv8n")])
+events = {
+"pressed": [{
+"do": "Show",
+"target": NodePath("../Phone")
+}, {
+"do": "SetVariable",
+"expression": "0",
+"variable": "unread"
+}]
+}
 
 [node name="Skip" type="Control" parent="UI/Root" unique_id=894442118]
+visible = false
 anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -950,14 +943,14 @@ offset_bottom = -210.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("20_y4vmp")
+segment = "7126443f101ab2e6"
+question = "最後まで進みますか？"
 text = "問題を飛ばす"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_6kv7w")])
-condition = "ready"
 design = 4
 
 [node name="Link" type="Control" parent="UI/Root" unique_id=1088695343]
+visible = false
 anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -970,11 +963,9 @@ offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("21_bpvh3")
+link = "https://example.com/?score={score}"
 text = "感想を送る"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_is1s3")])
-condition = "score > 0 and not show_score"
 design = 2
 
 [node name="Messages" type="Control" parent="UI/Root" unique_id=1513331359]
@@ -1049,10 +1040,15 @@ offset_top = 200.0
 offset_right = 480.0
 offset_bottom = 300.0
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("19_tf20c")
 text = "はい"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_x2b7r")])
+events = {
+"pressed": [{
+"do": "Submit",
+"target": NodePath(".."),
+&"value": "true"
+}]
+}
 
 [node name="No" type="Control" parent="UI/Root/Ready" unique_id=1112528281]
 anchors_preset = 0
@@ -1061,10 +1057,14 @@ offset_top = 200.0
 offset_right = 900.0
 offset_bottom = 300.0
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("19_tf20c")
 text = "まだ"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_qkdfy")])
+events = {
+"pressed": [{
+"do": "ShowToast",
+"text": "待っています。"
+}]
+}
 
 [node name="Quiz" type="Control" parent="UI/Root" unique_id=709981832]
 anchors_preset = 0
@@ -1100,7 +1100,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_8pgop")
-condition = "show_score"
+closable = false
 
 [node name="Title" type="Label" parent="UI/Root/Score" unique_id=290546135]
 layout_mode = 0
@@ -1163,7 +1163,7 @@ offset_bottom = 410.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("23_8pgop")
+script = ExtResource("35_o8n51")
 motion = "Right"
 
 [node name="Title" type="Label" parent="UI/Root/Phone" unique_id=378613834]
@@ -1187,11 +1187,15 @@ offset_top = 20.0
 offset_right = 540.0
 offset_bottom = 80.0
 mouse_filter = 2
-script = ExtResource("12_tf20c")
+script = ExtResource("19_tf20c")
 text = "×"
-action = "Actions"
-steps = Array[ExtResource("13_y4vmp")]([SubResource("Resource_w7vp3")])
 design = 4
+events = {
+"pressed": [{
+"do": "Hide",
+"target": NodePath("..")
+}]
+}
 
 [node name="Talk" type="Container" parent="UI/Root/Phone" unique_id=935116604]
 layout_mode = 0

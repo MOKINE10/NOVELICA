@@ -2,6 +2,7 @@
 class_name NovelicaMapSpot
 extends "res://Runtime/Godot/UI/Data/UiItem.gd"
 ## One button on a free map.
+const Action = preload("res://Runtime/Godot/UI/Data/UiAction.gd")
 
 @export var label := ""
 @export var picture: Texture2D
@@ -12,7 +13,12 @@ extends "res://Runtime/Godot/UI/Data/UiItem.gd"
 @export var value := ""
 ## Can only be chosen while this is true. Empty always offers it.
 @export var condition := ""
-## Done instead of answering.
-@export var actions: Array[NovelicaUiAction] = []
+## Off, a press is no answer. The map only tells Spot Pressed.
+@export var answers := true
+# Only in scenes of ui_version 1, until UiUpgrade.gd has read them.
+@export_storage var actions: Array[Action] = []
 
-func lists() -> Dictionary: return {"actions": NovelicaUiAction}
+func plain() -> Dictionary:
+	var result := super()
+	result.erase("actions")
+	return result

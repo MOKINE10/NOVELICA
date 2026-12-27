@@ -20,7 +20,12 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 		submit_text = value
 		_changed()
 
+## value is the key of the toggle, or its text.
+signal turned_on(value: String)
+signal turned_off(value: String)
+
 var _items: Array[Button] = []
+var _states := []
 
 func _element() -> String: return "Toggle"
 
@@ -47,6 +52,29 @@ func _reset() -> void:
 	for i in _items.size():
 		_items[i].set_pressed_no_signal(found[i].on)
 		_items[i].toggled.emit(found[i].on)
+
+# One value for all of them, or for a single toggle.
+func set_value(next: Variant) -> void:
+	if not next is bool: push_warning("%s needs true or false." % name); return
+	for item in _items:
+		if item.button_pressed != next: item.button_pressed = next
+
+func toggle_value() -> void:
+	for item in _items: item.button_pressed = not item.button_pressed
+
+func forget_told() -> void:
+	super()
+	_states = []
+
+func _notice_value() -> void:
+	super()
+	var now := _items.map(func(item): return item.button_pressed)
+	var before := _states
+	_states = now
+	if before.size() != now.size() or before == now: return
+	var found := Rules.toggles(toggles)
+	for i in now.size():
+		if now[i] != before[i]: Links.tell(self, "turned_on" if now[i] else "turned_off", found[i].key if not found[i].key.is_empty() else found[i].text)
 
 func _can_be_held() -> bool: return true
 func held_question() -> Dictionary: return super().merged({"type": "Toggle", "options": toggles}, true)

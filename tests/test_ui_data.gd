@@ -68,7 +68,7 @@ func check_file() -> void:
 		return reader.error
 	check(read.call("").is_empty() and read.call(', {"name": "A", "type": "Group", "children": [{"name": "B", "type": "Choice"}]}').is_empty(), "Reads elements: " + reader.error)
 	for bad in [', {"name": "A"}', ', {"name": "A", "type": "Window"}', ", " + seek, ', {"name": "A/B", "type": "Group"}', ', {"name": "A", "type": "Choice", "children": [{}]}',
-			', {"name": "A", "type": "Text", "place": {"anchor": [0, 0]}}', ', {"name": "A", "type": "Choice", "layout": {}}', ', {"name": "A", "type": "Button", "actions": [{"do": "Explode"}]}', ', {"name": "A", "type": "Text", "size": 1}']:
+			', {"name": "A", "type": "Text", "place": {"anchor": [0, 0]}}', ', {"name": "A", "type": "Choice", "layout": {}}', ', {"name": "A", "type": "Button", "events": {"pressed": [{"do": "Explode"}]}}', ', {"name": "A", "type": "Text", "size": 1}']:
 		check(not read.call(bad).is_empty(), "Reject element: " + bad)
 	reader.read('{"ui_version": 1, "elements": []}')
 	check(reader.error.contains("SeekBar"), "The SeekBar is needed")
@@ -125,7 +125,7 @@ func check_parts() -> void:
 	choice.size = Vector2(408, 300)
 	work.add_child(choice)
 	choice.fade_duration = 0.0
-	choice.open()
+	choice.is_shown = true
 	await process_frame
 	var buttons := parts(choice)
 	check(choice.sizing == "Fit Node" and buttons[0].size == Vector2(200, 300) and buttons[1].position.x == 208.0, "Older parts fill the node in a row")
@@ -149,7 +149,7 @@ func check_parts() -> void:
 	press.design = 3
 	work.add_child(press)
 	press.fade_duration = 0.0
-	press.open()
+	press.is_shown = true
 	await process_frame
 	await process_frame
 	check(parts(press)[0].size == Vector2(500, 100) and parts(press)[0].theme_type_variation == Styles.type_of(["Button3", "button"]), "Third button")
@@ -170,7 +170,7 @@ func check_parts() -> void:
 		var element: Control = load("res://Runtime/Godot/UI/Kit/%s.gd" % item[0]).new()
 		element.sizing = "Design"
 		work.add_child(element)
-		if element.has_method("open"): element.open()
+		if "is_shown" in element: element.is_shown = true
 		for i in element.design_count():
 			element.design = i + 1
 			await process_frame
@@ -222,7 +222,7 @@ func check_elements() -> void:
 	var base := ui.get_node("Root")
 	check(base.get_children().map(func(n): return str(n.name)) == ["SeekBar", "Panel", "Icon", "Answers", "Charge", "Own"], "Elements in their order")
 	check(base.get_node("SeekBar").anchor_top == 1.0 and ui.seek_bar_height == 30.0 and not ui.follow_text_window, "Seek bar")
-	check(base.get_node("Panel/Row/Back").screen == "Load" and base.get_node("Panel/Row/Back").action == "Open Screen", "Action")
+	check(base.get_node("Panel/Row/Back").screen == "Load" and base.get_node("Panel/Row/Back").question == "?", "Action")
 	check(base.get_node("Answers").vertical and base.get_node("Answers").sizing == "Design" and base.get_node("Charge").mode == 1 and base.get_node("Charge").design == 2 and base.get_node("Icon").texture != null, "Settings")
 	var written := File.write(elements.export_elements(ui))
 	check(Array(elements.only_godot) == ["Own"], "Names what only Godot has: " + str(elements.only_godot))

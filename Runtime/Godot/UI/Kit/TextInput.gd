@@ -68,6 +68,10 @@ func _reset() -> void:
 	_field.text = initial_text
 	_refresh()
 
+func set_value(next: Variant) -> void:
+	_field.text = str(next) if next != null else ""
+	_refresh()
+
 func _tick(_delta: float) -> void: _notice_text(_field, _known)
 
 func _refresh() -> void:
@@ -76,7 +80,7 @@ func _refresh() -> void:
 	# Clicking a disabled button must not take the keyboard away from the field.
 	_submit.focus_mode = FOCUS_NONE if _submit.disabled else FOCUS_ALL
 
-func _opened() -> void:
+func take_focus() -> void:
 	if _field is LineEdit: _field.edit()
 	else: _field.grab_focus()
 func current_value() -> Variant: return Rules.text_answer(_field.text, numeric, allow_empty)

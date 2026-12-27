@@ -27,12 +27,15 @@ func check_openers() -> void:
 	var group := Control.new()
 	var holder := NovelicaPanel.new()
 	var made := []
-	for item in [[ui, "Target"], [group, "Target"], [holder, "Target"], [ui, "Nothing"]]:
-		var opener := NovelicaMenuButton.new()
-		opener.action = "Open Screen"
-		opener.screen = item[1]
+	for item in [[ui, ^"../Target"], [group, ^"../../Target"], [holder, ^"../../Target"]]:
+		var opener := NovelicaButton.new()
+		opener.events = {"pressed": [{"target": item[1], "do": "Show"}]}
 		item[0].add_child(opener)
 		made.append(opener)
+	var alone := NovelicaOpenScreenButton.new()
+	alone.screen = "Nothing"
+	ui.add_child(alone)
+	made.append(alone)
 	var target := NovelicaPanel.new()
 	target.name = "Target"
 	for node in [group, holder, target]: ui.add_child(node)
@@ -115,8 +118,8 @@ func check_knob() -> void:
 	await process_frame
 	var knob: Control = slider._slider.get_node("Knob")
 	check(not knob.visible, "As usual at first")
-	# An input shows itself only while it is asked.
-	slider.open()
+	# An input is hidden until something shows it.
+	slider.is_shown = true
 	slider._slider.drag_started.emit()
 	knob._process(1.0)
 	var bar: HSlider = slider._slider

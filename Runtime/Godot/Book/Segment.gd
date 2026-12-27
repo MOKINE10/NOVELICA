@@ -497,12 +497,15 @@ func _pressed() -> void:
 	if is_instance_valid(_button): accept_input(waiting.get("button", ""))
 
 # Resolve only elements inside the UI layer of the Book which owns this Segment.
-func _ui_element(path: String) -> Node:
+func _ui_layer() -> CanvasLayer:
 	var parent := get_parent()
 	while parent != null and not parent.has_method("get_ui_layer"): parent = parent.get_parent()
-	if parent == null or parent.get_ui_layer() == null: return null
+	return parent.get_ui_layer() if parent != null else null
+
+func _ui_element(path: String) -> Node:
+	if _ui_layer() == null: return null
 	if path.is_empty() or path.begins_with("/") or ".." in path.split("/"): return null
-	return parent.get_ui_layer().ui_root.get_node_or_null(NodePath(path))
+	return _ui_layer().ui_root.get_node_or_null(NodePath(path))
 
 func input_control() -> Control:
 	if waiting.get("action") != "Wait Input": return null
@@ -511,8 +514,15 @@ func input_control() -> Control:
 
 func submit_input(value: Variant) -> bool:
 	if not playing or _halted() or not _core_playback.functions.submit(value): return false
-	if is_instance_valid(_input_control): _input_control.close()
+	_release_input()
 	return true
+
+# The input goes back to how it was before this Segment used it.
+func _release_input() -> void:
+	if not is_instance_valid(_input_control): return
+	var layer := _input_control.get_parent()
+	while layer != null and not layer.has_method("take_back"): layer = layer.get_parent()
+	if layer != null: layer.take_back(_input_control)
 
 # Also stops hold buttons and fades of the input while the Book is paused.
 func halt_input(value: bool) -> void:
@@ -533,12 +543,12 @@ func _bind_waiting() -> void:
 	if is_instance_valid(_input_control):
 		halt_input(false)
 		if _input_control.submitted.is_connected(submit_input): _input_control.submitted.disconnect(submit_input)
-		_input_control.close()
+		_release_input()
 	_input_control = next
 	_input_key = key
 	if next != null:
 		next.submitted.connect(submit_input)
-		next.open()
+		_ui_layer().lend(next)
 		next.show_time(_core_playback.functions.time_left())
 	elif not key.is_empty():
 		push_warning("Wait Input cannot find an input under UI/Root: " + waiting.input)
@@ -553,7 +563,7 @@ func _bind_button() -> void:
 	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
-	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.current_value()
+	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.value
 	if _core_playback.begin_frame(delta):
 		_drain_core()
 

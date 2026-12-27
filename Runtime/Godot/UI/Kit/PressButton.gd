@@ -16,9 +16,15 @@ const Press = preload("res://Core/Interaction/Press.gd")
 		notify_property_list_changed()
 		_changed()
 ## Seconds until a hold is complete.
-@export_range(0.1, 10.0, 0.05, "or_greater", "suffix:s") var hold_duration := 1.0
+@export_range(0.1, 10.0, 0.05, "or_greater", "suffix:s") var hold_duration := 1.0:
+	set(value):
+		hold_duration = value
+		_changed()
 ## Answer with the current ratio when a hold is released early. Otherwise it starts over.
-@export var submit_on_release := false
+@export var submit_on_release := false:
+	set(value):
+		submit_on_release = value
+		_changed()
 ## Presses until it answers. 0 counts until the Time Limit of Wait Input.
 @export_range(0, 100, 1, "or_greater") var press_count := 10:
 	set(value):
@@ -50,18 +56,22 @@ func _build() -> void:
 	_progress = _bar()
 	_show_part(_progress, mode == Press.Mode.HOLD or (mode == Press.Mode.REPEAT and press_count > 0))
 	_body.add_child(_progress)
+	# A press which has begun goes on, unless it has become another one.
+	if [_press.mode, _press.goal, _press.submit_on_release] != [mode, _goal(), submit_on_release]: _reset()
+
+func _goal() -> float: return hold_duration if mode == Press.Mode.HOLD else float(press_count)
 
 func _reset() -> void:
-	_press.start(mode, hold_duration if mode == Press.Mode.HOLD else float(press_count), submit_on_release)
+	_press.start(mode, _goal(), submit_on_release)
 	_update()
 
 func _down() -> void:
-	if not _open: return
+	if Engine.is_editor_hint(): return
 	_press.press()
 	_update()
 
 func _up() -> void:
-	if not _open: return
+	if Engine.is_editor_hint(): return
 	_press.release()
 	_update()
 
@@ -72,7 +82,10 @@ func _tick(delta: float) -> void:
 func _update() -> void:
 	_progress.value = _press.ratio()
 	_main.text = "%s  %d" % [text, _press.value()] if mode == Press.Mode.REPEAT and press_count == 0 else text
-	if _press.done: _send(_press.value())
+	if not _press.done: return
+	_send(_press.value())
+	# Still there, so it can be pressed again.
+	if visible and _press.done: _reset()
 
 func current_value() -> Variant: return _press.value()
 

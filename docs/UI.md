@@ -1,8 +1,8 @@
 # UIとシークバー
 
-## UIレイヤー
+## NovelicaUI
 
-Book直下の`UI`（CanvasLayer、layer 128）に、コンテンツとは独立したUIを置く。通常のobjのLayerやSubViewport合成より上に描画する。`Root`以下へGodotのButton、Control、Containerなどを追加できる。Section切り替えでもUIノードは作り直さない。
+Book直下の`UI`（`NovelicaUI`、CanvasLayer、layer 128）に、物語の上に重ねるUIを置く。タイトルやメニューなど、アプリの画面は[NovelicaScreen](Game.md)で作る。通常のobjのLayerやSubViewport合成より上に描画する。`Root`以下へGodotのButton、Control、Containerなどを追加できる。Section切り替えでもUIノードは作り直さない。
 
 `Templates/Book.tscn`と`Examples/BookDemo.tscn`には編集可能なUIツリーを含む。既存BookにUIがない場合も自動生成する。`Runtime/Godot/UI/UILayer.tscn`はUIの基本構成。
 
@@ -72,11 +72,44 @@ Book直下の`UI`（CanvasLayer、layer 128）に、コンテンツとは独立�
 | `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う。**Shown Text** を **All** にすると、場面のすべての文章を見せる |
 | `NovelicaGauge` | 変数をバーや値で表示する。入力は受け取らない |
 
-Gauge以外は、Wait Inputで待つ間だけ表示します。編集中は配置を確認できるよう常に表示し、プレビューの再生中はゲームと同じ条件で隠します。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
+どの部品も、それだけで完成しています。表示していれば操作でき、Wait Inputがなくても使えます。たとえば `NovelicaTextInput` を出したままにすれば、メモ帳になります。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
 
-UI Controlsで親や部品を非表示にすると、答えられないまま待ち続けます。Wait Inputの前にShowかFade Inで戻すか、Time Limitを設定してください。シーンツリーの目のアイコンで隠した部品は、待つ間だけ自動で表示します。Gaugeの表示はUI Controlsで切り替えます。
+Wait Inputは、部品を借りて答えを待つFunctionです。隠れていた部品なら表示し、答えが決まると隠してから、入力を空に戻します。始めから出ていた部品は、出したまま、入力も残します。待つ間にUI Controlsやスクリプトで部品や親を隠すと、答えられないまま待ち続けます。もう一度表示するか、Time Limitを設定してください。
 
 キーボードでは、矢印キーで最初の項目に移動し、決定キーで答えます。押しっぱなしの決定キーで誤って答えないよう、最初はどの項目も選びません。Textは開いた時点で入力できます。
+
+### 表示と非表示を切り替える
+
+部品を選ぶと、Inspectorの上に **Is Shown** が出ます。チェックを入れると、始めから表示します。文字やシークバーも、窓や選択肢も同じです。
+
+| 変える所 | 方法 |
+| --- | --- |
+| 物語 | BlockのUI Controlsの **Show**、**Hide**、**Fade In**、**Fade Out** |
+| ほかの部品 | [Events](#部品をつなぐ)の **Show**、**Hide**、**Toggle Shown**、**Set Shown** |
+| 答えを待つ間 | Wait Input |
+| スクリプト | 下の `is_shown` |
+
+どこから変えても、同じ表示の状態が変わります。
+
+シーンツリーの目のアイコンは、編集中に見るためのものです。Photoshopのレイヤーのように、好きな組み合わせで重ねて確かめられます。ゲームには影響せず、保存もしません。シーンを開いたときは、Is Shownの通りに見えます。エディタで再生している間もIs Shownに従い、止めると目の状態に戻ります。
+
+```gdscript
+var ui: NovelicaUI = book.get_ui_layer()
+var memo = ui.element("Memo")
+
+memo.is_shown = true            # 表示する
+print(memo.value)               # 今の入力
+memo.reset()                    # 入力を空に戻す
+memo.submitted.connect(func(value): print(value))    # 決定したとき
+
+ui.set_shown("SeekBar", false)        # どの部品も名前で切り替えられる
+ui.set_shown("Title", true, 0.5)      # 0.5秒かけて表示する
+print(ui.is_shown("SeekBar"))
+```
+
+- 物語の途中でスクリプトが変えた表示は、UI Controlsと同じ扱いです。シークすると、行き先の場面の状態に戻ります。再生を始める前に変えた分は、始めの状態になります。
+- 隠しても入力は残ります。空に戻すのは `reset()` です。
+- `value` と `submitted` は入力の部品に、`is_shown` と `shown_changed` のシグナルはNOVELICAの部品にあります。`Label` などGodotのノードは、`ui.set_shown()` で切り替えます。
 
 ### デザインを編集する
 
@@ -130,7 +163,7 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 | 項目 | 内容 |
 | --- | --- |
 | Measured From | 測る所。四隅、四辺の中央、中央の9つから選ぶ。替えても部品は動かず、距離だけが変わる |
-| Text Window | 本文のウィンドウと一緒に動く。距離は左上から測る。Bookの画面だけにある |
+| Text Window | 本文のウィンドウと一緒に動く。距離は左上から測る。BookのUIだけにある |
 | Stretch | 横、縦、両方に伸ばす。伸ばす向きは、両端からの空きを **Margin** で決める |
 | Distance | 測る所から、部品の同じ側までのpx。中央なら、中央どうしの距離 |
 | Size | 幅と高さ。**Sizing** が `Design` の部品の見た目の大きさは、デザインで決まる |
@@ -141,25 +174,54 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 - シークバーは、**Follow Text Window** がオンの間、本文のウィンドウに付きます。
 - 重なりの順はシーンツリーの並び順です。下にあるものが手前に出て、クリックも先に受け取ります。
 
-Bookの画面も、選んだものだけが2D画面に出ます。`UI` を選んで **+ New Screen** を押すと、いつも見える画面か、ボタンなどで開く画面を加えられます。
+`UI` を選んで **+ New UI** を押し、種類と名前を選ぶと、画面の中央に部品を加えます。
 
 ## 窓とボタンを作る
 
 [UiPartsDemo.tscn](../Examples/UiPartsDemo.tscn)（Claude Code作）を **F6** で再生すると、窓、地図、テスト、採点、アンケート、リンクを順に試せます。
 
-1. `UI/Root` に `NovelicaPanel` を加え、その下にボタン、文字、画像などを置きます。編集中は常に見え、再生すると閉じた状態で始まります。
-2. `Root` に `NovelicaMenuButton` を加え、**Action** を **Actions** にします。
-3. **Steps** に `NovelicaUiAction` を加え、**Action** を **Open**、**Target** の一覧から窓を選びます。
-4. 窓の中に閉じるボタンを置き、同じように **Close** を設定します。
+1. `UI` を選び、**+ New UI** で **Panel** を加えて、その下にボタン、文字、画像などを置きます。**Is Shown** を入れなければ、閉じた状態で始まります。
+2. **+ New UI** で **Button** を加えます。
+3. ボタンのInspectorの **Events** で **Pressed** の **+** を押し、相手に窓、機能に **Show** を選びます。
+4. 窓の中に閉じるボタンを置き、同じように窓の **Hide** へつなぎます。
 
-- **Steps** は上から順に行います。変数の更新、Segmentへの移動、効果音、外部のページなどを組み合わせられます。使える機能は[UIの仕様](UiSpec.md#機能)にあります。
-- 窓を開いている間は物語が止まります。止めないときは **Pauses Story** をオフにします。
-- 窓とボタンの **Condition** に式を書くと、真の間だけ出ます。`story_paused` と書くと、読者が一時停止している間だけ出ます。
+- 窓を開いている間に物語を止めるときは、**Panel** の代わりに **Story Panel** を使います。
 - 使わないと消える窓は、**Close After** に秒数を入れます。**Area** をオンにしたボタンは見えないまま押せるので、画面の端に置いて窓を開くのに使えます。
 - 部品をゆっくり出す、明滅させるときは、`NovelicaEffect` の下に入れます。
 - 長い並びは `NovelicaList` に入れます。はみ出せばスクロールします。
 - 読者が開いた窓は、シークすると閉じ、ブックマークにも残りません。
-- **Go To Segment** の行き先は、**Segment** の一覧から選びます。
+- 別のSegmentへ移るボタンは **Segment Button**、ホームページを開くボタンは **Link Button** です。**+ New UI** から選びます。
+
+### 部品をつなぐ
+
+UnityのButtonのOnClickと同じ考え方です。部品のInspectorの **Events** で、起きたことを選び、相手、機能、値の順に決めます。一つのイベントに何個でも並べられ、上から順に行います。
+
+| 欄 | 内容 |
+| --- | --- |
+| 1段目 | 相手の部品。変数を変えるときは **Variable**、知らせを出すときは **Message** |
+| 2段目 | その部品にできること |
+| Value | 式。数、`"文字"`、変数の名前、`score + 1` など。`value` と書くと、そのイベントの値 |
+| When | 式が真のときだけ行う。空欄ならいつも行う |
+
+たとえば、押すと増えるカウンターは次のどちらでも作れます。
+
+- **スライダーに数えさせる**　ボタンの **Pressed** からスライダーの **Add Value** へ `1`。スライダーの **Value Changed** から文字の **Set Text** へ `{value}`。
+- **変数に数えさせる**　ボタンの **Pressed** から **Variable** の `count` へ、**Add** で `1`。文字には `{count}` と書きます。
+
+変数はブックマークに残り、台本の分岐にも使えます。スライダーの値は、その場限りです。
+
+- 一時停止の間だけ出すときは、`UI` を選び、**Pause Changed** から部品の **Set Shown** へ `value`。変数に合わせて出すときは、**Variables Changed** から **Set Shown** へ `score > 3` のような式を書きます。始めの表示に合わせて、部品の **Is Shown** も決めてください。
+- **More Events** を押すと、マウスで指したときや表示が変わったときなど、ほかのイベントも出ます。
+- ノードの名前を変えても、つなぎは付いていきます。複製した窓の中のつなぎは、複製した側の部品を指します。
+- 相手の一覧には、同じUIの部品だけが出ます。スクリプトの付いた自分のノードを選ぶと、そのメソッドを呼べます。これは **Only in Godot** で、`UI.json` には入りません。
+- 一覧と細かな決まりは[UIの仕様](UiSpec.md#イベントとつなぎ)にあります。
+
+スクリプトからは、イベントと同じ名前のシグナルを使えます。
+
+```gdscript
+ui.element("Plus").pressed.connect(func(): print("押した"))
+ui.element("Level").value_changed.connect(func(value): print(value))
+```
 
 ### 複数の入力を一つの窓にまとめる
 
@@ -167,14 +229,14 @@ Bookの画面も、選んだものだけが2D画面に出ます。`UI` を選ん
 
 1. `Root` に `NovelicaInputPanel` を置き、その中に文字入力、一覧、トグル、スライダー、場面選びを置きます。
 2. それぞれの **Answer Name** に名前を入れます。答えは `Wait Inputの変数名_名前` に入ります。なくてもよい答えは **Required** をオフにします。
-3. 中に `NovelicaMenuButton` を置き、**Steps** を **Submit** にして、**Value** を空にします。
+3. 中に `NovelicaButton` を置き、**Pressed** の相手をこの窓に、機能を **Submit** にして、**Value** を空にします。
 4. 未入力のときに見せる文字を置き、その名前を窓の **Missing Element** に入れます。
 
-いくつかのステップに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をステップの数だけ置きます。ボタンの **Next Page** と **Previous Page** でめくります。文字に `{page} / {pages}` と書くと番号が出ます。
+いくつかのステップに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をステップの数だけ置きます。ボタンから窓の **Next Page** と **Previous Page** へつなぐと、めくれます。最後のステップだけに出すボタンは、窓の **Page Changed** からそのボタンの **Set Shown** へ、**Value** を `page == pages` にしてつなぎます。文字に `{page} / {pages}` と書くと番号が出ます。
 
 ### 短い知らせを出す
 
-SegmentのFunction **Show Toast** か、ボタンの **Show Toast** で出します。位置と秒数を変えるときは、`Root` に `NovelicaToast` を置きます。複数置いたときは、Functionの **Toast** に出したい方の道筋を書きます。
+SegmentのFunction **Show Toast** か、[Events](#部品をつなぐ)の **Show Toast** で出します。相手の一覧から **Message** を選ぶと、標準の場所に出ます。位置と秒数を変えるときは、`Root` に `NovelicaToast` を置きます。複数置いたときは、Functionの **Toast** に出したい方の道筋を書きます。
 
 ## 再生の操作部品
 

@@ -1,6 +1,6 @@
 extends SceneTree
 # Panels, lists, maps, forms, messages and what buttons do in a story.
-const Core = preload("res://Core/UI/UiActions.gd")
+const Core = preload("res://Core/UI/UiLinks.gd")
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
@@ -20,7 +20,7 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
-	check_actions()
+	check_links()
 	check_form_rules()
 	check_texts()
 	check_file()
@@ -37,13 +37,15 @@ func run() -> void:
 	print("Story parts ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
-func check_actions() -> void:
-	for good in [[], [{"do": "Open", "target": "Phone"}, {"do": "Close"}], [{"do": "SetVariable", "variable": "a", "expression": "a + 1", "operation": "Add"}], [{"do": "Submit", "value": 3.0}],
-			[{"do": "OpenLink", "link": "https://example.com/?a={a}", "question": "?", "condition": "a > 1"}], [{"do": "SendMessage", "message": "x", "payload": {}}]]:
-		check(Core.validate(good).is_empty(), "Accept %s: %s" % [good, Core.validate(good)])
-	for bad in [{}, [1], [{"do": "Jump"}], [{"do": "Open"}], [{"do": "Open", "target": ""}], [{"do": "Quit", "target": "a"}], [{"do": "SetVariable", "variable": "a b", "expression": "1"}], [{"do": "SetVariable", "variable": "a", "expression": "1 +"}],
-			[{"do": "SetVariable", "variable": "a", "expression": "1", "operation": "Power"}], [{"do": "OpenLink", "link": "file:///etc"}], [{"do": "OpenLink", "link": "javascript:1"}], [{"do": "Submit", "value": []}], [{"do": "Back", "condition": "("}], [{"do": "SendMessage", "message": "x", "payload": 1}]]:
-		check(not Core.validate(bad).is_empty(), "Reject %s" % [bad])
+func check_links() -> void:
+	var types := {"Phone": "Panel", "Level": "Slider"}
+	for good in [[], [{"do": "Show", "target": "Phone"}, {"do": "ToggleShown", "target": "Phone"}], [{"do": "SetVariable", "variable": "a", "expression": "a + 1", "operation": "Add"}], [{"do": "SetValue", "target": "Level", "value": "3.0", "when": "a > 1"}], [{"do": "ShowToast", "text": ""}]]:
+		check(Core.validate({"pressed": good}, "Button", types).is_empty(), "Accept %s: %s" % [good, Core.validate({"pressed": good}, "Button", types)])
+	for bad in [{}, [1], [{"do": "Jump"}], [{"do": "Show"}], [{"do": "Show", "target": ""}], [{"do": "SetValue", "target": "Phone", "value": "1"}], [{"do": "SetVariable", "variable": "a b", "expression": "1"}], [{"do": "SetVariable", "variable": "a", "expression": "1 +"}],
+			[{"do": "SetVariable", "variable": "a", "expression": "1", "operation": "Power"}], [{"do": "SetValue", "target": "Level"}], [{"do": "SetValue", "target": "Level", "value": 1}], [{"do": "Show", "target": "Phone", "when": "("}], [{"do": "Show", "target": "Phone", "value": "1"}]]:
+		check(not Core.validate({"pressed": bad}, "Button", types).is_empty(), "Reject %s" % [bad])
+	check(not Core.validate({"pressed": []}, "Slider", types).is_empty() and not Core.validate({"reached": [{"do": "Hide", "target": "Phone"}]}, "Slider", types).is_empty() and Core.validate({"reached": [{"do": "Hide", "target": "Phone", "at": 5}]}, "Slider", types).is_empty(), "Events of an element")
+	check(Core.is_address("https://a.b") and not Core.is_address("file:///etc") and not Core.is_address("javascript:1"), "Addresses")
 	check(Core.fill_link("https://a.b/{x}?q={y}&z={none}&x={x}", {"x": 3, "y": "あ &"}) == "https://a.b/3?q=%E3%81%82%20%26&z={none}&x=3", "Values in a link: " + Core.fill_link("https://a.b/{x}?q={y}&z={none}&x={x}", {"x": 3, "y": "あ &"}))
 
 func q(name_of: String, type: String, more := {}) -> Dictionary: return FormRules.QUESTION.merged({"name": name_of, "type": type, "options": "a | 1\nb | 2"}, true).merged(more, true)
@@ -95,7 +97,8 @@ func check_file() -> void:
 		file.read('{"ui_version": 1, "elements": [{"name": "SeekBar", "type": "SeekBar"}, %s]}' % item)
 		return file.error
 	check(read.call('{"name": "P", "type": "Panel", "condition": "a > 1", "children": [{"name": "L", "type": "List", "children": []}, {"name": "B", "type": "Button", "condition": "b", "actions": [{"do": "Close"}, {"do": "Back"}]}]}').is_empty(), "Panel with elements: " + file.error)
-	for bad in ['{"name": "P", "type": "Panel", "condition": "a >"}', '{"name": "P", "type": "Form", "condition": "a"}', '{"name": "P", "type": "Form", "children": []}', '{"name": "B", "type": "Button", "actions": [{"do": "OpenLink", "link": "x"}]}']:
+	check(file.events.variables_changed.size() == 2, "Conditions become events: %s" % [file.events])
+	for bad in ['{"name": "P", "type": "Panel", "condition": "a >"}', '{"name": "P", "type": "Form", "children": []}', '{"name": "B", "type": "Button", "events": {"pressed": [{"do": "Jump"}]}}', '{"name": "B", "type": "Button", "events": {"opened": []}}']:
 		check(not read.call(bad).is_empty(), "Reject " + bad)
 	check(Steps.validate([Steps.create("Show Toast").merged({"text": "a"}, true)]).is_empty() and not Steps.validate([{"action": "Show Toast", "text": 1}]).is_empty(), "Show Toast")
 
@@ -189,18 +192,18 @@ func check_story() -> void:
 	check(not ui.get_node("Survey").is_open() and not ui.get_node("Score").visible and not ui.get_node("Phone").visible, "Seeking closes it")
 	check(ui.get_node("Messages")._shown.size() <= 1, "Old messages are gone")
 	# Buttons which are only there while the story is stopped.
-	ui.get_node("Skip").condition = "story_paused"
-	ui.get_node("Score").condition = "story_paused"
+	var usual: Dictionary = layer.events
+	layer.events = {"pause_changed": ["Skip", "Score"].map(func(path): return {"target": NodePath("Root/" + path), "do": "SetShown", "value": "story_paused"})}
+	layer._paused = null
 	await frames()
-	check(not ui.get_node("Skip")._outer.visible and not ui.get_node("Score").is_open(), "Not while it plays")
+	check(not ui.get_node("Skip").visible and not ui.get_node("Score").is_open(), "Not while it plays")
 	book.pause()
 	await frames()
-	check(ui.get_node("Skip")._outer.visible and ui.get_node("Score").is_open(), "While it is stopped")
+	check(ui.get_node("Skip").visible and ui.get_node("Score").is_open(), "While it is stopped")
 	book.resume()
 	await frames()
-	check(not ui.get_node("Skip")._outer.visible and not ui.get_node("Score").is_open(), "And gone again")
-	ui.get_node("Skip").condition = "ready"
-	ui.get_node("Score").condition = "show_score"
+	check(not ui.get_node("Skip").visible and not ui.get_node("Score").is_open(), "And gone again")
+	layer.events = usual
 	# A question of an action holds the story.
 	book.set_variable("ready", true)
 	ui.get_node("Skip").press()
@@ -241,19 +244,20 @@ func check_rebuilt() -> void:
 	var elements := Elements.new()
 	var changed: Dictionary = JSON.parse_string(source)
 	for item in changed.elements:
-		if item.name == "OpenPhone": item.actions = [item.actions[0]]
-		if item.name == "Link": item.actions = [{"do": "PlaySound", "sound": "Audio/Chime.wav"}, {"do": "Open", "target": "Phone"}]
+		if item.name == "OpenPhone": item.events.pressed = [item.events.pressed[0]]
+		if item.name == "Link":
+			item.settings.press_sound = "Audio/Chime.wav"
+			item.events = {"pressed": [{"target": "Phone", "do": "Show"}]}
 	check(elements.apply(layer, JSON.stringify(changed)), "Builds every new element: " + elements.error)
 	await frames()
 	var written := Elements.new()
 	var again := Elements.plain(written.export_elements(layer))
-	# A button without a game hides itself while it is built in a running story.
-	for i in again.size(): if again[i].type in ["Form", "FreeMap", "Toast"]: check(JSON.stringify(again[i], "", true) == JSON.stringify(changed.elements[i], "", true), "Nothing is lost: " + JSON.stringify(again[i]))
+	for i in again.size(): if again[i].type in ["Form", "FreeMap", "Toast", "LinkButton"]: check(JSON.stringify(again[i], "", true) == JSON.stringify(changed.elements[i], "", true), "Nothing is lost: " + JSON.stringify(again[i]))
 	check(written.only_godot.is_empty(), "Everything is in the file: %s" % [written.only_godot])
 	check(layer.ui_root.get_node("Survey").pages[0].questions.size() == 4 and layer.ui_root.get_node("Map").spots[1].position.is_equal_approx(Vector2(0.62, 0.3)), "Questions and places")
 	layer.ui_root.get_node("OpenPhone").press()
 	await frames()
-	check(layer.ui_root.get_node("Phone").is_open(), "One Open finds the panel too")
+	check(layer.ui_root.get_node("Phone").is_open(), "A link finds the panel too")
 	book.free()
 
 # The same parts below a NovelicaPlayer, which asks the questions there.
@@ -345,7 +349,8 @@ func check_form_size() -> void:
 		form.offset_bottom = 960
 		root.add_child(form)
 		for time in 2:
-			form.open()
+			form.reset()
+			form.is_shown = true
 			for i in 3:
 				await frames()
 				var next: Button = buttons(form).back()
@@ -367,7 +372,8 @@ func check_form() -> void:
 	root.add_child(form)
 	var got := []
 	form.submitted.connect(func(value): got.append(value))
-	form.open()
+	form.reset()
+	form.is_shown = true
 	await frames()
 	var edit: TextEdit = form.find_children("*", "TextEdit", true, false)[0]
 	edit.text = "あいうえおかき"
@@ -383,7 +389,8 @@ func check_form() -> void:
 	check(form.values.land == 150 and not drop.is_open() and drop.text.begins_with("国150"), "Chosen from the list")
 	form._turn(1)
 	check(got == [{"free": "あいうえお", "land": 150}], "One answer: %s" % [got])
-	form.open()
+	form.reset()
+	form.is_shown = true
 	check(form.values.land == null, "Asks from the beginning")
 	# What an input method leaves when the player clicks elsewhere comes without a signal.
 	edit = form.find_children("*", "TextEdit", true, false)[0]
@@ -407,7 +414,8 @@ func check_form() -> void:
 	line.insert_text_at_caret("２０")
 	form._turn(1)
 	check(got.back() == {"free": 20, "land": 1}, "Read at once when the page is left: %s" % [got])
-	form.open()
+	form.reset()
+	form.is_shown = true
 	await frames(3)
 	drop = buttons(form).filter(func(b): return b.has_method("open"))[0]
 	form._scroll.ensure_control_visible(drop)
@@ -428,10 +436,10 @@ func check_form() -> void:
 	check(form._labels.land.get_theme_color("font_color") == form._missing.get_theme_color("font_color"), "And is marked")
 	var text := NovelicaTextInput.new()
 	root.add_child(text)
-	text.open()
+	text.is_shown = true
 	text._field.insert_text_at_caret("スウ")
 	await frames(3)
-	check(not text._submit.disabled and text.current_value() == "スウ", "The same for a single field")
+	check(not text._submit.disabled and text.value == "スウ", "The same for a single field")
 	text.free()
 	form.free()
 
@@ -540,7 +548,7 @@ func heard() -> Array: return root.get_children().filter(func(node): return node
 func check_sounds() -> void:
 	var tap: AudioStream = load("res://Assets/Audio/Tap.wav")
 	for node in root.get_children(): if node is AudioStreamPlayer: node.free()
-	var button := NovelicaMenuButton.new()
+	var button := NovelicaButton.new()
 	root.add_child(button)
 	await frames()
 	button._button_node.pressed.emit()

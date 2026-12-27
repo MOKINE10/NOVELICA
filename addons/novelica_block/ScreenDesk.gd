@@ -58,9 +58,7 @@ func look() -> void:
 		screen = null
 		language = ""
 	var nodes := EditorInterface.get_selection().get_selected_nodes()
-	if player == null:
-		_look_at_book(nodes)
-		return
+	if player == null: return
 	var found: Node = null
 	for node in nodes:
 		while node != null and node != player and not node is Screen: node = node.get_parent()
@@ -70,23 +68,6 @@ func look() -> void:
 		if found == null and not player._screens().is_empty(): found = player._screens()[0]
 	if found != null: screen = found
 	changed.emit()
-
-func _look_at_book(nodes: Array) -> void:
-	if nodes.size() != 1: return
-	var node: Node = nodes[0]
-	var above: Node = null
-	while node != null and not node is NovelicaUILayer:
-		if node.get_parent() != null and node.get_parent().name == "Root" and node.get_parent().get_parent() is NovelicaUILayer: above = node
-		node = node.get_parent()
-	var root := EditorInterface.get_edited_scene_root()
-	if node == null:
-		if root != null and root.has_method("get_ui_layer") and root.get_ui_layer() != null: ShownAlone.restore(root.get_ui_layer().get_node_or_null("Root"))
-		return
-	var parent: Node = node.get_node_or_null("Root")
-	if parent == null: return
-	var screens := ShownAlone.screens_of(parent)
-	if above in screens: ShownAlone.only(parent, above, screens)
-	else: ShownAlone.restore(parent)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or EditorInterface.get_edited_scene_root() != player:

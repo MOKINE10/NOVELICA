@@ -37,17 +37,21 @@ func _reset() -> void:
 	_box_node.selected = -1
 	_refresh()
 
+# One of the values of its options.
+func set_value(next: Variant) -> void:
+	var found := Rules.options(options)
+	for i in found.size():
+		if not Rules.same(found[i].value, next): continue
+		_box_node.selected = i
+		_refresh()
+		return
+	push_warning("%s has no option %s." % [name, next])
+
 func _refresh() -> void:
 	_submit.disabled = current_value() == null
 	_submit.focus_mode = FOCUS_NONE if _submit.disabled else FOCUS_ALL
 
-func close() -> void:
-	super()
-	if _box_node != null: _box_node.close()
-
-func close_held() -> void:
-	super()
-	_box_node.close()
+func _went() -> void: _box_node.close()
 
 func _can_be_held() -> bool: return true
 func held_question() -> Dictionary: return super().merged({"type": "Dropdown", "options": options}, true)

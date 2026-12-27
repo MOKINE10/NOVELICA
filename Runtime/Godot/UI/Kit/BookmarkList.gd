@@ -2,10 +2,13 @@
 class_name NovelicaBookmarkList
 extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 ## The bookmarks of the player with their picture, chapter, text and time.
-## The whole card is pressed, to save there or to load it. A menu button with
-## the action Delete Mode lets the player pick bookmarks to delete instead.
+## The whole card is pressed, to save there or to load it. A link to
+## Toggle Deleting lets the player pick bookmarks to delete instead.
 
 const AUTO := "auto"
+
+signal deleting_changed(value: bool)
+signal can_delete_changed(value: bool)
 
 @export_enum("Save", "Load") var mode := "Load":
 	set(value):
@@ -59,12 +62,15 @@ var deleting := false:
 		value = value and can_delete()
 		if deleting == value: return
 		deleting = value
+		Links.tell(self, "deleting_changed", value)
 		_update()
 
 # {slot: {"button", "content", "title", "name", "chapter", "time", "text", "picture"}}
 var _cards := {}
 var _guide: Label
 var _game: Node
+# What has been told last, or null.
+var _can_delete: Variant
 
 func _validate_property(property: Dictionary) -> void:
 	super(property)
@@ -170,6 +176,17 @@ func _update() -> void:
 		card.content.modulate.a = 0.4 if card.button.disabled else 1.0
 		_look(card.button, (_frame.delete_card if deleting else _frame.card).drawn)
 	_update_theme()
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint() or not is_visible_in_tree(): return
+	var now := can_delete()
+	if is_same(now, _can_delete): return
+	_can_delete = now
+	Links.tell(self, "can_delete_changed", now)
+
+func tell_again() -> void:
+	_can_delete = can_delete()
+	Links.tell(self, "can_delete_changed", _can_delete, true)
 
 static func _time(seconds: float) -> String:
 	var zone: Dictionary = Time.get_time_zone_from_system()

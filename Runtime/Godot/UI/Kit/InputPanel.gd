@@ -1,16 +1,18 @@
 @tool
 class_name NovelicaInputPanel
 extends "res://Runtime/Godot/UI/Kit/Panel.gd"
-## A Panel which answers a Wait Input function: a button inside it with the
-## action Submit gives the answer. It is open only while the story waits.
+## A Panel which answers a Wait Input function: a button inside it whose event
+## Pressed leads to Submit gives the answer. Wait Input shows it while the story waits.
 ## Inputs inside it which have an Answer Name wait for that button, and their
 ## answers are given together, like those of a form.
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 
 signal submitted(value: Variant)
+## value is the number of the page, from 1.
+signal page_changed(value: int)
 
-## The Panels directly below this one are pages, shown one at a time. Buttons
-## with Next Page and Previous Page turn them. Everything else always stays.
+## The Panels directly below this one are pages, shown one at a time. Links to
+## Next Page and Previous Page turn them. Everything else always stays.
 @export var paged := false
 ## An element in this Panel, by its path, which is shown while a required
 ## answer is missing.
@@ -18,12 +20,15 @@ signal submitted(value: Variant)
 
 var page := 0
 var _timer: ProgressBar
-var _waited := false
+## The answers so far, or null while one is missing.
+var value: Variant:
+	get: return current_value()
 
 func _init() -> void: closable = false
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name in ["start_open", "condition", "pauses_story", "closable", "close_after"]: property.usage = PROPERTY_USAGE_NONE
+	super(property)
+	if property.name in ["closable", "close_after"]: property.usage = PROPERTY_USAGE_NONE
 
 func _ready() -> void:
 	super()
@@ -39,31 +44,27 @@ func _ready() -> void:
 	_timer.offset_bottom = 14
 	Styles.of(self).dress(_timer, [design_name(), "timer"], self)
 	_timer.hide()
+	if not Engine.is_editor_hint(): reset()
 
-func _begins_open() -> bool: return false
-func _in_preview() -> bool: return _waited or _playing_segment() == null
 func _closes() -> bool: return false
 
-func is_open() -> bool: return _waited
-
-func open() -> void:
-	_waited = true
-	if Engine.is_editor_hint(): return
-	for input in _inputs(self): input.open_held()
+# Empty again and on the first page.
+func reset() -> void:
+	for input in _inputs(self): input.reset()
 	_tell_missing(false)
-	if paged: _show_page(0, true)
-	_by_player = true
-	_show()
+	if paged and is_inside_tree(): _show_page(0, true)
 
-func close() -> void:
-	if not _waited: return
-	_waited = false
-	_timer.hide()
-	for input in _inputs(self): input.close_held()
-	if not Engine.is_editor_hint() and is_inside_tree(): _leave(duration)
+# The page may have been closed with everything else since the last time.
+func _show() -> void:
+	super()
+	if paged: _show_page(page, true)
 
-func submit(value: Variant) -> void:
-	if _waited: submitted.emit(value)
+func begin_again() -> void:
+	super()
+	reset()
+
+func submit(answer: Variant) -> void:
+	if is_open() and not Engine.is_editor_hint(): Links.tell(self, "submitted", answer)
 
 func show_time(ratio: float) -> void:
 	_timer.visible = ratio >= 0.0
@@ -92,7 +93,7 @@ func collected() -> Variant:
 
 # Asked before the answers are given. A page with a missing one comes back.
 func ready_to_submit() -> bool:
-	if not _waited: return false
+	if not is_open(): return false
 	var complete := _complete(self)
 	_tell_missing(not complete)
 	if complete or not paged: return complete
@@ -118,7 +119,7 @@ func pages() -> Array: return get_children().filter(func(child): return child.ha
 func page_values() -> Dictionary: return {"page": page + 1, "pages": maxi(1, pages().size())} if paged else {}
 
 func turn_page(by: int) -> void:
-	if not _waited or not paged or pages().is_empty(): return
+	if not is_open() or not paged or pages().is_empty(): return
 	# Going back never needs an answer.
 	var complete: bool = by < 0 or _complete(pages()[page])
 	_tell_missing(not complete)
@@ -137,6 +138,11 @@ func _show_page(index: int, at_once := false) -> void:
 		other._by_player = true
 		other._show()
 		if at_once: other._stop_motion()
+	Links.tell(self, "page_changed", page + 1, at_once)
+
+# When the elements around are as at first, but the page is another one.
+func tell_again() -> void:
+	if paged: Links.tell(self, "page_changed", page + 1, true)
 
 # --- The editor
 
@@ -154,5 +160,5 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var questions := _questions(_inputs(self))
 	var problem := FormRules.validate([{"questions": questions}]) if not questions.is_empty() else ""
 	if not problem.is_empty(): return PackedStringArray([problem])
-	var gives := find_children("*", "Control", true, false).any(func(node): return node.has_method("submits") and node.action == "Actions" and node.entries().any(func(item): return item.do == "Submit"))
-	return PackedStringArray() if gives else PackedStringArray(["Add a Button with the action Submit below it."])
+	var gives := find_children("*", "Control", true, false).any(func(node): return "events" in node and node.events.values().any(func(list): return list.any(func(link): return link.do == "Submit")))
+	return PackedStringArray() if gives else PackedStringArray(["Add a NovelicaButton below it, and choose Submit of this Panel under its event Pressed."])

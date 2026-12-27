@@ -1,7 +1,6 @@
 @tool
-class_name NovelicaUiAction
 extends "res://Runtime/Godot/UI/Data/UiItem.gd"
-## One of the things a button does. They run from top to bottom.
+# One of the things a button of ui_version 1 did. See Legacy.gd.
 const Actions = preload("res://Core/UI/UiActions.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 # The words of the Inspector and those of UI.json.
@@ -61,25 +60,6 @@ func entry() -> Dictionary:
 		if not USUAL.has(key) or now != USUAL[key]: result[key] = now
 	return result
 
-# A list of them, ready for Actions.run().
+# A list of them, as UiUpgrade.gd reads them.
 static func entries(list: Array) -> Array:
 	return list.filter(func(item): return item != null).map(func(item): return item.entry())
-
-# asset: turns the place of a file into what Godot loads from it.
-static func from(data: Dictionary, asset: Callable) -> Resource:
-	var result = load("res://Runtime/Godot/UI/Data/UiAction.gd").new()
-	result.action = DO.find_key(data.do)
-	if data.do == "Submit" and not data.has("value"): result.value = ""
-	for key in data:
-		match key:
-			"do": pass
-			"picture", "sound": result.set(key, asset.call(data[key]))
-			"payload": result.payload = JSON.stringify(data[key])
-			"value": result.value = written(data[key])
-			_: result.set(key, data[key])
-	return result
-
-# A value as it is typed, so that a text which looks like a number stays a text.
-static func written(from_value: Variant) -> String:
-	if from_value is String: return "\"%s\"" % from_value if not Rules.literal(from_value) is String or Rules.literal(from_value) != from_value else from_value
-	return str(Rules.number(from_value) if from_value is float else from_value)

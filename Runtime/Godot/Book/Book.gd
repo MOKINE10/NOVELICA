@@ -7,7 +7,6 @@ const CorePlayback = preload("res://Core/Book/BookPlayback.gd")
 const CoreModel = preload("res://Core/Book/BookModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/BookCoreData.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
-const ShownAlone = preload("res://Runtime/Godot/UI/ShownAlone.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -153,7 +152,6 @@ var _bg: Texture2D
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_instance_valid(_ui_layer) and _ui_layer.has_node("Root"):
-		ShownAlone.restore(_ui_layer.get_node("Root"))
 		# Elements which were placed by hand get the nearest side or corner.
 		Places.choose(_ui_layer.get_node("Root"), screen_size, _ui_layer._text_window())
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and Engine.is_editor_hint() and sync_text_on_save:

@@ -8,15 +8,18 @@
 [ext_resource type="Script" uid="uid://mn0gn2vwgyri" path="res://Runtime/Godot/Game/GalleryItem.gd" id="5_y7x87"]
 [ext_resource type="Texture2D" uid="uid://d1i4huos1cmjs" path="res://Assets/Bg/hirumeshi.png" id="6_lgtwu"]
 [ext_resource type="FontFile" uid="uid://dihxb6yx6i7tk" path="res://Assets/Font/NotoSansCJKjp-Black.otf" id="6_wusyy"]
-[ext_resource type="Script" uid="uid://dita781qb5yvh" path="res://Runtime/Godot/UI/Kit/MenuButton.gd" id="7_0okky"]
 [ext_resource type="Texture2D" uid="uid://dgvsyd2hk5oyb" path="res://Assets/Bg/genkan.png" id="7_4jhe6"]
+[ext_resource type="Script" uid="uid://c2plhqxdkwu8w" path="res://Runtime/Godot/UI/Kit/OpenScreenButton.gd" id="7_vekkx"]
 [ext_resource type="Script" uid="uid://sdiixi2nou55" path="res://Runtime/Godot/Game/EncyclopediaEntry.gd" id="8_0h8fc"]
+[ext_resource type="Script" uid="uid://04noppyrx4qh" path="res://Runtime/Godot/UI/Kit/QuitButton.gd" id="8_2fmsk"]
 [ext_resource type="Script" uid="uid://bhk1jwp6opsep" path="res://Runtime/Godot/UI/Kit/BookList.gd" id="8_5tsjf"]
 [ext_resource type="Script" uid="uid://bdfx08h8lwohe" path="res://Runtime/Godot/Game/PagePart.gd" id="9_68r8x"]
 [ext_resource type="Script" uid="uid://cq75hqymrvtti" path="res://Runtime/Godot/UI/Kit/BookmarkList.gd" id="9_vic2x"]
+[ext_resource type="Script" uid="uid://duyjcn5rtawsf" path="res://Runtime/Godot/UI/Kit/BackButton.gd" id="10_5bk67"]
 [ext_resource type="Script" uid="uid://dje1thc3dohga" path="res://Runtime/Godot/Game/BookEntry.gd" id="10_28w5l"]
 [ext_resource type="Script" uid="uid://dnchepnkjbf22" path="res://Runtime/Godot/UI/Kit/Gallery.gd" id="10_vekkx"]
 [ext_resource type="Texture2D" uid="uid://cq2cd2qt6uwxu" path="res://Assets/Bg/classroom1.png" id="11_ypojd"]
+[ext_resource type="Script" uid="uid://cbuepk838r0ms" path="res://Runtime/Godot/UI/Kit/Button.gd" id="12_dy6k0"]
 [ext_resource type="Script" uid="uid://7obfwhh82qrb" path="res://Runtime/Godot/UI/Kit/Encyclopedia.gd" id="14_2fmsk"]
 [ext_resource type="Script" uid="uid://o0oh0e1ycyg7" path="res://Runtime/Godot/UI/Kit/VolumeSlider.gd" id="16_5bk67"]
 [ext_resource type="Script" uid="uid://l5jicyp3jhgk" path="res://Runtime/Godot/UI/Kit/TextSpeedSlider.gd" id="17_dy6k0"]
@@ -25,6 +28,8 @@
 [ext_resource type="Script" uid="uid://cv0bfex6d15m" path="res://Runtime/Godot/UI/Kit/SettingToggle.gd" id="20_jaw24"]
 [ext_resource type="Script" uid="uid://dovjq0qvfffdo" path="res://Runtime/Godot/UI/Kit/PageText.gd" id="21_iwro6"]
 [ext_resource type="Script" uid="uid://c5n6g02ij7mce" path="res://Runtime/Godot/UI/Kit/HideButton.gd" id="23_v3yyd"]
+[ext_resource type="Script" uid="uid://cg6f2f2h7vcmy" path="res://Runtime/Godot/UI/Kit/ResetSettingsButton.gd" id="24_mje7g"]
+[ext_resource type="Script" uid="uid://cjh7skwisd4np" path="res://Runtime/Godot/UI/Kit/TitleButton.gd" id="25_t6nr5"]
 
 [sub_resource type="Resource" id="Resource_05o8j"]
 script = ExtResource("3_5vn3m")
@@ -95,7 +100,7 @@ mouse_filter = 2
 script = ExtResource("1_game1")
 screens_file = "res://Assets/UI/Screens.json"
 ending_screen = "Staff"
-synced = "ebcc0948ad49bf24795190b3cb38cfe2"
+synced = "60fe2df7fbf5ba495972f6e29ab2e0bb"
 
 [node name="Startup" type="CanvasLayer" parent="." unique_id=192871128]
 script = ExtResource("2_p4rrn")
@@ -105,6 +110,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_3hdng")
 slides = Array[ExtResource("3_5vn3m")]([SubResource("Resource_05o8j"), SubResource("Resource_4aj74")])
@@ -152,10 +159,9 @@ offset_bottom = -159.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "話を選ぶ"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Books"
+text = "話を選ぶ"
 
 [node name="Load" type="Control" parent="Title" unique_id=1994257826]
 layout_mode = 3
@@ -171,11 +177,10 @@ offset_bottom = -55.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "つづきから"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Load"
 needs_bookmark = true
+text = "つづきから"
 
 [node name="Gallery" type="Control" parent="Title" unique_id=115224351]
 layout_mode = 3
@@ -191,10 +196,9 @@ offset_bottom = 49.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "ギャラリー"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Gallery"
+text = "ギャラリー"
 
 [node name="Encyclopedia" type="Control" parent="Title" unique_id=144484833]
 layout_mode = 3
@@ -210,10 +214,9 @@ offset_bottom = 153.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "図鑑"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Encyclopedia"
+text = "図鑑"
 
 [node name="HowTo" type="Control" parent="Title" unique_id=1508929407]
 layout_mode = 3
@@ -229,10 +232,9 @@ offset_bottom = 257.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "遊び方"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "HowTo"
+text = "遊び方"
 
 [node name="Config" type="Control" parent="Title" unique_id=2067557707]
 layout_mode = 3
@@ -248,10 +250,9 @@ offset_bottom = 361.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "コンフィグ"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Config"
+text = "コンフィグ"
 
 [node name="Quit" type="Control" parent="Title" unique_id=828665008]
 layout_mode = 3
@@ -267,9 +268,8 @@ offset_bottom = 465.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("8_2fmsk")
 text = "終了"
-action = "Quit"
 
 [node name="Books" type="CanvasLayer" parent="." unique_id=608041495]
 script = ExtResource("2_p4rrn")
@@ -304,6 +304,8 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_5tsjf")
 sizing = "Design"
@@ -322,9 +324,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Load" type="CanvasLayer" parent="." unique_id=930641736]
 script = ExtResource("2_p4rrn")
@@ -359,9 +360,29 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_vic2x")
 sizing = "Design"
+events = {
+"can_delete_changed": [{
+"do": "SetShown",
+"target": NodePath("../Buttons/Delete"),
+"value": "value"
+}],
+"deleting_changed": [{
+"do": "SetText",
+"target": NodePath("../Buttons/Delete"),
+"text": "削除をやめる",
+"when": "value"
+}, {
+"do": "SetText",
+"target": NodePath("../Buttons/Delete"),
+"text": "データを削除する",
+"when": "not value"
+}]
+}
 
 [node name="Buttons" type="HBoxContainer" parent="Load" unique_id=1687549246]
 anchors_preset = 7
@@ -383,17 +404,21 @@ alignment = 1
 custom_minimum_size = Vector2(440, 84)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("12_dy6k0")
 text = "データを削除する"
-action = "Delete Mode"
+events = {
+"pressed": [{
+"do": "ToggleDeleting",
+"target": NodePath("../../List")
+}]
+}
 
 [node name="Back" type="Control" parent="Load/Buttons" unique_id=938287701]
 custom_minimum_size = Vector2(440, 84)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Save" type="CanvasLayer" parent="." unique_id=1062856678]
 script = ExtResource("2_p4rrn")
@@ -428,6 +453,8 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_vic2x")
 mode = "Save"
@@ -447,9 +474,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Gallery" type="CanvasLayer" parent="." unique_id=1268601150]
 script = ExtResource("2_p4rrn")
@@ -484,6 +510,8 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_vekkx")
 pictures = Array[ExtResource("5_y7x87")]([SubResource("Resource_pdtn8"), SubResource("Resource_3cavu"), SubResource("Resource_k4tlq")])
@@ -503,9 +531,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Encyclopedia" type="CanvasLayer" parent="." unique_id=635140908]
 script = ExtResource("2_p4rrn")
@@ -540,6 +567,8 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("14_2fmsk")
 items = Array[ExtResource("8_0h8fc")]([SubResource("Resource_qa03b"), SubResource("Resource_7d2nx"), SubResource("Resource_joosc"), SubResource("Resource_83qxk")])
@@ -558,9 +587,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Config" type="CanvasLayer" parent="." unique_id=1750540107]
 script = ExtResource("2_p4rrn")
@@ -926,10 +954,9 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "初期設定に戻す"
-action = "Reset Settings"
+script = ExtResource("24_mje7g")
 question = "すべての設定を初めの状態に戻しますか？"
+text = "初期設定に戻す"
 
 [node name="Back" type="Control" parent="Config" unique_id=1328715604]
 layout_mode = 3
@@ -945,9 +972,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Menu" type="CanvasLayer" parent="." unique_id=377235236]
 script = ExtResource("2_p4rrn")
@@ -973,9 +999,8 @@ offset_bottom = -218.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "続ける"
-action = "Back"
 
 [node name="Save" type="Control" parent="Menu" unique_id=1404072982]
 layout_mode = 3
@@ -991,10 +1016,9 @@ offset_bottom = -114.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "セーブ"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Save"
+text = "セーブ"
 
 [node name="Load" type="Control" parent="Menu" unique_id=724982912]
 layout_mode = 3
@@ -1010,11 +1034,10 @@ offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "ロード"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Load"
 needs_bookmark = true
+text = "ロード"
 
 [node name="Encyclopedia" type="Control" parent="Menu" unique_id=1407435917]
 layout_mode = 3
@@ -1030,10 +1053,9 @@ offset_bottom = 94.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "図鑑"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Encyclopedia"
+text = "図鑑"
 
 [node name="Config" type="Control" parent="Menu" unique_id=1785614784]
 layout_mode = 3
@@ -1049,10 +1071,9 @@ offset_bottom = 198.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "コンフィグ"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Config"
+text = "コンフィグ"
 
 [node name="Title" type="Control" parent="Menu" unique_id=491405398]
 layout_mode = 3
@@ -1068,10 +1089,9 @@ offset_bottom = 302.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "タイトルへ"
-action = "Title"
+script = ExtResource("25_t6nr5")
 question = "タイトルに戻りますか？"
+text = "タイトルへ"
 
 [node name="Loading" type="CanvasLayer" parent="." unique_id=1117325929]
 script = ExtResource("2_p4rrn")
@@ -1127,6 +1147,8 @@ offset_left = 60.0
 offset_top = 137.0
 offset_right = -60.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("21_iwro6")
 text = "画面を押すと、物語が進みます。
@@ -1147,9 +1169,8 @@ offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 
 [node name="Staff" type="CanvasLayer" parent="." unique_id=1046108914]
 script = ExtResource("2_p4rrn")
@@ -1183,6 +1204,8 @@ offset_left = 80.0
 offset_top = 136.0
 offset_right = -80.0
 offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("21_iwro6")
 text = "物語　　NOVELICA
@@ -1209,9 +1232,8 @@ offset_bottom = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("7_0okky")
+script = ExtResource("10_5bk67")
 text = "戻る"
-action = "Back"
 design = 2
 
 [node name="StoryButtons" type="CanvasLayer" parent="." unique_id=1833715085]
@@ -1226,10 +1248,9 @@ offset_top = 30.0
 offset_right = 280.0
 offset_bottom = 109.0
 mouse_filter = 2
-script = ExtResource("7_0okky")
-text = "メニュー"
-action = "Open Screen"
+script = ExtResource("7_vekkx")
 screen = "Menu"
+text = "メニュー"
 metadata/novelica_from = "top_left"
 
 [node name="Hide" type="Control" parent="StoryButtons" unique_id=1675398517]

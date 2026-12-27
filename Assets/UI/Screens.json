@@ -1,5 +1,5 @@
 {
-	"ui_version": 1,
+	"ui_version": 2,
 	"books": [
 		{"book": "SuKawaii", "title": "スウかわいい", "description": "朝の教室。ノートに夢中なスウに、声をかけてみた。", "picture": "Bg/classroom1.png"},
 		{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn", "title": "放課後の行き先", "description": "図書室と玄関、どちらへ行く？", "picture": "Bg/classroom2.png"},
@@ -43,65 +43,44 @@
 				},
 				{
 					"name": "Start",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "話を選ぶ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Books"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "話を選ぶ", "needs_bookmark": false, "design": 1, "screen": "Books"},
 					"place": {"from": "center", "distance": [0, -201], "size": [520, 84]}
 				},
 				{
 					"name": "Load",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "つづきから", "needs_bookmark": true, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Load"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "つづきから", "needs_bookmark": true, "design": 1, "screen": "Load"},
 					"place": {"from": "center", "distance": [0, -97], "size": [520, 84]}
 				},
 				{
 					"name": "Gallery",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "ギャラリー", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Gallery"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "ギャラリー", "needs_bookmark": false, "design": 1, "screen": "Gallery"},
 					"place": {"from": "center", "distance": [0, 7], "size": [520, 84]}
 				},
 				{
 					"name": "Encyclopedia",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Encyclopedia"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "design": 1, "screen": "Encyclopedia"},
 					"place": {"from": "center", "distance": [0, 111], "size": [520, 84]}
 				},
 				{
 					"name": "HowTo",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "遊び方", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "HowTo"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "遊び方", "needs_bookmark": false, "design": 1, "screen": "HowTo"},
 					"place": {"from": "center", "distance": [0, 215], "size": [520, 84]}
 				},
 				{
 					"name": "Config",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Config"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "design": 1, "screen": "Config"},
 					"place": {"from": "center", "distance": [0, 319], "size": [520, 84]}
 				},
 				{
 					"name": "Quit",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "終了", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Quit"}
-					],
+					"type": "QuitButton",
+					"settings": {"sizing": "Fit Node", "text": "終了", "design": 1},
 					"place": {"from": "center", "distance": [0, 423], "size": [520, 84]}
 				}
 			]
@@ -128,11 +107,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
 				}
 			]
@@ -155,7 +131,16 @@
 					"name": "List",
 					"type": "BookmarkList",
 					"place": {"stretch": "both", "margin": [60, 137, 60, 144]},
-					"settings": {"sizing": "Design", "mode": "Load", "slots": 12, "columns": 4, "show_auto": true, "save_guide": "保存する場所を選んでください", "load_guide": "読み込むデータを選んでください", "delete_guide": "削除するデータを選んでください", "auto_text": "自動", "empty_text": "まだありません", "overwrite_question": "上書きしますか？", "load_question": "今の場面を離れて読み込みますか？", "delete_question": "このデータを削除しますか？\n元には戻せません。", "design": 1}
+					"settings": {"sizing": "Design", "mode": "Load", "slots": 12, "columns": 4, "show_auto": true, "save_guide": "保存する場所を選んでください", "load_guide": "読み込むデータを選んでください", "delete_guide": "削除するデータを選んでください", "auto_text": "自動", "empty_text": "まだありません", "overwrite_question": "上書きしますか？", "load_question": "今の場面を離れて読み込みますか？", "delete_question": "このデータを削除しますか？\n元には戻せません。", "design": 1},
+					"events": {
+						"can_delete_changed": [
+							{"target": "Buttons/Delete", "do": "SetShown", "value": "value"}
+						],
+						"deleting_changed": [
+							{"target": "Buttons/Delete", "do": "SetText", "text": "削除をやめる", "when": "value"},
+							{"target": "Buttons/Delete", "do": "SetText", "text": "データを削除する", "when": "not value"}
+						]
+					}
 				},
 				{
 					"name": "Buttons",
@@ -166,19 +151,18 @@
 						{
 							"name": "Delete",
 							"type": "Button",
-							"settings": {"sizing": "Fit Node", "text": "データを削除する", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-							"actions": [
-								{"do": "DeleteMode"}
-							],
-							"min_size": [440, 84]
+							"settings": {"sizing": "Fit Node", "text": "データを削除する", "design": 1},
+							"min_size": [440, 84],
+							"events": {
+								"pressed": [
+									{"target": "List", "do": "ToggleDeleting"}
+								]
+							}
 						},
 						{
 							"name": "Back",
-							"type": "Button",
-							"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-							"actions": [
-								{"do": "Back"}
-							],
+							"type": "BackButton",
+							"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 							"min_size": [440, 84]
 						}
 					]
@@ -207,11 +191,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
 				}
 			]
@@ -247,11 +228,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
 				}
 			]
@@ -288,11 +266,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
 				}
 			]
@@ -445,20 +420,14 @@
 				},
 				{
 					"name": "Reset",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "初期設定に戻す", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "ResetSettings", "question": "すべての設定を初めの状態に戻しますか？"}
-					],
+					"type": "ResetSettingsButton",
+					"settings": {"sizing": "Fit Node", "text": "初期設定に戻す", "design": 1, "question": "すべての設定を初めの状態に戻しますか？"},
 					"place": {"from": "bottom", "distance": [-240, 36], "size": [440, 84]}
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [240, 36], "size": [440, 84]}
 				}
 			]
@@ -473,56 +442,38 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "続ける", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "続ける", "design": 1},
 					"place": {"from": "center", "distance": [0, -260], "size": [520, 84]}
 				},
 				{
 					"name": "Save",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "セーブ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Save"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "セーブ", "needs_bookmark": false, "design": 1, "screen": "Save"},
 					"place": {"from": "center", "distance": [0, -156], "size": [520, 84]}
 				},
 				{
 					"name": "Load",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "ロード", "needs_bookmark": true, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Load"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "ロード", "needs_bookmark": true, "design": 1, "screen": "Load"},
 					"place": {"from": "center", "distance": [0, -52], "size": [520, 84]}
 				},
 				{
 					"name": "Encyclopedia",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Encyclopedia"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "図鑑", "needs_bookmark": false, "design": 1, "screen": "Encyclopedia"},
 					"place": {"from": "center", "distance": [0, 52], "size": [520, 84]}
 				},
 				{
 					"name": "Config",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Config"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "コンフィグ", "needs_bookmark": false, "design": 1, "screen": "Config"},
 					"place": {"from": "center", "distance": [0, 156], "size": [520, 84]}
 				},
 				{
 					"name": "Title",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "タイトルへ", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Title", "question": "タイトルに戻りますか？"}
-					],
+					"type": "TitleButton",
+					"settings": {"sizing": "Fit Node", "text": "タイトルへ", "design": 1, "question": "タイトルに戻りますか？"},
 					"place": {"from": "center", "distance": [0, 260], "size": [520, 84]}
 				}
 			]
@@ -571,11 +522,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 1},
 					"place": {"from": "bottom", "distance": [0, 36], "size": [440, 84]}
 				}
 			]
@@ -602,11 +550,8 @@
 				},
 				{
 					"name": "Back",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 2, "needs_bookmark": false, "active_text": "削除をやめる"},
-					"actions": [
-						{"do": "Back"}
-					],
+					"type": "BackButton",
+					"settings": {"sizing": "Fit Node", "text": "戻る", "design": 2},
 					"place": {"from": "bottom_right", "distance": [80, 40], "size": [360, 80]}
 				}
 			]
@@ -616,11 +561,8 @@
 			"elements": [
 				{
 					"name": "Menu",
-					"type": "Button",
-					"settings": {"sizing": "Fit Node", "text": "メニュー", "needs_bookmark": false, "active_text": "削除をやめる", "design": 1},
-					"actions": [
-						{"do": "Open", "target": "Menu"}
-					],
+					"type": "OpenScreenButton",
+					"settings": {"sizing": "Fit Node", "text": "メニュー", "needs_bookmark": false, "design": 1, "screen": "Menu"},
 					"place": {"from": "top_left", "distance": [40, 30], "size": [240, 79]}
 				},
 				{

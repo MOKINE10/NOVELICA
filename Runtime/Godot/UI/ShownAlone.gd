@@ -3,7 +3,6 @@ extends RefCounted
 # While editing, only the selected screen is seen. The nodes themselves are
 # hidden, so that nothing behind them can be clicked, and get back what the
 # author has set before anything is saved.
-const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 
 # {the id of a parent: {child: what the author has set}}
 static var _hidden := {}
@@ -28,8 +27,3 @@ static func restore(parent: Node) -> void:
 	for child in known:
 		if is_instance_valid(child): child.visible = known[child]
 	_hidden.erase(parent.get_instance_id())
-
-# The screens of a Book: what lies directly below UI/Root, holds other elements
-# and is as large as the screen.
-static func screens_of(root: Node) -> Array:
-	return root.get_children().filter(func(child): return child is Control and (Places.is_group(child) or child is NovelicaPanel) and Places.stretch_of(child) == "both")

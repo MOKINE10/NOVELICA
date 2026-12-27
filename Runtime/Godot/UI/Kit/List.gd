@@ -3,6 +3,15 @@ class_name NovelicaList
 extends Container
 ## Places the elements below it one after the other, and scrolls what does not fit.
 
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
+
+## Whether it is shown. The box in the Inspector says with what the game begins,
+## and a script can read and change it at any time.
+var is_shown: bool:
+	get: return Shown.of(self)
+	set(value): Shown.put(self, value)
+signal shown_changed(value: bool)
+
 @export_enum("Column", "Row") var direction := "Column":
 	set(value):
 		direction = value
@@ -54,7 +63,12 @@ func _make_bar() -> void:
 func _items() -> Array:
 	return get_children().filter(func(child): return child is Control and child.visible and not child.top_level)
 
+var _was_shown := true
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible != _was_shown:
+		_was_shown = visible
+		if is_node_ready(): shown_changed.emit(visible)
 	if what == NOTIFICATION_SORT_CHILDREN and is_node_ready(): _measure()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree(): _touched = false
 

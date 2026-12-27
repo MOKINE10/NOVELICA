@@ -87,6 +87,9 @@ var _pictures: Pictures
 var _asking := false
 var _first: Control
 # {place in the lists: text} for another language.
+## value is the number of the page, from 1.
+signal page_changed(value: int)
+
 var translated := {}:
 	set(value):
 		translated = value
@@ -333,7 +336,7 @@ func _show_open() -> void:
 		return
 
 func _turn(offset: int) -> void:
-	if not _open or _asking: return
+	if _asking: return
 	# Going back never needs an answer.
 	_notice_texts()
 	if offset > 0 and not _mark():
@@ -344,6 +347,9 @@ func _turn(offset: int) -> void:
 		return
 	page = maxi(0, page + offset)
 	_rebuild()
+	Links.tell(self, "page_changed", page + 1)
+
+func turn_page(by: int) -> void: _turn(by)
 
 func _submit() -> void:
 	var answer: Variant = current_value()
@@ -355,15 +361,18 @@ func _submit() -> void:
 		_send(answer)
 
 func _cancel() -> void:
-	if _open and not _asking and await _agreed(cancel_question): _send({FormRules.CANCELLED: true})
+	if not _asking and await _agreed(cancel_question): _send({FormRules.CANCELLED: true})
 
 # The form stays as it is behind the window.
 func _agreed(question: String, yes := "", no := "") -> bool:
 	if question.is_empty(): return true
 	_asking = true
-	var result: bool = await Actions._confirmed(question, self, yes, no)
+	var result: bool = await Actions.confirmed(question, self, yes, no)
 	_asking = false
 	return result and is_inside_tree()
+
+# Another language, other variables or more scenes may have come since.
+func _came() -> void: _rebuild()
 
 func _reset() -> void:
 	# Another language or other variables may have come since the last time.

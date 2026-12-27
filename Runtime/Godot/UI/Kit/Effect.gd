@@ -4,6 +4,15 @@ extends Control
 ## Lets the elements below it appear softly or pulse. It draws nothing itself.
 const Motion = preload("res://Core/UI/UiMotion.gd")
 
+const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
+
+## Whether it is shown. The box in the Inspector says with what the game begins,
+## and a script can read and change it at any time.
+var is_shown: bool:
+	get: return Shown.of(self)
+	set(value): Shown.put(self, value)
+signal shown_changed(value: bool)
+
 ## How long the elements take to appear each time they are shown.
 @export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var appear := 0.0
 ## They begin to appear after this time.
@@ -23,7 +32,12 @@ func _init() -> void: mouse_filter = MOUSE_FILTER_IGNORE
 # Its elements are placed on the screen as if they were beside it.
 func is_group() -> bool: return true
 
+var _was_shown := true
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible != _was_shown:
+		_was_shown = visible
+		if is_node_ready(): shown_changed.emit(visible)
 	if what != NOTIFICATION_VISIBILITY_CHANGED or Engine.is_editor_hint() or not is_visible_in_tree(): return
 	_age = 0.0
 	_draw_strength()
