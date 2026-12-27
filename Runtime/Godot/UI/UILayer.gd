@@ -89,7 +89,7 @@ func _ready() -> void:
 	seek_bar.drag_ended.connect(func(_changed: bool):
 		_dragging=false
 		_request_seek(seek_bar.value))
-	Styles.store().changed.connect(_update_style)
+	Styles.store().changed.connect(func(): if Styles.concerns("SeekBar%d" % seek_bar_design): _update_style())
 	_update_style()
 	if Engine.is_editor_hint():
 		Shown.watch(ui_root)

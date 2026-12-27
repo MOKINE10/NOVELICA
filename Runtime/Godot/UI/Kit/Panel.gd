@@ -87,7 +87,7 @@ func _ready() -> void:
 		add_child(_back, false, INTERNAL_MODE_FRONT)
 		_back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_back.gui_input.connect(_pressed_back)
-		Styles.store().changed.connect(_dress)
+		Styles.store().changed.connect(_restyle)
 		if not Engine.is_editor_hint():
 			mouse_entered.connect(func(): Links.tell(self, "hovered"))
 			mouse_exited.connect(func(): Links.tell(self, "unhovered"))
@@ -95,6 +95,9 @@ func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	_open = start_open
 	visible = _open
+
+func _restyle() -> void:
+	if Styles.concerns(design_name()): _dress()
 
 func _dress() -> void:
 	Styles.of(self).dress(_back, [design_name(), "panel"], self)

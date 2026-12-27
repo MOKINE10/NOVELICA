@@ -54,20 +54,23 @@ func _init() -> void:
 	_chapter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _ready() -> void:
-	Styles.store().changed.connect(refresh)
+	Styles.store().changed.connect(func(): if Styles.concerns(_design()): refresh())
 	refresh()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and is_node_ready(): refresh()
 
-func refresh() -> void:
-	var styles := Styles.of(self)
+func _design() -> String:
 	var layer := get_parent()
 	while layer != null and not "seek_bar_design" in layer: layer = layer.get_parent()
-	_frame = styles.design("SeekBar%d" % (layer.seek_bar_design if layer != null else 1))
+	return "SeekBar%d" % (layer.seek_bar_design if layer != null else 1)
+
+func refresh() -> void:
+	var styles := Styles.of(self)
+	_frame = styles.design(_design())
 	_column.rules = _frame.preview
 	for item in [[_picture_frame, "picture"], [_text, "number"], [_chapter, "chapter"]]: item[0].set_meta(PartBox.PART, item[1])
-	if _frame.frame.get("hidden", false) or styles.look("SeekBar%d" % (layer.seek_bar_design if layer != null else 1), "frame").is_empty(): _picture_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	if _frame.frame.get("hidden", false) or styles.look(_design(), "frame").is_empty(): _picture_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	else:
 		_picture_frame.remove_theme_stylebox_override("panel")
 		styles.dress(_picture_frame, _frame.frame.drawn, get_parent())

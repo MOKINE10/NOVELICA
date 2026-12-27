@@ -180,11 +180,27 @@ func _read_again() -> void:
 
 func restore_look(part: String, from: Dictionary) -> void:
 	look.restore(part, from)
-	if hidden_one: _show_draft()
+	if hidden_one: _show_soon()
 	look_changed.emit()
 
-# The elements show at once what is edited, before it is saved.
+# The elements show what is edited before it is saved. Once in a frame is enough
+# while a value is dragged, and a large scene gets time in between.
+var _showing_soon := false
+var _show_after := 0
+func _show_soon() -> void:
+	if _showing_soon: return
+	_showing_soon = true
+	var wait := _show_after - Time.get_ticks_msec()
+	if wait <= 0 or not is_inside_tree(): _show_draft.call_deferred()
+	else: get_tree().create_timer(wait / 1000.0).timeout.connect(_show_draft)
+
 func _show_draft() -> void:
+	_showing_soon = false
+	var began := Time.get_ticks_msec()
+	_show_now()
+	_show_after = 2 * Time.get_ticks_msec() - began
+
+func _show_now() -> void:
 	var data := Data.new()
 	var described := _describe(data)
 	if not data.error.is_empty(): return
@@ -686,7 +702,7 @@ func save_design() -> String:
 		if data.error.is_empty():
 			_remember()
 			if not hidden_one: _take_over()
-		if hidden_one: Styles.renew()
+		if hidden_one: Styles.renew_design(folder(), design)
 	if not data.error.is_empty(): _tell("%s was not saved to Style.json. %s" % [name, data.error], true)
 	elif not data.unsaved.is_empty(): _tell("%s: Style.json cannot keep %s." % [name, ", ".join(data.unsaved)], false)
 	return data.error
@@ -700,7 +716,7 @@ func _take_over() -> void:
 		elif other.design == design and other.folder() == folder():
 			Styles.drop_draft(folder(), design, false)
 			other._read()
-	Styles.renew()
+	Styles.renew_design(folder(), design)
 
 func _tell(message: String, failed: bool) -> void:
 	if failed: push_error(message)
