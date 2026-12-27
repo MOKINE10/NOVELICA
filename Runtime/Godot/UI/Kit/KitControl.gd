@@ -51,6 +51,8 @@ signal hovered
 signal unhovered
 
 var _was_shown := true
+# Hidden while its design was edited, so it is built again once it is seen.
+var _stale := false
 var _sizing_known := false
 var _outer: PartBox
 var _measuring := false
@@ -74,7 +76,7 @@ func _ready() -> void:
 		_body = PartBox.new()
 		_body.set_meta(PartBox.RULES, {"grow": 1})
 		_outer.add_child(_body)
-		Styles.store().changed.connect(_changed)
+		Styles.store().changed.connect(_restyle)
 		if not Engine.is_editor_hint():
 			mouse_entered.connect(func(): Links.tell(self, "hovered"))
 			mouse_exited.connect(func(): Links.tell(self, "unhovered"))
@@ -141,17 +143,24 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible != _was_shown:
 		_was_shown = visible
 		if is_node_ready(): Links.tell(self, "shown_changed", visible)
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _stale and is_visible_in_tree(): _changed.call_deferred()
 	if what == NOTIFICATION_THEME_CHANGED and _outer != null: _update_theme()
 	# A node which the author has just added. Loaded ones already have an owner.
 	elif what == NOTIFICATION_ENTER_TREE:
 		if Engine.is_editor_hint() and not _sizing_known and design_count() > 0 and owner == null: sizing = DESIGN
 		_sizing_known = true
 
+func _restyle() -> void:
+	if not Styles.concerns(design_name()): return
+	_stale = not Styles.store().changing.is_empty() and not is_visible_in_tree()
+	if not _stale: _changed()
+
 func _changed() -> void:
 	update_configuration_warnings()
 	if is_node_ready(): _rebuild()
 
 func _rebuild() -> void:
+	_stale = false
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()

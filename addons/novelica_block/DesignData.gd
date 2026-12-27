@@ -163,7 +163,7 @@ func save(folder: String, name: String, design: Dictionary) -> bool:
 	if file == null: error = "Cannot write " + path; return false
 	file.store_string(next)
 	file.close()
-	Styles.renew()
+	Styles.renew_design(folder, name)
 	return true
 
 # Settings which came later are only written when they say something.

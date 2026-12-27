@@ -26,7 +26,15 @@ func opened(frame: String, folder: String) -> Control:
 	await settle(6)
 	return EditorInterface.get_edited_scene_root()
 
+# Opens every section, which makes its rows.
+func unfold(look: Control) -> void:
+	while true:
+		var closed := look.find_children("*", "FoldableContainer", true, false).filter(func(fold): return fold.folded)
+		if closed.is_empty(): return
+		for fold in closed: fold.expand()
+
 func row(path: String) -> Control:
+	unfold(panel())
 	for item in panel()._rows:
 		if item.get_meta("path") == path: return item
 	check(false, "No row " + path)
@@ -66,6 +74,7 @@ func check_all() -> void:
 		look.setup(design)
 		add_child(look)
 		await settle(1)
+		unfold(look)
 		var paths: Array = look._rows.map(func(item): return item.get_meta("path"))
 		check(not paths.is_empty(), "Rows of " + name)
 		for part in design._nodes:
@@ -201,6 +210,33 @@ func check_element() -> void:
 	await put("look/button/all/font_size", 51)
 	await settle(3)
 	check(button._button_node.get_theme_font_size("font_size") == 51 if "_button_node" in button else true, "Button")
+	# Only what uses the design is made anew, and what is hidden once it is seen.
+	var other := NovelicaPressButton.new()
+	other.design = 2
+	book.get_node("UI/Root").add_child(other)
+	var unseen := NovelicaPressButton.new()
+	book.get_node("UI/Root").add_child(unseen)
+	unseen.hide()
+	await settle(3)
+	var parts := func(node): return node._body.get_children().map(func(child): return child.get_instance_id())
+	var before_other: Array = parts.call(other)
+	var before_unseen: Array = parts.call(unseen)
+	await put("look/button/all/font_size", 52)
+	await settle(3)
+	check(parts.call(other) == before_other and parts.call(unseen) == before_unseen, "Others stay")
+	unseen.show()
+	await settle(3)
+	check(parts.call(unseen) != before_unseen and unseen.find_children("*", "Button", true, false)[0].get_theme_font_size("font_size") == 52, "Made anew when it is seen")
+	# The part which is replaced says the same as reading everything again.
+	var looks := func():
+		var theme: Theme = Styles.at(WORK).theme
+		return Array(theme.get_type_list()).map(func(type): return [type, theme.get_font_size("font_size", type), Array(theme.get_stylebox_list(type)).map(func(item): return Data.new().box(theme.get_stylebox(item, type), ""))])
+	var quick: String = str(looks.call())
+	Styles.renew()
+	check(str(looks.call()) == quick, "Same as read again")
+	other.free()
+	unseen.free()
+	undo_of(book).undo()
 	undo_of(book).undo()
 	var Line = load("res://addons/novelica_block/SeekLine.gd")
 	for pair in [[15.0, 21.0, 4.5], [30.0, 21.0, 15.0], [15.0, 12.0, 7.5]]:

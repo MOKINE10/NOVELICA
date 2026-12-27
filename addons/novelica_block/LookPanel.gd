@@ -41,7 +41,7 @@ func _start() -> void:
 # Undoing, Theme Overrides and the 2D view change the same values.
 func _process(delta: float) -> void:
 	_since += delta
-	if _since < 0.25 or not is_instance_valid(design): return
+	if _since < 0.25 or not is_instance_valid(design) or not is_visible_in_tree(): return
 	_since = 0.0
 	refresh()
 
@@ -49,7 +49,16 @@ func refresh() -> void:
 	if not design.is_ready_to_edit(): return
 	if _form() != _shape: _build()
 	else:
-		for row in _rows: row.update_property()
+		for row in _rows:
+			# Drawing a row costs far more than asking for its value.
+			if row.is_visible_in_tree() and (not row.has_meta("shown") or _value_of(row) != row.get_meta("shown")): _update(row)
+
+func _value_of(row: Control) -> Variant: return row.get_meta("value").call()
+
+func _update(row: Control) -> void:
+	var value: Variant = _value_of(row)
+	row.set_meta("shown", value.duplicate() if value is Array else value)
+	row.update_property()
 
 func _parts() -> Array:
 	var all: Array = UiStyle.PARTS[design.frame()].keys().filter(func(part): return _only.is_empty() or part in _only)
@@ -68,12 +77,12 @@ func _build() -> void:
 		var rules := _rule_rows(part)
 		if design.part_node(part) == null and rules.is_empty(): continue
 		if design.kind(part) == "Slider":
-			var inside := _list if design.frame() == "SeekBar" else _section(_list, part.capitalize(), part, true)
-			_add_slider(inside, part, rules)
+			if design.frame() == "SeekBar": _add_slider(_list, part, rules)
+			else: _section(_list, part.capitalize(), part, true, _add_slider.bind(part, rules))
 			continue
-		var box := _section(_list, part.capitalize(), part, part == parts[0])
-		if design.part_node(part) != null: _add_part(box, part)
-		_add_rules(box, part, rules, design.part_node(part) != null)
+		_section(_list, part.capitalize(), part, part == parts[0], func(box):
+			if design.part_node(part) != null: _add_part(box, part)
+			_add_rules(box, part, rules, design.part_node(part) != null))
 
 # What decides which rows there are.
 func _form() -> String:
@@ -84,23 +93,28 @@ func _form() -> String:
 		for state in design.look.states(part): result.append([state, design.look.value(part, state, "same"), design.look.value(part, state, "fill_with")])
 	return str(result)
 
-func _section(into: Container, title: String, key: String, open: bool) -> VBoxContainer:
+# fill: adds the rows, at the latest when the section is opened. Most stay closed.
+func _section(into: Container, title: String, key: String, open: bool, fill: Callable) -> void:
 	var fold := FoldableContainer.new()
 	fold.title = title
 	key = design.design + "/" + key
 	fold.folded = not _open.get(key, open)
-	fold.folding_changed.connect(func(folded): _open[key] = not folded)
 	into.add_child(fold)
 	var box := VBoxContainer.new()
 	fold.add_child(box)
-	return box
+	if not fold.folded: fill.call(box)
+	fold.folding_changed.connect(func(folded):
+		_open[key] = not folded
+		if folded: return
+		if box.get_child_count() == 0: fill.call(box)
+		else: refresh())
 
 func _add_part(box: Container, part: String) -> void:
 	var kind: String = design.kind(part)
 	var states: Array = design.look.states(part)
 	if kind == "Bar":
 		_row(box, part, "all", "size" if design.sizes(part) else "height", "Size" if design.sizes(part) else "Height", TYPE_VECTOR2 if design.sizes(part) else TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS)
-		for state in states: _add_state(_section(box, TITLES[state], part + "/" + state, true), part, state)
+		for state in states: _section(box, TITLES[state], part + "/" + state, true, _add_state.bind(part, state))
 		return
 	if design.sizes(part): _row(box, part, "all", "size", "Size", TYPE_VECTOR2, PROPERTY_HINT_RANGE, PIXELS)
 	if design.look.has_text(part):
@@ -115,24 +129,25 @@ func _add_part(box: Container, part: String) -> void:
 		_row(box, part, "all", "caret_width", "Caret Width", TYPE_INT, PROPERTY_HINT_RANGE, "0,20,1,or_greater,suffix:px")
 		_row(box, part, "all", "selection_color", "Selection Color", TYPE_COLOR)
 	_sides(box, part, "all", "padding", "Padding", ["L", "T", "R", "B"])
-	_add_state(box if states.size() == 1 else _section(box, "Normal", part + "/normal", true), part, "normal")
+	if states.size() == 1: _add_state(box, part, "normal")
+	else: _section(box, "Normal", part + "/normal", true, _add_state.bind(part, "normal"))
 	for state in states.slice(1): _add_other(box, part, state)
 
 func _add_slider(box: Container, part: String, rules: Array) -> void:
 	if design.sizes(part): _row(box, part, "all", "size", "Size", TYPE_VECTOR2, PROPERTY_HINT_RANGE, PIXELS)
-	var bar := _section(box, "Bar", part + "/track", true)
-	_add_state(bar, part, "track")
-	_row(bar, part, "all", "thickness", "Thickness", TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS)
-	var filled := _section(box, "Played" if design.frame() == "SeekBar" else "Filled", part + "/fill", true)
-	_add_state(filled, part, "fill")
-	_add_other(filled, part, "fill_hover")
-	var knob := _section(box, "Knob", part + "/knob", true)
-	_add_state(knob, part, "knob")
-	if design.look.states(part).any(func(state): return state.begins_with("knob") and design.look.value(part, state, "fill_with") == 1):
-		_row(knob, part, "all", "knob_image_size", "Image Size", TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS).tooltip_text = "The longer side. 0 keeps the size of the image."
-	_row(knob, part, "all", "offset", "Offset", TYPE_INT, PROPERTY_HINT_RANGE, "-100,100,1,or_greater,or_less,suffix:px").tooltip_text = "How far below the line."
-	_add_rules(knob, part, rules.filter(func(p): return p.name.ends_with("/knob_zoom")), false)
-	for state in ["knob_hover", "knob_disabled"]: _add_other(knob, part, state)
+	_section(box, "Bar", part + "/track", true, func(bar):
+		_add_state(bar, part, "track")
+		_row(bar, part, "all", "thickness", "Thickness", TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS))
+	_section(box, "Played" if design.frame() == "SeekBar" else "Filled", part + "/fill", true, func(filled):
+		_add_state(filled, part, "fill")
+		_add_other(filled, part, "fill_hover"))
+	_section(box, "Knob", part + "/knob", true, func(knob):
+		_add_state(knob, part, "knob")
+		if design.look.states(part).any(func(state): return state.begins_with("knob") and design.look.value(part, state, "fill_with") == 1):
+			_row(knob, part, "all", "knob_image_size", "Image Size", TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS).tooltip_text = "The longer side. 0 keeps the size of the image."
+		_row(knob, part, "all", "offset", "Offset", TYPE_INT, PROPERTY_HINT_RANGE, "-100,100,1,or_greater,or_less,suffix:px").tooltip_text = "How far below the line."
+		_add_rules(knob, part, rules.filter(func(p): return p.name.ends_with("/knob_zoom")), false)
+		for state in ["knob_hover", "knob_disabled"]: _add_other(knob, part, state))
 	_add_rules(box, part, rules.filter(func(p): return not p.name.ends_with("/knob_zoom")), true)
 
 func _add_other(box: Container, part: String, state: String) -> void:
@@ -140,9 +155,9 @@ func _add_other(box: Container, part: String, state: String) -> void:
 	var base: String = BASE_TITLES.get(state, "Normal")
 	if state == "fill_hover" and design.frame() == "SeekBar": base = "Played"
 	var title: String = TITLES.get(state, state.capitalize())
-	var inside := _section(box, title + ("  (same as %s)" % base if same else ""), part + "/" + state, false)
-	_row(inside, part, state, "same", "Same as " + base, TYPE_BOOL)
-	if not same: _add_state(inside, part, state)
+	_section(box, title + ("  (same as %s)" % base if same else ""), part + "/" + state, false, func(inside):
+		_row(inside, part, state, "same", "Same as " + base, TYPE_BOOL)
+		if not same: _add_state(inside, part, state))
 
 func _add_state(box: Container, part: String, state: String) -> void:
 	var knob := state.begins_with("knob")
@@ -168,10 +183,12 @@ func _rule_rows(part: String) -> Array:
 
 func _add_rules(box: Container, part: String, rows: Array, apart: bool) -> void:
 	if rows.is_empty(): return
-	var inside := _section(box, "Layout", part + "/layout", false) if apart else box
+	if apart:
+		_section(box, "Layout", part + "/layout", false, _add_rules.bind(part, rows, false))
+		return
 	for p in rows:
 		var rule: String = p.name.get_slice("/", 1)
-		_add_row(inside, p.name, LABELS.get(rule, rule.capitalize()), p.type, p.hint, p.hint_string, part, func(value): design.set(p.name, value))
+		_add_row(box, p.name, LABELS.get(rule, rule.capitalize()), p.type, p.hint, p.hint_string, part, func(value): design.set(p.name, value))
 
 func _row(box: Container, part: String, section: String, field: String, label: String, type: int, hint := PROPERTY_HINT_NONE, text := "") -> EditorProperty:
 	return _add_row(box, "look/%s/%s/%s" % [part, section, field], label, type, hint, text, part, func(value): design.look.change(part, section, field, value))
@@ -183,8 +200,9 @@ func _add_row(box: Container, path: String, label: String, type: int, hint: int,
 	row.selectable = false
 	row.set_meta("path", path)
 	row.property_changed.connect(func(_property, value, _field, _changing): commit(part, path, label, change.bind(value)))
+	row.set_meta("value", design.get.bind(path))
 	box.add_child(row)
-	row.update_property()
+	_update(row)
 	_rows.append(row)
 	return row
 
@@ -193,8 +211,10 @@ func _sides(box: Container, part: String, section: String, field: String, label:
 	var path := "look/%s/%s/%s" % [part, section, field]
 	row.setup(label, names, func(): return design.look.value(part, section, field), "%s/%s" % [design.design, path])
 	row.set_meta("path", path)
+	row.set_meta("value", func(): return design.look.value(part, section, field))
 	row.changed.connect(func(value): commit(part, path, label, func(): design.look.change(part, section, field, value)))
 	box.add_child(row)
+	_update(row)
 	_rows.append(row)
 
 func commit(part: String, path: String, label: String, change: Callable) -> void:
@@ -204,7 +224,17 @@ func commit(part: String, path: String, label: String, change: Callable) -> void
 	history.add_do_method(design, "restore_look", part, design.look.snapshot(part))
 	history.add_undo_method(design, "restore_look", part, before)
 	history.commit_action()
-	_later.call_deferred()
+	# Also when the value was not taken, which the row does not know.
+	for row in _rows:
+		if row.get_meta("path") == path: row.remove_meta("shown")
+	_later()
 
+var _coming := false
 func _later() -> void:
+	if _coming: return
+	_coming = true
+	_after.call_deferred()
+
+func _after() -> void:
+	_coming = false
 	if is_instance_valid(design) and is_inside_tree(): refresh()

@@ -50,6 +50,8 @@ class Store extends RefCounted:
 	var folders := {}
 	# {file: {design: values}} which the editor shows before they are saved.
 	var drafts := {}
+	# {design: true} of those which a change is about, or empty for all of them.
+	var changing := {}
 
 var data := {}
 var theme: Theme
@@ -109,8 +111,18 @@ static func refresh() -> void:
 
 # For the editor: a design as it is being edited. Dropped when it is saved or given up.
 static func draft(folder: String, name: String, values: Dictionary) -> void:
-	store().drafts.get_or_add(folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD, {})[name] = values
-	renew()
+	var path := folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD
+	var known := store()
+	known.drafts.get_or_add(path, {})[name] = values
+	# While a value is dragged this happens again and again, so only this design is
+	# made anew. The Books build on the shared designs, and Scene borrows from Form.
+	var style: RefCounted = known.cache.get(path)
+	if style != null and style._built and path != STANDARD and not name.begins_with("Form"):
+		style._replace(name, values)
+		for key in known.cache.keys():
+			if key.begins_with(path + "@"): known.cache.erase(key)
+	else: known.cache.clear()
+	_tell_about(folder, name)
 
 static func drop_draft(folder: String, name: String, tell := true) -> void:
 	var path := folder.path_join(UiStyle.PATH) if not folder.is_empty() else STANDARD
@@ -118,8 +130,35 @@ static func drop_draft(folder: String, name: String, tell := true) -> void:
 	if not drafts.get(path, {}).has(name): return
 	drafts[path].erase(name)
 	if drafts[path].is_empty(): drafts.erase(path)
-	if tell: renew()
+	if tell: renew_design(folder, name)
 	else: store().cache.clear()
+
+# One design has been written. The others stay as they are.
+static func renew_design(folder: String, name: String) -> void:
+	store().cache.clear()
+	store().folders.clear()
+	_tell_about(folder, name)
+
+static func _tell_about(folder: String, name: String) -> void:
+	var known := store()
+	known.changing = _using(name, at(folder).data.designs)
+	known.changed.emit()
+	known.changing = {}
+
+# The design and those with a part which it draws.
+static func _using(name: String, designs: Dictionary) -> Dictionary:
+	var result := {name: true}
+	if name.begins_with("Form"): result["Scene" + name.trim_prefix("Form")] = true
+	for i in 2:
+		for other in designs:
+			var kinds: Dictionary = UiStyle.PARTS[UiStyle.frame_of(other)]
+			for part in kinds:
+				var rules: Dictionary = designs[other].get(part, {})
+				if UiStyle.BORROWED.has(kinds[part]) and result.has("%s%d" % [UiStyle.BORROWED[kinds[part]][0], rules.get("design", 1)]) or result.has("Button%d" % rules.get("paused_design", 0)): result[other] = true
+	return result
+
+# Whether the change which is being told is about this design.
+static func concerns(name: String) -> bool: return store().changing.is_empty() or store().changing.has(name)
 
 static func renew() -> void:
 	var known := store()
@@ -151,6 +190,13 @@ func _load(path: String) -> void:
 	_lend(data)
 	theme = _build(path)
 	_built = true
+
+func _replace(name: String, values: Dictionary) -> void:
+	data = data.duplicate()
+	data.designs = data.designs.duplicate()
+	data.designs[name] = values.duplicate(true)
+	for part in values: _single.erase(type_of([name, part]))
+	_build_design(theme, name, "Style.json")
 
 # A style made before a frame was added has no look for its parts.
 const LENT := {"Scene": {"chapter": "label", "text": "text", "value": "value", "view": "form", "timer": "timer"}}
@@ -223,36 +269,38 @@ func only(type: StringName) -> Theme:
 
 func _build(path: String) -> Theme:
 	var result := Theme.new()
-	for name in data.designs:
-		for part in data.designs[name]:
-			var look: Dictionary = data.designs[name][part].get("look", {})
-			if look.is_empty(): continue
-			var kind := kind_of([name, part])
-			var type := type_of([name, part])
-			result.set_type_variation(type, CLASSES[kind])
-			if look.has("font"):
-				var font_path := GodotAssets.runtime_path(look.font)
-				if ResourceLoader.exists(font_path): result.set_font("font", type, load(font_path))
-				else: push_error("%s: Missing font for %s: %s" % [path, name, font_path])
-			if look.has("font_size"): result.set_font_size("font_size", type, int(look.font_size))
-			if kind in WRITTEN and look.has("outline"):
-				result.set_constant("outline_size", type, roundi(look.outline * OUTLINE_UNIT))
-				result.set_color("font_outline_color", type, _color(look, "outline_color", Color.BLACK))
-			for item in BOXES[kind]: result.set_stylebox(item, type, _box(_state(look, BOXES[kind][item]), look))
-			for item in TEXT_COLORS.get(kind, {}): result.set_color(item, type, _color(_state(look, TEXT_COLORS[kind][item]), "text_color", _color(look, "text_color", Color.WHITE)))
-			match kind:
-				"Button":
-					result.set_stylebox("hover_pressed", type, result.get_stylebox("pressed", type))
-					result.set_color("font_hover_pressed_color", type, result.get_color("font_pressed_color", type))
-				"Label": result.set_color("font_color", type, _color(look, "text_color", Color.WHITE))
-				"Field":
-					result.set_color("font_color", type, _color(_state(look, "normal"), "text_color", Color.WHITE))
-					for item in FIELD_COLORS: result.set_color(item, type, _color(look, FIELD_COLORS[item], Color(1, 1, 1, 0.5)))
-					result.set_constant("caret_width", type, int(look.get("caret_width", 1)))
-				"Slider":
-					result.set_constant("grabber_offset", type, int(look.get("knob_offset", 0)))
-					for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item]), look.get("knob_image_size", 0)))
+	for name in data.designs: _build_design(result, name, path)
 	return result
+
+func _build_design(result: Theme, name: String, path: String) -> void:
+	for part in data.designs[name]:
+		var look: Dictionary = data.designs[name][part].get("look", {})
+		if look.is_empty(): continue
+		var kind := kind_of([name, part])
+		var type := type_of([name, part])
+		result.set_type_variation(type, CLASSES[kind])
+		if look.has("font"):
+			var font_path := GodotAssets.runtime_path(look.font)
+			if ResourceLoader.exists(font_path): result.set_font("font", type, load(font_path))
+			else: push_error("%s: Missing font for %s: %s" % [path, name, font_path])
+		if look.has("font_size"): result.set_font_size("font_size", type, int(look.font_size))
+		if kind in WRITTEN and look.has("outline"):
+			result.set_constant("outline_size", type, roundi(look.outline * OUTLINE_UNIT))
+			result.set_color("font_outline_color", type, _color(look, "outline_color", Color.BLACK))
+		for item in BOXES[kind]: result.set_stylebox(item, type, _box(_state(look, BOXES[kind][item]), look))
+		for item in TEXT_COLORS.get(kind, {}): result.set_color(item, type, _color(_state(look, TEXT_COLORS[kind][item]), "text_color", _color(look, "text_color", Color.WHITE)))
+		match kind:
+			"Button":
+				result.set_stylebox("hover_pressed", type, result.get_stylebox("pressed", type))
+				result.set_color("font_hover_pressed_color", type, result.get_color("font_pressed_color", type))
+			"Label": result.set_color("font_color", type, _color(look, "text_color", Color.WHITE))
+			"Field":
+				result.set_color("font_color", type, _color(_state(look, "normal"), "text_color", Color.WHITE))
+				for item in FIELD_COLORS: result.set_color(item, type, _color(look, FIELD_COLORS[item], Color(1, 1, 1, 0.5)))
+				result.set_constant("caret_width", type, int(look.get("caret_width", 1)))
+			"Slider":
+				result.set_constant("grabber_offset", type, int(look.get("knob_offset", 0)))
+				for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item]), look.get("knob_image_size", 0)))
 
 # What a state does not say is as in the state it belongs to.
 static func _state(look: Dictionary, name: String) -> Dictionary:
