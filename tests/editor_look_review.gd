@@ -218,6 +218,10 @@ func check_element() -> void:
 	check(one.changes.button.look.has("font_size") and one._button_node.get_theme_stylebox("normal").bg_color == other._button_node.get_theme_stylebox("normal").bg_color and not marks.call("look/button/normal/color"), "One value as in the style: %s" % [one.changes])
 	undo_of(book).undo()
 	await settle(3)
+	# The marks are renewed every quarter of a second.
+	for wait in 60:
+		if marks.call("look/button/normal/color"): break
+		await EditorInterface.get_base_control().get_tree().create_timer(0.05).timeout
 	check(one.changes == kept and marks.call("look/button/normal/color") and panel().design.look.value("button", "normal", "color") == Color("#123456"), "Undo of that")
 	element_look()._revert.pressed.emit()
 	await settle(3)
