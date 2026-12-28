@@ -70,6 +70,20 @@ func check_reading() -> void:
 	reading.advance(0.2, 0.2)
 	reading.replace([{"start": 0.0, "plan": plan("abcdefgh")}])
 	check(reading.shown(0) == 8 and reading.waiting(), "Another language shows the whole part")
+	# In a hurry
+	reading.start([{"start": 0.5, "plan": plan("あいう[click]えお")}])
+	reading.hurried = true
+	reading.advance(0.4, 0.4)
+	check(reading.shown(0) == 0 and not reading.waiting(), "In a hurry it still appears in its time")
+	reading.advance(0.5, 0.1)
+	check(reading.shown(0) == 3 and reading.waiting(), "Then at once, up to the stop")
+	check(reading.click() == Reading.CONTINUED, "Every part has its click")
+	reading.advance(0.5, 0.0)
+	check(reading.shown(0) == 5 and reading.waiting(), "The next part at once")
+	reading.hurried = false
+	reading.start([{"start": 0.0, "plan": plan("あいう")}])
+	reading.advance(0.1, 0.1)
+	check(reading.shown(0) == 1, "Typed again")
 
 func segment(click: Array) -> Dictionary:
 	var blocks := []

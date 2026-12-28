@@ -143,6 +143,7 @@ func check_book() -> void:
 	book.free()
 
 func wheel(button: MouseButton, at := Vector2(900, 900)) -> void:
+	calm()
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = button
@@ -173,7 +174,8 @@ func check_keys() -> void:
 	middle.button_index = MOUSE_BUTTON_MIDDLE
 	middle.position = Vector2(900, 900)
 	for held in [key, middle]:
-			var book := await make()
+		calm()
+		var book := await make()
 		check(book.play(), "Play")
 		await hold(held, true)
 		book.advance(0.01)
@@ -236,6 +238,70 @@ func check_keys() -> void:
 	await self.key(KEY_ENTER)
 	book.advance(0.01)
 	check(segment.waiting.is_empty() and at(book) != [0, 3], "Enter also ends a Wait Click %s" % [at(book)])
+	book.free()
+
+# Clicking again and again, or holding a key: the texts do not type any more.
+func tap() -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = Vector2(900, 900)
+		event.global_position = event.position
+		root.push_input(event, true)
+
+func check_hurry() -> void:
+	calm()
+	var book := await make()
+	book.play()
+	var segment: Segment = book.get_sections()[0].get_segments()[0]
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 0] and segment.waiting_for_click(), "The first click completes the text")
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 1] and not segment.waiting_for_click(), "After two quick clicks the next text is typed")
+	tap()
+	book.advance(0.001)
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 2] and segment.waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 3] and segment.waiting_for_click(), "One click for every text")
+	tap()
+	check(book.playing, "Goes on")
+	book.advance(0.001)
+	check(at(book) == [1, 0] and book._playing_segment().waiting_for_click(), "Also in the next Segment %s" % [at(book)])
+	await create_timer(0.35).timeout
+	tap()
+	book.advance(0.001)
+	check(at(book) == [2, 0] and not book._playing_segment().waiting_for_click(), "After a pause it is typed again")
+	book.free()
+	# A held key
+	book = await make()
+	book.play()
+	var event := InputEventKey.new()
+	event.keycode = KEY_ENTER
+	event.physical_keycode = KEY_ENTER
+	calm()
+	await hold(event, true)
+	var seen := {}
+	var typed := []
+	var began := Time.get_ticks_msec()
+	while book.playing and Time.get_ticks_msec() - began < 3000:
+		await process_frame
+		book.advance(0.001)
+		if not book.playing: break
+		if not seen.has(str(at(book))) and book._playing_segment().reads_by_click() and not book._playing_segment().waiting_for_click(): typed.append(at(book))
+		seen[str(at(book))] = true
+	check(not book.playing and seen.size() == 6, "Held, it shows every text %s" % [seen.keys()])
+	check(typed.is_empty(), "And types none of them %s" % [typed])
+	await hold(event, false)
+	calm()
+	book.play()
+	book.advance(0.001)
+	check(not book._playing_segment().waiting_for_click(), "Released, texts are typed")
 	book.free()
 
 # Opening three hundred of them.
@@ -346,6 +412,7 @@ func run() -> void:
 	check_look()
 	await check_book()
 	await check_keys()
+	await check_hurry()
 	await check_many()
 	await check_choices()
 	Settings.shared().reset()

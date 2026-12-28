@@ -270,6 +270,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 		data.audio_plan = plan
 		# In the middle, the time of the Block decides which music may stay.
 		if from_block == 0: audio_session.adopt(plan)
+	_core_playback.reading.hurried = HeldKey.hurries()
 	var success := _core_playback.start(data, from_block)
 	last_error = _core_playback.last_error
 	_sync_playback_state()
@@ -490,6 +491,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var turned := _wheel.turned(event) > 0 and not Wheel.is_taken(get_viewport())
 	if not (_is_click(event) or HeldKey.begins(event) or turned): return
 	if turned and not HeldKey.step(): return
+	HeldKey.clicked()
 	if _read_on(): get_viewport().set_input_as_handled()
 
 # What a click does now. False when it does nothing.
@@ -573,7 +575,9 @@ func _bind_button() -> void:
 	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
-	if playing and not Engine.is_editor_hint() and HeldKey.due(): _read_on()
+	if playing and not Engine.is_editor_hint():
+		if HeldKey.due(): _read_on()
+		_core_playback.reading.hurried = HeldKey.hurries()
 	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.value
 	if _core_playback.begin_frame(delta):
 		_drain_core()
