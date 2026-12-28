@@ -6,6 +6,7 @@ const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const CorePlayback = preload("res://Core/Book/BookPlayback.gd")
 const CoreModel = preload("res://Core/Book/BookModel.gd")
 const CoreData = preload("res://Runtime/Godot/Book/BookCoreData.gd")
+const Links = preload("res://Runtime/Godot/UI/Links.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
@@ -52,7 +53,8 @@ var music_paused := false:
 # True while only the picture is shown. See hide_interface().
 var interface_hidden := false
 var _hidden := []
-var _paused_before := false
+var _manual_pause := false
+var _pause_owners := {}
 # The last place where a bookmark can continue, with its values.
 var _checkpoint := {}
 
@@ -455,24 +457,37 @@ func can_pause() -> bool:
 # Stops the story, voices, effects, videos and the animations of General scenes.
 # Inputs are not accepted until it continues from the same place.
 func pause() -> void:
-	if can_pause(): _set_paused(true)
+	if not playing: return
+	_manual_pause = true
+	_refresh_pause()
 
 func resume() -> void:
-	_paused_before = false
+	_manual_pause = false
 	if interface_hidden: show_interface()
-	else: _set_paused(false)
+	else: _refresh_pause()
+
+# A closing panel, screen or dialog releases only its own reason to wait.
+func hold_pause(owner: Object) -> void:
+	if not playing: return
+	_pause_owners[owner.get_instance_id()] = true
+	_refresh_pause()
+
+func release_pause(owner: Object) -> void:
+	if _pause_owners.erase(owner.get_instance_id()): _refresh_pause()
+
+func _refresh_pause() -> void:
+	if playing: _set_paused(_manual_pause or interface_hidden or not _pause_owners.is_empty())
 
 # Leaves only the picture: hides the Main Texts and the UILayer. The story waits
 # until the next click or key, which brings them back and does nothing else.
 func hide_interface() -> bool:
 	if not playing or interface_hidden or Engine.is_editor_hint(): return false
-	_paused_before = paused
-	pause()
+	interface_hidden = true
+	_refresh_pause()
 	_hidden = [_ui_layer] if is_instance_valid(_ui_layer) else []
 	_hidden.append_array(shown_texts())
 	_hidden = _hidden.filter(func(item): return item.visible)
 	for item in _hidden: item.hide()
-	interface_hidden = true
 	interface_hidden_changed.emit(true)
 	return true
 
@@ -482,7 +497,7 @@ func show_interface() -> void:
 	for item in _hidden:
 		if is_instance_valid(item): item.show()
 	_hidden = []
-	if not _paused_before: _set_paused(false)
+	_refresh_pause()
 	interface_hidden_changed.emit(false)
 
 func _input(event: InputEvent) -> void:
@@ -501,6 +516,7 @@ static func _brings_back(event: InputEvent) -> bool:
 func _set_paused(value: bool) -> void:
 	if value == paused: return
 	paused = value
+	if is_instance_valid(_ui_layer): _ui_layer.notice_pause(value)
 	_apply_halt()
 	paused_changed.emit(value)
 
@@ -674,7 +690,7 @@ func _plain_text(block: Node, entry: Resource) -> Dictionary:
 		"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
 
 # A Block has begun. first: with it, its Segment has.
-func record_texts(segment: Node, block: Node, first: bool) -> void:
+func prepare_log(segment: Node, block: Node, first: bool) -> void:
 	if reading_log.limit <= 0 or Engine.is_editor_hint() or not (playing or _driving): return
 	if first: reading_log.begin(segment.segment_id, segment.get_blocks().slice(0, segment.current_index).map(func(item): return item.block_id))
 	var texts := []
@@ -686,7 +702,7 @@ func record_texts(segment: Node, block: Node, first: bool) -> void:
 				if variables.has(name): values[name] = variables[name]
 		texts.append({"window": entry.display_name, "speaker": block._speaker(entry), "text": Inline.plain(entry.text, variables, text_names()),
 			"continues": not block._continued(entry).is_empty(), "logged": entry.show_in_log, "values": values})
-	reading_log.show(segment.segment_id, block.block_id, texts)
+	reading_log.prepare(segment.segment_id, block.block_id, texts)
 
 # The log in the language of the player, the latest last: [{"speaker", "text"}],
 # each as [[what joins it to the one before, text, values]]. Texts which the
@@ -863,11 +879,7 @@ func _dispatch() -> void:
 					if section.routes.after_join(command.segment_index): _ui_layer.reset_state()
 					else: _ui_layer.rewind_section()
 					if generation != _core_playback.generation: return
-					for item in command.ui_commands:
-						var token: int = _ui_layer.begin_data(item)
-						if generation != _core_playback.generation: return
-						_ui_layer.step_data(item, token, item.duration)
-						if generation != _core_playback.generation: return
+					Links.rebuild(_restore_ui_commands.bind(command.ui_commands, generation))
 				if generation != _core_playback.generation: return
 				section.show()
 				section.process_mode = Node.PROCESS_MODE_INHERIT
@@ -889,6 +901,13 @@ func _dispatch() -> void:
 				playback_changed.emit()
 				return
 
+func _restore_ui_commands(commands: Array, generation: int) -> void:
+	for item in commands:
+		var token: int = _ui_layer.begin_data(item)
+		if generation != _core_playback.generation: return
+		_ui_layer.step_data(item, token, item.duration)
+		if generation != _core_playback.generation: return
+
 func _fail_core(message: String) -> void:
 	_core_playback.fail(message)
 	last_error = message
@@ -903,13 +922,16 @@ func advance(delta: float) -> void:
 	_notify_variables()
 
 func stop() -> void:
-	_paused_before = true
+	_manual_pause = true
 	show_interface()
 	# Nothing may sound again on the way, so the pause ends after the stop.
 	var was_paused := paused
 	_core_playback.stop()
+	reading_log.forget_shown()
 	_sync_playback_state()
-	_stop_children()
+	Links.rebuild(_stop_children)
+	_manual_pause = false
+	_pause_owners.clear()
 	paused = false
 	if was_paused: paused_changed.emit(false)
 	playback_changed.emit()
@@ -962,6 +984,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 func _exit_tree() -> void:
+	_manual_pause = false
+	_pause_owners.clear()
 	paused = false
 	_end_audio()
 	_voices.clear()
@@ -1028,7 +1052,6 @@ func _stop_except_music() -> void:
 
 func _prepare_seek(section_index: int, index: int, block := 0) -> bool:
 	_stop_except_music()
-	reading_log.forget_shown()
 	var data := _capture_core(true)
 	data.sections[section_index].head = _sections[section_index].routes.head(index)
 	var success := _core_playback.start_seek(data, section_index, index, block)

@@ -25,7 +25,17 @@ func save() -> void:
 	EditorInterface.save_scene()
 	await settle()
 func element(file: Dictionary, screen: String, name_of: String) -> Dictionary: return file.screens[screen].elements.filter(func(item): return item.name == name_of)[0]
-func undo() -> UndoRedo: return manager.get_history_undo_redo(manager.get_object_history_id(player))
+# Use the editor shortcut so the manager and the scene history advance together.
+func history_step(redo := false) -> void:
+	EditorInterface.get_base_control().get_viewport().gui_release_focus()
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_Z
+		event.command_or_control_autoremap = true
+		event.shift_pressed = redo
+		event.pressed = pressed
+		get_tree().root.push_input(event, true)
+	await settle(2)
 func tool(name_of: String) -> Node: return find_panel(EditorInterface.get_inspector(), TOOLS + name_of + ".gd")
 func select(node: Node) -> void:
 	EditorInterface.get_selection().clear()
@@ -150,8 +160,8 @@ func check_elements() -> void:
 	await save()
 	var item: Dictionary = data().screens.Title.elements.filter(func(e): return e.name == "Start")[0]
 	check(item.place.from == "bottom_right" and item.place.distance[0] == 100.0, "Written: %s" % item.place)
-	undo().undo()
-	undo().undo()
+	await history_step()
+	await history_step()
 	await settle()
 	check(button.get_global_rect().is_equal_approx(was) and Places.from_of(button) == "center", "Undone: %s" % Places.from_of(button))
 	# A node which another runtime does not know.
@@ -169,13 +179,13 @@ func check_elements() -> void:
 	check(NewScreen.create(player, "Empty", "Extra", manager) == null and NewScreen.create(player, "Empty", "Config", manager) == null and not NewScreen.problem_of(player, "a/b").is_empty(), "No name twice, and none which a node cannot have")
 	await save()
 	check(data().screens.Extra.elements.size() == 1, "Written: " + player.problem)
-	undo().undo()
+	await history_step()
 	await settle()
 	check(not player.has_node("Extra"), "One step back")
-	undo().redo()
+	await history_step(true)
 	await settle()
 	check(player.has_node("Extra") and player.get_node("Extra").elements()[0].owner == player, "And again")
-	undo().undo()
+	await history_step()
 	await settle()
 	for kind in NewScreen.Templates.KINDS:
 		made = NewScreen.create(player, kind, "New" + kind, manager)
@@ -183,7 +193,7 @@ func check_elements() -> void:
 		check(made != null and made.elements().size() > 0 and made.elements().all(func(node): return node.owner == player), "Template " + kind)
 	await save()
 	check(player.problem.is_empty() and player.warnings.is_empty() and NewScreen.Templates.KINDS.keys().all(func(kind): return data().screens.has("New" + kind)), "Saved: %s %s" % [player.problem, player.warnings])
-	for kind in NewScreen.Templates.KINDS: undo().undo()
+	for kind in NewScreen.Templates.KINDS: await history_step()
 	await settle()
 	var window := NewScreen.new()
 	window.parent = player
@@ -209,7 +219,7 @@ func check_size() -> void:
 	var now := button.get_global_rect()
 	check(now.position.is_equal_approx(was.position * 2.0) and now.size.is_equal_approx(was.size * 2.0), "Everything twice as large: %s %s" % [was, now])
 	check(ProjectSettings.get_setting("display/window/size/viewport_width") == 3840 and player.min_window == Vector2(640, 360), "The window goes with it")
-	undo().undo()
+	await history_step()
 	await settle(25)
 	check(button.get_global_rect().is_equal_approx(was) and ProjectSettings.get_setting("display/window/size/viewport_width") == 1920, "Back again: %s" % button.get_global_rect())
 	ScreenSize.apply(player, Vector2i(1080, 1920), manager)
@@ -218,7 +228,7 @@ func check_size() -> void:
 	check(now.size == was.size and is_equal_approx(now.get_center().y - 960.0, was.get_center().y - 540.0) and is_equal_approx(now.get_center().x, 540.0), "On a tall screen it stays in the middle: %s" % now)
 	await save()
 	check(data().display == {"size": [1080.0, 1920.0]}, "Written: %s" % data().get("display"))
-	undo().undo()
+	await history_step()
 	await settle(25)
 	await save()
 	check(not data().has("display") and button.get_global_rect().is_equal_approx(was), "The usual size is not written")
@@ -270,7 +280,7 @@ func check_book() -> void:
 	check(box != null and not box.button_pressed and not one.is_shown, "A panel begins hidden")
 	box.choose(true)
 	check(one.is_shown and one.visible, "Chosen")
-	undo().undo()
+	await history_step()
 	check(not one.is_shown, "And back")
 	await select(two)
 	box = tool("ShownEditor")

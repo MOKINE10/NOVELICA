@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const UniqueIds = preload("res://Runtime/Godot/Book/UniqueIds.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
@@ -206,10 +207,13 @@ func restore_section(data: Dictionary) -> Array:
 		var segment := Segment.new()
 		segment.segment_id = assign_id(segment_data.id)
 		segments.append(segment)
+		var block_ids := {}
 		for block_data in segment_data.blocks:
 			line_number = block_data.line
 			var block := Block.new()
 			block.block_id = assign_id(block_data.id)
+			var old: String = block_data.get("copy_of", block_data.id)
+			if not old.is_empty(): block_ids.get_or_add(old, block.block_id)
 			segment.add_child(block)
 			_restore_block(block, block_data, context)
 			if not error.is_empty(): break
@@ -220,6 +224,7 @@ func restore_section(data: Dictionary) -> Array:
 			if not codec.error.is_empty():
 				error = codec.error
 				break
+		UniqueIds.sync_audio(segment, block_ids)
 		var validation: String = segment.validate()
 		if not validation.is_empty():
 			fail(validation)

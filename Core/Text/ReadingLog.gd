@@ -14,6 +14,8 @@ var limit := 0
 var version := 0
 # {window: [speaker, words]} of the Block before, to notice a text which only stays.
 var _before := {}
+# The values at Block start. Never included in a bookmark before completion.
+var _pending := {}
 # {window: what it shows}
 var _shown := {}
 # Windows whose last text has been left out.
@@ -26,6 +28,7 @@ func clear() -> void:
 
 # The next text is new, even if it is the same: the story goes on at another place.
 func forget_shown() -> void:
+	_pending = {}
 	_before = {}
 	_shown = {}
 	_left_out = {}
@@ -45,6 +48,14 @@ func begin(segment: String, kept: Array = []) -> void:
 	if not changed: return
 	version += 1
 	forget_shown()
+
+func prepare(segment: String, block: String, texts: Array) -> void:
+	_pending = {"segment": segment, "block": block, "texts": texts}
+
+func complete(segment: String, block: String) -> void:
+	if _pending.is_empty() or _pending.segment != segment or _pending.block != block: return
+	show(segment, block, _pending.texts)
+	_pending = {}
 
 # A Block shows its texts: [{"window", "speaker", "text", "continues", "logged", "values"}].
 # text is as it is read, for the comparison. Values are those of its variables.

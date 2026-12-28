@@ -58,6 +58,7 @@
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
+| [UIの復元とBlockの完了](#uiの復元とblockの完了) | 復元中の変数更新を防ぎ、停止の理由とEventsの連鎖を追う。履歴はBlock完了時に追加し、複製した音声の同期先は同じSegment内に保つ |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -437,7 +438,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 台詞の履歴
 
-- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点と文の取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `record_texts` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
+- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点は[Segment](../Runtime/Godot/Book/Segment.gd)、文の準備と取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `prepare_log` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
 - **保存**　`UI.json` に部品 `Log`、`Style.json` にフレーム `Log1` と `Log2` が加わりました。`show_in_log` は、`typewriter` と同じく初期値と違うときだけ書きます。ブックマークの `log` は任意で、記録があるときだけ入ります。どの形式の版の番号も変わりません。前の版は `Log` のある `UI.json` を読めません。
 - **既存作品**　再生は変わりません。前に作ったブックマークは、履歴が空のまま読めます。壊れた `log` は、読める項目だけを使います。`Style.json` に `Log` がなければ `Toast` の見た目を借ります。
 - **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
@@ -491,6 +492,13 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生と見た目は変わりません。`UI` の `seek_bar_height` と `seek_knob_zoom` は、表示名だけが **Line Above Window** と **Knob Zoom While Held** になりました。
 - **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。
 - **確認**　[Look](../tests/editor_look_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-look-inspector.md)にあります。
+
+## UIの復元とBlockの完了
+
+- **対象**　CoreのReadingLogとAudioPlan、GodotのBook・Segment・Player、UIのLinks・UILayer・入力部品・StoryPanel、TXTのScenarioとシーンのUniqueIdsです。エディタの遅延処理では生存中のノードだけを参照し、別タブの保存ではツリー外のCanvasを参照しません。
+- **保存と既存作品**　作品、翻訳、ブックマークのファイル形式は変わりません。保存済みの履歴を引き続き読みます。新しく残す履歴には未完了のBlockを含めません。Segmentを複製すると、音声の `block_id` はそのSegment内で振り直したIDを指します。移動先や翻訳の参照先は従来どおりです。
+- **再生と移植**　[UIの復元](UI.md#uiの状態をどう決めるか)で生じる通知には、次のフレームまで復元中の印を渡し、Bookの `SetVariable` を実行しません。値・変数・一時停止の変更に由来する連鎖は32段で止めます。読者が開いた各窓と手動停止を区別し、最後の理由がなくなるまで再開しません。Block開始時の文と変数値を控え、SegmentPlaybackの `advance_block` が `reaches_end` に達したときだけ履歴へ追加します。中断時は控えを破棄します。
+- **確認**　[Events](../tests/test_events.gd)、[音声](../tests/test_audio.gd)、[履歴](../tests/test_log.gd)に回帰テストを追加しました。エディタのUndo／Redoは実際のショートカットから検証します。確認結果と未確認の範囲は[作業記録](worklog/2026-12-29-ui-restoration.md)にあります。
 
 ## Groupの終了音声
 

@@ -34,6 +34,7 @@ var _timer: ProgressBar
 # What has been told last.
 var _told: Variant
 var _tells := false
+var value_link := Links.Pending.new()
 
 func _validate_property(property: Dictionary) -> void:
 	super(property)
@@ -102,7 +103,9 @@ func begin_again() -> void:
 	forget_told()
 
 # Empty again, as at first.
-func reset() -> void: _reset()
+func reset() -> void:
+	_reset()
+	if is_node_ready(): Links.remember(value_link, current_value())
 
 # Remaining share of the time limit, negative without one.
 func show_time(ratio: float) -> void:
@@ -133,7 +136,8 @@ func _send(answer: Variant) -> void:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	if is_visible_in_tree(): _tick(delta)
-	_notice_value()
+	if value_link.depth > 0: Links.report(value_link, current_value(), _notice_value)
+	else: _notice_value()
 
 # Once in a frame, whoever has changed it. So links which lead to each other
 # come to rest as soon as nothing changes any more.

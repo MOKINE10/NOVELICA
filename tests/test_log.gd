@@ -81,13 +81,37 @@ func forward(book: Book, clicks: int) -> void:
 		book._playing_segment().click()
 		book.advance(0.001)
 
+func check_delayed() -> void:
+	var book := await make("Auto")
+	var first: Block = book.get_sections()[0].get_segments()[0].get_blocks()[0]
+	first.objects[0].offset = 4.0
+	for segment in book.get_sections()[0].get_segments():
+		for block in segment.get_blocks(): block.wait = 1.0
+	await process_frame
+	await process_frame
+	check(book.play(), "Play delayed text " + book.last_error)
+	book.advance(0.2)
+	check(read_all(book).is_empty() and not book.capture_bookmark().has("log"), "Before the text appears")
+	check(book.seek_segment(1) and read_all(book).is_empty(), "Seeking before the offset records nothing")
+	check(book.seek_segment(0), "Back to the first Segment")
+	book.advance(first.get_playback_duration() - 0.5)
+	check(read_all(book).is_empty(), "The Block is still waiting")
+	book.advance(0.51)
+	check(read_all(book) == ["はじめ{score}点 x^{2}"], "Auto records at completion %s" % [read_all(book)])
+	for i in 8: book.advance(10.0)
+	check(not book.playing and read_all(book).back() == "次1", "The final Block is recorded")
+	book.free()
+
 func check_book() -> void:
 	var book := await make()
 	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
 	var panel: NovelicaStoryPanel = log.get_parent()
 	check(book.play() and book.reading_log.limit == 300, "The Log says how many")
-	forward(book, 1)
+	check(read_all(book).is_empty() and not book.capture_bookmark().has("log"), "No unfinished text")
 	book.set_variable("score", 9)
+	forward(book, 1)
+	check(read_all(book) == ["はじめ{score}点 x^{2}"], "Only the completed Block")
+	forward(book, 1)
 	check(read_all(book) == ["はじめ{score}点 x^{2}/つづき"], "Continued %s" % [read_all(book)])
 	check(book.read_texts()[0].text[0][2] == {"score": 3} and book.read_texts()[0].speaker[0][1] == "名", "The value of that moment")
 	forward(book, 3)
@@ -118,19 +142,21 @@ func check_book() -> void:
 	check(read_all(book).size() == 3, "Again does not tell twice")
 	var mark: Dictionary = JSON.parse_string(JSON.stringify(book.capture_bookmark()))
 	check(mark.log.size() == 3, "In the bookmark")
-	book.previous_segment()
+	book.seek_segment(0)
+	check(read_all(book).size() == 3, "Seeking leaves out the interrupted text")
+	forward(book, 1)
 	check(read_all(book).size() == 4, "An earlier scene is told again %s" % [read_all(book)])
 	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり", "次0"], "Restore %s" % [read_all(book)])
 	check(is_same(typeof(book.reading_log.entries[0].parts[0].values.score), TYPE_INT), "Whole numbers stay whole")
 	mark.erase("log")
-	check(book.restore_bookmark(mark) and read_all(book) == ["次0"], "A bookmark of an older version")
+	check(book.restore_bookmark(mark) and read_all(book).is_empty(), "A bookmark of an older version")
 	mark.log = 5
 	check(book.restore_bookmark(mark), "A damaged log does not keep the story from going on")
-	check(book.play() and read_all(book).size() == 1, "A new start is empty")
+	check(book.play() and read_all(book).is_empty(), "A new start is empty")
 	# In the middle of a Segment which is read by clicks
 	forward(book, 3)
 	mark = book.capture_bookmark()
-	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり"], "Continue in the middle %s" % [read_all(book)])
+	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき"], "Continue in the middle %s" % [read_all(book)])
 	# Data
 	var reader := Elements.new()
 	var data: Array = reader.capture(book.get_ui_layer().ui_root) if reader.has_method("capture") else []
@@ -318,7 +344,7 @@ func check_many() -> void:
 	print("300 entries: %.0f ms" % spent)
 	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
 	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
-	check(log._list.get_child_count() == 301 and is_equal_approx(bar.value, bar.max_value - bar.page), "Many entries end at the latest")
+	check(log._list.get_child_count() == 300 and is_equal_approx(bar.value, bar.max_value - bar.page), "Many entries end at the latest")
 	book.free()
 
 # Styles made before this element existed.
@@ -411,6 +437,7 @@ func run() -> void:
 	check_core()
 	check_look()
 	await check_book()
+	await check_delayed()
 	await check_keys()
 	await check_hurry()
 	await check_many()

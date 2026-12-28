@@ -408,7 +408,7 @@ func _drain_core() -> void:
 				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
 					stop()
 					return
-				if book != null and book.has_method("record_texts"): book.record_texts(self, block, _recorded != generation)
+				if book != null and book.has_method("prepare_log"): book.prepare_log(self, block, _recorded != generation)
 				_recorded = generation
 				_show_reading()
 				block_started.emit(command.index, command.block_id)
@@ -421,6 +421,8 @@ func _drain_core() -> void:
 					return
 				block.advance(command.delta)
 				if generation != _core_playback.generation: return
+				if command.reaches_end and book != null and book.has_method("prepare_log"):
+					book.reading_log.complete(segment_id, block.block_id)
 				_core_playback.acknowledge(command.token)
 				_sync_playback_state()
 				_show_reading()

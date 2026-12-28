@@ -73,7 +73,7 @@ static func loop_problem(op: Dictionary, length: float) -> String:
 static func remap(operations: Array, ids: Dictionary) -> Array:
 	var result := operations.duplicate(true)
 	for op in result:
-		if ids.has(op.get("block_id", "")): op.block_id = ids[op.block_id]
+		if op is Dictionary and ids.has(op.get("block_id", "")): op.block_id = ids[op.block_id]
 	return result
 
 # Resolve heads in order. A wait uses the planned, uninterrupted operation

@@ -60,7 +60,10 @@ static func watch(root: Node) -> void:
 		else: node.visible = node.get(key_of(node))
 
 # A node which has come later. Its owner is only known a moment after that.
-static func watch_new(root: Node, node: Node) -> void:
+static func watch_new(root_id: int, node_id: int) -> void:
+	# Temporary children may have been freed before the deferred call.
+	var root := instance_from_id(root_id) as Node
+	var node := instance_from_id(node_id) as Node
 	if not is_instance_valid(root) or not is_instance_valid(node) or not node is Control: return
 	if node.owner != null and root.is_ancestor_of(node) and key_of(node).is_empty() and not node.has_meta(KEPT): node.set_meta(KEPT, node.visible)
 

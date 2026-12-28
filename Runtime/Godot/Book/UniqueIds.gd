@@ -2,6 +2,7 @@
 extends RefCounted
 # An ID only tells one part of a Book from another. Where two parts have the same
 # one, as after copying nodes or TXT, the first keeps it and the other gets a new one.
+const AudioPlan = preload("res://Core/Audio/AudioPlan.gd")
 const KEYS := ["book_id", "section_id", "segment_id", "block_id"]
 
 static func separate(root: Node, used := {}) -> bool:
@@ -27,9 +28,21 @@ static func separate(root: Node, used := {}) -> bool:
 		for child in sections:
 			for part in child.get_children(): changed = _part(part, used) or changed
 		return changed
+	var block_ids := {}
 	for child in root.get_children():
+		var old: String = child.block_id if "block_id" in child else ""
 		changed = _part(child, used) or changed
+		if not old.is_empty(): block_ids.get_or_add(old, child.block_id)
+	if "audio_controls" in root: sync_audio(root, block_ids)
 	return changed
+
+# Sync Block Head stays in the copied Segment. A single Block pasted in
+# the same Segment leaves the first occurrence in charge of the cue.
+static func sync_audio(segment: Node, ids: Dictionary) -> void:
+	for old in ids:
+		if old != ids[old]:
+			segment.audio_controls = AudioPlan.remap(segment.audio_controls, ids)
+			return
 
 static func _part(node: Node, used: Dictionary) -> bool:
 	return separate(node, used) if node.has_method("branch_kind") or KEYS.any(func(key): return key in node) else false

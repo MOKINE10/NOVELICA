@@ -47,10 +47,10 @@ static func _host(from: Node) -> Node:
 
 # The story stands still behind the window.
 static func _behind(host: Node, book: Node) -> void:
-	var stop: bool = book != null and book.can_pause()
-	if stop: book.pause()
+	var dialog := RefCounted.new()
+	if book != null: book.hold_pause(dialog)
 	while is_instance_valid(host) and host.is_inside_tree() and host.has_dialog(): await host.get_tree().process_frame
-	if stop and is_instance_valid(book) and book.playing: book.resume()
+	if is_instance_valid(book): book.release_pause(dialog)
 
 # yes and no: other words than those of the game.
 static func confirmed(question: String, from: Node, yes := "", no := "") -> bool:

@@ -99,7 +99,6 @@ var book: Node
 var _entry: BookEntry
 var _story: Node
 var _stack: Array[String] = []
-var _was_paused := false
 var _picture: Image
 var _busy := false
 var _new_story := false
@@ -158,7 +157,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_open_in_editor()
 		Shown.watch(self)
-		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(self, node))
+		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(get_instance_id(), node.get_instance_id()))
 		return
 	settings.keep(save_folder.path_join("settings.json"))
 	bookmarks = Bookmarks.new(save_folder.path_join("bookmarks"))
@@ -434,11 +433,10 @@ func open_screen(title: String) -> void:
 		return
 	if _stack.is_empty() and in_story():
 		book.show_interface()
-		_was_paused = book.paused
 		_take_picture()
 		_save_picture()
 		_focused = get_viewport().gui_get_focus_owner()
-		book.pause()
+		book.hold_pause(self)
 	get_viewport().gui_release_focus()
 	if _stack.has(title): _stack.resize(_stack.find(title) + 1)
 	else: _stack.append(title)
@@ -453,7 +451,7 @@ func back() -> void:
 	get_viewport().gui_release_focus()
 	_refresh()
 	if not _stack.is_empty(): return
-	if not _was_paused: book.resume()
+	book.release_pause(self)
 	if not _wanted.is_empty():
 		_wanted = ""
 		book.close_screen()
@@ -663,7 +661,6 @@ func _leave_story() -> void:
 	book = null
 	_entry = null
 	_picture = null
-	_was_paused = false
 	_wanted = ""
 
 func _finish() -> void:
