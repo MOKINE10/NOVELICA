@@ -364,6 +364,10 @@ func _apply_state(snapshot: Dictionary) -> void:
 		if _lent.has(target): _lent[target] = snapshot[id].visible
 		else: _apply(target, snapshot[id])
 
+# How many texts the Logs of this UI want to show. 0 without one.
+func log_size() -> int:
+	return ui_root.find_children("*", "", true, false).filter(func(node): return node is NovelicaLog).reduce(func(most, node): return maxi(most, node.max_entries), 0)
+
 func capture_state() -> Dictionary:
 	_sync_controls()
 	return _state.capture()

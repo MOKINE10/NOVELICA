@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://c3nqn31jic68x" path="res://Runtime/Godot/UI/Kit/PlaybackButtons.gd" id="ext_3"]
 [ext_resource type="Script" uid="uid://b1sdgbl3a58or" path="res://Runtime/Godot/UI/Kit/ClickMark.gd" id="ext_4"]
 [ext_resource type="Script" uid="uid://b4v1w6e38bvna" path="res://Runtime/Godot/UI/Kit/Choice.gd" id="ext_5"]
+[ext_resource type="Script" uid="uid://cbuepk838r0ms" path="res://Runtime/Godot/UI/Kit/Button.gd" id="ext_6"]
+[ext_resource type="Script" uid="uid://dnwhb2ipcy8dp" path="res://Runtime/Godot/UI/Kit/StoryPanel.gd" id="ext_7"]
+[ext_resource type="Script" uid="uid://bhuvbcet65ixh" path="res://Runtime/Godot/UI/Kit/Log.gd" id="ext_8"]
 
 [node name="UI" type="CanvasLayer" unique_id=1028705479]
 layer = 128
@@ -78,3 +81,59 @@ mouse_filter = 2
 script = ExtResource("ext_5")
 options = "図書室 | \"library\"
 玄関 | \"entrance\""
+
+[node name="OpenLog" type="Control" parent="Root" unique_id=1301550217]
+anchors_preset = 0
+offset_left = 480.0
+offset_top = 28.0
+offset_right = 640.0
+offset_bottom = 107.0
+mouse_filter = 2
+script = ExtResource("ext_6")
+text = "ログ"
+events = {
+"pressed": [{
+"do": "Show",
+"target": NodePath("../LogWindow")
+}]
+}
+
+[node name="LogWindow" type="Control" parent="Root" unique_id=1301550218]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -760.0
+offset_top = -450.0
+offset_right = 760.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ext_7")
+
+[node name="Log" type="Control" parent="Root/LogWindow" unique_id=1301550219]
+anchors_preset = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 1490.0
+offset_bottom = 770.0
+mouse_filter = 2
+script = ExtResource("ext_8")
+
+[node name="Close" type="Control" parent="Root/LogWindow" unique_id=1301550220]
+anchors_preset = 0
+offset_left = 640.0
+offset_top = 790.0
+offset_right = 880.0
+offset_bottom = 870.0
+mouse_filter = 2
+script = ExtResource("ext_6")
+text = "閉じる"
+events = {
+"pressed": [{
+"do": "Hide",
+"target": NodePath("..")
+}]
+}

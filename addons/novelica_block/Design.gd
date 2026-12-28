@@ -35,6 +35,7 @@ const TREES := {
 		"missing", ["buttons", "cancel", "back", "progress", "next"]], "timer"],
 	"FreeMap": ["", ["card*", "label"], "picture", "timer"],
 	"Toast": ["toasts", ["toast*", "text"]],
+	"Log": ["body", ["entry*", "speaker", "text"]],
 	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
 const SEEK_CORNER := 48
@@ -46,10 +47,10 @@ const LATER := {"SeekBar": ["frame"]}
 # What lies directly behind them.
 const LATER_BEHIND := {"frame": "preview"}
 const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定", "value": "50", "name": "名前", "field": "入力した文字", "guide": "読み込むデータを選んでください", "previous": "≪", "restart": "Again",
-	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください", "lines": "", "cancel": "同意しない", "rank": "1位"}
+	"pause": "一時停止", "next": "≫", "number": "3", "center_number": "3", "chapter": "章の名前", "time": "2026/01/01 12:00", "text": "ここに文章が入ります。", "title": "題名", "menu": "メニュー", "hide": "隠す", "toggle": "オン", "label": "名前", "category": "分類", "entry": "項目の名前", "item": "項目", "back": "戻る", "progress": "1 / 3", "missing": "未入力の項目があります。", "dropdown": "選んでください", "lines": "", "cancel": "同意しない", "rank": "1位", "speaker": "名前"}
 # Frames which take all the room a screen gives them.
 const OWN_SAMPLES := {"Form.next": "次へ", "Dropdown.button": "選んでください"}
-const ROOM := {"Page": Vector2(1800, 900), "Encyclopedia": Vector2(1800, 660), "Panel": Vector2(1000, 600), "Form": Vector2(1640, 1000)}
+const ROOM := {"Page": Vector2(1800, 900), "Encyclopedia": Vector2(1800, 660), "Panel": Vector2(1000, 600), "Log": Vector2(1400, 600), "Form": Vector2(1640, 1000)}
 const CAPTIONS := {"normal": "通常", "hover": "カーソルを重ねたとき", "pressed": "押したとき", "on": "オン", "on_hover": "オンに重ねたとき", "disabled": "選べないとき"}
 const CLASSES := {"Button": "Button", "Toggle": "Button", "Label": "Label", "Bar": "ProgressBar", "Panel": "Panel", "Field": "LineEdit", "Slider": "HSlider"}
 const START := Vector2(60, 60)

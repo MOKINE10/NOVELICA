@@ -210,18 +210,20 @@ func check_saving() -> void:
 	var segment: Segment = book.get_sections()[0].get_segments()[0]
 	segment.get_blocks()[1].objects[0].typewriter = "Off"
 	segment.get_blocks()[1].objects[0].text_speed = 50
+	segment.get_blocks()[1].objects[0].show_in_log = false
 	var io := Text.new()
 	var files := io.export_files(book)
 	check(io.error.is_empty(), "Export " + io.error)
 	var all := "".join(files.values())
 	check(all.contains("[Append]NewLine") and all.contains("[Append]SameLine") and not all.contains('"append"'), "Append belongs to the scenario")
-	check(all.contains('"advance_mode": "Click"') and all.count('"typewriter"') == 1 and all.count('"text_speed"') == 1, "Save only what differs")
+	check(all.contains('"advance_mode": "Click"') and all.count('"typewriter"') == 1 and all.count('"text_speed"') == 1 and all.count('"show_in_log"') == 1, "Save only what differs")
 	var loaded = io.import_files(files)
 	check(loaded != null, "Import " + io.error)
 	if loaded != null:
 		var copy: Segment = loaded.get_sections()[0].get_segments()[0]
 		check(copy.advance_mode == "Click" and copy.get_blocks().map(func(block): return block.objects[0].append) == ["Off", "New Line", "Same Line"], "Restore Advance and Append")
 		check(copy.get_blocks()[1].objects[0].typewriter == "Off" and copy.get_blocks()[1].objects[0].text_speed == 50, "Restore the typing")
+		check(copy.get_blocks().map(func(block): return block.objects[0].show_in_log) == [true, false, true], "Restore Show in Log")
 		var again := io.export_files(loaded)
 		check(again["Start.txt"] == files["Start.txt"], "Save the same scenario again")
 		var twice = io.import_files(again)

@@ -174,6 +174,11 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 	set(value):
 		text_speed = clampi(value, 10, 1000)
 		emit_changed()
+## Kept in the Log of the story. Off for texts such as the names of the staff.
+@export var show_in_log := true:
+	set(value):
+		show_in_log = value
+		emit_changed()
 ## Keeps the text of this window from the previous Block and continues it.
 @export_enum("Off", "Same Line", "New Line") var append: String = "Off":
 	set(value):
@@ -507,7 +512,7 @@ func _validate_property(property: Dictionary) -> void:
 			property.usage |= PROPERTY_USAGE_READ_ONLY
 	elif key == "image":
 		show = kind == "image"
-	elif key in ["typewriter", "text_speed", "append"]:
+	elif key in ["typewriter", "text_speed", "show_in_log", "append"]:
 		show = kind == "main_text"
 	elif key in ["text", "font", "font_size", "font_color"] or (key in Style.TEXT_STYLE and not key.begins_with("window_")):
 		show = kind in ["sub_text", "main_text"]

@@ -16,7 +16,7 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 	"Button": "MenuButton", "StartButton": "MenuButton", "ContinueButton": "MenuButton", "OpenScreenButton": "MenuButton", "BackButton": "MenuButton", "TitleButton": "MenuButton", "QuitButton": "MenuButton",
 	"SegmentButton": "MenuButton", "LinkButton": "MenuButton", "ResetSettingsButton": "MenuButton", "ImageButton": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
 	"Panel": "Panel", "StoryPanel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker",
-	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
+	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides", "Log": "Log"}
 # Frames which hold other elements.
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel"]
 # Custom stands for something which only one runtime has.

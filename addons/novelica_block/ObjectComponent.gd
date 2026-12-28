@@ -20,7 +20,7 @@ const PROPERTY_LABELS := {
 	"video": "Video", "video_duration": "Duration", "video_mute": "Mute", "skip": "Skip", "skip_condition": "Condition",
 	"text": "Text", "speaker": "Speaker", "font": "Font", "font_size": "Font Size", "font_color": "Font Color",
 	"bold": "Bold", "italic": "Italic", "edge": "Edge", "shadow": "Shadow", "line_spacing": "Line Spacing", "letter_spacing": "Letter Spacing", "ruby_size": "Ruby Size",
-	"typewriter": "Typewriter", "text_speed": "Text Speed", "append": "Append",
+	"typewriter": "Typewriter", "text_speed": "Text Speed", "show_in_log": "Show in Log", "append": "Append",
 	"horizontal_alignment": "Horizontal Alignment", "speaker_align_to_text": "Align to Text Start",
 	"speaker_offset_x": "Offset X", "speaker_font_size": "Font Size", "speaker_gap": "Gap", "speaker_text_visible": "Text Visible", "speaker_image": "Image",
 	"window_rect_visible": "Rect Visible",

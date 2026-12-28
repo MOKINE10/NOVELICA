@@ -29,12 +29,15 @@ const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const SeekModel = preload("res://Core/UI/SeekPreview.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
+const ReadingLog = preload("res://Core/Text/ReadingLog.gd")
 var _store := Variables.new()
 # The shared values. set_variable() also checks the type.
 var variables: Dictionary:
 	get: return _store.values
 	set(value): _store.values = value
 var answers := {}
+# What has been read, for the element Log. Empty in works without one.
+var reading_log := ReadingLog.new()
 var _video_suspended := false
 var _voices := VoiceCache.new()
 var _prefetch := Prefetch.new()
@@ -381,6 +384,8 @@ func play(previous_bg: Texture2D = null) -> bool:
 	if not is_inside_tree(): return false
 	if _queued or _sections != get_sections(): _sync()
 	stop()
+	reading_log.clear()
+	reading_log.limit = _ui_layer.log_size() if is_instance_valid(_ui_layer) else 0
 	answers = {}
 	var problem := Variables.validate(variable_definitions)
 	if not problem.is_empty():
@@ -584,11 +589,13 @@ func capture_bookmark() -> Dictionary:
 	for item in section.path_segments():
 		path.append(item.segment_id)
 		if item == segment: break
-	return Bookmark.pack({
+	var state := {
 		"book_id": book_id, "section_id": section.section_id, "segment_id": segment.segment_id,
 		"block_id": blocks[_checkpoint.block].block_id if _checkpoint.block > 0 else "", "block_index": _checkpoint.block,
 		"path": path, "variables": _checkpoint.variables, "answers": Bookmark.merge_done(_checkpoint.answers, answers),
-		"entry": section.capture_entry(), "ui": _ui_layer.section_changes()})
+		"entry": section.capture_entry(), "ui": _ui_layer.section_changes()}
+	if not reading_log.entries.is_empty(): state.log = reading_log.capture()
+	return Bookmark.pack(state)
 
 # Continues from a bookmark. When it cannot, the running story stays as it is.
 func restore_bookmark(bookmark: Dictionary) -> bool:
@@ -604,6 +611,8 @@ func restore_bookmark(bookmark: Dictionary) -> bool:
 		last_error = "The scene of this bookmark no longer exists."
 		return false
 	_stop_except_music()
+	reading_log.limit = _ui_layer.log_size()
+	reading_log.restore(data.get("log"))
 	keep_variables_once = false
 	_store.restore_part(false, data.variables)
 	answers = data.answers
@@ -659,6 +668,44 @@ func _texts(block: Node) -> Array:
 func _plain_text(block: Node, entry: Resource) -> Dictionary:
 	return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
 		"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
+
+# A Block has begun. first: with it, its Segment has.
+func record_texts(segment: Node, block: Node, first: bool) -> void:
+	if reading_log.limit <= 0 or Engine.is_editor_hint() or not (playing or _driving): return
+	if first: reading_log.begin(segment.segment_id, segment.get_blocks().slice(0, segment.current_index).map(func(item): return item.block_id))
+	var texts := []
+	for entry in block.objects:
+		if entry == null or entry.kind != "main_text": continue
+		var values := {}
+		for source in [entry.text, entry.speaker, block._localized_text(entry), block._localized_speaker(entry)]:
+			for name in Inline.names(source):
+				if variables.has(name): values[name] = variables[name]
+		texts.append({"window": entry.display_name, "speaker": block._speaker(entry), "text": Inline.plain(entry.text, variables, text_names()),
+			"continues": not block._continued(entry).is_empty(), "logged": entry.show_in_log, "values": values})
+	reading_log.show(segment.segment_id, block.block_id, texts)
+
+# The log in the language of the player, the latest last: [{"speaker", "text"}],
+# each as [[what joins it to the one before, text, values]]. Texts which the
+# work does not have any more are left out.
+func read_texts() -> Array:
+	var blocks := {}
+	for section in _sections:
+		for segment in section.get_segments():
+			for block in segment.get_blocks(): blocks[block.block_id] = block
+	var result := []
+	for item in reading_log.entries:
+		var found := {"speaker": [], "text": []}
+		for part in item.parts:
+			var block: Node = blocks.get(part.block)
+			if block == null: continue
+			for entry in block.objects:
+				if entry == null or entry.kind != "main_text" or entry.display_name != item.window: continue
+				var speaker: String = block._localized_speaker(entry)
+				if found.speaker.is_empty() and not speaker.strip_edges().is_empty(): found.speaker = [["", speaker, part.values]]
+				found.text.append([block._joint(entry), block._localized_text(entry), part.values])
+				break
+		if not found.text.is_empty(): result.append(found)
+	return result
 
 # The Segments before the running one, on the path which has been taken.
 # names: of the Sections, one per line, or empty for all of them.
@@ -977,6 +1024,7 @@ func _stop_except_music() -> void:
 
 func _prepare_seek(section_index: int, index: int, block := 0) -> bool:
 	_stop_except_music()
+	reading_log.forget_shown()
 	var data := _capture_core(true)
 	data.sections[section_index].head = _sections[section_index].routes.head(index)
 	var success := _core_playback.start_seek(data, section_index, index, block)

@@ -1,0 +1,279 @@
+extends "res://tests/test_click_reading.gd"
+# The Log: what is kept of the texts, how it is shown, and reading on by held
+# keys and the wheel.
+const ReadingLog = preload("res://Core/Text/ReadingLog.gd")
+const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const UiFile = preload("res://Core/UI/UiFile.gd")
+const Bookmark = preload("res://Core/Book/Bookmark.gd")
+
+func item(text: String, continues := false, logged := true, window := "Main", speaker := "") -> Dictionary:
+	return {"window": window, "speaker": speaker, "text": text, "continues": continues, "logged": logged, "values": {}}
+
+func blocks(log: ReadingLog) -> Array: return log.entries.map(func(entry): return "+".join(entry.parts.map(func(part): return part.block)))
+
+func check_core() -> void:
+	var log := ReadingLog.new()
+	log.show("A", "a1", [item("x")])
+	check(log.entries.is_empty(), "Nothing is kept without a limit")
+	log.forget_shown()
+	log.limit = 4
+	log.begin("A")
+	log.show("A", "a1", [item("One", false, true, "Main", "S")])
+	log.show("A", "a2", [item("O ne", false, true, "Main", "S")])
+	log.show("A", "a3", [item("two", true)])
+	log.show("A", "a4", [item(""), item("note", false, true, "Sub")])
+	check(blocks(log) == ["a1+a3", "a4"], "One text which stays, one which is continued %s" % [blocks(log)])
+	log.begin("A")
+	log.show("A", "a1", [item("One", false, true, "Main", "S")])
+	check(blocks(log) == ["a1"], "Read again at once, it replaces itself %s" % [blocks(log)])
+	log.begin("B")
+	log.show("B", "b1", [item("three")])
+	log.forget_shown()
+	log.begin("A")
+	log.show("A", "a1", [item("One")])
+	check(blocks(log) == ["a1", "b1", "a1"], "Read again later, it is told again")
+	log.show("A", "a2", [item("staff", false, false)])
+	log.show("A", "a3", [item("more", true)])
+	check(blocks(log) == ["a1", "b1", "a1", "a3"], "A text which is left out is not continued %s" % [blocks(log)])
+	log.show("A", "a4", [item("last")])
+	check(blocks(log) == ["b1", "a1", "a3", "a4"], "The oldest go first")
+	log.begin("A", ["a1", "a2", "a3"])
+	check(blocks(log) == ["b1", "a1", "a3"], "A bookmark in the middle of a Segment")
+	var other := ReadingLog.new()
+	other.limit = 2
+	other.restore(JSON.parse_string(JSON.stringify(log.capture())) + [3, {"segment": "A"}, {"segment": "A", "window": "W", "parts": [{"block": 1, "values": {}}]}, {"segment": "A", "window": "W", "parts": [{"block": "b", "values": {"x": []}}]}])
+	check(blocks(other) == ["a1", "a3"], "Restore what is sound %s" % [blocks(other)])
+	other.restore("x")
+	check(other.entries.is_empty(), "A damaged log")
+
+func make(mode := "Click") -> Book:
+	Settings.shared().reset()
+	var book := await fixture(mode, [window("はじめ{score}点 x^{2}", "Off", "名"), window("つづき", "New Line"), window("なし"), window("おわり")])
+	var segment: Segment = book.get_sections()[0].get_segments()[0]
+	segment.get_blocks()[2].objects[0].show_in_log = false
+	for n in 2:
+		var next := Segment.new()
+		next.advance_mode = mode
+		var block := Block.new()
+		block.objects = [window("次%d" % n)] as Array[Entry]
+		next.add_child(block)
+		book.get_sections()[0].add_child(next)
+	book.variable_definitions = [{"name": "score", "type": "Number", "initial": 3}]
+	var panel := NovelicaStoryPanel.new()
+	panel.name = "LogWindow"
+	panel.motion = "None"
+	panel.size = Vector2(1000, 260)
+	book.get_ui_layer().ui_root.add_child(panel)
+	var log := NovelicaLog.new()
+	log.name = "Log"
+	log.size = panel.size
+	panel.add_child(log)
+	await process_frame
+	await process_frame
+	return book
+
+func read_all(book: Book) -> Array:
+	return book.read_texts().map(func(entry): return "/".join(entry.text.map(func(part): return part[1])))
+
+func forward(book: Book, clicks: int) -> void:
+	for i in clicks:
+		book.advance(9.0)
+		book._playing_segment().click()
+		book.advance(0.001)
+
+func check_book() -> void:
+	var book := await make()
+	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
+	var panel: NovelicaStoryPanel = log.get_parent()
+	check(book.play() and book.reading_log.limit == 300, "The Log says how many")
+	forward(book, 1)
+	book.set_variable("score", 9)
+	check(read_all(book) == ["はじめ{score}点 x^{2}/つづき"], "Continued %s" % [read_all(book)])
+	check(book.read_texts()[0].text[0][2] == {"score": 3} and book.read_texts()[0].speaker[0][1] == "名", "The value of that moment")
+	forward(book, 3)
+	check(read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり", "次0"], "Show in Log %s" % [read_all(book)])
+	# On the screen
+	panel.open_by_player()
+	check(book.paused, "The story waits")
+	for i in 6: await process_frame
+	var lines: Array = log._list.find_children("*", "Label", true, false)
+	check(lines.size() == 4 and lines[1]._drawn.text == "はじめ3点 x2\nつづき", "What is drawn")
+	check(lines[1].size.y >= lines[1]._drawn.get_text_height() and lines[1]._drawn.get_line_count() == 2, "Room for every line")
+	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	check(bar.max_value > bar.page and is_equal_approx(bar.value, bar.max_value - bar.page), "Begins with the latest %s" % [[bar.value, bar.max_value, bar.page]])
+	log._scroll.scroll_vertical = 0
+	await process_frame
+	check(bar.value == 0.0, "Can be scrolled")
+	panel.close_by_player()
+	check(not book.paused, "Goes on")
+	# Another language
+	var key := "main:"
+	key = preload("res://Core/Text/Localization.gd").dialogue_key(book.get_sections()[0].get_segments()[0].get_blocks()[3].block_id, "Main")
+	book.translations = {"en": {key: {"text": "The end", "source": "おわり"}}}
+	Settings.shared().language = "en"
+	check(read_all(book)[1] == "The end", "In the language of the player")
+	Settings.shared().language = ""
+	# Again, back and a bookmark
+	book.restart_segment()
+	check(read_all(book).size() == 3, "Again does not tell twice")
+	var mark: Dictionary = JSON.parse_string(JSON.stringify(book.capture_bookmark()))
+	check(mark.log.size() == 3, "In the bookmark")
+	book.previous_segment()
+	check(read_all(book).size() == 4, "An earlier scene is told again %s" % [read_all(book)])
+	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり", "次0"], "Restore %s" % [read_all(book)])
+	check(is_same(typeof(book.reading_log.entries[0].parts[0].values.score), TYPE_INT), "Whole numbers stay whole")
+	mark.erase("log")
+	check(book.restore_bookmark(mark) and read_all(book) == ["次0"], "A bookmark of an older version")
+	mark.log = 5
+	check(book.restore_bookmark(mark), "A damaged log does not keep the story from going on")
+	check(book.play() and read_all(book).size() == 1, "A new start is empty")
+	# In the middle of a Segment which is read by clicks
+	forward(book, 3)
+	mark = book.capture_bookmark()
+	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり"], "Continue in the middle %s" % [read_all(book)])
+	# Data
+	var reader := Elements.new()
+	var data: Array = reader.capture(book.get_ui_layer().ui_root) if reader.has_method("capture") else []
+	if not data.is_empty():
+		var file := UiFile.new()
+		file.read(UiFile.write(data))
+		check(file.error.is_empty() and JSON.stringify(data).contains('"type":"Log"'), "UI.json " + file.error)
+	log.free()
+	check(book.play() and book.reading_log.limit == 0 and not book.capture_bookmark().has("log"), "Works without a Log keep nothing")
+	book.free()
+
+func wheel(button: MouseButton, at := Vector2(900, 900)) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		await press(event)
+
+func pan(way: float) -> void:
+	var event := InputEventPanGesture.new()
+	event.delta = Vector2(0, way)
+	event.position = Vector2(900, 900)
+	await press(event)
+
+func hold(event: InputEvent, pressed: bool) -> void:
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await process_frame
+
+func at(book: Book) -> Array: return [book.get_sections()[0].current_index, book._playing_segment().current_index] if book.playing else ["end"]
+
+func check_keys() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.physical_keycode = KEY_SPACE
+	var middle := InputEventMouseButton.new()
+	middle.button_index = MOUSE_BUTTON_MIDDLE
+	middle.position = Vector2(900, 900)
+	for held in [key, middle]:
+		var book := await make()
+		check(book.play(), "Play")
+		await hold(held, true)
+		book.advance(0.01)
+		check(at(book) == [0, 0] and book._playing_segment().waiting_for_click(), "The first press shows the text %s" % [at(book)])
+		await create_timer(0.1).timeout
+		book.advance(0.01)
+		check(at(book) == [0, 0], "A usual press clicks once")
+		var began := Time.get_ticks_msec()
+		var clicks := 0
+		while book.playing and Time.get_ticks_msec() - began < 3000:
+			await process_frame
+			book.advance(0.01)
+		check(not book.playing, "Held, it reads on through all Segments %s" % [at(book)])
+		check(Time.get_ticks_msec() - began > 500, "Not all at once: %d ms" % (Time.get_ticks_msec() - began))
+		await hold(held, false)
+		check(book.play(), "Play again")
+		await create_timer(0.4).timeout
+		book.advance(0.01)
+		check(at(book) == [0, 0] and not book._playing_segment().waiting_for_click(), "Released, it clicks no more")
+		book.free()
+	var book := await make()
+	var panel: NovelicaStoryPanel = book.get_ui_layer().ui_root.get_node("LogWindow")
+	book.play()
+	await create_timer(0.12).timeout
+	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	check(book._playing_segment().waiting_for_click(), "The wheel shows the text")
+	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	book.advance(0.01)
+	check(at(book) == [0, 0], "Not faster than a held key")
+	await create_timer(0.12).timeout
+	await pan(0.6)
+	book.advance(0.01)
+	check(at(book) == [0, 0], "A small movement on a trackpad")
+	await pan(0.6)
+	book.advance(0.01)
+	check(at(book) == [0, 1], "Two fingers read on %s" % [at(book)])
+	await wheel(MOUSE_BUTTON_WHEEL_UP)
+	check(panel.is_open() and book.paused, "The wheel opens the Log")
+	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	check(at(book) == [0, 1], "The story waits behind it")
+	panel.close_by_player()
+	panel.get_node("Log").open_with_wheel = false
+	await wheel(MOUSE_BUTTON_WHEEL_UP)
+	check(not panel.is_open(), "Open with Wheel off")
+	book.free()
+	# A Segment which goes on by itself, with a Wait Click at its end
+	book = await make("Auto")
+	var segment: Segment = book.get_sections()[0].get_segments()[0]
+	segment.on_end = [{"action": "Wait Click"}]
+	for block in segment.get_blocks(): block.wait = 0.5
+	# Blocks which are edited stop the story.
+	await process_frame
+	await process_frame
+	check(book.play(), "Play by itself " + book.last_error)
+	await create_timer(0.12).timeout
+	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	check(at(book) == [0, 0], "The wheel does nothing where the story goes on by itself %s" % [at(book)])
+	for i in 4: book.advance(9.0)
+	check(segment.waiting.get("action") == "Wait Click", "Waits")
+	await self.key(KEY_ENTER)
+	book.advance(0.01)
+	check(segment.waiting.is_empty() and at(book) != [0, 3], "Enter also ends a Wait Click %s" % [at(book)])
+	book.free()
+
+# Opening three hundred of them.
+func check_many() -> void:
+	var book := await make()
+	book.play()
+	var id: String = book.get_sections()[0].get_segments()[0].get_blocks()[3].block_id
+	for i in 300: book.reading_log.entries.append({"segment": "s", "window": "Main", "parts": [{"block": id, "values": {}}]})
+	book.reading_log.version += 1
+	var began := Time.get_ticks_usec()
+	book.get_ui_layer().ui_root.get_node("LogWindow").open_by_player()
+	for i in 4: await process_frame
+	var spent := (Time.get_ticks_usec() - began) / 1000.0
+	print("300 entries: %.0f ms" % spent)
+	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
+	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	check(log._list.get_child_count() == 301 and is_equal_approx(bar.value, bar.max_value - bar.page), "Many entries end at the latest")
+	book.free()
+
+# Styles made before this element existed.
+func check_look() -> void:
+	const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+	var style: Dictionary = Styles.standard().data.duplicate(true)
+	for i in [1, 2]:
+		style.designs["Log%d" % i] = {"body": {}, "entry": {}, "speaker": {}, "text": {}}
+	Styles._lend(style)
+	for i in [1, 2]:
+		var made: Dictionary = style.designs["Log%d" % i]
+		check(made.entry.look == style.designs["Toast%d" % i].toast.look and made.text.look.text_align == "start" and made.speaker.has("look"), "The look of a Toast")
+		check(style.designs["Toast%d" % i].text.look.text_align == "center", "The Toast itself stays")
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	check_core()
+	check_look()
+	await check_book()
+	await check_keys()
+	await check_many()
+	Settings.shared().reset()
+	print("LOG TEST ", "PASS" if failures == 0 else "FAIL")
+	quit(failures)

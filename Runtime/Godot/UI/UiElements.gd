@@ -15,7 +15,7 @@ const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderI
 	"Button": "Button", "StartButton": "StartButton", "ContinueButton": "ContinueButton", "OpenScreenButton": "OpenScreenButton", "BackButton": "BackButton", "TitleButton": "TitleButton", "QuitButton": "QuitButton",
 	"SegmentButton": "SegmentButton", "LinkButton": "LinkButton", "ResetSettingsButton": "ResetSettingsButton", "ImageButton": "ImageButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
 	"Panel": "Panel", "StoryPanel": "StoryPanel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker",
-	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides"}
+	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides", "Log": "Log"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
 const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,

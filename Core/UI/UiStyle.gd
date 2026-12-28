@@ -10,7 +10,7 @@ const PATH := "Style.json"
 const DESIGNS := {"Button": 4, "Toggle": 4, "Slider": 4, "TextInput": 4, "Gauge": 4,
 	"Choice": 2, "PlaybackButtons": 2, "SeekBar": 2, "BookList": 2, "BookmarkList": 2, "Dialog": 2,
 	"Slides": 2, "Page": 2, "Gallery": 2, "Encyclopedia": 2,
-	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2, "Scene": 2}
+	"Dropdown": 4, "Panel": 2, "Form": 2, "FreeMap": 2, "Toast": 2, "Scene": 2, "Log": 2}
 # The style of an element which draws nothing by itself, only what its changes add.
 # It has the number 0, no place in Style.json, and is as large as its element.
 const NONE := 0
@@ -22,7 +22,7 @@ const ELEMENTS := {"Choice": "Choice", "Press": "Button", "Slider": "Slider", "T
 	"BookList": "BookList", "BookmarkList": "BookmarkList",
 	"Slides": "Slides",
 	"Page": "Page", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia",
-	"Dropdown": "Dropdown", "Panel": "Panel", "InputPanel": "Panel", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "Scene"}
+	"Dropdown": "Dropdown", "Panel": "Panel", "InputPanel": "Panel", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "Scene", "Log": "Log"}
 # Frames which cover the whole screen.
 const FULL := ["Slides"]
 # Parts which one of the designs of a smaller frame draws, and the part of it.
@@ -54,6 +54,7 @@ const PARTS := {
 		"scene": "Box", "ranks": "Box", "rank": "Design", "buttons": "Box", "cancel": "Design", "back": "Design", "progress": "Label", "next": "Design", "timer": "Bar"},
 	"FreeMap": {"card": "Button", "picture": "Picture", "label": "Label", "timer": "Bar"},
 	"Toast": {"toasts": "Box", "toast": "Panel", "text": "Label"},
+	"Log": {"body": "Box", "entry": "Panel", "speaker": "Label", "text": "Label"},
 	"Scene": {"body": "Box", "chapter": "Label", "view": "Panel", "picture": "Picture", "text": "Label", "control": "Box", "value": "Label", "slider": "SliderDesign", "ranks": "Box", "rank": "Design", "timer": "Bar"},
 }
 # The placement of a design which Style.json does not mention.
@@ -83,6 +84,7 @@ const PLACEMENT := {
 		"scene": {"direction": "column", "gap": 14}, "ranks": {"direction": "row", "gap": 24}, "rank": {"design": 1, "size": [320, 76]},
 		"buttons": {"direction": "row", "gap": 40, "align": "center"}, "cancel": {"design": 1, "size": [320, 80]}, "back": {"design": 1, "size": [320, 80]}, "progress": {"min_size": [160, 0]}, "next": {"design": 1, "size": [320, 80]}, "timer": {"min_size": [0, 10]}},
 	"FreeMap": {"card": {"direction": "column", "gap": 8, "size": [240, 72]}, "picture": {"min_size": [0, 140]}, "label": {}, "timer": {"min_size": [0, 10]}},
+	"Log": {"body": {"direction": "column", "gap": 8}, "entry": {"direction": "column", "gap": 4}, "speaker": {}, "text": {}},
 	"Toast": {"toasts": {"direction": "column", "gap": 12, "align": ["end", "start"]}, "toast": {"direction": "column", "min_size": [420, 72], "align": ["stretch", "center"]}, "text": {}},
 	"Scene": {"body": {"direction": "column", "gap": 14}, "chapter": {}, "view": {"direction": "row", "gap": 24}, "picture": {"min_size": [480, 270]}, "text": {"grow": 1}, "control": {"direction": "row", "gap": 24}, "value": {"min_size": [100, 0]},
 		"slider": {"design": 1, "size": [900, 60], "grow": 1}, "ranks": {"direction": "row", "gap": 24}, "rank": {"design": 1, "size": [320, 76]}, "timer": {"min_size": [0, 10]}},
@@ -126,6 +128,7 @@ const ORDERS := {
 	"Dropdown": {"body": ["button", "submit"]},
 	"Form": {"form": ["title", "questions", "missing", "buttons"], "buttons": ["cancel", "back", "progress", "next"]},
 	"FreeMap": {"card": ["picture", "label"]},
+	"Log": {"entry": ["speaker", "text"]},
 	"Scene": {"body": ["chapter", "view", "control", "ranks"], "view": ["picture", "text"], "control": ["value", "slider"]},
 }
 # The states of a look, by what draws it.

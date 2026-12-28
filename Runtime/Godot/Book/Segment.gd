@@ -83,6 +83,11 @@ signal playback_failed(message: String)
 		notify_property_list_changed()
 @export var seek_image: Texture2D
 
+const HeldKey = preload("res://Runtime/Godot/Book/HeldKey.gd")
+const Wheel = preload("res://Runtime/Godot/UI/Wheel.gd")
+var _wheel := Wheel.new()
+# The playback whose texts are in the log of the Book.
+var _recorded := -1
 var section_managed := false
 var completed := false
 var _initial_bg: Texture2D
@@ -402,6 +407,8 @@ func _drain_core() -> void:
 				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
 					stop()
 					return
+				if book != null and book.has_method("record_texts"): book.record_texts(self, block, _recorded != generation)
+				_recorded = generation
 				_show_reading()
 				block_started.emit(command.index, command.block_id)
 				if generation != _core_playback.generation: return
@@ -474,18 +481,21 @@ func _halted() -> bool:
 func _input(event: InputEvent) -> void:
 	if not playing or waiting.is_empty() or Engine.is_editor_hint(): return
 	if waiting.action == "Wait Button" and InputMap.has_action(waiting.button) and event.is_action_pressed(waiting.button):
-		accept_input(waiting.button)
+		# The same press must not also be a click for what comes next.
+		if accept_input(waiting.button): get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not playing or Engine.is_editor_hint(): return
-	if reads_by_click() or waiting_for_click():
-		if _is_click(event) and click(): get_viewport().set_input_as_handled()
-		return
-	if _is_click(event) and skip_video():
-		get_viewport().set_input_as_handled()
-		return
-	if waiting.get("action") != "Wait Click": return
-	if not event.is_action("ui_accept") and _is_click(event): accept_input()
+	if HeldKey.begins(event): HeldKey.hold(event)
+	var turned := _wheel.turned(event) > 0 and not Wheel.is_taken(get_viewport())
+	if not (_is_click(event) or HeldKey.begins(event) or turned): return
+	if turned and not HeldKey.step(): return
+	if _read_on(): get_viewport().set_input_as_handled()
+
+# What a click does now. False when it does nothing.
+func _read_on() -> bool:
+	if reads_by_click() or waiting_for_click(): return click()
+	return skip_video() or waiting.get("action") == "Wait Click" and accept_input()
 
 # Touches also arrive as mouse events unless the project turns that off.
 func _is_click(event: InputEvent) -> bool:
@@ -563,6 +573,7 @@ func _bind_button() -> void:
 	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
+	if playing and not Engine.is_editor_hint() and HeldKey.due(): _read_on()
 	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.value
 	if _core_playback.begin_frame(delta):
 		_drain_core()
