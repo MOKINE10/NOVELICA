@@ -435,7 +435,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## Inspectorの整理
 
-- **変更**　シークバーの設定を `SeekBar` に、見た目に関わる設定とSizing、Press Soundを **Look** に集めました。`UI` とゲームの画面には部品の一覧 **Elements** と、置ける部品を全部選べる **+ New UI** があります。Inspectorに出る呼び名は **Style**、**Fade Duration** などに揃えました。
+- **変更**　シークバーの設定を `SeekBar` に、見た目に関わる設定とSizing、Press Soundを **Look** に集めました。`UI` とゲームの画面には部品の一覧 **Elements** と、置ける部品を全部選べる **+ New UI** があります。部品の種類の名前と、エディタの言語に合わせた説明も出ます。Inspectorに出る呼び名は **Style**、**Fade Duration** などに揃えました。
 - **保存**　変わりません。シークバーの値は、これまでどおり `UI` のノードが持ち、`UI.json` では `SeekBar` の `settings` に書きます。`sizing` の `Design` や `design` などの保存上の名前も同じです。
 - **既存作品**　再生も見た目も変わりません。Wait Inputの **New** で作る部品のノード名だけが、`Button` は `PressButton`、`Text` は `TextInput` になります。作成済みの部品は変わりません。
 - **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。

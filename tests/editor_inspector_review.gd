@@ -6,6 +6,7 @@ const TOOLS := "res://addons/novelica_block/"
 const NewUi = preload("res://addons/novelica_block/NewUi.gd")
 const ElementLook = preload("res://addons/novelica_block/ElementLook.gd")
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const Names = preload("res://addons/novelica_block/ElementNames.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
 var manager := EditorInterface.get_editor_undo_redo()
 
@@ -48,6 +49,7 @@ func check_list(ui: Node, root: Node) -> void:
 	var list := tool("ElementList")
 	check(list != null, "The list of the UI")
 	if list == null: return
+	check(tool("ElementTitle") != null and tool("ElementTitle").label.text == "NOVELICA UI", "The UI says what it is")
 	var items: Array = list._items(list.tree.get_root())
 	check(items.size() == list.placed(root).size() and items.any(func(item): return item.get_text(0) == "SeekBar"), "All of them: %d" % items.size())
 	check(items.any(func(item): return item.get_text(1) == "PressButton"), "Kinds as the author knows them")
@@ -87,9 +89,11 @@ func check_order(root: Node) -> void:
 		if kind == "ClickMark": places = [tool("ShownEditor"), tool("PlaceEditor"), panels("PropertyRows")[0]]
 		check(not places.has(null), "%s has all of them: %s" % [kind, places])
 		if places.has(null): continue
+		var title := tool("ElementTitle")
+		check(title != null and title.label.text == "NOVELICA UI - " + kind and top(title) < top(places[0]) and not title.tooltip_text.is_empty(), "%s says what it is" % kind)
 		for i in range(1, places.size()): check(top(places[i - 1]) < top(places[i]), "%s: order of %d" % [kind, i])
 		var headings := inspector().find_children("*", "EditorInspectorCategory", true, false).filter(func(heading): return heading.is_visible_in_tree())
-		check(headings.size() >= 2 and top(headings[0]) < top(places[1]) and top(headings[1]) > top(places[-1]), "%s: its own settings above, those of Godot below: %s" % [kind, headings.map(top)])
+		check(not headings.is_empty() and top(headings[0]) > top(places[-1]), "%s: those of Godot below: %s" % [kind, headings.map(top)])
 		check(not labels().has("Press Sound") or tool("PressSound") != null, "One Press Sound: " + kind)
 		check(rows().filter(func(row): return row.get_edited_property() == "sizing").size() == (1 if kind not in ["ClickMark", "Panel", "Toast"] else 0), "One Sizing: " + kind)
 		var wanted: String = {"Toast": "Fade Duration", "Panel": "Motion Duration", "SpeedSlider": "Knob Icon"}.get(kind, "")
@@ -117,8 +121,14 @@ func check_sound(root: Node) -> void:
 
 # Every kind can be added, saved and read again.
 func check_kinds(root: Node) -> void:
+	for name_of in Names.ABOUT:
+		for locale in ["en", "ja_JP"]:
+			Names.language = locale
+			check(not Names.about(name_of).is_empty() and (Names.about(name_of) == Names.ABOUT[name_of][1]) == (locale == "ja_JP"), "%s in %s" % [name_of, locale])
+	Names.language = ""
 	var made := []
 	for group in NewUi.GROUPS:
+		for kind in NewUi.GROUPS[group]: check(Names.ABOUT.has(kind), "Says what it is for: " + kind)
 		for kind in NewUi.kinds_in(group, root): made.append(NewUi.create(root, kind, "Made" + kind, manager))
 	check(not made.has(null) and made.size() == 45, "All kinds for a story: %d" % made.size())
 	var exporter := Elements.new()
