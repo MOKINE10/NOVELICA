@@ -56,9 +56,33 @@ func _run() -> void:
 	await check_all()
 	await check_slider()
 	await check_states()
+	await check_log()
 	await check_element()
 	print("LOOK REVIEW ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)
+
+# The scroll bar of the Log, and the room between letters and lines.
+func check_log() -> void:
+	var root: Control = await opened("Log1", WORK)
+	await select(root)
+	check(row("look/scroll_bar/all/width") != null and panel().design.look.value("scroll_bar", "all", "width") == 8.0, "The usual width")
+	await put("look/scroll_bar/all/width", 30.0)
+	await put("look/scroll_bar/track/color", Color("#ffffff96"))
+	await put("look/scroll_bar/handle_hover/same", true)
+	await put("look/scroll_bar/handle/color", Color("#ff0000"))
+	await put("look/text/all/letter_spacing", 3)
+	await put("look/text/all/line_spacing", 9)
+	await put("body/vertical", 2)
+	await save()
+	var saved: Dictionary = JSON.parse_string(text(WORK + "/Style.json")).designs.Log1
+	check(Data.same(saved.scroll_bar.min_size, [30, 0]) and saved.scroll_bar.look.track.color == "#ffffff96" and saved.scroll_bar.look.handle.color == "#ff0000" and saved.scroll_bar.look.handle_hover.color == "#ff0000" and not saved.scroll_bar.look.has("handle_pressed"), "Scroll bar in Style.json %s" % [saved.scroll_bar])
+	check(saved.text.look.keys() == ["letter_spacing", "line_spacing"] and saved.text.look.letter_spacing == 3 and saved.text.look.line_spacing == 9 and saved.body.align == ["stretch", "end"] and not saved.has("speaker"), "Text in Style.json %s" % [saved])
+	check(root.look.value("text", "all", "font").resource_path.ends_with(".otf") and root.look.value("text", "all", "letter_spacing") == 3, "The font stays the file")
+	await put("look/text/all/letter_spacing", 0)
+	check(not root.part_node("text").get_theme_font("font") is FontVariation, "No room of its own")
+	undo_of(root).undo()
+	await settle(2)
+	check(root.look.value("text", "all", "letter_spacing") == 3, "Undo")
 
 # Every design has its rows, and showing them changes nothing.
 func check_all() -> void:

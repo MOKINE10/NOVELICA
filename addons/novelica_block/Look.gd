@@ -6,7 +6,7 @@ const Data = preload("res://addons/novelica_block/DesignData.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
 # What a state looks like which says nothing. The others are like "normal".
-const BASES := {"normal": "", "track": "", "fill": "", "knob": "", "on_hover": "on", "fill_hover": "fill", "knob_hover": "knob", "knob_disabled": "knob"}
+const BASES := {"normal": "", "track": "", "fill": "", "knob": "", "on_hover": "on", "fill_hover": "fill", "knob_hover": "knob", "knob_disabled": "knob", "handle": "", "handle_hover": "handle", "handle_pressed": "handle_hover"}
 const SIDES := ["left", "top", "right", "bottom"]
 const CORNERS := ["top_left", "top_right", "bottom_right", "bottom_left"]
 
@@ -75,7 +75,9 @@ func value(part: String, section: String, field: String) -> Variant:
 	var control := node(part)
 	if section == "all":
 		match field:
-			"font": return control.get_theme_font("font")
+			"font": return Styles.unspaced(control.get_theme_font("font"))
+			"letter_spacing": return Styles.letter_spacing(control.get_theme_font("font"))
+			"line_spacing": return control.get_theme_constant("line_spacing")
 			"font_size": return control.get_theme_font_size("font_size")
 			"align": return mini(2, control.horizontal_alignment if control is Label else control.alignment)
 			"outline": return control.get_theme_constant("outline_size") / float(Styles.OUTLINE_UNIT)
@@ -89,6 +91,7 @@ func value(part: String, section: String, field: String) -> Variant:
 			"offset": return control.get_theme_constant("grabber_offset")
 			"size": return design.size_of(part)
 			"height": return design.size_of(part).y
+			"width": return design.size_of(part).x
 			"knob_image_size": return design.knob_image_size
 		return null
 	var key := part + "/" + section
@@ -213,7 +216,9 @@ func _fill_with(part: String, state: String, image: bool) -> void:
 func _change_all(part: String, field: String, to: Variant) -> void:
 	var control := node(part)
 	match field:
-		"font": if to != null: control.add_theme_font_override("font", to)
+		"font": if to != null: control.add_theme_font_override("font", Styles.spaced(to, Styles.letter_spacing(control.get_theme_font("font"))))
+		"letter_spacing": control.add_theme_font_override("font", Styles.spaced(Styles.unspaced(control.get_theme_font("font")), int(to)))
+		"line_spacing": control.add_theme_constant_override("line_spacing", int(to))
 		"font_size": control.add_theme_font_size_override("font_size", int(to))
 		"align":
 			if control is Label: control.horizontal_alignment = to
@@ -229,6 +234,7 @@ func _change_all(part: String, field: String, to: Variant) -> void:
 		"offset": control.add_theme_constant_override("grabber_offset", int(to))
 		"size": design.set_size_of(part, to)
 		"height": design.set_size_of(part, Vector2(design.size_of(part).x, to))
+		"width": design.set_size_of(part, Vector2(to, design.size_of(part).y))
 		"knob_image_size": design.knob_image_size = to
 
 # All states keep the same distance to what is inside.

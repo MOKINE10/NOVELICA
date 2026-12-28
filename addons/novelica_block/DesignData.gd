@@ -63,16 +63,20 @@ func padding(source: StyleBox) -> Variant:
 # The look of a control which is drawn as kind. knobs: {state: values} of a slider.
 func look(node: Control, kind: String, part: String, knobs := {}) -> Dictionary:
 	var result := {}
-	if kind not in ["Bar", "Slider", "Panel"] and not (kind == "Button" and part.ends_with("card")):
+	if kind not in ["Bar", "Slider", "Panel", "ScrollBar"] and not (kind == "Button" and part.ends_with("card")):
 		var font: Font = node.get_theme_font("font")
+		var spacing := Styles.letter_spacing(font)
+		font = Styles.unspaced(font)
 		var path := GodotAssets.stored_path(font.resource_path) if font != null else ""
 		if path.is_empty() or path.contains("://"):
 			error = "%s Font: put the font into the Assets folder first. %s" % [node.name, font.resource_path if font != null else ""]
 			return {}
 		result = {"font": path, "font_size": node.get_theme_font_size("font_size"), "text_align": ALIGNS[mini(2, node.horizontal_alignment if node is Label else node.alignment)]}
+		result.letter_spacing = spacing
+		if kind == "Label": result.line_spacing = node.get_theme_constant("line_spacing")
 	var items: Dictionary = Styles.BOXES[kind]
 	var first: StyleBox = node.get_theme_stylebox(items.keys()[0])
-	result.padding = padding(first)
+	if kind != "ScrollBar": result.padding = padding(first)
 	match kind:
 		"Label": result.text_color = color(node.get_theme_color("font_color"))
 		"Field":
@@ -83,7 +87,7 @@ func look(node: Control, kind: String, part: String, knobs := {}) -> Dictionary:
 		var state: String = items[item]
 		result[state] = box(source, "%s %s" % [node.name, item.capitalize()])
 		# The focus is only drawn over the others.
-		if state != "focus" and not same(padding(source), result.padding): unsaved.append("%s %s Content Margins (those of %s are used)" % [node.name, item.capitalize(), items.keys()[0].capitalize()])
+		if state != "focus" and kind != "ScrollBar" and not same(padding(source), result.padding): unsaved.append("%s %s Content Margins (those of %s are used)" % [node.name, item.capitalize(), items.keys()[0].capitalize()])
 	if result.has("font"):
 		var colors: Dictionary = Styles.TEXT_COLORS.get(kind, {})
 		for item in colors: result[colors[item]].text_color = color(node.get_theme_color(item))
@@ -191,6 +195,8 @@ static func _drop_unused(look_now: Dictionary, before: Dictionary) -> void:
 	if look_now.get("outline") == 0 and not before.has("outline"):
 		look_now.erase("outline")
 		if not before.has("outline_color"): look_now.erase("outline_color")
+	if look_now.get("letter_spacing") == 0 and not before.has("letter_spacing"): look_now.erase("letter_spacing")
+	if look_now.get("line_spacing") == Styles.LINE_SPACING and not before.has("line_spacing"): look_now.erase("line_spacing")
 	if look_now.get("knob_offset") == 0 and not before.has("knob_offset"): look_now.erase("knob_offset")
 	if look_now.get("knob_image_size") == 0 and not before.has("knob_image_size"): look_now.erase("knob_image_size")
 

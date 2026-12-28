@@ -271,6 +271,8 @@ Form
 | `max_entries` | 残す数。初期値は300 |
 | `show_speaker` | 話者名を出すか |
 | `open_with_wheel` | 物語の途中でホイールを上に回すと、親をたどって最初の窓を開く。ほかの窓や画面が出ている間は開かない |
+| `keep_speaker_space` | 話者のいない文でも話者の行を空け、文の高さを揃える。初期値は `false` |
+| `hide_others` | 窓が開いている間、本文の窓と、その窓より後ろの部品を描かない。`Never`（初期値）、`Opened with Wheel`（ホイールで開いたときだけ）、`Always`。表示の状態は変えないので、ブックマークやつないだ機能には影響しない |
 
 記録は部品ではなく[ReadingLog](../Core/Text/ReadingLog.gd)が持ち、数は置いた `Log` の `max_entries` の最大です。`Log` がなければ記録しません。
 
@@ -280,6 +282,8 @@ Form
 - ブックマークの `log` に入れます。省かれていれば空として扱います。
 - Main Textの `show_in_log` が `false` なら加えません。
 - 開くと一番下から始まります。
+- `body` の `padding` は一覧の中身に付き、一緒にスクロールします。件数が少なくて場所が余るときは、`body` の `align` の縦が `start` なら上、`end` なら下に寄せます。
+- `scroll_bar` は、中身が入りきらないときに右端に出します。幅は `min_size` の1つ目です。`hidden` が `true` なら、出さずにスクロールだけできます。
 - `Style.json` に `Log` のない作品では、`Toast` の見た目を借ります。
 
 #### Encyclopedia
@@ -642,7 +646,7 @@ BookmarkList
 | `Form` | [上の図](#form)と `timer` | `Form` |
 | `FreeMap` | `card`（`picture`、`label`）、`timer` | `FreeMap` |
 | `Toast` | `toasts`（`toast` の中に `text`） | `Toast` |
-| `Log` | `body`（`entry` の中に `speaker` と `text`） | `Log` |
+| `Log` | `body`（`entry` の中に `speaker` と `text`）、`scroll_bar` | `Log` |
 
 `timer` は残り時間です。設定用の部品には `submit` と `timer` が出ません。設定のスライダーは `control` だけを並べます。
 
@@ -839,11 +843,13 @@ Godotでは、自作スクリプトのメソッドにもつなげます。`UI.js
 | 文字、窓 | `normal` |
 | 入力欄 | `normal`、`focus`。`placeholder_color`、`caret_color`、`caret_width`、`selection_color` も書ける |
 | ゲージ、残り時間 | `track`、`fill` |
+| スクロールバー（`Log` の `scroll_bar`） | `track`、`handle`、`handle_hover`、`handle_pressed` |
 | スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。つまみが画像のときは `size` を使わず、`knob_image_size` に長い辺のpxを書く。縦横の比は保ち、0か省略なら画像の大きさのまま描く。シークバーの線の位置は変わらない。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
 
-- 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob` を使います。
+- 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob`、`handle_hover` は `handle`、`handle_pressed` は `handle_hover` を使います。
 - `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`radius` は一つの数か、左上から時計回りの4つの数です。
 - ボタン、トグル、文字、入力欄には `outline`（縁取りのpx）と `outline_color` を書けます。
+- 同じ4つには `letter_spacing`（字間に足すpx。負なら詰める）も書けます。`line_spacing`（行間に足すpx。負なら詰める）は文字だけです。省くと、字間は0、行間は3です。
 - `SeekBar` の `frame` は、プレビューの画像を囲む枠です。`padding` の分だけ画像の外側に広がります。
 - 背景は、色と枠で描くか、画像を使うかを選びます。`slice` は、伸ばさずに残す画像の端の幅（左、上、右、下）です。
 - 一覧の枠と窓の中身は、`padding` の分だけ内側に置きます。

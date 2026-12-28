@@ -53,7 +53,7 @@
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
 | [保存の確認の廃止と、重なったID](#保存の確認の廃止と重なったid) | TXTのハッシュを持たず、後から操作した方で書き換える。同じIDは後の方に新しく付ける |
 | [台詞の履歴](#台詞の履歴) | 読んだ台詞をIDで記録し、ブックマークの任意の項目 `log` に残す。部品 `Log` と、Main Textの `show_in_log` を加える |
-| [キーとホイールの読み進め](#キーとホイールの読み進め) | Enter、Space、ホイールをクリックとして扱い、押している間は繰り返す |
+| [キーとホイールの読み進め](#キーとホイールの読み進め) | Enter、Space、ホイールをクリックとして扱い、押している間は繰り返す。連打と押しっぱなしの間は文字送りをしない |
 | [Inspectorの整理](#inspectorの整理) | 部品の設定を部品のInspectorに集め、呼び名を揃える。保存の形と再生は変わらない |
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
@@ -443,6 +443,15 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
 - **確認**　[記録、表示、再開](../tests/test_log.gd)と[台本の往復](../tests/test_click_reading.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-reading-log.md)にあります。
 
+### 履歴の見た目の調整
+
+- **変更**　スクロールバーの見た目、件数が少ないときの下寄せ、`keep_speaker_space`、`hide_others` を加えました。字間 `letter_spacing` は文字のある部分すべて、行間 `line_spacing` は文字だけに書けます。
+- **対象**　項目と初期値は[UiStyle](../Core/UI/UiStyle.gd)、Godotでの描き方は[UiStyles](../Runtime/Godot/UI/UiStyles.gd)、編集は `addons/novelica_block/` のLookです。
+- **保存**　`keep_speaker_space` と `hide_others` は、初期値と違うときだけ `UI.json` に入ります。`letter_spacing` と `line_spacing` も、決めたときだけ `Style.json` に入ります。前の版は、これらと `scroll_bar` のある `Style.json` を読めません。
+- **既存作品**　`Log` の `body` の `padding` は、一覧の外枠にも二重に掛かっていました。中身だけに掛かるようにしたので、`padding` を付けた `Log` は大きさか余白の調整が要ります。ほかの見た目は変わりません。
+- **移植**　[Logの規則](UiSpec.md#log)と[見た目](UiSpec.md#見た目)に従ってください。`hide_others` では描かないだけで、保存する表示の状態は変えません。
+- **確認**　[見た目と隠し方](../tests/test_log.gd)と[Look](../tests/editor_look_review.gd)のテストがあります。
+
 ## キーとホイールの読み進め
 
 - **変更**　[クリックで読み進める](Segment.md#クリックで読み進める)場面で、ホイールの下回しと押し込みも使えます。Enter、Space、ホイールの押し込みは、押している間クリックを繰り返します。Functionの `Wait Click` はEnterとSpaceでも進みます。
@@ -450,6 +459,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存と既存作品**　保存の形は変わりません。`Wait Click` をEnterで抜けられる点と、押し続けると進む点が変わります。`Wait Button` を決めたキーは、その押下で次のクリック待ちまで進めません。
 - **移植**　繰り返しは0.25秒後から0.1秒ごとです。ホイールも0.1秒に1回までにし、トラックパッドの細かな動きは1段にまとめます。スクロールできるものの上では進めません。
 - **確認**　[押し続ける操作とホイール](../tests/test_log.gd)のテストがあります。
+
+### 急いで読む間の文字送り
+
+- **変更**　[クリックで読み進める](Segment.md#クリックで読み進める)場面で、連打か押しっぱなしの間は、現れた本文を文字送りなしで出します。設定はなく、いつも働きます。
+- **対象**　全文を出す処理は[Reading](../Core/Text/Reading.gd)の `hurried`、急いでいるかの判断は[HeldKey](../Runtime/Godot/Book/HeldKey.gd)の `hurries()` です。
+- **保存と既存作品**　保存の形は変わりません。時間で進む場面も変わりません。ゆっくり1回ずつ押す読み方も同じです。
+- **移植**　0.3秒より短い間隔で3回目のクリックから、最後のクリックの0.3秒後まで `hurried` を `true` にします。押しっぱなしでは、繰り返しが始まってから離すまでです。フレームごとと、Segmentを始める直前に渡してください。
+- **確認**　[Core](../tests/test_core_reading.gd)と[ゲーム](../tests/test_log.gd)のテストがあります。
 
 ## Inspectorの整理
 

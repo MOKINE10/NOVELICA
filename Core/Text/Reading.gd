@@ -10,6 +10,8 @@ enum { NOTHING, COMPLETED, CONTINUED, LEFT }
 var _texts: Array = []
 var _times: Array = []
 var _part := 0
+# The reader hurries on: a text which has appeared is there as a whole at once.
+var hurried := false
 
 func start(texts: Array) -> void:
 	_texts = texts
@@ -27,7 +29,8 @@ func _limit(i: int) -> float:
 func advance(elapsed: float, delta: float) -> void:
 	for i in _texts.size():
 		if elapsed + Typing.EPSILON < _texts[i].start: continue
-		_times[i] = minf(_limit(i), elapsed - _texts[i].start if _times[i] < 0.0 else _times[i] + delta)
+		if hurried: _times[i] = _limit(i)
+		else: _times[i] = minf(_limit(i), elapsed - _texts[i].start if _times[i] < 0.0 else _times[i] + delta)
 
 func _started() -> bool:
 	return _times.all(func(time): return time >= 0.0)

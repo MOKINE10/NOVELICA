@@ -23,14 +23,15 @@ const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Bu
 	"Form.form": &"FormPage", "Form.title": &"FormTitle", "Form.text": &"FormText", "Form.label": &"FormLabel", "Form.value": &"FormLabel", "Form.missing": &"FormMissing", "Form.progress": &"FormLabel", "Form.timer": &"InputTimer",
 	"Scene.chapter": &"FormLabel", "Scene.view": &"FormPage", "Scene.text": &"FormText", "Scene.value": &"FormLabel", "Scene.timer": &"InputTimer",
 	"FreeMap.card": &"MapSpot", "FreeMap.label": &"MapSpotLabel", "FreeMap.timer": &"InputTimer", "Toast.toast": &"Toast", "Toast.text": &"ToastText",
-	"Log.entry": &"LogEntry", "Log.speaker": &"LogSpeaker", "Log.text": &"LogText"}
-const CLASSES := {"Button": &"Button", "Toggle": &"Button", "Label": &"Label", "Bar": &"ProgressBar", "Panel": &"PanelContainer", "Field": &"LineEdit", "Slider": &"HSlider"}
+	"Log.entry": &"LogEntry", "Log.speaker": &"LogSpeaker", "Log.text": &"LogText", "Log.scroll_bar": &"LogScrollBar"}
+const CLASSES := {"Button": &"Button", "Toggle": &"Button", "Label": &"Label", "Bar": &"ProgressBar", "Panel": &"PanelContainer", "Field": &"LineEdit", "Slider": &"HSlider", "ScrollBar": &"VScrollBar"}
 # What tells whether a Theme draws such a control at all.
-const PROBES := {"Button": "normal", "Toggle": "normal", "Field": "normal", "Slider": "slider", "Bar": "background", "Panel": "panel"}
+const PROBES := {"Button": "normal", "Toggle": "normal", "Field": "normal", "Slider": "slider", "Bar": "background", "Panel": "panel", "ScrollBar": "scroll"}
 # The items of a Theme and the states of a look they show.
 const BOXES := {"Button": {"normal": "normal", "hover": "hover", "pressed": "pressed", "focus": "focus", "disabled": "disabled"},
 	"Toggle": {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on_hover", "focus": "focus", "disabled": "disabled"},
 	"Label": {"normal": "normal"}, "Panel": {"panel": "normal"}, "Field": {"normal": "normal", "focus": "focus"}, "Bar": {"background": "track", "fill": "fill"},
+	"ScrollBar": {"scroll": "track", "grabber": "handle", "grabber_highlight": "handle_hover", "grabber_pressed": "handle_pressed"},
 	"Slider": {"slider": "track", "grabber_area": "fill", "grabber_area_highlight": "fill_hover"}}
 const TEXT_COLORS := {"Button": {"font_color": "normal", "font_hover_color": "hover", "font_pressed_color": "pressed", "font_focus_color": "focus", "font_disabled_color": "disabled"},
 	"Toggle": {"font_color": "normal", "font_hover_color": "hover", "font_pressed_color": "on", "font_hover_pressed_color": "on_hover", "font_focus_color": "focus", "font_disabled_color": "disabled"}}
@@ -41,6 +42,10 @@ const KNOBS := {"grabber": "knob", "grabber_highlight": "knob_hover", "grabber_d
 # visible pixel.
 const WRITTEN := ["Button", "Toggle", "Label", "Field"]
 const OUTLINE_UNIT := 4
+# Between the lines of a Label which does not say it, as in Godot.
+const LINE_SPACING := 3
+# The handle of a long list does not become shorter than twice this.
+const HANDLE_END := 4
 
 # What has been read. The SceneTree keeps it, so that it goes when the game ends.
 class Store extends RefCounted:
@@ -286,18 +291,23 @@ func _build_design(result: Theme, name: String, path: String) -> void:
 		result.set_type_variation(type, CLASSES[kind])
 		if look.has("font"):
 			var font_path := GodotAssets.runtime_path(look.font)
-			if ResourceLoader.exists(font_path): result.set_font("font", type, load(font_path))
+			if ResourceLoader.exists(font_path): result.set_font("font", type, spaced(load(font_path), int(look.get("letter_spacing", 0))))
 			else: push_error("%s: Missing font for %s: %s" % [path, name, font_path])
 		if look.has("font_size"): result.set_font_size("font_size", type, int(look.font_size))
 		if kind in WRITTEN and look.has("outline"):
 			result.set_constant("outline_size", type, roundi(look.outline * OUTLINE_UNIT))
 			result.set_color("font_outline_color", type, _color(look, "outline_color", Color.BLACK))
+		if kind == "Label" and look.has("line_spacing"): result.set_constant("line_spacing", type, int(look.line_spacing))
 		for item in BOXES[kind]: result.set_stylebox(item, type, _box(_state(look, BOXES[kind][item]), look))
 		for item in TEXT_COLORS.get(kind, {}): result.set_color(item, type, _color(_state(look, TEXT_COLORS[kind][item]), "text_color", _color(look, "text_color", Color.WHITE)))
 		match kind:
 			"Button":
 				result.set_stylebox("hover_pressed", type, result.get_stylebox("pressed", type))
 				result.set_color("font_hover_pressed_color", type, result.get_color("font_pressed_color", type))
+			"ScrollBar":
+				for item in BOXES.ScrollBar:
+					if item == "scroll": continue
+					for side in [SIDE_TOP, SIDE_BOTTOM]: result.get_stylebox(item, type).set_content_margin(side, HANDLE_END)
 			"Label": result.set_color("font_color", type, _color(look, "text_color", Color.WHITE))
 			"Field":
 				result.set_color("font_color", type, _color(_state(look, "normal"), "text_color", Color.WHITE))
@@ -307,10 +317,24 @@ func _build_design(result: Theme, name: String, path: String) -> void:
 				result.set_constant("grabber_offset", type, int(look.get("knob_offset", 0)))
 				for item in KNOBS: result.set_icon(item, type, knob(_state(look, KNOBS[item]), look.get("knob_image_size", 0)))
 
+# A font with more room between its letters, and the way back.
+static func spaced(font: Font, pixels: int) -> Font:
+	if pixels == 0 or font == null: return font
+	var result := FontVariation.new()
+	result.base_font = font
+	result.spacing_glyph = pixels
+	return result
+
+static func unspaced(font: Font) -> Font: return font.base_font if letter_spacing(font) != 0 else font
+# Only of those made here. A FontVariation of the author is a file.
+static func letter_spacing(font: Font) -> int:
+	return font.spacing_glyph if font is FontVariation and font.resource_path.is_empty() and font.base_font != null else 0
+
 # What a state does not say is as in the state it belongs to.
 static func _state(look: Dictionary, name: String) -> Dictionary:
-	var first: String = {"track": "track", "fill": "fill", "fill_hover": "fill", "knob": "knob", "knob_hover": "knob", "knob_disabled": "knob"}.get(name, "normal")
+	var first: String = {"track": "track", "fill": "fill", "fill_hover": "fill", "knob": "knob", "knob_hover": "knob", "knob_disabled": "knob", "handle": "handle", "handle_hover": "handle"}.get(name, "normal")
 	if name == "on_hover": return UiStyle.merged(_state(look, "on"), look.get(name, {}))
+	if name == "handle_pressed": return UiStyle.merged(_state(look, "handle_hover"), look.get(name, {}))
 	return UiStyle.merged(look.get(first, {}), look.get(name, {}))
 
 static func _color(entry: Dictionary, key: String, otherwise: Color) -> Color:

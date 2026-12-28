@@ -143,6 +143,7 @@ func check_book() -> void:
 	book.free()
 
 func wheel(button: MouseButton, at := Vector2(900, 900)) -> void:
+	calm()
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = button
@@ -173,6 +174,7 @@ func check_keys() -> void:
 	middle.button_index = MOUSE_BUTTON_MIDDLE
 	middle.position = Vector2(900, 900)
 	for held in [key, middle]:
+		calm()
 		var book := await make()
 		check(book.play(), "Play")
 		await hold(held, true)
@@ -238,6 +240,70 @@ func check_keys() -> void:
 	check(segment.waiting.is_empty() and at(book) != [0, 3], "Enter also ends a Wait Click %s" % [at(book)])
 	book.free()
 
+# Clicking again and again, or holding a key: the texts do not type any more.
+func tap() -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = Vector2(900, 900)
+		event.global_position = event.position
+		root.push_input(event, true)
+
+func check_hurry() -> void:
+	calm()
+	var book := await make()
+	book.play()
+	var segment: Segment = book.get_sections()[0].get_segments()[0]
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 0] and segment.waiting_for_click(), "The first click completes the text")
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 1] and not segment.waiting_for_click(), "After two quick clicks the next text is typed")
+	tap()
+	book.advance(0.001)
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 2] and segment.waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
+	tap()
+	book.advance(0.001)
+	check(at(book) == [0, 3] and segment.waiting_for_click(), "One click for every text")
+	tap()
+	check(book.playing, "Goes on")
+	book.advance(0.001)
+	check(at(book) == [1, 0] and book._playing_segment().waiting_for_click(), "Also in the next Segment %s" % [at(book)])
+	await create_timer(0.35).timeout
+	tap()
+	book.advance(0.001)
+	check(at(book) == [2, 0] and not book._playing_segment().waiting_for_click(), "After a pause it is typed again")
+	book.free()
+	# A held key
+	book = await make()
+	book.play()
+	var event := InputEventKey.new()
+	event.keycode = KEY_ENTER
+	event.physical_keycode = KEY_ENTER
+	calm()
+	await hold(event, true)
+	var seen := {}
+	var typed := []
+	var began := Time.get_ticks_msec()
+	while book.playing and Time.get_ticks_msec() - began < 3000:
+		await process_frame
+		book.advance(0.001)
+		if not book.playing: break
+		if not seen.has(str(at(book))) and book._playing_segment().reads_by_click() and not book._playing_segment().waiting_for_click(): typed.append(at(book))
+		seen[str(at(book))] = true
+	check(not book.playing and seen.size() == 6, "Held, it shows every text %s" % [seen.keys()])
+	check(typed.is_empty(), "And types none of them %s" % [typed])
+	await hold(event, false)
+	calm()
+	book.play()
+	book.advance(0.001)
+	check(not book._playing_segment().waiting_for_click(), "Released, texts are typed")
+	book.free()
+
 # Opening three hundred of them.
 func check_many() -> void:
 	var book := await make()
@@ -267,13 +333,88 @@ func check_look() -> void:
 		check(made.entry.look == style.designs["Toast%d" % i].toast.look and made.text.look.text_align == "start" and made.speaker.has("look"), "The look of a Toast")
 		check(style.designs["Toast%d" % i].text.look.text_align == "center", "The Toast itself stays")
 
+# What a work can choose for its Log: few texts at the bottom, the room of a missing
+# name, the letters, the scroll bar and what lies behind.
+func check_choices() -> void:
+	const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+	const UiStyle = preload("res://Core/UI/UiStyle.gd")
+	for ok in [{"text": {"look": {"letter_spacing": 3, "line_spacing": -4}}}, {"scroll_bar": {"min_size": [30, 0], "look": {"track": {"color": "#ffffff"}, "handle_hover": {"image": "UI/a.png"}}}}]:
+		check(UiStyle.new().problem_of(ok, "Log").is_empty(), "Style.json takes %s" % [ok])
+	for bad in [{"text": {"look": {"letter_spacing": "3"}}}, {"entry": {"look": {"letter_spacing": 3}}}, {"scroll_bar": {"look": {"knob": {}}}}]:
+		check(not UiStyle.new().problem_of(bad, "Log").is_empty(), "Style.json refuses %s" % [bad])
+	check(not UiStyle.new().problem_of({"button": {"look": {"line_spacing": 3}}}, "Button").is_empty(), "Only a text has lines")
+	var book := await make()
+	var root: Control = book.get_ui_layer().ui_root
+	var panel: NovelicaStoryPanel = root.get_node("LogWindow")
+	var log: NovelicaLog = panel.get_node("Log")
+	var behind := ColorRect.new()
+	root.add_child(behind)
+	root.move_child(behind, 0)
+	var front := ColorRect.new()
+	root.add_child(front)
+	panel.size.y = 900
+	log.size.y = 900
+	book.play()
+	forward(book, 4)
+	panel.open_by_player()
+	for i in 6: await process_frame
+	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	var usual := VScrollBar.new()
+	root.add_child(usual)
+	check(bar.get_combined_minimum_size().x == usual.get_combined_minimum_size().x, "The bar is as wide as before")
+	for item in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
+		var now: StyleBoxFlat = bar.get_theme_stylebox(item)
+		var was: StyleBoxFlat = usual.get_theme_stylebox(item)
+		check(absf(now.bg_color.r - was.bg_color.r) < 0.01 and absf(now.bg_color.a - was.bg_color.a) < 0.01 and now.corner_radius_top_left == was.corner_radius_top_left, "The bar looks as before: " + item)
+	var entries: Array = log._list.get_children()
+	check(entries[0].position.y == 0.0 and entries.back().get_rect().end.y < log._scroll.size.y, "A few texts begin at the top")
+	var texts := func() -> Array: return log._list.get_children().map(func(entry): return entry.get_child(0).get_children().back())
+	check(texts.call()[1].position.y == 0.0, "Without a name the text moves up")
+	check(behind.visibility_layer == 1, "Nothing is hidden at first")
+	log.changes = {"body": {"align": ["stretch", "end"], "padding": [0, 20, 0, 40]}, "text": {"look": {"letter_spacing": 6, "line_spacing": 20}}, "scroll_bar": {"min_size": [30, 0], "look": {"track": {"color": "#ff0000"}, "handle": {"color": "#00ff00"}}}}
+	log.keep_speaker_space = true
+	log.hide_others = "Always"
+	for i in 8: await process_frame
+	bar = log._scroll.get_v_scroll_bar()
+	check(bar.get_combined_minimum_size().x == 30.0 and bar.get_theme_stylebox("scroll").bg_color == Color.RED and bar.get_theme_stylebox("grabber").bg_color == Color.GREEN, "Another scroll bar")
+	entries = log._list.get_children()
+	check(is_equal_approx(entries.back().get_rect().end.y, log._scroll.size.y - 40.0) and entries[0].position.y > 100.0, "A few texts lie at the bottom %s" % [[entries.back().get_rect(), log._scroll.size]])
+	check(texts.call()[0].position.y > 10.0 and texts.call()[1].position.y == texts.call()[0].position.y, "All texts at the same height %s" % [texts.call().map(func(text): return text.position.y)])
+	var drawn: Control = texts.call()[1]._drawn
+	var plain: Control = load("res://Runtime/Godot/UI/Kit/LogLine.gd").DialogueText.new()
+	var style := Entry.new()
+	style.font = Styles.unspaced(texts.call()[1].get_theme_font("font"))
+	plain.configure("おわり", style, drawn.font_size)
+	check(drawn._entry.letter_spacing == 6 and drawn._entry.line_spacing == 20 and is_equal_approx(drawn._paragraphs[0].get_line_width(0) - plain._paragraphs[0].get_line_width(0), 12.0), "Letters and lines %s" % [[drawn._paragraphs[0].get_line_width(0), plain._paragraphs[0].get_line_width(0)]])
+	plain.free()
+	var story: Array = book.shown_texts()
+	check(story.size() == 1 and story[0].visibility_layer == 0 and behind.visibility_layer == 0 and front.visibility_layer == 1 and panel.visibility_layer == 1, "Always hides what lies behind")
+	check(story[0].visible and behind.visible, "To the story they are still shown")
+	panel.close_by_player()
+	await process_frame
+	check(story[0].visibility_layer == 1 and behind.visibility_layer == 1, "And shows it again")
+	log.hide_others = "Opened with Wheel"
+	panel.open_by_player()
+	await process_frame
+	check(behind.visibility_layer == 1, "Opened by a button it stays")
+	panel.close_by_player()
+	await process_frame
+	await wheel(MOUSE_BUTTON_WHEEL_UP)
+	await process_frame
+	check(panel.is_open() and behind.visibility_layer == 0, "Opened by the wheel it is hidden")
+	log.free()
+	check(behind.visibility_layer == 1, "A Log which goes shows it again")
+	book.free()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	check_core()
 	check_look()
 	await check_book()
 	await check_keys()
+	await check_hurry()
 	await check_many()
+	await check_choices()
 	Settings.shared().reset()
 	print("LOG TEST ", "PASS" if failures == 0 else "FAIL")
 	quit(failures)

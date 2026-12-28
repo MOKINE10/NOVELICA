@@ -54,9 +54,12 @@ const PARTS := {
 		"scene": "Box", "ranks": "Box", "rank": "Design", "buttons": "Box", "cancel": "Design", "back": "Design", "progress": "Label", "next": "Design", "timer": "Bar"},
 	"FreeMap": {"card": "Button", "picture": "Picture", "label": "Label", "timer": "Bar"},
 	"Toast": {"toasts": "Box", "toast": "Panel", "text": "Label"},
-	"Log": {"body": "Box", "entry": "Panel", "speaker": "Label", "text": "Label"},
+	"Log": {"body": "Box", "entry": "Panel", "speaker": "Label", "text": "Label", "scroll_bar": "ScrollBar"},
 	"Scene": {"body": "Box", "chapter": "Label", "view": "Panel", "picture": "Picture", "text": "Label", "control": "Box", "value": "Label", "slider": "SliderDesign", "ranks": "Box", "rank": "Design", "timer": "Bar"},
 }
+# A thin bar at the side of a list.
+const SCROLL_BAR := {"min_size": [8, 0], "look": {"track": {"color": "#1a1a1a99", "border": 0, "border_color": "#ffffff00", "radius": 10}, "handle": {"color": "#ffffff66", "border": 0, "border_color": "#ffffff00", "radius": 10},
+	"handle_hover": {"color": "#ffffffbf", "border": 0, "border_color": "#ffffff00", "radius": 10}, "handle_pressed": {"color": "#bfbfbfbf", "border": 0, "border_color": "#ffffff00", "radius": 10}}}
 # The placement of a design which Style.json does not mention.
 const PLACEMENT := {
 	"Button": {"body": {"direction": "column", "gap": 24}, "button": {"size": [360, 88]}, "bar": {"min_size": [0, 14]}, "timer": {"min_size": [0, 10]}},
@@ -84,7 +87,7 @@ const PLACEMENT := {
 		"scene": {"direction": "column", "gap": 14}, "ranks": {"direction": "row", "gap": 24}, "rank": {"design": 1, "size": [320, 76]},
 		"buttons": {"direction": "row", "gap": 40, "align": "center"}, "cancel": {"design": 1, "size": [320, 80]}, "back": {"design": 1, "size": [320, 80]}, "progress": {"min_size": [160, 0]}, "next": {"design": 1, "size": [320, 80]}, "timer": {"min_size": [0, 10]}},
 	"FreeMap": {"card": {"direction": "column", "gap": 8, "size": [240, 72]}, "picture": {"min_size": [0, 140]}, "label": {}, "timer": {"min_size": [0, 10]}},
-	"Log": {"body": {"direction": "column", "gap": 8}, "entry": {"direction": "column", "gap": 4}, "speaker": {}, "text": {}},
+	"Log": {"body": {"direction": "column", "gap": 8, "align": ["stretch", "start"]}, "entry": {"direction": "column", "gap": 4}, "speaker": {}, "text": {}, "scroll_bar": SCROLL_BAR},
 	"Toast": {"toasts": {"direction": "column", "gap": 12, "align": ["end", "start"]}, "toast": {"direction": "column", "min_size": [420, 72], "align": ["stretch", "center"]}, "text": {}},
 	"Scene": {"body": {"direction": "column", "gap": 14}, "chapter": {}, "view": {"direction": "row", "gap": 24}, "picture": {"min_size": [480, 270]}, "text": {"grow": 1}, "control": {"direction": "row", "gap": 24}, "value": {"min_size": [100, 0]},
 		"slider": {"design": 1, "size": [900, 60], "grow": 1}, "ranks": {"direction": "row", "gap": 24}, "rank": {"design": 1, "size": [320, 76]}, "timer": {"min_size": [0, 10]}},
@@ -133,13 +136,14 @@ const ORDERS := {
 }
 # The states of a look, by what draws it.
 const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], "Toggle": ["normal", "hover", "on", "on_hover", "focus", "disabled"],
-	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"],
+	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"], "ScrollBar": ["track", "handle", "handle_hover", "handle_pressed"],
 	"Slider": ["track", "fill", "fill_hover", "knob", "knob_hover", "knob_disabled"]}
 const BOX := ["color", "border", "border_color", "radius", "image", "slice", "tint", "text_color"]
-const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "knob_offset", "knob_image_size"]
-# Only for a slider, and for a part with a text.
+const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "letter_spacing", "line_spacing", "knob_offset", "knob_image_size"]
+# Only for a slider, for a part with a text, and for one whose text can have lines.
 const OF_SLIDER := ["knob_offset", "knob_image_size"]
-const OF_TEXT := ["outline", "outline_color"]
+const OF_TEXT := ["outline", "outline_color", "letter_spacing"]
+const OF_LINES := ["line_spacing"]
 const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design", "arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
 # Rules of a part which also count where another frame borrows it.
 const LENT := ["arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
@@ -193,7 +197,7 @@ static func merged(earlier: Dictionary, later: Dictionary) -> Dictionary:
 	return result
 
 # The settings which are lengths, for a game drawn for another size.
-const LENGTHS := ["gap", "min_size", "size", "padding", "mark_size", "corner", "arrow_size", "font_size", "border", "radius", "knob_offset", "knob_image_size", "caret_width", "outline"]
+const LENGTHS := ["gap", "min_size", "size", "padding", "mark_size", "corner", "arrow_size", "font_size", "border", "radius", "knob_offset", "knob_image_size", "caret_width", "outline", "letter_spacing", "line_spacing"]
 static func scaled(value: Variant, factor: float, key := "") -> Variant:
 	if value is Dictionary:
 		var result := {}
@@ -326,7 +330,7 @@ func _check_look(look: Variant, kind: String, where: String) -> void:
 				if field == "size" and key.begins_with("knob"): _number(look[key][field], place + "/size")
 				elif field not in BOX: _fail("%s: unknown setting %s" % [place, field])
 				else: _field(field, look[key][field], place + "/" + field)
-		elif key in OF_SLIDER and kind != "Slider" or key in OF_TEXT and kind not in ["Button", "Toggle", "Label", "Field"]: _fail(place + ": not for this part")
+		elif key in OF_SLIDER and kind != "Slider" or key in OF_TEXT and kind not in ["Button", "Toggle", "Label", "Field"] or key in OF_LINES and kind != "Label": _fail(place + ": not for this part")
 		elif key in LOOK_FIELDS: _field(key, look[key], place)
 		else: _fail("%s: unknown setting %s" % [where, key])
 
@@ -338,7 +342,7 @@ func _field(field: String, value: Variant, place: String) -> void:
 	elif field == "text_align":
 		if value not in ["start", "center", "end"]: _fail(place + " must be start, center or end")
 	elif field in ["padding", "slice", "border", "radius"]: _numbers(value, 4, place)
-	elif field == "knob_offset":
+	elif field in ["knob_offset", "letter_spacing", "line_spacing"]:
 		if not (value is float or value is int): _fail(place + " must be a number")
 	else: _number(value, place)
 

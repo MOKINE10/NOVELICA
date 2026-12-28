@@ -145,6 +145,7 @@ print(ui.is_shown("SeekBar"))
 | **Image**、**Tint**、**Slice** | 画像、画像に重ねる色、伸ばさずに残す端の幅 |
 | **Font**、**Font Size**、**Align**、**Text Color** | 文字 |
 | **Outline**、**Outline Color** | 文字の縁取り。画面のpxで決める |
+| **Letter Spacing**、**Line Spacing** | 字間と行間に足すpx。負の値で詰める。行間はボタンと入力欄にはない |
 | **Padding** | 中身と端の間 |
 | **Thickness** | スライダーとシークバーの、バーの太さ |
 | **Knob** の **Size**、**Image Size**、**Offset** | つまみの大きさ、画像の長い辺（0で画像のまま）、線から下へずらす量 |
@@ -290,6 +291,8 @@ SegmentのFunction **Show Toast** か、[Events](#部品をつなぐ)の **Show 
 | Max Entries | 残す数。初期値は300。超えると古いものから消える |
 | Show Speaker | 話者名を出すか |
 | Open with Wheel | 物語の途中でホイールを上に回すと、この一覧の入った窓を開く |
+| Keep Speaker Space | 話者のいない文でも話者の行を空け、文の高さを揃える |
+| Hide Others | 窓が開いている間、後ろの本文の窓やボタンを隠す。**Never** は隠さない。**Opened with Wheel** はホイールで開いたときだけ、**Always** はいつも隠す |
 
 - 古いものが上、新しいものが下です。開くと一番下から始まります。
 - 残るのは、実際に表示した台詞だけです。シークバーで飛ばした台詞は残りません。[Append](Block.md#文字送りと追記)で続けた文は1件にまとめます。
@@ -297,7 +300,8 @@ SegmentのFunction **Show Toast** か、[Events](#部品をつなぐ)の **Show 
 - 変数は読んだときの値で出します。文は、今選んでいる言語で出します。
 - ブックマークに残り、最初から始めると空になります。`Log` のない作品では何も記録しません。
 - 特定の文を残さないときは、Main Textの **Show in Log** を外します。
-- 帯の色、文字、間隔は **Look** で変えます。
+- 帯の色、文字、間隔は **Look** で変えます。スクロールバーの幅と色は **Scroll Bar** にあります。
+- 件数が少ないときに下へ寄せるには、**Look** の **Body** にある **Vertical** を **End** にします。
 
 ## 再生の操作部品
 

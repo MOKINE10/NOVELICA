@@ -35,7 +35,7 @@ const TREES := {
 		"missing", ["buttons", "cancel", "back", "progress", "next"]], "timer"],
 	"FreeMap": ["", ["card*", "label"], "picture", "timer"],
 	"Toast": ["toasts", ["toast*", "text"]],
-	"Log": ["body", ["entry*", "speaker", "text"]],
+	"Log": ["body", ["entry*", "speaker", "text"], "scroll_bar+"],
 	"Scene": ["", ["body", "chapter", ["view", "picture", "text"], ["control", "value", "slider"], ["ranks", "rank", "rank", "rank"]], "timer"],
 }
 const SEEK_CORNER := 48
@@ -43,7 +43,7 @@ const USUAL := {"mark_images": ["", ""], "mark_size": 0, "paused_design": 0, "co
 	"arrow": "", "arrow_size": 0, "knob_zoom": 1, "placeholder_italic": false}
 # The arrow of a list, drawn over the button.
 const ArrowMark = preload("res://Runtime/Godot/UI/Kit/ArrowMark.gd")
-const LATER := {"SeekBar": ["frame"]}
+const LATER := {"SeekBar": ["frame"], "Log": ["scroll_bar"]}
 # What lies directly behind them.
 const LATER_BEHIND := {"frame": "preview"}
 const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定", "value": "50", "name": "名前", "field": "入力した文字", "guide": "読み込むデータを選んでください", "previous": "≪", "restart": "Again",
@@ -52,7 +52,7 @@ const SAMPLES := {"button": "ボタン", "option": "項目", "submit": "決定",
 const OWN_SAMPLES := {"Form.next": "次へ", "Dropdown.button": "選んでください"}
 const ROOM := {"Page": Vector2(1800, 900), "Encyclopedia": Vector2(1800, 660), "Panel": Vector2(1000, 600), "Log": Vector2(1400, 600), "Form": Vector2(1640, 1000)}
 const CAPTIONS := {"normal": "通常", "hover": "カーソルを重ねたとき", "pressed": "押したとき", "on": "オン", "on_hover": "オンに重ねたとき", "disabled": "選べないとき"}
-const CLASSES := {"Button": "Button", "Toggle": "Button", "Label": "Label", "Bar": "ProgressBar", "Panel": "Panel", "Field": "LineEdit", "Slider": "HSlider"}
+const CLASSES := {"Button": "Button", "Toggle": "Button", "Label": "Label", "Bar": "ProgressBar", "Panel": "Panel", "Field": "LineEdit", "Slider": "HSlider", "ScrollBar": "VScrollBar"}
 const START := Vector2(60, 60)
 const RESTING := Vector2(300, 80)
 const DIRECTIONS := ["column", "row", "grid"]
@@ -120,6 +120,7 @@ static func _new_node(name_of_design: String, part: String) -> Control:
 		node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		node.mouse_filter = MOUSE_FILTER_IGNORE
 	if node is ProgressBar: node.show_percentage = false
+	if node is ScrollBar: node.page = 40.0
 	if node is Range: node.value = 60.0
 	node.position = START
 	node.size = RESTING
@@ -142,7 +143,7 @@ func _ready() -> void:
 		if _nodes[part] != null: continue
 		_nodes[part] = _new_node(design, part)
 		add_child(_nodes[part])
-		move_child(_nodes[part], _nodes[LATER_BEHIND[part]].get_index() + 1)
+		if LATER_BEHIND.has(part): move_child(_nodes[part], _nodes[LATER_BEHIND[part]].get_index() + 1)
 		_nodes[part].owner = self
 	if not _loaded and not _nodes.values().has(null): _read()
 	if Engine.is_editor_hint(): Styles.store().changed.connect(_read_again)
@@ -253,7 +254,7 @@ func show_design(styles: Styles) -> void:
 		for rule in BOX_RULES:
 			if source[part].has(rule): rules[part][rule] = source[part][rule]
 		if not rules[part].has("direction"): rules[part].direction = "column"
-		if part == "page" and source[part].has("align"): rules[part].align = Layout.pair(source[part].get("align", "stretch")).duplicate()
+		if (part == "page" or frame() == "Log" and part == "body") and source[part].has("align"): rules[part].align = Layout.pair(source[part].get("align", "stretch")).duplicate()
 	for part in UiStyle.PARTS[frame()]:
 		if UiStyle.BORROWED.has(kind(part)): rules[part] = {"design": source[part].get("design", 1), "size": source[part].get("size", [0, 0])}
 		elif kind(part) == "Picture" and frame() != "SeekBar" or kind(part) == "Label" and source[part].has("min_size"): rules[part] = {"min_size": source[part].min_size}
@@ -281,9 +282,10 @@ func _items(part: String) -> Array:
 	var type := kind(part)
 	var result: Array = Styles.BOXES[type].keys().map(func(item): return "theme_override_styles/" + item)
 	if type == "Slider": result.append("theme_override_constants/grabber_offset")
-	if type in ["Bar", "Slider", "Panel"] or part.ends_with("card"): return result
+	if type in ["Bar", "Slider", "Panel", "ScrollBar"] or part.ends_with("card"): return result
 	result.append_array(["theme_override_fonts/font", "theme_override_font_sizes/font_size", "theme_override_constants/outline_size", "theme_override_colors/font_outline_color"])
 	var colors: Array = Styles.TEXT_COLORS[type].keys() if Styles.TEXT_COLORS.has(type) else ["font_color"]
+	if type == "Label": result.append("theme_override_constants/line_spacing")
 	if type == "Field":
 		colors.append_array(Styles.FIELD_COLORS.keys())
 		result.append("theme_override_constants/caret_width")
@@ -295,7 +297,7 @@ static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
 		"theme_override_styles": return theme_of.get_stylebox(key, type).duplicate()
 		"theme_override_fonts": return theme_of.get_font(key, type)
 		"theme_override_font_sizes": return theme_of.get_font_size(key, type)
-		"theme_override_constants": return theme_of.get_constant(key, type)
+		"theme_override_constants": return Styles.LINE_SPACING if key == "line_spacing" and not theme_of.has_constant(key, type) else theme_of.get_constant(key, type)
 	return theme_of.get_color(key, type)
 
 # --- The rules in the Inspector
@@ -432,6 +434,9 @@ func _process(_delta: float) -> void:
 	if frame() in UiStyle.FULL: _place(tree, Rect2(Vector2.ZERO, size), design_rules, 0)
 	else:
 		_place(tree, Rect2(START, least), design_rules, 0)
+		if frame() == "Log":
+			_nodes.scroll_bar.position = START + Vector2(least.x, 0)
+			_nodes.scroll_bar.size.y = least.y
 		_show_states(START.y + least.y + 90)
 	for list in _copies:
 		for i in _copies[list].size(): _copies[list][i].visible = i < _used.get(list, 0)
@@ -674,6 +679,7 @@ func _describe(data: Data) -> Dictionary:
 		var measure := [Data.number(roundf(now.x)), Data.number(roundf(now.y))]
 		if Styles.at(folder()).data.designs[design][part].has("size"): entry.size = measure
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
+		elif kind(part) == "ScrollBar": entry.min_size = [measure[0], 0]
 		entry.look = data.look(node, kind(part), part, knobs.merged({"knob_image_size": Data.number(knob_image_size)}) if kind(part) == "Slider" else {})
 		_leave_out(part, entry.look)
 	var source: Dictionary = Styles.at(folder()).data.designs[design]

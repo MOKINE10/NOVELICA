@@ -6,8 +6,8 @@ const Look = preload("res://addons/novelica_block/Look.gd")
 const Design = preload("res://addons/novelica_block/Design.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
 const SidesRow = preload("res://addons/novelica_block/SidesRow.gd")
-const TITLES := {"track": "Bar", "fill": "Filled", "fill_hover": "Hover", "knob": "Knob", "knob_hover": "Hover", "knob_disabled": "Disabled", "on_hover": "On Hover"}
-const BASE_TITLES := {"on_hover": "On", "fill_hover": "Filled", "knob_hover": "Knob", "knob_disabled": "Knob"}
+const TITLES := {"track": "Bar", "fill": "Filled", "fill_hover": "Hover", "knob": "Knob", "knob_hover": "Hover", "knob_disabled": "Disabled", "on_hover": "On Hover", "handle": "Handle", "handle_hover": "Hover", "handle_pressed": "Pressed"}
+const BASE_TITLES := {"on_hover": "On", "fill_hover": "Filled", "knob_hover": "Knob", "knob_disabled": "Knob", "handle_hover": "Handle", "handle_pressed": "Hover"}
 const PIXELS := "0,200,1,or_greater,suffix:px"
 const LABELS := {"knob_zoom": "Zoom While Held", "design": "Style", "paused_design": "Paused Style", "sound": "Press Sound", "min_size": "Minimum Size"}
 # Which sections are open. {design/section: bool}
@@ -121,11 +121,20 @@ func _add_part(box: Container, part: String) -> void:
 		_row(box, part, "all", "size" if design.sizes(part) else "height", "Size" if design.sizes(part) else "Height", TYPE_VECTOR2 if design.sizes(part) else TYPE_FLOAT, PROPERTY_HINT_RANGE, PIXELS)
 		for state in states: _section(box, TITLES[state], part + "/" + state, true, _add_state.bind(part, state))
 		return
+	if kind == "ScrollBar":
+		_row(box, part, "all", "width", "Width", TYPE_FLOAT, PROPERTY_HINT_RANGE, "1,200,1,or_greater,suffix:px")
+		_section(box, "Bar", part + "/track", true, _add_state.bind(part, "track"))
+		_section(box, "Handle", part + "/handle", true, func(handle):
+			_add_state(handle, part, "handle")
+			for state in ["handle_hover", "handle_pressed"]: _add_other(handle, part, state))
+		return
 	if design.sizes(part): _row(box, part, "all", "size", "Size", TYPE_VECTOR2, PROPERTY_HINT_RANGE, PIXELS)
 	if design.look.has_text(part):
 		_row(box, part, "all", "font", "Font", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "FontFile")
 		_row(box, part, "all", "font_size", "Font Size", TYPE_INT, PROPERTY_HINT_RANGE, "1,200,1,or_greater,suffix:px")
 		_row(box, part, "all", "align", "Align", TYPE_INT, PROPERTY_HINT_ENUM, "Left,Center,Right")
+		_row(box, part, "all", "letter_spacing", "Letter Spacing", TYPE_INT, PROPERTY_HINT_RANGE, "-20,50,1,or_greater,or_less,suffix:px")
+		if kind == "Label": _row(box, part, "all", "line_spacing", "Line Spacing", TYPE_INT, PROPERTY_HINT_RANGE, "-50,100,1,or_greater,or_less,suffix:px")
 		_row(box, part, "all", "outline", "Outline", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,20,0.25,or_greater,suffix:px")
 		_row(box, part, "all", "outline_color", "Outline Color", TYPE_COLOR)
 	if kind == "Field":

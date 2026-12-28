@@ -11,6 +11,7 @@ const Mark = preload("res://Runtime/Godot/UI/Kit/ClickMark.gd")
 const TextSpeedSlider = preload("res://Runtime/Godot/UI/Kit/TextSpeedSlider.gd")
 const SpeedSlider = preload("res://Runtime/Godot/UI/Kit/SpeedSlider.gd")
 const PressButton = preload("res://Runtime/Godot/UI/Kit/PlaybackButtons.gd")
+const HeldKey = preload("res://Runtime/Godot/Book/HeldKey.gd")
 const TONE := "res://Assets/Audio/Chime.wav"
 var failures := 0
 var finished := 0
@@ -61,7 +62,11 @@ func press(event: InputEvent) -> void:
 	root.push_input(event, true)
 	await process_frame
 
+# As a reader who takes the time, however fast the test is.
+func calm() -> void: HeldKey._clicks = 0
+
 func click(at := Vector2(900, 500)) -> void:
+	calm()
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -71,6 +76,7 @@ func click(at := Vector2(900, 500)) -> void:
 		await press(event)
 
 func key(code: Key, echo := false) -> void:
+	calm()
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code

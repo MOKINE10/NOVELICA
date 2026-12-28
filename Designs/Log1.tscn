@@ -34,3 +34,12 @@ offset_right = 360.0
 offset_bottom = 140.0
 text = "ここに文章が入ります。"
 vertical_alignment = 1
+
+[node name="ScrollBar" type="VScrollBar" parent="." unique_id=820114371]
+layout_mode = 0
+offset_left = 1460.0
+offset_top = 60.0
+offset_right = 1468.0
+offset_bottom = 660.0
+page = 40.0
+value = 60.0
