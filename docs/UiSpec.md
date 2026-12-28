@@ -398,7 +398,7 @@ FreeMap
 | --- | --- |
 | `Startup` | 最初。なければ `Title` から始まる |
 | `Title` | `Startup` の後、`TitleButton`、物語の終わり |
-| `Menu` | 物語の途中で、Escか右クリックを押したとき |
+| `Menu` | 物語の途中で、Escを押したとき。`story_right_click` が `Open Menu` なら右クリックでも開く |
 | `Loading` | Bookの読み込みが間に合わない間 |
 
 ```text
@@ -506,6 +506,7 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 
 - `variables` は、プレイヤーが持つ変数です。画面のつなぎで変え、画面の文字に `{visits}` のように書いて出します。物語を始めても画面を移っても戻らず、ゲームを閉じても残ります。同じ名前を[Shared](Variables.md#変数の一覧)で登録したBookとは、同じ値を使います。
 - `ending_screen` は、物語の終わりに見せる画面です。閉じるとタイトルへ戻ります。
+- `story_right_click` は、物語の途中の右クリックの働きです。`Open Menu`（初期値。`Menu` を開く）、`Hide Interface`（本文とUIを隠し、次のクリックで戻す）、`Nothing` から選びます。画面や窓を開いている間は、値によらず前に戻るか閉じます。キャンセルキーは、値によらず `Menu` を開きます。
 - `transition` は物語と画面の間の暗転の秒数です。
 - 訳は `Assets/UI/Translations/<言語>.json` に置きます。`entries` の `source` が元の文字、`text` が訳です。画面の文字が `source` と同じなら `text` に差し替え、なければ元の文字を出します。`{value}` は表示する直前の値に置き換えます。作り方は[ゲームの画面を翻訳する](Translation.md#ゲームの画面を翻訳する)を参照してください。
 - `books` の `scene` は、GodotがBookのシーンを探すためだけの項目です。`Books/<Book名>.tscn` にあれば省けます。ほかのランタイムは `book` の名前で `Assets/Books` を探します。

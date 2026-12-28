@@ -65,6 +65,7 @@ static func _apply_settings(player: Node, plan: Dictionary) -> void:
 	player.variable_definitions = plan.variables
 	player.transition = plan.transition
 	player.ending_screen = plan.ending_screen
+	player.story_right_click = plan.story_right_click
 	player.dialog_design = int(plan.dialog.design)
 	for key in ["yes", "no", "close", "failed"]: player.set(key + "_text", plan.dialog[key])
 
@@ -94,7 +95,7 @@ func export(player: Node) -> Dictionary:
 	var display := _display(player)
 	if not display.is_empty(): result.display = display
 	result.books = player.get_children().filter(func(child): return child is BookEntry).map(_book)
-	for key in ["ending_screen", "autosave", "transition"]:
+	for key in ["ending_screen", "story_right_click", "autosave", "transition"]:
 		if player.get(key) != UiScreens.TOP[key]: result[key] = player.get(key)
 	var dialog := _changed({"design": player.dialog_design, "yes": player.yes_text, "no": player.no_text, "close": player.close_text, "failed": player.failed_text}, UiScreens.DIALOG)
 	if not dialog.is_empty(): result.dialog = dialog

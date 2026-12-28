@@ -71,7 +71,7 @@ func check_sizes() -> void:
 	finished += 1
 
 func texts() -> Dictionary:
-	var result := {"ui_version": 2, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn", "title": "話"}], "ending_screen": "Staff", "autosave": false, "dialog": {"yes": "うん"},
+	var result := {"ui_version": 2, "books": [{"book": "BookmarkDemo", "scene": "res://Examples/BookmarkDemoBook.tscn", "title": "話"}], "ending_screen": "Staff", "story_right_click": "Hide Interface", "autosave": false, "dialog": {"yes": "うん"},
 		"screens": Templates.new().several(["Startup", "Title", "Load", "Save", "Config", "Menu", "StoryButtons"])}
 	result.screens.Title.music = "Audio/BGM1.ogg"
 	result.screens.Staff = {"over": true, "elements": [{"name": "Text", "type": "PageText", "place": {}, "settings": {"text": "a", "parts": [{"text": "b"}]}},
@@ -93,8 +93,10 @@ func check_file() -> void:
 	var player := make(texts())
 	check(player.get_node("Title").music != null and player.get_node("Title/Start") is NovelicaStartButton and player.get_node("Title/Load").needs_bookmark, "The title")
 	check(player.get_node("StoryButtons").role == "Story" and player.get_node("Startup/Slides").slides.size() == 1 and player.get_node("Staff/Text").parts[0].text == "b" and player.get_node("Staff/G").pictures[0].screen == "Staff" and player.get_node("Staff/E").items[0].name == "x", "Every kind of entry")
+	check(player.story_right_click == "Hide Interface", "The right click")
 	var file := ScreenFile.new()
 	var written := file.text_of(player, FileAccess.get_file_as_string(player.screens_file))
+	check(JSON.parse_string(written).story_right_click == "Hide Interface", "The right click is written")
 	check(file.error.is_empty() and file.warnings.is_empty(), "Written: " + file.error)
 	var again := make(JSON.parse_string(written))
 	check(file.text_of(again) == file.text_of(player), "The same back")

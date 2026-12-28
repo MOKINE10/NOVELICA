@@ -53,6 +53,10 @@ const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 @export_group("Playing")
 ## The screen which opens when the story has ended. Empty is the title.
 @export var ending_screen := ""
+## What a right click does during the story. Open Menu opens the screen Menu, as
+## Esc always does. Hide Interface leaves only the picture until the next click.
+## While a screen or a window is open, a right click goes back or closes it.
+@export_enum("Open Menu", "Hide Interface", "Nothing") var story_right_click := "Open Menu"
 ## Time to fade to black and back between the story and the screens.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var transition := 0.6
 ## Keeps the current place by itself, for Continue.
@@ -81,7 +85,7 @@ signal screen_changed(screen: String)
 const SCREEN_LAYER := 130
 const FIRST := "Startup"
 const TITLE := "Title"
-# Opened during the story by the cancel key or a right click.
+# Opened during the story by the cancel key, and by a right click with Open Menu.
 const MENU := "Menu"
 # Shown while the Book is still being loaded.
 const LOADING := "Loading"
@@ -791,7 +795,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _busy: return
 		if _dialog != null: _close_dialog()
 		elif can_go_back(): back()
-		elif in_story() and _stack.is_empty() and _screen(MENU) != null: open_screen(MENU)
+		elif not in_story() or not _stack.is_empty(): return
+		elif right and story_right_click == "Hide Interface":
+			if not book.hide_interface(): return
+		elif right and story_right_click == "Nothing": return
+		elif _screen(MENU) != null: open_screen(MENU)
 		else: return
 		get_viewport().set_input_as_handled()
 		return
