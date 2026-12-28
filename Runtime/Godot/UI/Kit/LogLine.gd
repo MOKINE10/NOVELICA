@@ -3,6 +3,7 @@ extends Label
 # A label which draws its text like the dialogue of the story, with its notation:
 # readings, superscripts, colors and pictures. The look is that of the label.
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
+const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 
 # [[joint, text, values]], the earliest first.
@@ -28,7 +29,8 @@ func _write() -> void:
 	_waits = false
 	if not is_inside_tree() or size.x <= 0.0: return
 	var box := get_theme_stylebox("normal")
-	_style.font = get_theme_font("font")
+	_style.font = Styles.unspaced(get_theme_font("font"))
+	_style.letter_spacing = Styles.letter_spacing(get_theme_font("font"))
 	_style.font_size = get_theme_font_size("font_size")
 	_style.font_color = get_theme_color("font_color")
 	_style.line_spacing = get_theme_constant("line_spacing")

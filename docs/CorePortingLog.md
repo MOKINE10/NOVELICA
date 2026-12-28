@@ -443,6 +443,15 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
 - **確認**　[記録、表示、再開](../tests/test_log.gd)と[台本の往復](../tests/test_click_reading.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-reading-log.md)にあります。
 
+### 履歴の見た目の調整
+
+- **変更**　スクロールバーの見た目、件数が少ないときの下寄せ、`keep_speaker_space`、`hide_others` を加えました。字間 `letter_spacing` は文字のある部分すべて、行間 `line_spacing` は文字だけに書けます。
+- **対象**　項目と初期値は[UiStyle](../Core/UI/UiStyle.gd)、Godotでの描き方は[UiStyles](../Runtime/Godot/UI/UiStyles.gd)、編集は `addons/novelica_block/` のLookです。
+- **保存**　`keep_speaker_space` と `hide_others` は、初期値と違うときだけ `UI.json` に入ります。`letter_spacing` と `line_spacing` も、決めたときだけ `Style.json` に入ります。前の版は、これらと `scroll_bar` のある `Style.json` を読めません。
+- **既存作品**　`Log` の `body` の `padding` は、一覧の外枠にも二重に掛かっていました。中身だけに掛かるようにしたので、`padding` を付けた `Log` は大きさか余白の調整が要ります。ほかの見た目は変わりません。
+- **移植**　[Logの規則](UiSpec.md#log)と[見た目](UiSpec.md#見た目)に従ってください。`hide_others` では描かないだけで、保存する表示の状態は変えません。
+- **確認**　[見た目と隠し方](../tests/test_log.gd)と[Look](../tests/editor_look_review.gd)のテストがあります。
+
 ## キーとホイールの読み進め
 
 - **変更**　[クリックで読み進める](Segment.md#クリックで読み進める)場面で、ホイールの下回しと押し込みも使えます。Enter、Space、ホイールの押し込みは、押している間クリックを繰り返します。Functionの `Wait Click` はEnterとSpaceでも進みます。

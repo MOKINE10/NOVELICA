@@ -287,6 +287,11 @@ func _shown_block() -> Node:
 	var segment := section.get_current_segment() if section != null else null
 	return segment.get_current_block() if segment != null else null
 
+# The Main Texts on the screen.
+func shown_texts() -> Array:
+	var block := _shown_block()
+	return block.main_texts() if block != null else []
+
 func _update_language() -> void:
 	_localized_assets.clear()
 	var block := _shown_block()
@@ -464,8 +469,7 @@ func hide_interface() -> bool:
 	_paused_before = paused
 	pause()
 	_hidden = [_ui_layer] if is_instance_valid(_ui_layer) else []
-	var block := _shown_block()
-	if block != null: _hidden.append_array(block.main_texts())
+	_hidden.append_array(shown_texts())
 	_hidden = _hidden.filter(func(item): return item.visible)
 	for item in _hidden: item.hide()
 	interface_hidden = true

@@ -192,7 +192,9 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 		_styled.erase(child)
-		for nested in child.find_children("*", "", true, false): _styled.erase(nested)
+		for nested in child.find_children("*", "", true, false) + [child]:
+			_styled.erase(nested)
+			if nested is ScrollContainer: _styled.erase(nested.get_v_scroll_bar())
 	_styles = Styles.of(self).with(design_name(), changes)
 	_frame = {}
 	if design_count() > 0:
@@ -401,7 +403,9 @@ static func _lean(field: Variant) -> void:
 		field.remove_theme_font_override("font")
 		return
 	var face := FontVariation.new()
-	face.base_font = field.get_theme_font("font")
+	var upright: Font = field.get_theme_font("font")
+	face.base_font = Styles.unspaced(upright)
+	face.spacing_glyph = Styles.letter_spacing(upright)
 	face.variation_transform = Transform2D(Vector2(1, DialogueText.SLANT), Vector2(0, 1), Vector2.ZERO)
 	field.add_theme_font_override("font", face)
 
