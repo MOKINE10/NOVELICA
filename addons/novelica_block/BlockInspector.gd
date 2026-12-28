@@ -7,6 +7,9 @@ const LookPanel = preload("res://addons/novelica_block/LookPanel.gd")
 const ElementLook = preload("res://addons/novelica_block/ElementLook.gd")
 const StyledElement = preload("res://addons/novelica_block/StyledElement.gd")
 const BasicLook = preload("res://addons/novelica_block/BasicLook.gd")
+const Heading = preload("res://addons/novelica_block/Heading.gd")
+const PropertyRows = preload("res://addons/novelica_block/PropertyRows.gd")
+const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const SeekLine = preload("res://addons/novelica_block/SeekLine.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Game = preload("res://Runtime/Godot/Game/Player.gd")
@@ -50,9 +53,18 @@ var _current: WeakRef
 # Shows the screens in the 2D view.
 var desk: Node
 var _creating_duration_editor := false
+# While the Inspector is made: the class of the element, and whether its Events,
+# place and Look are there.
+var _first_script := ""
+var _done := false
+# The settings of the seek bar, which the UI around it keeps.
+const SEEK_BAR := [["follow_text_window", "Follow Text Window"], ["text_window_label", "Text Window Label"], ["seek_bar_height", "Line Above Window", SeekLine.new],
+	["seek_preview", "Seek Preview"], ["seek_number_place", "Number Place"], ["seek_picture_place", "Picture Place"]]
+# {type: {property: label}} Where the author reads another name than the scene keeps.
+const LABELS := {"Toast": {"fade": "Fade Duration"}, "Slides": {"fade": "Fade Duration"}, "Panel": {"duration": "Motion Duration"}, "StoryPanel": {"duration": "Motion Duration"}, "InputPanel": {"duration": "Motion Duration"}}
 
 func _can_handle(object: Object) -> bool:
-	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is Design or object is Control and object.get_parent() is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUI or PlaceEditor.can_place(object) or object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null
+	return object is Group or object is Route or object is Block or object is Entry or object is Section or object is Segment or object is Book or object is UiControl or object is Design or object is Control and object.get_parent() is Design or _is_kit(object) or _is_game(object) or object is GameScreen or object is GameBook or object is NovelicaUI or object is NovelicaSlide or PlaceEditor.can_place(object) or object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null
 
 func _is_game(object: Object) -> bool:
 	return object is Game and not object.screens_file.is_empty()
@@ -80,7 +92,60 @@ func _add_look(element: Control, folder: String, seek_ui: Node = null) -> void:
 	look.setup(scene, StyledElement.new(element, folder, seek_ui), history)
 	add_custom_control(look)
 
+# An element of NOVELICA. Its own settings come first, under the name of its class.
+func _is_own_element(object: Object) -> bool:
+	return object is Control and object.is_inside_tree() and PlaceEditor.root_of(object) != null and Elements.SCRIPTS.has(Elements.type_of(object))
+
+func _is_text(object: Object) -> bool: return object is Label and PlaceEditor.can_place(object) and BasicLook.fits(object)
+
+# What every element has, in this order: Events, its place, Look.
+func _add_element(object: Object) -> void:
+	if EventsEditor.can_edit(object):
+		var events := EventsEditor.new()
+		events.node = object
+		events.history = history
+		add_custom_control(events)
+	if PlaceEditor.can_place(object):
+		var place := PlaceEditor.new()
+		place.node = object
+		place.history = history
+		add_custom_control(place)
+	if _is_kit(object):
+		var book: Node = object
+		while book != null and not book is Book: book = book.get_parent()
+		_add_look(object, book.text_data_directory if book != null else "")
+	elif ElementLook.OWN.has(Elements.type_of(object)) and _is_own_element(object):
+		add_custom_control(ElementLook.rows(object, ElementLook.OWN[Elements.type_of(object)], history, "Look"))
+	elif PlaceEditor.can_place(object) and BasicLook.fits(object):
+		var look := BasicLook.new()
+		look.history = history
+		look.setup(object)
+		add_custom_control(look)
+	var seek_ui := _seek_bar_ui(object)
+	if seek_ui != null and object != seek_ui:
+		var book := seek_ui.get_parent()
+		_add_look(object, book.text_data_directory if book is Book else "", seek_ui)
+
+# The settings of the scripts are done when the first class of Godot comes. Its
+# heading, which is already there, goes below what is added here.
+func _parse_category(object: Object, category: String) -> void:
+	if object is NovelicaUI and not ClassDB.class_exists(category):
+		add_custom_control(Heading.new(Heading.HIDE))
+		return
+	if not _is_own_element(object): return
+	if not ClassDB.class_exists(category):
+		if category == _first_script: return
+		if not _first_script.is_empty(): add_custom_control(Heading.new(Heading.HIDE))
+		else: _first_script = category
+		return
+	if _done: return
+	_done = true
+	add_custom_control(Heading.new(Heading.BELOW))
+	_add_element(object)
+
 func _parse_begin(object: Object) -> void:
+	_first_script = ""
+	_done = false
 	if object is Game or object is GameScreen or object is GameBook or object is NovelicaUI:
 		var tools := ScreenTools.new()
 		tools.history = history
@@ -103,25 +168,10 @@ func _parse_begin(object: Object) -> void:
 		shown.node = object
 		shown.history = history
 		add_custom_control(shown)
-	if EventsEditor.can_edit(object):
-		var events := EventsEditor.new()
-		events.node = object
-		events.history = history
-		add_custom_control(events)
-	if PlaceEditor.can_place(object):
-		var place := PlaceEditor.new()
-		place.node = object
-		place.history = history
-		add_custom_control(place)
-	if _is_kit(object):
-		var book: Node = object
-		while book != null and not book is Book: book = book.get_parent()
-		_add_look(object, book.text_data_directory if book != null else "")
-	elif PlaceEditor.can_place(object) and BasicLook.fits(object):
-		var look := BasicLook.new()
-		look.history = history
-		look.setup(object)
-		add_custom_control(look)
+		if object.name == &"SeekBar" and _seek_bar_ui(object) != null:
+			add_custom_control(ElementLook.rows(_seek_bar_ui(object), SEEK_BAR, history, "Seek Bar"))
+	if _is_text(object): add_custom_control(ElementLook.rows(object, [["text", "Text"]], history))
+	if not _is_own_element(object): _add_element(object)
 	if object is Design or object is Book:
 		var links := DesignLinks.new()
 		links.history = history
@@ -131,16 +181,6 @@ func _parse_begin(object: Object) -> void:
 		if object is Design: _add_design_look(object, [])
 	elif object is Control and object.get_parent() is Design and object in object.get_parent()._nodes.values():
 		_add_design_look(object.get_parent(), [object.get_parent()._nodes.find_key(object)])
-	var seek_ui := _seek_bar_ui(object)
-	if seek_ui != null:
-		var book := seek_ui.get_parent()
-		var folder: String = book.text_data_directory if book is Book else ""
-		if object != seek_ui: _add_look(object, folder, seek_ui)
-		else:
-			var links := DesignLinks.new()
-			links.history = history
-			links.setup_seek_bar(seek_ui, folder)
-			add_custom_control(links)
 	if object is Entry and object.kind == "main_text":
 		var windows := WindowDefaults.new()
 		windows.setup(null, object, history)
@@ -195,15 +235,27 @@ func _parse_begin(object: Object) -> void:
 		actions.history = history
 		add_custom_control(actions)
 
+func _label_of(object: Object, name: String) -> String:
+	if object is NovelicaSlide and name == "design": return "Style"
+	if object is Game and name == "dialog_design": return "Dialog Style"
+	return LABELS.get(Elements.type_of(object), {}).get(name, "") if object is Control else ""
+
 func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: PropertyHint, _hint_string: String, _usage: int, _wide: bool) -> bool:
 	if object is Entry and name in ["fade_in", "window_fade_in"]:
 		add_property_editor(name, FadeDirection.new(), false, "Direction")
 		return true
-	if object is NovelicaUI and name == "seek_bar_height":
-		add_property_editor(name, SeekLine.new(), false, "Line Above Window")
-		return true
-	if object is NovelicaUI and name == "seek_knob_zoom":
-		add_property_editor(name, SeekLine.new(true), false, "Knob Zoom While Held")
+	# These stand among the rows of NOVELICA.
+	if object is NovelicaUI: return name == "follow_text_window" or name == "text_window_label" or name.begins_with("seek_")
+	if name == "text" and _is_text(object): return true
+	if _is_own_element(object):
+		if name in ["sizing", "press_sound"] or ElementLook.OWN.get(Elements.type_of(object), []).any(func(item): return item[0] == name): return true
+	var label: String = _label_of(object, name)
+	if not label.is_empty():
+		if _creating_duration_editor: return false
+		_creating_duration_editor = true
+		var renamed := EditorInspector.instantiate_property_editor(object, _type, name, _hint, _hint_string, _usage)
+		_creating_duration_editor = false
+		add_property_editor(name, renamed, false, label)
 		return true
 	if object is UiControl:
 		if name == "text_window_label":

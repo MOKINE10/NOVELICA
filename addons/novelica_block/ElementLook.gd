@@ -8,6 +8,15 @@ const Data = preload("res://addons/novelica_block/DesignData.gd")
 const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
 const StyledElement = preload("res://addons/novelica_block/StyledElement.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
+const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const PropertyRows = preload("res://addons/novelica_block/PropertyRows.gd")
+const PressSound = preload("res://addons/novelica_block/PressSound.gd")
+const SizingRow = preload("res://addons/novelica_block/SizingRow.gd")
+# Settings of an element which only concern its look, and stand here for that.
+const OWN := {
+	"SpeedSlider": [["icons", "Icons"], ["knob_icon", "Knob Icon"], ["name_place", "Name Place"]],
+	"ClickMark": [["image", "Image"], ["image_last", "Image Last"], ["color", "Color"]],
+	"SeekBar": [["seek_preview_width", "Preview Width"], ["seek_knob_zoom", "Zoom While Held"]]}
 
 # Writes a style again when that is undone.
 static var _writer: Data
@@ -42,14 +51,23 @@ func setup(scene: Node, of: StyledElement, history: EditorUndoRedoManager) -> vo
 	_note = Label.new()
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_note)
+	if element.holder == element.node: add_child(rows(element.node, [["sizing", "Sizing", SizingRow.new]], history))
 	_inside = VBoxContainer.new()
 	add_child(_inside)
+	var own: Array = OWN.get(Elements.type_of(element.node), [])
+	if not own.is_empty(): add_child(rows(element.holder, own, history))
 	var buttons := HBoxContainer.new()
 	add_child(buttons)
 	_apply = _button(buttons, "Apply to Style", _apply_to_style)
 	_revert = _button(buttons, "Revert All", func(): element.put_changes(_history, "Revert All of %s" % element.node.name, {}))
 	_revert.tooltip_text = "Everything is as in the style again."
 	_show()
+
+static func rows(target: Object, items: Array, manager: EditorUndoRedoManager, title := "") -> PropertyRows:
+	var result := PropertyRows.new()
+	result.history = manager
+	result.setup(target, items, title)
+	return result
 
 func _button(into: Container, text: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -79,6 +97,12 @@ func _show() -> void:
 	_apply.tooltip_text = "Moves the changes into %s%s, for all elements which have it." % [_shown, "" if element.folder.is_empty() else " of " + element.folder.get_file()]
 	var design := Design.of_element(element)
 	_inside.add_child(design)
+	if element.holder == element.node and element.node.has_method("_has_buttons") and element.node._has_buttons():
+		var sound := PressSound.new()
+		sound.history = _history
+		sound.element = element
+		sound.design = design
+		_inside.add_child(sound)
 	var look := LookPanel.new()
 	look.history = _history
 	look.setup(design, [])

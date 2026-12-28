@@ -35,7 +35,7 @@ func _follows() -> bool: return Places.lies_on_window(node)
 func _ready() -> void:
 	if _follows():
 		var label := Label.new()
-		label.text = "Lies on the text window. Turn off Follow Text Window of the UI to place it by hand."
+		label.text = "Lies on the text window. Turn off Follow Text Window above to place it by hand."
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(label)
 		set_process(false)

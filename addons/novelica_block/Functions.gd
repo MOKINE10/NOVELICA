@@ -7,10 +7,10 @@ const Steps = preload("res://Core/Interaction/Functions.gd")
 # Kind, script and size of the inputs offered by "New".
 const KINDS := {
 	"Choice": [preload("res://Runtime/Godot/UI/Kit/Choice.gd"), Vector2(1000, 112)],
-	"Button": [preload("res://Runtime/Godot/UI/Kit/PressButton.gd"), Vector2(480, 128)],
+	"PressButton": [preload("res://Runtime/Godot/UI/Kit/PressButton.gd"), Vector2(480, 128)],
 	"Slider": [preload("res://Runtime/Godot/UI/Kit/SliderInput.gd"), Vector2(1000, 128)],
 	"Toggle": [preload("res://Runtime/Godot/UI/Kit/ToggleInput.gd"), Vector2(1000, 112)],
-	"Text": [preload("res://Runtime/Godot/UI/Kit/TextInput.gd"), Vector2(1000, 112)],
+	"TextInput": [preload("res://Runtime/Godot/UI/Kit/TextInput.gd"), Vector2(1000, 112)],
 	"Dropdown": [preload("res://Runtime/Godot/UI/Kit/Dropdown.gd"), Vector2(1000, 112)],
 	"Form": [preload("res://Runtime/Godot/UI/Kit/Form.gd"), Vector2(1640, 960)],
 	"FreeMap": [preload("res://Runtime/Godot/UI/Kit/FreeMap.gd"), Vector2(1920, 1080)],

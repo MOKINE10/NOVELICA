@@ -60,7 +60,7 @@ func _run() -> void:
 	await settle()
 	check(choice.visible and choice.modulate.a == 1.0, "The eye is as before after Stop")
 	# Every other kind can be created, linked, saved and answered from the toolbar.
-	for kind in ["Button", "Slider", "Toggle", "Text"]:
+	for kind in ["PressButton", "Slider", "Toggle", "TextInput"]:
 		EditorInterface.edit_node(intro)
 		await settle(8)
 		controls = find_panel(EditorInterface.get_inspector(), "res://addons/novelica_block/Functions.gd")
@@ -76,7 +76,7 @@ func _run() -> void:
 		await settle(6)
 		panel._fill_answers()
 		check(control.is_open() and panel._answers.get_popup().item_count == control.suggestions().size() + 1, "Preview " + kind)
-		if kind == "Text": intro.submit_input("藍")
+		if kind == "TextInput": intro.submit_input("藍")
 		else: panel._answer(0)
 		await settle(6)
 		check(intro.current_index >= 0 and intro.variables.has("choice"), "Answer " + kind)
