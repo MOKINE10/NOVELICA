@@ -84,7 +84,7 @@ Variableが `quiz`、質問の名前が `q1` なら、答えは `quiz_q1` に入
 
 ### 地図から選ぶ
 
-**New** から **Free Map** を選び、**Background** に絵を、**Spots** に `NovelicaMapSpot` を加えます。2D画面でボタンをドラッグすると位置が変わります。場所の **Condition** が真になるまでの見え方は、**While Locked** で決めます。場所の **Answers** をオフにすると答えにはならず、地図の **Spot Pressed** の[Events](UI.md#部品をつなぐ)だけを行います。
+**New** から **FreeMap** を選び、**Background** に絵を、**Spots** に `NovelicaMapSpot` を加えます。2D画面でボタンをドラッグすると位置が変わります。場所の **Condition** が真になるまでの見え方は、**While Locked** で決めます。場所の **Answers** をオフにすると答えにはならず、地図の **Spot Pressed** の[Events](UI.md#部品をつなぐ)だけを行います。
 
 ### 制限時間
 

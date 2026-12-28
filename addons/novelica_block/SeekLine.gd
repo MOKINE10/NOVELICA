@@ -1,15 +1,11 @@
 @tool
 extends EditorProperty
 # How far the line of the seek bar lies above the window of the text. The UI keeps
-# the height of the whole bar, from which the line follows. Also how large the knob
-# grows, which has a clearer name here than its property.
+# the height of the whole bar, from which the line follows.
 var _spin := EditorSpinSlider.new()
 var _setting := false
 
-var _zoom := false
-
-func _init(zoom := false) -> void:
-	_zoom = zoom
+func _init() -> void:
 	label = "Line Above Window"
 	tooltip_text = "From the upper edge of the text window to the middle of the line."
 	_spin.min_value = 0
@@ -17,16 +13,8 @@ func _init(zoom := false) -> void:
 	_spin.step = 0.5
 	_spin.allow_greater = true
 	_spin.suffix = "px"
-	if zoom:
-		label = "Knob Zoom While Held"
-		tooltip_text = "1 keeps the size of the knob."
-		_spin.min_value = 1
-		_spin.max_value = 4
-		_spin.step = 0.1
-		_spin.allow_greater = false
-		_spin.suffix = "x"
 	_spin.value_changed.connect(func(value):
-		if not _setting: emit_changed(get_edited_property(), value if _zoom else clampf(height_for(value, least()), 8, 1000)))
+		if not _setting: emit_changed(get_edited_property(), clampf(height_for(value, least()), 8, 1000)))
 	add_child(_spin)
 	add_focusable(_spin)
 
@@ -43,5 +31,5 @@ static func height_for(line: float, high: float) -> float: return line * 2.0 if 
 func _update_property() -> void:
 	_setting = true
 	var value: float = get_edited_object().get(get_edited_property())
-	_spin.set_value_no_signal(value if _zoom else line_of(value, least()))
+	_spin.set_value_no_signal(line_of(value, least()))
 	_setting = false

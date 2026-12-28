@@ -17,15 +17,6 @@ func setup(frames: Array, folder: String) -> void:
 	if not folder.is_empty():
 		_button("Edit Style for This Book", "Only this Book changes. It starts as a copy of the shared style.", func(): open(choose.get_item_text(choose.selected), folder))
 
-# For the seek bar, which is part of the UI of a Book. The UI tells which design it has.
-func setup_seek_bar(ui: NovelicaUI, folder: String) -> void:
-	var label := Label.new()
-	label.text = "Seek Bar"
-	add_child(label)
-	_button("Edit Shared Style", "The seek bar, its knob and its preview, for every Book without a style of its own.", func(): open("SeekBar%d" % ui.seek_bar_design, ""))
-	if not folder.is_empty():
-		_button("Edit Style for This Book", "The seek bar, its knob and its preview, only for this Book. It starts as a copy of the shared style.", func(): open("SeekBar%d" % ui.seek_bar_design, folder))
-
 # For the design scene itself.
 func setup_design(design: Control) -> void:
 	var folder: String = design.folder()

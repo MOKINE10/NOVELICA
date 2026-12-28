@@ -16,9 +16,11 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(node) and button_pressed != Shown.authored(node): set_pressed_no_signal(Shown.authored(node))
 
-func choose(value: bool) -> void:
-	history.create_action("Is Shown " + str(node.name), UndoRedo.MERGE_DISABLE, node)
-	for change in Shown.changes(node, value):
-		history.add_do_property(node, change[0], change[1])
-		history.add_undo_property(node, change[0], Shown.authored(node))
-	history.commit_action()
+func choose(value: bool) -> void: put(node, value, history)
+
+static func put(of: Control, value: bool, manager: EditorUndoRedoManager) -> void:
+	manager.create_action("Is Shown " + str(of.name), UndoRedo.MERGE_DISABLE, of)
+	for change in Shown.changes(of, value):
+		manager.add_do_property(of, change[0], change[1])
+		manager.add_undo_property(of, change[0], Shown.authored(of))
+	manager.commit_action()

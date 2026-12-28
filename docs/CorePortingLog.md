@@ -52,6 +52,7 @@
 | [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
 | [保存の確認の廃止と、重なったID](#保存の確認の廃止と重なったid) | TXTのハッシュを持たず、後から操作した方で書き換える。同じIDは後の方に新しく付ける |
+| [Inspectorの整理](#inspectorの整理) | 部品の設定を部品のInspectorに集め、呼び名を揃える。保存の形と再生は変わらない |
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
@@ -431,6 +432,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生は変わりません。IDが重なってエラーになっていたTXTは、読めるようになりました。
 - **移植**　TXTを読むCoreは、重なったIDを空にし、`copy_of` に元のIDを入れて返します。IDのない項目と同じように、ランタイムが新しいIDを付けます。
 - **確認**　[エディタ](../tests/editor_save_review.gd)、[TXT](../tests/test_book_text.gd)、[Core](../tests/test_core_book_manifest.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-28-save-without-hashes.md)にあります。
+
+## Inspectorの整理
+
+- **変更**　シークバーの設定を `SeekBar` に、見た目に関わる設定とSizing、Press Soundを **Look** に集めました。`UI` とゲームの画面には部品の一覧 **Elements** と、置ける部品を全部選べる **+ New UI** があります。Inspectorに出る呼び名は **Style**、**Fade Duration** などに揃えました。
+- **保存**　変わりません。シークバーの値は、これまでどおり `UI` のノードが持ち、`UI.json` では `SeekBar` の `settings` に書きます。`sizing` の `Design` や `design` などの保存上の名前も同じです。
+- **既存作品**　再生も見た目も変わりません。Wait Inputの **New** で作る部品のノード名だけが、`Button` は `PressButton`、`Text` は `TextInput` になります。作成済みの部品は変わりません。
+- **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。
+- **確認**　[Inspector](../tests/editor_inspector_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-inspector-order.md)にあります。
 
 ## 部品だけの見た目
 

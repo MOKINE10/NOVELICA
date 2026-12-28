@@ -3,6 +3,7 @@ extends VBoxContainer
 # The buttons in the Inspector of a NovelicaPlayer, of its screens and of its Books.
 const NewScreen = preload("res://addons/novelica_block/NewScreen.gd")
 const NewUi = preload("res://addons/novelica_block/NewUi.gd")
+const ElementList = preload("res://addons/novelica_block/ElementList.gd")
 const ScreenSize = preload("res://addons/novelica_block/ScreenSize.gd")
 const BookEntry = preload("res://Runtime/Godot/Game/BookEntry.gd")
 
@@ -30,7 +31,9 @@ func setup_screen(screen: Node) -> void:
 	var player := screen.get_parent()
 	if player == null or not player.has_method("save_file"): return
 	if not screen.only_godot.is_empty(): _label("Only in Godot: " + ", ".join(screen.only_godot))
+	_button("+ New UI", "Adds an element to this screen.", func(): new_ui(screen))
 	_button("+ New Screen", "Adds another screen to this player, with the elements of a template.", func(): new_screen(player))
+	_list(screen)
 
 func setup_book(entry: Node) -> void:
 	var path: String = entry.path()
@@ -38,11 +41,20 @@ func setup_book(entry: Node) -> void:
 	button.disabled = path.is_empty() or not ResourceLoader.exists(path)
 
 func setup_ui(ui: Node) -> void:
-	_button("+ New UI", "Adds an element to the UI of this Book.", func():
-		var dialog := NewUi.new()
-		dialog.parent = ui.get_node("Root")
-		dialog.history = history
-		_open(dialog))
+	_button("+ New UI", "Adds an element to the UI of this Book.", func(): new_ui(ui.get_node("Root")))
+	_list(ui.get_node("Root"))
+
+func new_ui(parent: Node) -> void:
+	var dialog := NewUi.new()
+	dialog.parent = parent
+	dialog.history = history
+	_open(dialog)
+
+func _list(root: Node) -> void:
+	var list := ElementList.new()
+	list.history = history
+	list.setup(root)
+	add_child(list)
 
 func new_screen(parent: Node) -> void:
 	var dialog := NewScreen.new()

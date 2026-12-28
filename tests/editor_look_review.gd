@@ -299,5 +299,5 @@ func check_element() -> void:
 	var Line = load("res://addons/novelica_block/SeekLine.gd")
 	for pair in [[15.0, 21.0, 4.5], [30.0, 21.0, 15.0], [15.0, 12.0, 7.5]]:
 		check(is_equal_approx(Line.line_of(pair[0], pair[1]), pair[2]) and is_equal_approx(Line.height_for(pair[2], pair[1]), pair[0]), "Line %s" % [pair])
-	await select(book.get_node("UI"))
+	await select(ui_root.get_node("SeekBar"))
 	check(find_panel(EditorInterface.get_inspector(), "res://addons/novelica_block/SeekLine.gd") != null, "Line Above Window")

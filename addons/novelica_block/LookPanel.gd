@@ -184,7 +184,11 @@ func _add_state(box: Container, part: String, state: String) -> void:
 
 # The rules of a part, which the Design lists itself.
 func _rule_rows(part: String) -> Array:
-	return design.rule_list().filter(func(p): return p.name.get_slice("/", 0) == part)
+	return design.rule_list().filter(func(p): return p.name.get_slice("/", 0) == part and not _has_own_sound(p.name))
+
+# An element has one Press Sound for all of its parts, above these rows.
+func _has_own_sound(path: String) -> bool:
+	return design.element != null and path.get_slice("/", 1) == "sound" and "press_sound" in design.element.node and not design.element.owns(path)
 
 func _add_rules(box: Container, part: String, rows: Array, apart: bool) -> void:
 	if rows.is_empty(): return

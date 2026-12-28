@@ -125,7 +125,7 @@ func _run() -> void:
 	button.owner = book
 	await settle()
 	check(button.sizing == "Design" and button.size == Vector2(360, 88), "New part: " + str(button.size))
-	for object in [book.get_node("UI"), ui.get_node("SeekBar"), button, book, root]:
+	for object in [ui.get_node("SeekBar"), button, book, root]:
 		var inspector := EditorInterface.get_inspector()
 		EditorInterface.edit_node(object) if object != root else null
 		await settle()

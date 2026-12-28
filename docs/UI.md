@@ -17,9 +17,9 @@ Book直下の`UI`（`NovelicaUI`、CanvasLayer、layer 128）に、物語の上�
 - 移動前の演出を停止して、移動先の最初のBlockから再生する。過去のSegmentにも移動できる。Section終了後はNext Section設定に従う。
 - BgはSection開始時の状態と先行Blockから復元する。UIはそのSectionへ入った時点の状態に、先行BlockのUI Controlの完了状態を適用して復元する。
 - 標準位置は現在のMain TextのWindow上辺に接し、幅をWindowと揃える。初期値は幅1440、高さ24、位置(240, 756)。
-- UIの`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
-- 線の高さは、`UI`の`Line Above Window`（本文ウィンドウの上端から線の中央まで）で変更できる。太さは[スタイル](#スタイルを編集する)の`Thickness`で決める。
-- `Knob Zoom While Held`を1より大きくすると、つまんでいる間だけつまみがその倍率まで大きくなる。A01と同じ動きは2.6。
+- `SeekBar`の`Follow Text Window`で追従を切り替える。`Text Window Label`が空なら最初のMain Text、指定時はそのラベルを使う。本文のSlide／Quakeには追従しない。対象がないBlockでは直前の配置を保つ。
+- 線の高さは、`Line Above Window`（本文ウィンドウの上端から線の中央まで）で変更できる。太さは[スタイル](#スタイルを編集する)の`Thickness`で決める。
+- **Look** の`Zoom While Held`を1より大きくすると、つまんでいる間だけつまみがその倍率まで大きくなる。A01と同じ動きは2.6。
 
 ## シークバーのプレビュー
 
@@ -52,7 +52,7 @@ Book直下の`UI`（`NovelicaUI`、CanvasLayer、layer 128）に、物語の上�
 - 長いSeek Labelは、画面に収まるように縮めます。
 - 大きな数字の色と書体は、スタイルの `CenterNumber` で変えます。
 
-`UI` の **Seek Preview** をオフにすると、プレビューを出しません。**Seek Preview Width** で画像の幅を変えられます。**Seek Bar Design** で2つのスタイルから選べます。見た目は `SeekBar1` と `SeekBar2` の[スタイルを編集](#スタイルを編集する)して変えます。
+これらの設定は、`SeekBar` を選ぶとInspectorに出ます。**Seek Preview** をオフにすると、プレビューを出しません。**Look** の **Preview Width** で画像の幅を変え、**Style** で2つのスタイルから選べます。見た目は `SeekBar1` と `SeekBar2` の[スタイルを編集](#スタイルを編集する)して変えます。
 
 ## 入力部品（UIキット）
 
@@ -148,7 +148,7 @@ print(ui.is_shown("SeekBar"))
 | **Padding** | 中身と端の間 |
 | **Thickness** | スライダーとシークバーの、バーの太さ |
 | **Knob** の **Size**、**Image Size**、**Offset** | つまみの大きさ、画像の長い辺（0で画像のまま）、線から下へずらす量 |
-| **Knob** の **Zoom While Held** | つまんでいる間の倍率。シークバーでは `UI` の **Knob Zoom While Held** で決める |
+| **Knob** の **Zoom While Held** | つまんでいる間の倍率。シークバーでは **Look** の一番下にある |
 | **Hover**、**Pressed**、**Disabled**、**Focus** など | 重ねたとき、押したとき（トグルではオン）、選べないとき、キーボードで選んだとき。**Same as Normal** の間は、通常の見た目に合わせて変わる |
 
 並べ方などは、各部分の **Layout** にあります。
@@ -161,7 +161,7 @@ print(ui.is_shown("SeekBar"))
 - **Mark Off**、**Mark On**、**Image Off**、**Image On**：トグルの文字の前に付ける印と絵。
 - **Placeholder Italic**：入力欄の案内文だけを斜体にします。
 - **Corner**：左上に固定したプレビューの位置。
-- **Press Sound**：押したときに鳴る音。中に付くボタンは、選ばなければ使うスタイルの音になります。
+- **Press Sound**：押したときに鳴る音。中に付くボタンは、選ばなければ使うスタイルの音になります。部品を選んだときは **Layout** ではなく、**Look** の上に一つだけ出ます。
 
 スタイルそのものを直すには、**Edit Shared Style** か **Edit Style for This Book** で専用のシーンを開きます。前者はすべての作品、後者はそのBookだけに効きます。Bookを選ぶと、すべてのスタイルから選べます。シーンの一番上のノードには全部の **Look** が、中の部品を選ぶとその部分の **Look** が出ます。大きさは2D画面でも変えられます。Godotの **Theme Overrides** も同じ値なので、どちらで変えても構いません。
 
@@ -169,7 +169,7 @@ print(ui.is_shown("SeekBar"))
 
 画像とフォントは `Assets` に置いたものだけを使えます。影や傾きなど `Style.json` に書けない設定は、保存時に知らせます。
 
-新しく置いた部品は **Sizing** が `Design` になり、スタイルの大きさで枠の中央に出ます。以前からある部品は `Fit Node` のままで、置いた枠いっぱいに広がります。`Design` に変えると新しい動きになります。どのスタイルを使うかは、**Look** の **Style** で選びます。確認の窓は、`NovelicaPlayer` の **Dialog Design** で選びます。
+新しく置いた部品は、**Look** の **Sizing** が `Style` になり、スタイルの大きさで枠の中央に出ます。以前からある部品は `Fit Node` のままで、置いた枠いっぱいに広がります。`Style` に変えると新しい動きになります。どのスタイルを使うかは、**Look** の **Style** で選びます。確認の窓は、`NovelicaPlayer` の **Dialog Style** で選びます。
 
 保存先の `Style.json` は、テキストでも編集できます。標準は [Assets/UI/Style.json](../Assets/UI/Style.json) で、作品だけ変えるには `Assets/Books/<Book名>/Style.json` に変えたい項目だけを書きます。[入力部品のデモ](../Assets/Books/InputKitDemo/Style.json)はシークバーの色を変えています。書き方は[UIの仕様](UiSpec.md#枠組みと配置ルール)を参照してください。
 
@@ -185,7 +185,7 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 ### 押したときの音を付ける
 
 - 同じスタイルのボタン全部に付けるには、スタイルのシーンの **Look** で **Press Sound** を選びます。作品だけに付けるなら、Book専用のスタイルで選びます。
-- 一つの部品だけ変えるには、部品の **Press Sound** を選びます。スタイルの音より優先します。
+- 一つの部品だけ変えるには、部品の **Look** の **Press Sound** を選びます。スタイルの音より優先し、**↺** で戻せます。
 - 点数が決まった音は、Gaugeの **Reveal** の下の **Reveal Sound** で選びます。
 
 音は効果音（SE）の音量設定に従います。はじめは、どのボタンも鳴りません。
@@ -200,7 +200,7 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 | Text Window | 本文のウィンドウと一緒に動く。距離は左上から測る。BookのUIだけにある |
 | Stretch | 横、縦、両方に伸ばす。伸ばす向きは、両端からの空きを **Margin** で決める |
 | Distance | 測る所から、部品の同じ側までのpx。中央なら、中央どうしの距離 |
-| Size | 幅と高さ。**Sizing** が `Design` の部品の見た目の大きさは、スタイルで決まる |
+| Size | 幅と高さ。**Sizing** が `Style` の部品の見た目の大きさは、スタイルで決まる |
 
 - 測るのは、部品を入れている親の枠からです。画面の直下なら、画面の枠です。
 - 2D画面で動かしても、測る所はそのままで、距離が変わります。Godotのノードとして新しく置いた部品は、保存するときに近い端を選びます。
@@ -208,7 +208,11 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 - シークバーは、**Follow Text Window** がオンの間、本文のウィンドウに付きます。
 - 重なりの順はシーンツリーの並び順です。下にあるものが手前に出て、クリックも先に受け取ります。
 
-`UI` を選んで **+ New UI** を押し、種類と名前を選ぶと、画面の中央に部品を加えます。
+`UI` かゲームの画面を選んで **+ New UI** を押し、種類と名前を選ぶと、画面の中央に部品を加えます。種類は、使い道ごとに分かれています。そこに置けない部品は出ません。
+
+その下の **Elements** には、置いた部品が全部並びます。押すとその部品へ移ります。**Is Shown** は、部品のInspectorにあるものと同じ値です。
+
+部品のInspectorは、どれも **Is Shown**、その部品だけの設定、**Events**、位置、**Look** の順に並びます。その下はGodotの設定です。
 
 ## 窓とボタンを作る
 
@@ -219,12 +223,12 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 3. ボタンのInspectorの **Events** で **Pressed** の **+** を押し、相手に窓、機能に **Show** を選びます。
 4. 窓の中に閉じるボタンを置き、同じように窓の **Hide** へつなぎます。
 
-- 窓を開いている間に物語を止めるときは、**Panel** の代わりに **Story Panel** を使います。
+- 窓を開いている間に物語を止めるときは、**Panel** の代わりに **StoryPanel** を使います。
 - 使わないと消える窓は、**Close After** に秒数を入れます。**Style** を **None** にしたボタンは見えないまま押せるので、画面の端に置いて窓を開くのに使えます。
 - 部品をゆっくり出す、明滅させるときは、`NovelicaEffect` の下に入れます。
 - 長い並びは `NovelicaList` に入れます。はみ出せばスクロールします。
 - 読者が開いた窓は、シークすると閉じ、ブックマークにも残りません。
-- 別のSegmentへ移るボタンは **Segment Button**、ホームページを開くボタンは **Link Button** です。**+ New UI** から選びます。
+- 別のSegmentへ移るボタンは **SegmentButton**、ホームページを開くボタンは **LinkButton** です。**+ New UI** から選びます。
 
 ### 部品をつなぐ
 
