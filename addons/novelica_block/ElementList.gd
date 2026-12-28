@@ -2,11 +2,9 @@
 extends VBoxContainer
 # All elements of the UI of a Book or of a screen at a glance. A press leads to
 # the element. Is Shown is the same value as in the Inspector of the element.
-const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const Names = preload("res://addons/novelica_block/ElementNames.gd")
 const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const ShownEditor = preload("res://addons/novelica_block/ShownEditor.gd")
-# Types which have another name for the author.
-const NAMES := {"Press": "PressButton"}
 const ROW := 26
 # What is folded in, by the paths in the scene. {path: true}
 static var _folded := {}
@@ -63,10 +61,6 @@ static func placed(from: Node, depth := 0) -> Array:
 		result.append_array(placed(child, depth + 1))
 	return result
 
-static func kind_of(node: Node) -> String:
-	var type := Elements.type_of(node)
-	return NAMES.get(type, type)
-
 func open(item: TreeItem) -> void:
 	if item == null: return
 	var node := instance_from_id(item.get_metadata(0)) as Node
@@ -74,7 +68,7 @@ func open(item: TreeItem) -> void:
 
 func refresh() -> void:
 	if not is_instance_valid(root) or not root.is_inside_tree(): return
-	var now := placed(root).map(func(entry): return [entry[0].get_instance_id(), entry[1], str(entry[0].name), kind_of(entry[0]), Shown.authored(entry[0])])
+	var now := placed(root).map(func(entry): return [entry[0].get_instance_id(), entry[1], str(entry[0].name), Names.of(entry[0]), Shown.authored(entry[0])])
 	if now == _drawn and tree.get_root() != null: return
 	_drawn = now
 	tree.clear()
@@ -86,6 +80,7 @@ func refresh() -> void:
 		item.set_metadata(0, entry[0])
 		item.set_text(0, entry[2])
 		item.set_text(1, entry[3])
+		for column in 2: item.set_tooltip_text(column, Names.about(entry[3]))
 		item.set_cell_mode(2, TreeItem.CELL_MODE_CHECK)
 		item.set_checked(2, entry[4])
 		item.set_editable(2, true)

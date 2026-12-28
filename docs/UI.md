@@ -212,7 +212,9 @@ Godotの中だけで使うなら、次の型を持つThemeを `Root` か部品�
 
 その下の **Elements** には、置いた部品が全部並びます。押すとその部品へ移ります。**Is Shown** は、部品のInspectorにあるものと同じ値です。
 
-部品のInspectorは、どれも **Is Shown**、その部品だけの設定、**Events**、位置、**Look** の順に並びます。その下はGodotの設定です。
+部品のInspectorの一番上には、`NOVELICA UI - ClickMark` のように種類の名前が出ます。マウスを重ねると、何のための部品かの説明が出ます。**Elements** の一覧と **+ New UI** にも同じ説明があり、Godotのエディタの言語が日本語なら日本語、ほかは英語です。
+
+その下は、どれも **Is Shown**、その部品だけの設定、**Events**、位置、**Look** の順に並びます。その下はGodotの設定です。
 
 ## 窓とボタンを作る
 
