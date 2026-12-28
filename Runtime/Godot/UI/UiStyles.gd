@@ -22,7 +22,8 @@ const FORMER := {"Button.button": &"InputButton", "Button.bar": &"InputBar", "Bu
 	"Dropdown.button": &"DropdownButton", "Dropdown.list": &"DropdownList", "Dropdown.item": &"DropdownItem", "Dropdown.timer": &"InputTimer", "Panel.panel": &"UiPanel", "Panel.timer": &"InputTimer",
 	"Form.form": &"FormPage", "Form.title": &"FormTitle", "Form.text": &"FormText", "Form.label": &"FormLabel", "Form.value": &"FormLabel", "Form.missing": &"FormMissing", "Form.progress": &"FormLabel", "Form.timer": &"InputTimer",
 	"Scene.chapter": &"FormLabel", "Scene.view": &"FormPage", "Scene.text": &"FormText", "Scene.value": &"FormLabel", "Scene.timer": &"InputTimer",
-	"FreeMap.card": &"MapSpot", "FreeMap.label": &"MapSpotLabel", "FreeMap.timer": &"InputTimer", "Toast.toast": &"Toast", "Toast.text": &"ToastText"}
+	"FreeMap.card": &"MapSpot", "FreeMap.label": &"MapSpotLabel", "FreeMap.timer": &"InputTimer", "Toast.toast": &"Toast", "Toast.text": &"ToastText",
+	"Log.entry": &"LogEntry", "Log.speaker": &"LogSpeaker", "Log.text": &"LogText"}
 const CLASSES := {"Button": &"Button", "Toggle": &"Button", "Label": &"Label", "Bar": &"ProgressBar", "Panel": &"PanelContainer", "Field": &"LineEdit", "Slider": &"HSlider"}
 # What tells whether a Theme draws such a control at all.
 const PROBES := {"Button": "normal", "Toggle": "normal", "Field": "normal", "Slider": "slider", "Bar": "background", "Panel": "panel"}
@@ -195,15 +196,18 @@ func with(name: String, changes: Dictionary) -> RefCounted:
 func leaves(around: Control, drawn: Array) -> bool: return drawn[0] != _own_name and is_themed(around, drawn)
 
 # A style made before a frame was added has no look for its parts.
-const LENT := {"Scene": {"chapter": "label", "text": "text", "value": "value", "view": "form", "timer": "timer"}}
+const LENT := {"Scene": ["Form", {"chapter": "label", "text": "text", "value": "value", "view": "form", "timer": "timer"}],
+	"Log": ["Toast", {"entry": "toast", "speaker": "text", "text": "text"}]}
 static func _lend(style: Dictionary) -> void:
 	for frame in UiStyle.CAN_BE_NONE: style.designs["%s%d" % [frame, UiStyle.NONE]] = UiStyle.none(style.designs)
 	for frame in LENT:
 		for i in UiStyle.DESIGNS[frame]:
-			for part in LENT[frame]:
+			for part in LENT[frame][1]:
 				var rules: Dictionary = style.designs["%s%d" % [frame, i + 1]][part]
-				var source: Dictionary = style.designs["Form%d" % (i + 1)][LENT[frame][part]]
-				if not rules.has("look") and source.has("look"): rules.look = source.look.duplicate(true)
+				var source: Dictionary = style.designs["%s%d" % [LENT[frame][0], i + 1]][LENT[frame][1][part]]
+				if rules.has("look") or not source.has("look"): continue
+				rules.look = source.look.duplicate(true)
+				if frame == "Log" and part != "entry": rules.look.text_align = "start"
 
 # The rules of all parts of a design. "drawn" names the design and the part
 # which draws a part: a button inside another frame is one of Button1 to 4.

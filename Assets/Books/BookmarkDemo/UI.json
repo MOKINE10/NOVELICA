@@ -1,5 +1,5 @@
 {
-	"ui_version": 1,
+	"ui_version": 2,
 	"elements": [
 		{
 			"name": "SeekBar",
@@ -76,6 +76,86 @@
 				"sizing": "Fit Node",
 				"design": 1
 			}
+		},
+		{
+			"name": "OpenLog",
+			"type": "Button",
+			"place": {
+				"from": "top_left",
+				"distance": [480, 28],
+				"size": [160, 79]
+			},
+			"settings": {
+				"text": "ログ",
+				"sizing": "Fit Node",
+				"design": 1
+			},
+			"events": {
+				"pressed": [
+					{
+						"target": "LogWindow",
+						"do": "Show"
+					}
+				]
+			}
+		},
+		{
+			"name": "LogWindow",
+			"type": "StoryPanel",
+			"place": {
+				"from": "center",
+				"distance": [0, 0],
+				"size": [1520, 900]
+			},
+			"settings": {
+				"design": 1,
+				"background": true,
+				"blocks_clicks": true,
+				"start_open": false,
+				"closable": true,
+				"close_after": 0,
+				"motion": "Fade",
+				"duration": 0.2
+			},
+			"children": [
+				{
+					"name": "Log",
+					"type": "Log",
+					"place": {
+						"from": "top_left",
+						"distance": [30, 30],
+						"size": [1460, 740]
+					},
+					"settings": {
+						"max_entries": 300,
+						"show_speaker": true,
+						"open_with_wheel": true,
+						"design": 1
+					}
+				},
+				{
+					"name": "Close",
+					"type": "Button",
+					"place": {
+						"from": "top_left",
+						"distance": [640, 790],
+						"size": [240, 80]
+					},
+					"settings": {
+						"text": "閉じる",
+						"sizing": "Fit Node",
+						"design": 1
+					},
+					"events": {
+						"pressed": [
+							{
+								"target": "LogWindow",
+								"do": "Hide"
+							}
+						]
+					}
+				}
+			]
 		}
 	]
 }

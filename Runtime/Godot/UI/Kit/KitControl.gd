@@ -105,7 +105,7 @@ func _has_buttons() -> bool:
 	return design_count() > 0 and UiStyle.PARTS[UiStyle.ELEMENTS[_element()]].values().any(func(kind): return kind in UiStyle.PRESSED)
 
 # Whether the player can do anything with it.
-func _takes_input() -> bool: return design_count() > 0 and _element() not in ["Gauge", "Toast", "Slides", "Page"]
+func _takes_input() -> bool: return design_count() > 0 and _element() not in ["Gauge", "Toast", "Slides", "Page", "Log"]
 
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "press_sound" and not _has_buttons() or property.name == "enabled" and not _takes_input(): property.usage = PROPERTY_USAGE_NONE

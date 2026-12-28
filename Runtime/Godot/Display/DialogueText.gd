@@ -82,6 +82,14 @@ func continue_from(before: Array, joint: String) -> void:
 	_joint = joint
 	_layout()
 
+# Several texts as one, each with the values of its own moment: [[joint, text, values]].
+func show_parts(parts: Array) -> void:
+	_before = parts.slice(0, -1)
+	_joint = parts.back()[0]
+	_source = parts.back()[1]
+	_variables = parts.back()[2]
+	_layout()
+
 func continues() -> bool:
 	return not _before.is_empty()
 
@@ -104,7 +112,7 @@ func _all_runs() -> Array:
 	for part in _before + [[_joint, _source]]:
 		_kept = count
 		var first_ruby := ruby
-		var runs := Inline.parse(atr(part[1]), _variables, _names)
+		var runs := Inline.parse(atr(part[1]), part[2] if part.size() > 2 else _variables, _names)
 		if not part[0].is_empty() and count > 0: runs.push_front({"sup": false, "text": part[0]})
 		for run in runs:
 			if run.has("click"): continue

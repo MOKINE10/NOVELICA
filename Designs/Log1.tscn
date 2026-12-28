@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://de0wykhk5pphv"]
+
+[ext_resource type="Script" uid="uid://sjt2vwbjy4k1" path="res://addons/novelica_block/Design.gd" id="1_41md1"]
+
+[node name="Log1" type="Control" unique_id=1708118164]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("1_41md1")
+design = "Log1"
+
+[node name="Entry" type="Panel" parent="." unique_id=1752270518]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+
+[node name="Speaker" type="Label" parent="." unique_id=1594787052]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "名前"
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="." unique_id=704002131]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 140.0
+text = "ここに文章が入ります。"
+vertical_alignment = 1

@@ -13,10 +13,10 @@ const APPEND := {"SameLine": "Same Line", "NewLine": "New Line"}
 const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
 const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
 const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color",
-	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
+	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","show_in_log","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
 # Settings added after schema 1. They are saved only where they differ from
 # the initial value, so that existing works keep their files.
-const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
+const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","show_in_log","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
 var error := ""
 var source := ""
 var line_number := 0

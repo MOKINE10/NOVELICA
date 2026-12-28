@@ -64,6 +64,8 @@ static func _track(state: Variant) -> bool:
 static func unpack(bookmark: Dictionary) -> Dictionary:
 	var result := {}
 	for field in FIELDS: result[field] = decode(bookmark[field])
+	# Only works with a Log have it. ReadingLog.gd checks its entries.
+	if bookmark.has("log"): result.log = decode(bookmark.log)
 	for name in result.variables.keys():
 		if not Rules.scalar(result.variables[name]): result.variables.erase(name)
 	for key in result.answers.keys():

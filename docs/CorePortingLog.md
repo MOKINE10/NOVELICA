@@ -52,6 +52,8 @@
 | [UIの表示と入力の部品](#uiの表示と入力の部品) | どの部品も `is_shown` で表示し、入力の部品はWait Inputなしでも使える |
 | [イベントとつなぎ](#イベントとつなぎ) | 部品のイベントから、部品の機能と変数の操作を呼ぶ。`UI.json` と `Screens.json` を2にし、1は読むときに置き換える |
 | [保存の確認の廃止と、重なったID](#保存の確認の廃止と重なったid) | TXTのハッシュを持たず、後から操作した方で書き換える。同じIDは後の方に新しく付ける |
+| [台詞の履歴](#台詞の履歴) | 読んだ台詞をIDで記録し、ブックマークの任意の項目 `log` に残す。部品 `Log` と、Main Textの `show_in_log` を加える |
+| [キーとホイールの読み進め](#キーとホイールの読み進め) | Enter、Space、ホイールをクリックとして扱い、押している間は繰り返す |
 | [Inspectorの整理](#inspectorの整理) | 部品の設定を部品のInspectorに集め、呼び名を揃える。保存の形と再生は変わらない |
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
@@ -432,6 +434,22 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生は変わりません。IDが重なってエラーになっていたTXTは、読めるようになりました。
 - **移植**　TXTを読むCoreは、重なったIDを空にし、`copy_of` に元のIDを入れて返します。IDのない項目と同じように、ランタイムが新しいIDを付けます。
 - **確認**　[エディタ](../tests/editor_save_review.gd)、[TXT](../tests/test_book_text.gd)、[Core](../tests/test_core_book_manifest.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-28-save-without-hashes.md)にあります。
+
+## 台詞の履歴
+
+- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点と文の取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `record_texts` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
+- **保存**　`UI.json` に部品 `Log`、`Style.json` にフレーム `Log1` と `Log2` が加わりました。`show_in_log` は、`typewriter` と同じく初期値と違うときだけ書きます。ブックマークの `log` は任意で、記録があるときだけ入ります。どの形式の版の番号も変わりません。前の版は `Log` のある `UI.json` を読めません。
+- **既存作品**　再生は変わりません。前に作ったブックマークは、履歴が空のまま読めます。壊れた `log` は、読める項目だけを使います。`Style.json` に `Log` がなければ `Toast` の見た目を借ります。
+- **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
+- **確認**　[記録、表示、再開](../tests/test_log.gd)と[台本の往復](../tests/test_click_reading.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-reading-log.md)にあります。
+
+## キーとホイールの読み進め
+
+- **変更**　[クリックで読み進める](Segment.md#クリックで読み進める)場面で、ホイールの下回しと押し込みも使えます。Enter、Space、ホイールの押し込みは、押している間クリックを繰り返します。Functionの `Wait Click` はEnterとSpaceでも進みます。
+- **対象**　[Segment](../Runtime/Godot/Book/Segment.gd)、[HeldKey](../Runtime/Godot/Book/HeldKey.gd)、[Wheel](../Runtime/Godot/UI/Wheel.gd)。Coreはこれまでどおり `click()` だけを受け取ります。
+- **保存と既存作品**　保存の形は変わりません。`Wait Click` をEnterで抜けられる点と、押し続けると進む点が変わります。`Wait Button` を決めたキーは、その押下で次のクリック待ちまで進めません。
+- **移植**　繰り返しは0.25秒後から0.1秒ごとです。ホイールも0.1秒に1回までにし、トラックパッドの細かな動きは1段にまとめます。スクロールできるものの上では進めません。
+- **確認**　[押し続ける操作とホイール](../tests/test_log.gd)のテストがあります。
 
 ## Inspectorの整理
 

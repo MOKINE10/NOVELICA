@@ -111,7 +111,7 @@ Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だ�
 
 | Function | 動作 |
 | --- | --- |
-| Wait Click | UIが消費しなかった左クリックまたはタッチを待つ |
+| Wait Click | UIが消費しなかった左クリックまたはタッチを待つ。[Enter、Space、ホイール](Segment.md#クリックで読み進める)でも進む |
 | Wait Button | GodotのInput Mapアクション名（初期値 `ui_accept`）か、UIのRootからのボタンのパス（例 `Choices/Yes`）を指定 |
 | Wait Input | [入力部品](#選択肢で入力を受け取る)を表示し、回答をVariableの名前で記録する |
 | Wait Timer | Secondsの秒数を待つ |

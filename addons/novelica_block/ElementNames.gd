@@ -14,6 +14,7 @@ const ABOUT := {
 	"Gauge": ["Shows the value of a variable.", "変数の値を、バーや数字で見せます。"],
 	"ClickMark": ["Shows that the text waits for a click.", "クリックを待っている間だけ出る印です。"],
 	"Toast": ["The place where short messages appear.", "短い知らせが出る場所です。置かなければ右上に出ます。"],
+	"Log": ["The texts which have been read. Put it into a StoryPanel.", "読んだ台詞の一覧です。StoryPanelの中に置いて使います。"],
 	"Button": ["Tells that it is pressed. What happens then is chosen under its Events.", "押されたことを知らせるボタンです。何が起きるかはEventsで決めます。"],
 	"StartButton": ["Begins the first Book.", "先頭のBookを最初から始めます。"],
 	"ContinueButton": ["Goes on from the newest bookmark.", "一番新しいブックマークから続けます。データがない間は押せません。"],

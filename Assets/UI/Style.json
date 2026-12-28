@@ -1883,6 +1883,18 @@
 				}
 			}
 		},
+		"Log1": {
+			"body": {"direction": "column", "gap": 8},
+			"entry": {"direction": "column", "gap": 4, "look": {"padding": [28, 16, 28, 18], "normal": {"color": "#0d172beb", "border": 0, "border_color": "#ffffff00", "radius": 12}}},
+			"speaker": {"look": {"font": "Font/NotoSansCJKjp-Black.otf", "font_size": 24, "text_align": "start", "padding": 0, "text_color": "#57e3c9", "normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}}},
+			"text": {"look": {"font": "Font/NotoSansCJKjp-Black.otf", "font_size": 30, "text_align": "start", "padding": [36, 0, 0, 0], "text_color": "#ffffff", "normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}}}
+		},
+		"Log2": {
+			"body": {"direction": "column", "gap": 8},
+			"entry": {"direction": "column", "gap": 4, "look": {"padding": [28, 16, 28, 18], "normal": {"color": "#fffffff2", "border": 0, "border_color": "#ffffff", "radius": 16}}},
+			"speaker": {"look": {"font": "Font/NotoSansCJKjp-Black.otf", "font_size": 24, "text_align": "start", "padding": 0, "text_color": "#1a8f7a", "normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}}},
+			"text": {"look": {"font": "Font/NotoSansCJKjp-Black.otf", "font_size": 30, "text_align": "start", "padding": [36, 0, 0, 0], "text_color": "#0d172b", "normal": {"color": "#ffffff00", "border": 0, "border_color": "#ffffff00", "radius": 0}}}
+		},
 		"Scene1": {
 			"body": {"direction": "column", "gap": 14},
 			"chapter": {
