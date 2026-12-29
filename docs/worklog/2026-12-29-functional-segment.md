@@ -40,3 +40,9 @@ macOS、Godot 4.6.1、プロジェクトの一時コピーで確認した。
 - `FunctionalDemo` を実画面で再生し、会話、Fadeの途中、見出し、ホワイトアウト、明けた後の画面を見た。
 - エディタの操作は `editor_functional_review` を画面ありでも通した。その後に直した3点（文字の引数の初期値を2D画面に出す、ファイルのない音をTimelineの自分の行に出す、FunctionalでAdd Groupを選べなくする）は、画面では見直していない。
 - 未確認：スピーカーでの聴感、実際のマウスとトラックパッドでの手触り、縦横比の違う背景へのFade、書き出したアプリ、A01全編の通し。
+
+## 後から直したこと
+
+`FunctionalDemo` を開くと「An incoming node's name clashes with UI/Root」と出た。見本を作った使い捨てのプログラムが、UIを参照と中身の両方で保存し、`Root` が2つになっていた。参照と、再生中だけに付く見た目のデータを外した。画面は変わらない。ほかの見本とA01にはない。[test_project_layout](../../tests/test_project_layout.gd)で、UIが1つだけかを確かめるようにした。
+
+`FunctionalDemo` のBookで **Autoplay** がオフのままで、F6を押しても最初の画面で止まっていた。オンにした。確認では命令で再生を始めていたため、気づかなかった。F6と同じ起動で、マウスのクリックだけで最後まで進むことを確かめ、テストでもAutoplayを見るようにした。

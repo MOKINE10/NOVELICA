@@ -35,6 +35,9 @@ func check_book(scene_path: String, folder: String) -> void:
 					for entry in block.objects:
 						if entry.kind == "main_text":
 							check(entry.display_name == "Main Text 1", "Consistent main text in the scene")
+	check(scene.autoplay, "F6 starts " + scene_path)
+	# An instance next to saved children gives every part of the UI twice.
+	check(scene.get_node("UI").scene_file_path.is_empty() and scene.get_node("UI").get_child_count() == 1, "One UI in " + scene_path)
 	var count: int = scene.get_sections().size()
 	scene.free()
 	if files.is_empty(): return

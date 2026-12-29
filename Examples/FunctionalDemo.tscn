@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Bg/genkan.png" id="8_3vusm"]
 [ext_resource type="Texture2D" path="res://Assets/Bg/classroom3.png" id="9_q21pq"]
 [ext_resource type="Script" path="res://Runtime/Godot/Book/Functional.gd" id="10_5coln"]
-[ext_resource type="PackedScene" path="res://Runtime/Godot/UI/UILayer.tscn" id="11_och3s"]
 [ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="12_0jyw1"]
 
 [sub_resource type="Resource" id="Resource_jl7jx"]
@@ -95,88 +94,6 @@ font_size = 96
 fade_enabled = true
 fade_duration = 0.4
 
-[sub_resource type="Gradient" id="Gradient_jd5mf"]
-offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
-colors = PackedColorArray(0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_4t4uk"]
-gradient = SubResource("Gradient_jd5mf")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="Gradient" id="Gradient_scr7s"]
-offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
-colors = PackedColorArray(1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_wylic"]
-gradient = SubResource("Gradient_scr7s")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="Gradient" id="Gradient_1p302"]
-offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
-colors = PackedColorArray(0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_stu7a"]
-gradient = SubResource("Gradient_1p302")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vxfu8"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.4)
-border_color = Color(1, 1, 1, 0)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ange"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.7490196)
-border_color = Color(1, 1, 1, 0)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rqk1l"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.6)
-border_color = Color(1, 1, 1, 0)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="Theme" id="Theme_rwete"]
-LookSeekBar1Bar/base_type = &"HSlider"
-LookSeekBar1Bar/constants/grabber_offset = 0
-LookSeekBar1Bar/icons/grabber = SubResource("GradientTexture2D_4t4uk")
-LookSeekBar1Bar/icons/grabber_disabled = SubResource("GradientTexture2D_wylic")
-LookSeekBar1Bar/icons/grabber_highlight = SubResource("GradientTexture2D_stu7a")
-LookSeekBar1Bar/styles/grabber_area = SubResource("StyleBoxFlat_vxfu8")
-LookSeekBar1Bar/styles/grabber_area_highlight = SubResource("StyleBoxFlat_6ange")
-LookSeekBar1Bar/styles/slider = SubResource("StyleBoxFlat_rqk1l")
-
 [node name="FunctionalDemo" type="Control" unique_id=2004245581]
 clip_contents = true
 layout_mode = 3
@@ -188,6 +105,7 @@ script = ExtResource("1_nlwwf")
 book_id = "7fd8486f85b6b9d5"
 first_section_id = "0a392840b7356591"
 title = "定型の演出を使い回すサンプル"
+autoplay = true
 memo = "Claude Code作。クリックで進む。場面の間の「Card」はFunctionalの中のSegmentで、Call Segmentが絵と声と題を渡して呼ぶ。声の代わりに、自作の合成音を使っています。"
 text_data_directory = "res://Assets/Books/FunctionalDemo"
 text_subdirectory = "FunctionalDemo"
@@ -441,7 +359,7 @@ argument_links = {
 bg_image = ExtResource("8_3vusm")
 bg_duration = 0.6
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=290993503 instance=ExtResource("11_och3s")]
+[node name="UI" type="CanvasLayer" parent="." unique_id=290993503]
 layer = 128
 script = ExtResource("12_0jyw1")
 
@@ -460,6 +378,4 @@ offset_left = 240.0
 offset_top = 756.0
 offset_right = 1680.0
 offset_bottom = 780.0
-theme = SubResource("Theme_rwete")
-theme_type_variation = &"LookSeekBar1Bar"
 max_value = 4.0
