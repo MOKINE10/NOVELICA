@@ -119,6 +119,7 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		_call(card, op, key, i)
 		return
 	for field in Steps.DEFAULTS[op.action]:
+		if field == "fade_curve" and op.fade_duration <= 0.0: continue
 		# Only what the chosen target needs.
 		if op.action == "Fade" and field in ["picture", "color"] and op.to != field.capitalize(): continue
 		var row := HBoxContainer.new()
@@ -167,9 +168,16 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 				"run_again": "Calculate again after rewinding. Off restores the first result, so Add does not count twice."}[field]
 			check.toggled.connect(changed)
 			input = check
-		elif field in ["seconds", "time_limit", "duration"]:
+		elif field == "fade_curve":
+			var options := OptionButton.new()
+			for curve in Steps.FadeCurve.NAMES: options.add_item(curve)
+			options.select(Steps.FadeCurve.NAMES.find(op[field]))
+			options.item_selected.connect(func(index): changed.call(Steps.FadeCurve.NAMES[index]))
+			input = options
+		elif field in ["seconds", "time_limit", "duration", "fade_duration"]:
 			var spin := SpinBox.new()
 			if field == "time_limit": spin.tooltip_text = "Seconds to answer. 0 waits without a limit."
+			if field == "fade_duration": spin.suffix = "s"
 			spin.max_value = 10
 			spin.allow_greater = true
 			spin.step = 0.1

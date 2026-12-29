@@ -282,6 +282,15 @@
 					"anchor_right": 1.0,
 					"anchor_top": 0.0,
 					"anchors_preset": 0,
+					"audio_controls": [
+						{
+							"action": "Play",
+							"asset": "Audio/BGM1.ogg",
+							"loop": true,
+							"track": "BGM",
+							"volume": 0.6
+						}
+					],
 					"autoplay": false,
 					"clip_contents": false,
 					"grow_horizontal": 1,
@@ -293,6 +302,11 @@
 					"offset_right": 0.0,
 					"offset_top": 0.0,
 					"on_end": [
+						{
+							"action": "BGM Stop",
+							"fade_curve": "Log 1",
+							"fade_duration": 1.0
+						},
 						{
 							"action": "Fade",
 							"color": "#000000",

@@ -92,6 +92,13 @@ func advance_to(t: float) -> void:
 	clock.advance_to(t)
 	_sync()
 
+func stop_music(step: Dictionary) -> void:
+	clock.stop_music(step)
+	_sync()
+
+func advance_functions(seconds: float) -> void:
+	if clock.advance_functions(seconds): _sync()
+
 func hold(delta: float) -> void:
 	clock.hold(delta)
 	_sync()

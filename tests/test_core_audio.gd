@@ -97,6 +97,25 @@ func check_curves() -> void:
 
 func _initialize() -> void:
 	check_curves()
+	for curve in FadeCurve.NAMES:
+		var music := State.new()
+		var cue := {"action":"BGM Stop", "fade_duration":1.0, "fade_curve":curve}
+		music.stop_music(cue)
+		check(music.tracks.is_empty(), "silence stays silent")
+		var bar := Plan.build([{"id":"m","hold_start":0.0,"wait":3.0}], [{"track":"BGM","action":"Play","asset":"tone"}], {"tone":1.0})
+		music.start(bar)
+		music.stop_music(cue)
+		music.rate = 2.0
+		music.advance_to(0.2)
+		music.play_on(0.1)
+		var gain := 1.0 - FadeCurve.ratio(curve, 0.3)
+		check(is_equal_approx(music.tracks.BGM.volume, gain), "speed and pause " + curve)
+		music.stop_music({"action":"BGM Stop", "fade_duration":0.4, "fade_curve":"Linear"})
+		music.start(bar)
+		music.advance_to(0.2)
+		check(is_equal_approx(music.tracks.BGM.volume, gain * 0.5), "overwrite and same song " + curve)
+		music.advance_to(0.4)
+		check(music.tracks.is_empty(), "fade ends " + curve)
 	var blocks := [{"id":"a", "hold_start":0.4, "wait":0.2}, {"id":"b", "hold_start":0.5, "wait":0.0}]
 	var ops := [
 		{"track":"SE", "action":"Play", "asset":"tone", "block_id":"a", "wait_for_completion":true, "offset":0.12, "pitch":2},

@@ -134,7 +134,7 @@ func next_command() -> Dictionary:
 				"wait":
 					_phase = "idle"
 					return {}
-				"message", "reroute", "screen", "toast", "fade", "call":
+				"message", "reroute", "screen", "toast", "fade", "music_stop", "call":
 					event.token = _token
 					_pending = event
 					return event.duplicate(true)
@@ -244,7 +244,7 @@ func _at_hold() -> bool:
 # when its effects are over, if that is before its sounds are.
 func acknowledge(token: int, duration: float = 0.0, texts: Array = [], settled := INF) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
-	if _pending.kind in ["message", "reroute", "screen", "toast", "fade", "call"]:
+	if _pending.kind in ["message", "reroute", "screen", "toast", "fade", "music_stop", "call"]:
 		_phase = "start"
 	elif _pending.kind == "start_block":
 		if not is_finite(duration) or duration < 0.0: return false

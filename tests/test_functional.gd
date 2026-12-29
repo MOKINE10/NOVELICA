@@ -273,8 +273,90 @@ func test_files() -> void:
 	back.free()
 	book.free()
 
+func test_music_stop() -> void:
+	var stop := step("BGM Stop", {"fade_duration": 1.0, "fade_curve": "Log 1"})
+	for bad in [-1, INF, NAN, "0", true]:
+		check(not Steps.validate([step("BGM Stop", {"fade_duration": bad})]).is_empty(), "reject invalid seconds")
+	check(not Steps.validate([step("Ambient Stop", {"fade_curve": "Log 2"})]).is_empty(), "reject unknown curve")
+	var book := await fixture([step("Wait Input", {"input": "Touch", "variable": "answer"}), stop, step("Fade", {"duration": 0.2})])
+	var button := PressButton.new()
+	button.name = "Touch"
+	book.get_node("UI/Root").add_child(button)
+	var card: Segment = book.get_functional().get_segments()[0]
+	card.audio_controls = [card.audio_controls[0]]
+	await process_frame
+	check(book.play(), "music fixture " + book.last_error)
+	book.advance(0.8)
+	var clock := book.audio_session.clock
+	check(not clock.tracks.BGM.stopping, "wait before stop")
+	shown(book).submit_input(true)
+	book.advance(0.05)
+	var gain := 1.0 - Plan.FadeCurve.ratio("Log 1", 0.05)
+	check(near(book.audio_session.players.BGM.node.volume_linear, gain), "first frame of picture fade")
+	book.advance(0.25)
+	check(shown(book) != parts(book)[0] and near(clock.tracks.BGM.remaining, 0.7), "call continues the same fade")
+	book.advance(0.69)
+	check(clock.tracks.has("BGM"), "still fading during the called input wait")
+	book.advance(0.01)
+	check(not clock.tracks.has("BGM"), "stopped on time")
+	book.free()
+
+func test_music_in_flight() -> void:
+	var book := await fixture()
+	var first := parts(book)[0]
+	first.on_end = [step("BGM Stop", {"fade_duration": 1.0}), step("Fade", {"duration": 0.2})]
+	var second := parts(book)[1]
+	second.on_start = [step("Wait Timer", {"seconds": 0.1})]
+	second.on_end = []
+	check(book.play(), "fade across segments")
+	book.advance(0.8)
+	var mark := book.capture_bookmark()
+	for method in ["live", "seek", "bookmark"]:
+		if method == "seek":
+			book.seek_segment(0)
+			book.seek_segment(1)
+			book.advance(0.1)
+		elif method == "bookmark":
+			book.play()
+			check(book.restore_bookmark(mark), "restore during fade")
+			book.advance(0.1)
+		var music: Dictionary = book.audio_session.clock.tracks.BGM
+		check(near(music.remaining, 0.7) and near(music.volume, 0.7), "same partial fade " + method)
+		book.advance(0.7)
+		check(not book.audio_session.clock.tracks.has("BGM"), "ends after the remaining time " + method)
+	book.free()
+
+func test_music_seek() -> void:
+	var book := await fixture()
+	var first := parts(book)[0]
+	first.on_end = [step("BGM Stop", {"fade_duration": 0.2}), step("Fade", {"duration": 0.2})]
+	first.audio_controls.append(sound("Ambient", "Play", "res://Assets/Audio/Chime.wav"))
+	var second := parts(book)[1]
+	second.on_start = [step("Wait Click"), step("Ambient Stop")]
+	second.on_end = []
+	var io := Text.new()
+	var back = io.import_files(io.export_files(book))
+	check(back != null and parts(back)[1].on_start == second.on_start and parts(back)[0].on_end == first.on_end, "both stops round trip")
+	if back: back.free()
+	check(book.play(), "music seek " + book.last_error)
+	for i in 2:
+		if i == 0: book.advance(0.7)
+		else:
+			check(book.previous_segment() and book.previous_segment(), "rewind")
+			check(book.next_segment(), "forward")
+		check(book.audio_session.clock.tracks.keys() == ["Ambient"], "before the answer only Ambient remains")
+		second.accept_input()
+		book.advance(0.0)
+		check(book.audio_session.clock.tracks.is_empty(), "instant stop after answer")
+		book.seek_segment(2)
+		check(book.audio_session.clock.tracks.is_empty(), "seek past both stops")
+	var mark := book.capture_bookmark()
+	book.play()
+	check(book.restore_bookmark(mark) and book.audio_session.clock.tracks.is_empty(), "resume past stops")
+	book.free()
+
 func run() -> void:
-	for test in [test_fade, test_call, test_seek, test_answers, test_checks, test_files]:
+	for test in [test_music_stop, test_music_in_flight, test_music_seek, test_fade, test_call, test_seek, test_answers, test_checks, test_files]:
 		var before := failures
 		await test.call()
 		print("done ", test.get_method(), " failures ", failures - before)

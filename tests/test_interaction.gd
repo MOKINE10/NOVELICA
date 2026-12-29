@@ -202,6 +202,8 @@ func run() -> void:
 	var music := preload("res://Core/Audio/AudioPlan.gd").create("BGM", "Play")
 	music.asset = "res://Assets/Audio/Chime.wav"
 	b.audio_controls = [music]
+	section.get_segments()[0].audio_controls = [music.merged({"track":"Ambient"}, true)]
+	section.get_segments()[1].on_end = [Steps.create("Ambient Stop")]
 	book.play()
 	book.advance(1.1)
 	check(not book.get_ui_layer().seek_bar.visible and not book.audio_session.players.is_empty(), "Route effects")
@@ -211,6 +213,7 @@ func run() -> void:
 	book.advance(1.0)
 	check(book.get_ui_layer().seek_bar.visible and book.audio_session.players.is_empty(), "Join resets UI and audio")
 	check(book.seek_segment(1) and not book.get_ui_layer().seek_bar.visible, "Rewind into route")
+	check(book.audio_session.clock.tracks.has("Ambient"), "Stop on the other Route is not replayed")
 	check(book.seek_segment(3) and book.get_ui_layer().seek_bar.visible and book.audio_session.players.is_empty(), "Seek past join excludes earlier effects")
 	book.free()
 

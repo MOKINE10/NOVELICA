@@ -301,7 +301,10 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 		if plan.is_empty(): plan = AudioSchedule.section_plans([self], _initial_bg, _initial_entries, {}, 0)[0]
 		data.audio_plan = plan
 		# In the middle, the time of the Block decides which music may stay.
-		if from_block == 0: audio_session.adopt(_first_plan(plan))
+		if from_block == 0:
+			if plan.has("function_entry"):
+				audio_session.start(plan.function_entry)
+			else: audio_session.adopt(_first_plan(plan))
 	_core_playback.reading.hurried = HeldKey.hurries()
 	var success := _core_playback.start(data, from_block)
 	last_error = _core_playback.last_error
@@ -558,13 +561,20 @@ func _drain_core() -> void:
 	while generation == _core_playback.generation:
 		# Only the Book prepares voices, so smaller previews keep the authored speed.
 		_core_playback.next_rate = book.playback_rate() if book != null and (book.playing or book._driving) else 1.0
+		# Only time spent inside this step. A called Segment ticks its own clock.
+		var before := _core_playback.wait_elapsed
 		var command := _core_playback.next_command()
+		if audio_session != null and _core_playback.wait_elapsed > before:
+			audio_session.advance_functions(_core_playback.wait_elapsed - before)
 		_sync_playback_state()
 		if command.is_empty():
 			if is_instance_valid(_cover): _cover.progress(_core_playback.functions.fade_progress())
 			_bind_waiting()
 			return
 		match command.kind:
+			"music_stop":
+				if audio_session != null: audio_session.stop_music(command.step)
+				_core_playback.acknowledge(command.token)
 			"fade":
 				_begin_fade(command.step)
 				_core_playback.acknowledge(command.token)

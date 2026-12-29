@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Steps = preload("res://Core/Interaction/Functions.gd")
 const Plan = preload("res://Core/Audio/AudioPlan.gd")
 const State = preload("res://Core/Audio/AudioState.gd")
 const Session = preload("res://Runtime/Godot/Audio/AudioSession.gd")
@@ -20,13 +21,16 @@ static func capture(segment: Node, bg: Texture2D, entries: Array, initial: Dicti
 # Reconstruct the head without instantiating skipped scenes or playing their sounds.
 static func section_plans(segments: Array, bg: Texture2D, entries: Array, initial: Dictionary, serial: int, resets := {}) -> Array:
 	var plans := []
-	var state := State.new()
 	for segment in segments:
 		if resets.has(plans.size()):
 			bg = null
 			entries = []
 			initial = {}
 		var at := {"bg": bg, "entries": entries, "initial": initial, "serial": serial}
+		# Simulation starts from this route's entry, never a previous route's live clock.
+		var state := State.new()
+		state.tracks = initial.duplicate(true)
+		state.serial = serial
 		plans.append(_whole(segment, at, state))
 		bg = at.bg
 		entries = at.entries
@@ -37,8 +41,14 @@ static func section_plans(segments: Array, bg: Texture2D, entries: Array, initia
 # The Segment with those which it calls. The plans of these are kept as "calls".
 static func _whole(segment: Node, at: Dictionary, state: State) -> Dictionary:
 	var calls := {}
+	# The first Block starts after On Start. Seeking to the Segment must still
+	# allow a wait before its Stop, with the incoming music audible.
+	var entry := {"initial": at.initial, "serial": at.serial, "events": [], "duration": 0.0}
+	var prepare: bool = segment.on_start.any(func(op): return op is Dictionary and op.get("action") in Steps.MUSIC_STOPS)
+	prepare = prepare or at.initial.values().any(func(track): return track.has("function_stop"))
 	_steps(segment, "on_start", at, state, calls)
 	var plan := capture(segment, at.bg, at.entries, at.initial, at.serial)
+	if prepare: plan.function_entry = entry
 	state.start(plan)
 	state.advance_to(plan.duration)
 	at.initial = state.persistent_tracks()
@@ -55,6 +65,13 @@ static func _steps(segment: Node, key: String, at: Dictionary, state: State, cal
 	for step in segment.get(key):
 		if not step is Dictionary: continue
 		if step.get("action") == "Fade": at.merge({"bg": Cover.target(step, at.bg), "entries": []}, true)
+		if step.get("action") in Steps.MUSIC_STOPS:
+			if Steps.validate([step]).is_empty(): state.stop_music(step)
+			at.initial = state.persistent_tracks()
+		elif step.get("action") in ["Fade", "Wait Timer"]:
+			var seconds: Variant = step.get("duration" if step.action == "Fade" else "seconds")
+			if (seconds is float or seconds is int) and state.advance_functions(seconds):
+				at.initial = state.persistent_tracks()
 		elif step.get("action") == "Call Segment":
 			var other: Node = segment.called(step)
 			if other != null: calls[step.call_id] = _whole(other, at, state)

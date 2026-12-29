@@ -164,7 +164,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("3_5hb4c")
+audio_controls = [{
+"action": "Play",
+"asset": "res://Assets/Audio/BGM1.ogg",
+"loop": true,
+"track": "BGM",
+"volume": 0.6
+}]
 on_end = [{
+"action": "BGM Stop",
+"fade_duration": 1.0,
+"fade_curve": "Log 1"
+}, {
 "action": "Fade",
 "color": "#000000",
 "duration": 0.2,
