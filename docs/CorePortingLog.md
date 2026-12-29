@@ -23,7 +23,7 @@
 | [変数と本文の記法](#変数と本文の記法) | 変数の型と初期値を保存し、本文の `{名前}` と `^{ }` を表示時に解釈する |
 | [シークバーのプレビュー](#シークバーのプレビュー) | 行き先の画像、番号、章名を表示する。総数は表示しない |
 | [文字の装飾](#文字の装飾) | 本文のタグとInspectorの設定で文字を装飾し、使った行だけ高さを広げる |
-| [クリックで読み進めるモード](#クリックで読み進めるモード) | 文字送りとクリック待ちを扱い、続きの文を同じウィンドウに書き足す |
+| [クリックで読み進めるモード](#クリックで読み進めるモード) | Segmentの最後でクリックを待ち、続きの文を同じウィンドウに書き足す。[待つ場所をSegmentの最後だけにした](#操作の単位をsegmentにする)のはv3.0.0-alpha.10より後 |
 | [動画のスキップ](#動画のスキップ) | 動画ごとの設定か条件に従い、Blockを途中で終えて次へ進む |
 | [読者の設定](#読者の設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
 | [音量と演出の上書き](#音量と演出の上書き) | 種類ごとの音量と、演出の一時的な差し替えを設定に持つ。作品と時間は変えない |
@@ -31,6 +31,7 @@
 | [Bookをまたぐ変数](#bookをまたぐ変数) | 複数のBookで同じ値を使い、選べるBookを条件で決める |
 | [素材の条件](#素材の条件) | キャラクターの素材の行を、変数の条件で選ぶ |
 | [本文とUIを隠す](#本文とuiを隠す) | 絵だけを表示する。作品とブックマークには残さない |
+| [右クリックの働き](#右クリックの働き) | 物語の途中の右クリックで、メニューを開くか、絵だけにするか、何もしないかを `Screens.json` に持つ |
 | [書き出したゲームのMP4](#書き出したゲームのmp4) | 書き出したファイルの中の動画を取り出してから再生する |
 | [アプリ形式の書き出し](#アプリ形式の書き出し) | エディタだけの機能への参照を除き、macOSのアプリで再生できるようにする |
 | [Assetsへの集約](#assetsへの集約) | 作品の要素を `Assets` にまとめ、素材を `Assets` から見た場所で保存する。以前の書き方も読む |
@@ -58,6 +59,11 @@
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
+| [UIの復元](#uiの復元) | 復元中の変数更新を防ぎ、停止の理由とEventsの連鎖を追う。複製した音声の同期先は同じSegment内に保つ |
+| [操作の単位をSegmentにする](#操作の単位をsegmentにする) | クリックで待つのはSegmentの最後だけにし、履歴、再開、続きの文もSegmentを単位にする。`[click]` は廃止 |
+| [Functional SegmentとFade](#functional-segmentとfade) | 引数を渡して呼び出すSegmentを `Functional` に持ち、画面を絵や色で覆うFunctionを加える。使わない作品のファイルは変わらない |
+| [回答を保存する設定](#回答を保存する設定) | Wait Inputの `ask_again` を、意味が逆の `save_answer` に改める。前の書き方も読む |
+| [Wait For Clickの廃止](#wait-for-clickの廃止) | Blockの `wait_for_click` と、TXTの `[Wait]… [Click]true` をなくす。古いTXTはエラーで知らせる |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -118,7 +124,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 入力部品と再入力
 
-- **保存**　schema 1の `on_start`、`on_end` に `{"action":"Wait Input","input":"Choice","variable":"answer","ask_again":false,"time_limit":0.0,"timeout_value":""}` を追加しました。`input` はUILayerのRootからのパスです。後ろの三つは省略でき、上の値になります。部品の内容と配置はUI.tscnの[各ノード](../Runtime/Godot/UI/Kit/)が持ちます。既存作品に追加記述は不要で、再生も変わりません。Wait Inputを使った作品は対応版で開いてください。
+- **保存**　schema 1の `on_start`、`on_end` に `{"action":"Wait Input","input":"Choice","variable":"answer","save_answer":true,"time_limit":0.0,"timeout_value":""}` を追加しました。`input` はUILayerのRootからのパスです。後ろの三つは省略でき、上の値になります。部品の内容と配置はUI.tscnの[各ノード](../Runtime/Godot/UI/Kit/)が持ちます。既存作品に追加記述は不要で、再生も変わりません。Wait Inputを使った作品は対応版で開いてください。
 - **サンプル**　「放課後スキップ」の `decided` による待機と手書きの選択ボタンをWait Inputに置き換えました。台本と分岐条件は同じです。巻き戻すと選び直せるようになりました。
 - **Core**　[Functions](../Core/Interaction/Functions.gd)が入力待ち、制限時間、回答の記録と再利用を決めます。記録の鍵はSegment ID、On Start／On End、順番です。回答が変わると `reroute` を返し、[Routes](../Core/Interaction/Routes.gd)がそのSegmentより後ろのGroupを未確定に戻します。[InputRules](../Core/Interaction/InputRules.gd)が書式、値の型、全角数字の変換、複数トグルの変数名を、[Press](../Core/Interaction/Press.gd)が長押しと連打の進み具合を扱います。
 - **移植**　別のRuntimeでは、入力待ちの間だけ部品を表示し、値を `submit` に渡します。受け付けるのは真偽値、数値、文字列と、それらを名前付きでまとめた辞書です。毎フレームの更新前に途中の値を `draft` に入れ、`time_left()` で残り時間を描画します。回答の辞書はBookの再生ごとに一つ用意し、最初から再生するときに空にします。`reroute` を受けたら経路、シーク区間、音声の計画を更新し、ほかのSectionの選択も初期化してから処理を続けます。Godotでは[InputControl](../Runtime/Godot/UI/Kit/InputControl.gd)を継承すると、独自の部品もWait Inputから選べます。
@@ -182,8 +188,8 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 ## クリックで読み進めるモード
 
 - **保存**　Segmentの `advance_mode` は、`Click` のときだけBook.jsonに入ります。Main Textの `typewriter` と `text_speed` は、初期値と違うときだけBlocks.jsonまたはWindows.jsonに、`append` はTXTの `[Append]` に入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。
-- **既存作品**　使わない作品の再生と表示は変わりません。例外は、本文に `[speed=50%]…[/speed]`、`[nowait]…[/nowait]`、`[click]` と同じ文字列がある場合です。タグとして扱うため表示されなくなります。
-- **Core**　[Typing](../Core/Text/Typing.gd)が各文字の出る時刻を、[Reading](../Core/Text/Reading.gd)がクリックで進む段階を決めます。[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が待ち時間を、[AudioState](../Core/Audio/AudioState.gd)が待つ間と進んだ後の音を扱います。詳細は[Segmentの時間配分](core/CoreSegment.md#クリックで読み進める)を参照してください。
+- **既存作品**　使わない作品の再生と表示は変わりません。例外は、本文に `[speed=50%]…[/speed]`、`[nowait]…[/nowait]` と同じ文字列がある場合です。タグとして扱うため表示されなくなります。
+- **Core**　[Typing](../Core/Text/Typing.gd)が各文字の出る時刻を、[Reading](../Core/Text/Reading.gd)が出した文字数を決めます。[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が待ち時間を、[AudioState](../Core/Audio/AudioState.gd)が待つ間と進んだ後の音を扱います。詳細は[Segmentの時間配分](core/CoreSegment.md#クリックで読み進める)を参照してください。
 - **移植**　別のRuntimeでは、全文を先に組版し、出ていない文字を描かずに場所だけ空けてください。文字数は、画像と改行を1つと数えます。続きの文は、前の文と合わせて一つの文として組みます。尺は、元の文、変数の初期値、作者の文字速度から計算し、訳文は同じ時間に収めます。Godotでは[DialogueText](../Runtime/Godot/Display/DialogueText.gd)が描画を担います。タッチがマウスの操作としても届く環境では、1回のタップを二重に数えないでください。
 - **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_reading.gd)、[再生と保存](../tests/test_click_reading.gd)、[エディタ](../tests/editor_click_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と、台詞の画面121枚の画素が一致しました。実際のゲーム画面で、装飾のある文の文字送り、クリック待ち、追記を、実際のエディタでTimelineとClickボタンを確認しました。声を付けた作品での聴感、タッチ端末の実機、macOS以外の環境、右から左に書く文字は未確認です。
 
@@ -216,7 +222,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存**　変数の一覧の `reset` を `save_in`（`Bookmark` か `System`）に変え、`Variables.yaml` の見出しを `bookmark:` と `system:` にしました。以前の `reset` と `reset:`、`keep:` も読み込み、一覧を編集するまで `Variables.yaml` を書き換えません。ブックマークは作品とは別のファイルで、`format` は `novelica-bookmark`、`version` は1です。
 - **既存作品**　再生結果は変わりません。以前のResetがオフの変数はSystemになり、巻き戻して同じ計算をもう一度通ったときに、前の結果へ戻さず今の値を保ちます。
 - **Core**　[Bookmark](../Core/Book/Bookmark.gd)が形式、検査、場面の検索を担います。詳細は[ブックマーク](core/CoreBookmark.md)を参照してください。
-- **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Player.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
+- **移植**　別のRuntimeでは、Segmentの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Player.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
 - **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。書き出したpckでも、別々に起動した2回で保存と再開を確認しました。長い作品での読み込み時間、ゲームパッドの実機、macOS以外の環境は未確認です。
 
 ## Bookをまたぐ変数
@@ -353,7 +359,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 ## 背景の合わせ方とA01で足りなかった設定
 
 - **背景**　[PictureFit](../Core/Layout/PictureFit.gd)が、絵と画面の大きさから、見せる範囲を割合で返します。Bookの `bg_fit` は `Cover`（初期値）、`Contain`、`Stretch` で、初期値以外のときだけBook.jsonに入ります。切り替えのマスクは今までどおり画面の全体に広げます。
-- **クリック待ち**　Blockの `wait_for_click` を、TXTに `[Wait]1.0 [Click]true` と書きます。Block全体を選んだ速度で再生し、終わりの直前で時計を止めます。次のBlockの音は、クリックの後に始まります。
+- **クリック待ち（[廃止](#wait-for-clickの廃止)）**　Blockの `wait_for_click` を、TXTに `[Wait]1.0 [Click]true` と書きます。Block全体を選んだ速度で再生し、終わりの直前で時計を止めます。次のBlockの音は、クリックの後に始まります。
 - **Wait**　0.1秒単位から0.01秒単位になりました。
 - **窓の余白**　Main Textの `window_padding_left`、`_top`、`_right`、`_bottom`。初期値は28、14、28、20で、初期値以外のときだけBlocks.jsonとWindows.jsonに入ります。
 - **音の区間**　Playの `play_from` と、VoiceとSEの `play_to`（秒）。0なら書きません。待ち時間は区間の長さで計算します。
@@ -437,7 +443,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 台詞の履歴
 
-- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点と文の取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `record_texts` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
+- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点は[Segment](../Runtime/Godot/Book/Segment.gd)、文の準備と取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `record_texts` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
 - **保存**　`UI.json` に部品 `Log`、`Style.json` にフレーム `Log1` と `Log2` が加わりました。`show_in_log` は、`typewriter` と同じく初期値と違うときだけ書きます。ブックマークの `log` は任意で、記録があるときだけ入ります。どの形式の版の番号も変わりません。前の版は `Log` のある `UI.json` を読めません。
 - **既存作品**　再生は変わりません。前に作ったブックマークは、履歴が空のまま読めます。壊れた `log` は、読める項目だけを使います。`Style.json` に `Log` がなければ `Toast` の見た目を借ります。
 - **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
@@ -491,6 +497,54 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **既存作品**　再生と見た目は変わりません。`UI` の `seek_bar_height` と `seek_knob_zoom` は、表示名だけが **Line Above Window** と **Knob Zoom While Held** になりました。
 - **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。
 - **確認**　[Look](../tests/editor_look_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-look-inspector.md)にあります。
+
+## UIの復元
+
+- **対象**　CoreのAudioPlan、GodotのBook・Segment・Player、UIのLinks・UILayer・入力部品・StoryPanel、TXTのScenarioとシーンのUniqueIdsです。エディタの遅延処理では生存中のノードだけを参照し、別タブの保存ではツリー外のCanvasを参照しません。
+- **保存と既存作品**　作品、翻訳、ブックマークのファイル形式は変わりません。Segmentを複製すると、音声の `block_id` はそのSegment内で振り直したIDを指します。移動先や翻訳の参照先は従来どおりです。
+- **再生と移植**　[UIの復元](UI.md#uiの状態をどう決めるか)で生じる通知には、次のフレームまで復元中の印を渡し、Bookの `SetVariable` を実行しません。値・変数・一時停止の変更に由来する連鎖は32段で止めます。読者が開いた各窓と手動停止を区別し、最後の理由がなくなるまで再開しません。
+- **確認**　[Events](../tests/test_events.gd)、[音声](../tests/test_audio.gd)に回帰テストを追加しました。エディタのUndo／Redoは実際のショートカットから検証します。確認結果と未確認の範囲は[作業記録](worklog/2026-12-29-ui-restoration.md)にあります。
+
+## 操作の単位をSegmentにする
+
+- **変更**　Segmentの中は、Blockがいくつあっても時間で進みます。`advance_mode` の `Click` は、BlockごとではなくSegmentの最後でクリックを待ちます。途中のクリックはSegmentの最後まで進みます。本文のタグ `[click]` は廃止しました。`append` は、同じSectionの前のSegmentの文にも続けられます。
+- **対象**　Coreの[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)、[Reading](../Core/Text/Reading.gd)、[Typing](../Core/Text/Typing.gd)、[InlineText](../Core/Text/InlineText.gd)、[ReadingLog](../Core/Text/ReadingLog.gd)、[AudioState](../Core/Audio/AudioState.gd)。Godotの[Segment](../Runtime/Godot/Book/Segment.gd)、[Section](../Runtime/Godot/Book/Section.gd)、[Block](../Runtime/Godot/Block/Block.gd)、[Book](../Runtime/Godot/Book/Book.gd)です。
+- **保存**　ファイルの形は変わりません。ブックマークの `block_id` は空、`block_index` は0になります。以前の、途中のBlockを指すブックマークも読めます。
+- **既存作品**　`Click` のSegmentに本文のBlockが2つ以上ある作品は、**再生が変わります**。途中の文は時間で流れます。文ごとにSegmentを分けてください。本文の `[click]` は、書いたとおりの文字として表示されます。`Auto` の作品と、文が1つだけの `Click` のSegmentの尺は変わりません。
+- **残した例外**　Blockの `wait_for_click` だけは、Segmentの途中で待つ設定として残しました。その後、[廃止しました](#wait-for-clickの廃止)。
+- **移植**　履歴は、Segmentの最初のBlockを始めるときに全文を記録します。続きの文は、通ってきた道筋の前のSegmentからさかのぼり、画面を初期化する所で止めます。
+- **確認**　[Core](../tests/test_core_reading.gd)、[再生](../tests/test_click_reading.gd)、[履歴](../tests/test_log.gd)、[エディタ](../tests/editor_click_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-segment-unit.md)にあります。
+
+## Functional SegmentとFade
+
+- **変更**　`on_start` と `on_end` に2つのFunctionを加えました。`{"action":"Fade","to":"Color","picture":"","color":"#000000","duration":0.5}` の `to` は `Picture`、`Color`、`Current Background` です。`{"action":"Call Segment","call_id":"…","segment":"…","arguments":{"引数のID":値}}` は、`segment` のSegmentを呼びます。`arguments` にない引数は初期値です。
+- **保存**　`Book.json` に任意の項目 `functional`（`name`、`segment_id`、`scenario`、`properties` の列）、`Functional/<名前>.txt` に1つのSegmentを持ちます。引数は `properties.arguments` の `{"id","name","type","value"}` で、`type` は `Picture`、`Sound`、`Text`、`Number` です。絵と音は `Bg/genkan.png` のように `Assets` から見た場所で書きます。つなぎは `Direction/Blocks.json` のBlockとオブジェクトの `argument_links`（項目名と引数のID）、音声操作の `argument` に入ります。どれも使わなければ書きません。`Functional` はSectionの名前に使えなくなります。
+- **翻訳**　文字の引数は `argument:<call_id>/<引数のID>`、初期値は `argument:<segment_id>/<引数のID>` を鍵にします。中の台詞は、呼び出しがいくつあっても1つの訳です。
+- **Core**　[Functions](../Core/Interaction/Functions.gd)がFadeの進み具合と呼び出しの待ちを、[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が `fade` と `call` の指示と、余った時間の受け渡しを扱います。引数は `locals` として式に見せ、書き換えを拒みます。[BookModel](../Core/Book/BookModel.gd)はシークのUI Controlsに、呼び出したBlockの分を順に挟みます。[AudioPlan](../Core/Audio/AudioPlan.gd)は、引数につないだ空の音を長さ0の `unset` にします。
+- **移植**　呼び出しは、元のSegmentの写しに引数を入れて再生します。写しのSegmentとBlockのIDは、元のIDに `@<call_id>` を付け、回答と履歴を呼び出しごとに分けます。訳は元のIDで引きます。Segmentが終わった後の背景は、最後のBlockの背景に、On EndのFadeと呼び出しを順に当てた結果です。通して再生したときと、シークしたときで、同じ規則を使います。Fadeは、次のBlockが始まるまで残します。Godotでは[Calls](../Runtime/Godot/Book/Calls.gd)が写しを、[Cover](../Runtime/Godot/Book/Cover.gd)が覆いを、[Functional](../Runtime/Godot/Book/Functional.gd)が置き場所を受け持ちます。
+- **既存作品**　再生も、保存されるファイルも変わりません。使った作品は、対応版で開いてください。
+- **確認**　[再生と保存](../tests/test_functional.gd)、[エディタ](../tests/editor_functional_review.gd)、[ブックマーク](../tests/test_bookmark.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-functional-segment.md)にあります。
+
+## 回答を保存する設定
+
+- **変更**　Wait Inputの `ask_again` を `save_answer` に改めました。意味は逆で、初期値は `true` です。`ask_again: false` と `save_answer: true` は同じです。どちらも省いたときの再生は変わりません。
+- **移植**　前の `ask_again` も読みます。Godotでは、Segmentに入れるときに `save_answer` へ置き換え、次の保存から新しい名前で書きます。両方あれば `save_answer` を使います。
+
+## Wait For Clickの廃止
+
+- **変更**　Blockの `wait_for_click` をなくしました。入力を待つのは、Segmentの前後だけです。
+- **対象**　Coreの[ScenarioParser](../Core/Text/ScenarioParser.gd)、[ScenarioWriter](../Core/Text/ScenarioWriter.gd)、[ScenarioComposer](../Core/Text/ScenarioComposer.gd)と、Godotの[Block](../Runtime/Godot/Block/Block.gd)、[Scenario](../Runtime/Godot/Text/Scenario.gd)です。
+- **既存作品**　TXTに `[Click]` があれば、読み込みを止めて直し方を知らせます。黙って外すと、待つはずの所を通り過ぎるためです。Godotのシーンに残った `wait_for_click` は無視されるので、**先に作品を直してください**。Segmentを分けるか、[Functional Segment](#functional-segmentとfade)に移します。使っていない作品は変わりません。
+- **移植**　Blockの `hold` は、クリックで読むSegmentの最後のBlockだけに付きます。
+- **確認**　[TXTの読み書き](../tests/test_block_details.gd)と全テスト。結果は[作業記録](worklog/2026-12-29-remove-wait-for-click.md)にあります。
+
+## 右クリックの働き
+
+- **対象**　Coreの[UiScreens](../Core/UI/UiScreens.gd)が値を確かめ、[ScreenFile](../Runtime/Godot/Game/ScreenFile.gd)が読み書きし、[Player](../Runtime/Godot/Game/Player.gd)が入力を受けます。
+- **保存**　`Screens.json` の一番上に `story_right_click` を加えました。値は `Open Menu`、`Hide Interface`、`Nothing` です。初期値の `Open Menu` は書きません。ほかの値を書いたファイルは、以前の版では知らない項目として読み込みを止めます。`ui_version` は変わりません。
+- **既存作品**　書かれていなければ、これまでどおりメニューを開きます。再生結果とブックマークは変わりません。
+- **移植**　物語の途中の副ボタンだけに効かせます。画面、窓、確認を開いている間は前に戻るか閉じ、キャンセルキーは値によらず `Menu` を開きます。`Hide Interface` は[本文とUIを隠す](#本文とuiを隠す)と同じ処理です。
+- **確認**　[画面](../tests/test_screens.gd)と[プレイヤー](../tests/test_player.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-right-click.md)にあります。
 
 ## Groupの終了音声
 

@@ -49,6 +49,8 @@
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
 ****************************************
+[Segment 9d0e8a56f9424c45]
+****************************************
 [Block 417787822ca819c7]
 [エーコ]
 [W Main]
@@ -58,6 +60,8 @@
 [O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
+****************************************
+[Segment d802e16746dfbd77]
 ****************************************
 [Block a96cc4b1da578638]
 [スウ]
@@ -85,6 +89,8 @@
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
 ****************************************
+[Segment 2cd4b047a030589f]
+****************************************
 [Block d759c0bd757ae7ef]
 [エーコ]
 [W Main]
@@ -94,6 +100,8 @@
 [O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
+****************************************
+[Segment 5b61577433cbb944]
 ****************************************
 [Block 8857e49eaf16ff6a]
 [スウ]
@@ -120,6 +128,8 @@
 [O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
+****************************************
+[Segment f1745a3758b395b3]
 ****************************************
 [Block 888a65c2eb0409b3]
 [スウ]

@@ -18,6 +18,10 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("run")
 
+func check_copy(copy: Node, original: Node) -> void:
+	check(copy.audio_controls[0].block_id == copy.get_blocks()[1].block_id and copy.get_blocks()[1].block_id != original.get_blocks()[1].block_id, "The copied cue follows its own Block")
+	check(original.audio_controls[0].block_id == original.get_blocks()[1].block_id, "Original cue stays")
+
 func run() -> void:
 	var sample = load("res://Examples/BookDemo.tscn").instantiate()
 	var target = sample.get_sections()[1].get_segments()[0]
@@ -32,6 +36,29 @@ func run() -> void:
 		check(saved.audio_controls == target.audio_controls, "Retain operations in Book.json")
 		check(saved.audio_timeline().events[0].key == "SE 42", "Resolve channel from JSON")
 		restored.free()
+	var path: String = str(target.get_parent().name) + ".txt"
+	var txt: String = files[path]
+	var start := txt.find("[Segment " + target.segment_id)
+	var end := txt.find("[Segment ", start + 1)
+	if end < 0: end = txt.length()
+	files[path] = txt.insert(end, "\n" + txt.substr(start, end - start) + "\n")
+	restored = io.import_files(files)
+	check(restored != null, "Copied Segment in TXT " + io.error)
+	if restored:
+		check_copy(restored.get_sections()[1].get_segments()[1], target)
+		restored.free()
+	var copy = target.duplicate()
+	copy.segment_id = target.segment_id
+	for i in target.get_blocks().size(): copy.get_blocks()[i].block_id = target.get_blocks()[i].block_id
+	target.get_parent().add_child(copy)
+	var ids = preload("res://Runtime/Godot/Book/UniqueIds.gd")
+	ids.separate(sample)
+	check_copy(copy, target)
+	var repeat = target.get_blocks()[1].duplicate()
+	repeat.block_id = target.get_blocks()[1].block_id
+	target.add_child(repeat)
+	ids.separate(sample)
+	check(target.audio_controls[0].block_id == target.get_blocks()[1].block_id, "Copying only the Block keeps the cue")
 	sample.free()
 	check(Session.source("res://Resources/../Tap.wav") == null, "Restrict audio folder")
 	# The buses of the kinds stay once they are made.

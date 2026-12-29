@@ -18,19 +18,23 @@ var _reset: Button
 var _input_button: Button
 var _variables: Button
 var _answers: MenuButton
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
+# For a Functional Segment: whose values are played, and the copy which plays.
+var _with: OptionButton
+var _copy: Control
 
 func _current() -> Control:
 	if not is_instance_valid(segment): return null
 	var parent = segment.get_current_section() if book_mode else segment
 	if parent == null: return null
-	return parent.get_current_segment() if section_mode or book_mode else segment
+	if is_instance_valid(_copy): return _copy
+	return parent.get_shown_segment() if section_mode or book_mode else segment.shown_segment()
 
 func _accept() -> void:
 	var node = _current()
 	if node == null: return
-	if node.reads_by_click(): node.click()
-	elif node.can_skip_video(): node.skip_video()
-	else: node.accept_input(node.waiting.get("button", ""))
+	if node.click() or node.skip_video(): return
+	node.accept_input(node.waiting.get("button", ""))
 
 func _answer(index: int) -> void:
 	var node = _current()
@@ -77,7 +81,7 @@ func _process(_delta: float) -> void:
 	_input_button.visible = reading or skipping or wait.get("action") in ["Wait Click", "Wait Button"]
 	_answers.visible = wait.get("action") == "Wait Input"
 	if _input_button.visible: _input_button.text = "Skip" if skipping else ("Press " + wait.button if wait.has("button") else "Click")
-	if not is_instance_valid(segment) or not segment.playing: return
+	if not is_instance_valid(segment) or not (segment.playing or is_instance_valid(_copy) and _copy.playing): return
 	var section = segment.get_current_section() if book_mode else (segment if section_mode else null)
 	if section != null and section.fading_out():
 		_status.text = "Group Audio Fade Out"
@@ -129,6 +133,10 @@ func _ready() -> void:
 	var toolbar := HBoxContainer.new()
 	add_child(toolbar)
 	_play = _button(toolbar, "Play Book" if book_mode else ("Play Section" if section_mode else "Play Segment"), _play_segment)
+	_with = OptionButton.new()
+	_with.tooltip_text = "Preview With: play the initial values, or those of one of the calls."
+	_with.hide()
+	toolbar.add_child(_with)
 	_stop = _button(toolbar, "Stop", _stop_segment)
 	_reset = _button(toolbar, "Reset", _reset_segment)
 	_variables = _button(toolbar, "Variables", _edit_variables)
@@ -173,7 +181,32 @@ func _button(parent: Node, title: String, action: Callable) -> Button:
 	parent.add_child(button)
 	return button
 
+# Lists the calls again, and keeps the chosen one.
+func _fill_calls() -> void:
+	var target: Control = Arguments.owner_of(segment) if is_instance_valid(segment) and not section_mode and not book_mode else null
+	_with.visible = target != null
+	if target == null: return
+	var chosen: String = _with.get_selected_metadata().get("call_id", "") if _with.selected > 0 else ""
+	_with.clear()
+	_with.add_item("Preview With: Initial Values")
+	_with.set_item_metadata(0, {})
+	for caller in Arguments.callers(target):
+		var section: Node = caller.TreeData.section_of(caller)
+		for key in ["on_start", "on_end"]:
+			for step in caller.get(key):
+				if step.get("action") != "Call Segment" or step.segment != target.segment_id: continue
+				_with.add_item("Preview With: %s / %s  %s" % [section.name, str(section.get_path_to(caller)).replace("/", " / "), key.capitalize()])
+				_with.set_item_metadata(_with.item_count - 1, step)
+				if step.call_id == chosen: _with.select(_with.item_count - 1)
+
+func _leave_copy() -> void:
+	if not is_instance_valid(_copy): return
+	if _copy.playback_changed.is_connected(_refresh): _copy.playback_changed.disconnect(_refresh)
+	_copy = null
+	if is_instance_valid(segment) and segment.get_parent() is Arguments.Functional: segment.get_parent().leave_preview()
+
 func bind_segment(value: Control) -> void:
+	if value != segment: _leave_copy()
 	if is_instance_valid(segment):
 		segment.configuration_changed.disconnect(_configuration)
 		segment.playback_changed.disconnect(_refresh)
@@ -190,10 +223,12 @@ func _configuration() -> void:
 func _refresh() -> void:
 	if _list == null:
 		return
+	_fill_calls()
 	_list.clear()
 	var valid := is_instance_valid(segment)
 	_play.disabled = not valid
-	_stop.disabled = not valid or not segment.playing
+	var played: Control = _copy if is_instance_valid(_copy) else segment
+	_stop.disabled = not valid or not played.playing
 	_reset.disabled = not valid
 	if not valid:
 		_status.text = "Select a Book" if book_mode else ("Select a Section" if section_mode else "Select a Segment")
@@ -212,26 +247,37 @@ func _refresh() -> void:
 		else:
 			_list.add_item("%s %d  —  %s" % ["Segment" if section_mode else "Block", i + 1, summary if not summary.is_empty() else str(blocks[i].name)])
 		_list.set_item_tooltip(i, blocks[i].section_id if book_mode else (blocks[i].segment_id if section_mode else blocks[i].block_id))
-	var selected: int = blocks.find(segment.get_current_segment()) if section_mode else segment.current_index
+	var selected: int = blocks.find(segment.get_current_segment()) if section_mode else played.current_index
 	if selected >= 0 and selected < _list.item_count:
 		_list.select(selected)
-	_status.text = "Completed" if segment.completed else ("Playing" if segment.playing else "Stopped")
-	if not segment.last_error.is_empty():
-		_status.text = segment.last_error
+	_status.text = "Completed" if played.completed else ("Playing" if played.playing else "Stopped")
+	if not played.last_error.is_empty():
+		_status.text = played.last_error
 
 func _play_segment() -> void:
-	if is_instance_valid(segment):
+	if not is_instance_valid(segment): return
+	_leave_copy()
+	if not _with.visible:
 		segment.play()
+		return
+	var step: Dictionary = _with.get_selected_metadata() if _with.selected > 0 else {}
+	_copy = segment.get_parent().play_with(segment, step)
+	_copy.playback_changed.connect(_refresh)
+	_refresh()
 
 func _stop_segment() -> void:
+	_leave_copy()
 	if is_instance_valid(segment):
 		segment.stop()
+		_refresh()
 
 func _reset_segment() -> void:
+	_leave_copy()
 	if is_instance_valid(segment):
 		segment.reset_preview()
 
 func _select_block(index: int) -> void:
+	_leave_copy()
 	if is_instance_valid(segment):
 		if book_mode:
 			segment.preview_section(index)

@@ -200,6 +200,40 @@
 					},
 					"segment_id": "22045c30876b8389"
 				},
+				"2cd4b047a030589f": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "2cd4b047a030589f"
+				},
 				"3b164fd19419a67b": {
 					"anchor_bottom": 1.0,
 					"anchor_left": 0.0,
@@ -211,35 +245,8 @@
 							"$type": "Dictionary",
 							"value": [
 								[
-									"track",
-									"BGM"
-								],
-								[
 									"action",
 									"Play"
-								],
-								[
-									"offset",
-									0.0
-								],
-								[
-									"block_id",
-									"3f2af4b5d1c53dcc"
-								],
-								[
-									"wait_for_completion",
-									false
-								],
-								[
-									"fade_duration",
-									1.0
-								],
-								[
-									{
-										"$type": "StringName",
-										"value": "volume"
-									},
-									0.35
 								],
 								[
 									{
@@ -247,6 +254,14 @@
 										"value": "asset"
 									},
 									"Audio/BGM1.ogg"
+								],
+								[
+									"block_id",
+									"3f2af4b5d1c53dcc"
+								],
+								[
+									"fade_duration",
+									1.0
 								],
 								[
 									{
@@ -258,16 +273,35 @@
 								[
 									{
 										"$type": "StringName",
-										"value": "loop_start"
+										"value": "loop_end"
 									},
 									0.0
 								],
 								[
 									{
 										"$type": "StringName",
-										"value": "loop_end"
+										"value": "loop_start"
 									},
 									0.0
+								],
+								[
+									"offset",
+									0.0
+								],
+								[
+									"track",
+									"BGM"
+								],
+								[
+									{
+										"$type": "StringName",
+										"value": "volume"
+									},
+									0.35
+								],
+								[
+									"wait_for_completion",
+									false
 								]
 							]
 						}
@@ -300,6 +334,74 @@
 					},
 					"segment_id": "3b164fd19419a67b"
 				},
+				"5b61577433cbb944": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "5b61577433cbb944"
+				},
+				"9d0e8a56f9424c45": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "9d0e8a56f9424c45"
+				},
 				"bf99b32be2616d6b": {
 					"anchor_bottom": 1.0,
 					"anchor_left": 0.0,
@@ -319,8 +421,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Choice",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "place"
@@ -342,6 +444,74 @@
 						]
 					},
 					"segment_id": "bf99b32be2616d6b"
+				},
+				"d802e16746dfbd77": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "d802e16746dfbd77"
+				},
+				"f1745a3758b395b3": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "f1745a3758b395b3"
 				}
 			}
 		}

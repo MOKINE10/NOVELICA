@@ -536,16 +536,6 @@ system:
 "
 text_data_directory = "res://Assets/Books/BookmarkDemo"
 text_subdirectory = "BookmarkDemo"
-text_sync_hashes = {
-"Book.json": "94e6a58a1ef3bd9a82d849ea20d4f507d5da26eeb9de9207a04366345141758d",
-"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
-"Database/Windows.json": "391a9c5cd7e62edb99a2688f715f3b67ac23ec44a31e52c524e1881fe56b46dc",
-"Direction/Blocks.json": "ec2780a82270fc892cddffb386cccb8294091034aa7c9913e32b0c467a638357",
-"UI.json": "a33c42b3e9aa664bb7b3604bfcec2858035b8191a844012d6be8b8624bf5268f",
-"UI.tscn": "8ea2d06605712f83a44bd2f717fc71de97a134cba8727b4d8e015df2424b5d1f",
-"Variables.yaml": "b5a35ee6bd28163a7582cac1947cc10b0e7d6ba1458dbb367e794826ffb3dbd6",
-"放課後.txt": "e563bd76cbf0e5d2b2762ff9eda8dc411bc6c44d6c4b56c3802054cbcbe81122"
-}
 text_window_defaults = {
 "Main": {
 "flip_h": false,
@@ -651,7 +641,7 @@ mouse_filter = 2
 script = ExtResource("3_gwlxw")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Choice",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -717,7 +707,16 @@ bg_image = ExtResource("10_8hjbh")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block2" type="Control" parent="放課後/Group1/RouteA/Segment1" unique_id=1071646115]
+[node name="Segment2" type="Control" parent="放課後/Group1/RouteA" unique_id=70060765]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "9d0e8a56f9424c45"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteA/Segment2" unique_id=1071646115]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -730,7 +729,16 @@ bg_image = ExtResource("10_8hjbh")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block3" type="Control" parent="放課後/Group1/RouteA/Segment1" unique_id=1265394368]
+[node name="Segment3" type="Control" parent="放課後/Group1/RouteA" unique_id=1002306079]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "d802e16746dfbd77"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteA/Segment3" unique_id=1265394368]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -773,7 +781,16 @@ bg_image = ExtResource("11_wput6")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block2" type="Control" parent="放課後/Group1/RouteB/Segment1" unique_id=745892068]
+[node name="Segment2" type="Control" parent="放課後/Group1/RouteB" unique_id=1074824684]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "2cd4b047a030589f"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteB/Segment2" unique_id=745892068]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -786,7 +803,16 @@ bg_image = ExtResource("11_wput6")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block3" type="Control" parent="放課後/Group1/RouteB/Segment1" unique_id=1311259951]
+[node name="Segment3" type="Control" parent="放課後/Group1/RouteB" unique_id=99276578]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "5b61577433cbb944"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="放課後/Group1/RouteB/Segment3" unique_id=1311259951]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -829,7 +855,16 @@ bg_image = ExtResource("7_ngoqn")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block2" type="Control" parent="放課後/Segment3" unique_id=884405729]
+[node name="Segment4" type="Control" parent="放課後" unique_id=1548038121]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_gwlxw")
+segment_id = "f1745a3758b395b3"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="放課後/Segment4" unique_id=884405729]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0

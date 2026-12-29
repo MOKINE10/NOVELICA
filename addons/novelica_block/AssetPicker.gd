@@ -13,6 +13,11 @@ var root_path := ASSETS
 var resource_type := "Texture2D"
 var directory_mode := false
 var dialog: FileDialog
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
+# The Block of an Entry, for the link to an argument.
+var block: Control
+var history: EditorUndoRedoManager
+var _link: MenuButton
 var _choose: Button
 var _clear: Button
 var _error: Label
@@ -69,6 +74,10 @@ func _ready() -> void:
 	_clear.visible = not directory_mode
 	_clear.pressed.connect(func(): _commit(null))
 	row.add_child(_clear)
+	_link = MenuButton.new()
+	_link.hide()
+	_link.get_popup().index_pressed.connect(_choose_link)
+	row.add_child(_link)
 	_error = Label.new()
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error.visible = false
@@ -102,6 +111,22 @@ func _update_property() -> void:
 	_choose.text = path.trim_suffix("/").get_file() if not path.is_empty() else ("Embedded Resource" if value is Resource else "Choose…")
 	_choose.tooltip_text = (path + "\n" if not path.is_empty() else "") + "Browse: " + root_path
 	_clear.disabled = value == null
+	_show_link()
+
+func _segment() -> Control:
+	var object := get_edited_object()
+	return Arguments.owner_of(object as Node if object is Node else block) if history != null and get_edited_property() in Arguments.PICTURES else null
+
+func _show_link() -> void:
+	var target := _segment()
+	var id: String = get_edited_object().argument_links.get(get_edited_property(), "") if target != null else ""
+	Arguments.fill_link(_link, target, "Picture", id)
+	_choose.disabled = not id.is_empty()
+	if not id.is_empty(): _clear.disabled = true
+
+func _choose_link(index: int) -> void:
+	Arguments.link(history, _segment(), get_edited_object(), get_edited_property(), _link.get_popup().get_item_metadata(index))
+	_update_property()
 
 func _browse() -> void:
 	_error.hide()
@@ -144,6 +169,7 @@ func _reject(message: String) -> bool:
 	return false
 
 func _drop_path(data: Variant) -> String:
+	if _choose.disabled: return ""
 	if not data is Dictionary:
 		return ""
 	if data.get("type") == "files" and data.get("files", []).size() == 1:

@@ -22,8 +22,11 @@ const FORBIDDEN := [".", ":", "@", "/", "%", "\"", "|"]
 # Screen is opened by a button. Story lies over the running story.
 const ROLES := ["Screen", "Story"]
 const LOCKED := ["Disabled", "Hidden"]
+# What a right click does during the story. While a screen or a window is open, it
+# always goes back. The cancel key opens the menu in any case.
+const RIGHT_CLICK := ["Open Menu", "Hide Interface", "Nothing"]
 
-const TOP := {"display": {}, "books": [], "ending_screen": "", "dialog": {}, "variables": [], "autosave": true, "transition": 0.6, "screens": {}}
+const TOP := {"display": {}, "books": [], "ending_screen": "", "story_right_click": "Open Menu", "dialog": {}, "variables": [], "autosave": true, "transition": 0.6, "screens": {}}
 const DIALOG := {"design": 1, "yes": "はい", "no": "いいえ", "close": "閉じる", "failed": "この場面を開けませんでした。"}
 # What a screen has when the file leaves it out.
 const SCREEN := {"role": "Screen", "over": false, "background": "", "music": "", "music_volume": 100, "press_twice": false, "icons": [], "icon_size": [96, 96], "select_sound": "", "events": {}, "elements": []}
@@ -67,6 +70,7 @@ func resolve(data: Variant) -> Dictionary:
 		var book: Dictionary = result.books[i]
 		if book.book.is_empty() and book.scene.is_empty(): _fail("books/%d: book is missing" % (i + 1))
 		if book.while_locked not in LOCKED: _fail("books/%d: while_locked must be one of %s" % [i + 1, ", ".join(LOCKED)])
+	if result.story_right_click not in RIGHT_CLICK: _fail("story_right_click must be one of " + ", ".join(RIGHT_CLICK))
 	result.variables = _variables(result.variables)
 	for name in result.screens:
 		if not valid_name(name): return _fail("screens/%s: a name must not be empty or have one of %s" % [name, " ".join(FORBIDDEN)])

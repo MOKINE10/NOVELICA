@@ -153,9 +153,13 @@ func check_mark() -> void:
 	for old in segment.get_blocks():
 		segment.remove_child(old)
 		old.free()
-	for block in [first, second]:
-		block.wait = 0.2
-		segment.add_child(block)
+	await process_frame
+	await process_frame
+	var next := Segment.new()
+	next.advance_mode = "Click"
+	segment.add_sibling(next)
+	segment.add_child(first)
+	next.add_child(second)
 	var mark := NovelicaClickMark.new()
 	mark.size = Vector2(30, 20)
 	mark.place_at = "Text End"
@@ -165,12 +169,14 @@ func check_mark() -> void:
 	mark.pulse_to = 0.4
 	book.get_ui_layer().ui_root.add_child(mark)
 	segment.advance_mode = "Click"
+	await process_frame
+	await process_frame
 	check(book.play(), book.last_error)
 	for i in 400:
 		book.advance(0.05)
 		await process_frame
 		if mark._shown: break
-	check(mark._shown and segment.current_index == 0, "Waits after the first Block")
+	check(mark._shown and segment.playing, "Waits after the first Segment")
 	var body: Control = first._instances[0]._obj_child.body
 	var end: Vector2 = body.end_point()
 	check(is_equal_approx(end.x, body._line_x(body._paragraphs[1].get_line_width(0) + 2.0 * body._margin) + body._margin + body._paragraphs[1].get_line_width(0)) and end.y > body.get_baseline(0) + body._margin, "Behind the last character of the last line: %s" % end)
@@ -185,9 +191,9 @@ func check_mark() -> void:
 	for i in 400:
 		book.advance(0.05)
 		await process_frame
-		if mark._shown and segment.current_index == 1: break
+		if mark._shown and next.playing: break
 	await process_frame
-	check(segment.current_index == 1 and not segment.text_goes_on() and mark._picture_now == mark.image_last, "The next click leaves the window")
+	check(next.playing and not next.text_goes_on() and mark._picture_now == mark.image_last, "The next click leaves the window")
 	book.free()
 
 func spoken(text: String) -> Entry:

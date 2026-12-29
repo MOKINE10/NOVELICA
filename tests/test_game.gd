@@ -104,8 +104,8 @@ func run() -> void:
 	await until(game, func(): return segment(game).waiting.get("action") == "Wait Input")
 	check(game.bookmarks.has("auto"), "Saved by itself")
 	segment(game).submit_input("library")
-	await until(game, func(): return game.book.get_variable("score") == 10 and segment(game).current_index == 1)
-	var place := [segment(game).segment_id, 1]
+	await until(game, func(): return game.book.get_variable("score") == 10 and segment(game).get_blocks()[0].objects[0].text.begins_with("途中で保存"))
+	var place: String = segment(game).segment_id
 	game.open_screen("Save")
 	var list = game.get_node("Save/List")
 	check(not list._cards.has("auto") and not list.can_delete(), "Only saving")
@@ -140,7 +140,7 @@ func run() -> void:
 	await settle(game)
 	game.continue_game()
 	await settle(game)
-	check(game.in_story() and [segment(game).segment_id, segment(game).current_index] == place, "Continue in the middle of the Segment")
+	check(game.in_story() and segment(game).segment_id == place, "Continue at the head of the Segment")
 	check(game.book.get_variable("score") == 10 and game.book.get_variable("place") == "library" and game.book.get_variable("clears") == 1, "Its values, and those of the game %s" % game.book.variables)
 	check(segment(game).get_current_block()._looks.size() > 0 or not segment(game).get_current_block().objects[0].quake_enabled, "Overrides")
 	await until(game, func(): return game.book.get_variable("clears") == 2)
@@ -156,7 +156,7 @@ func run() -> void:
 	answer(game, "はい")
 	await settle(game)
 	check(is_instance_valid(music) and game.book.audio_session.players.BGM.node == music and not music.stream_paused, "Loading does not interrupt the same song")
-	check([segment(game).segment_id, segment(game).current_index] == place and game.book.playing and not game.book.paused and game.book.get_variable("clears") == 2, "Load in the story, without taking back the whole game")
+	check(segment(game).segment_id == place and game.book.playing and not game.book.paused and game.book.get_variable("clears") == 2, "Load in the story, without taking back the whole game")
 
 	# A bookmark which cannot be read leaves the story alone.
 	var file := FileAccess.open(folder + "/bookmarks/2.json", FileAccess.WRITE)
@@ -212,8 +212,8 @@ func run() -> void:
 	game.new_game(game.books[1])
 	await settle(game)
 	check(game.in_story() and game.book.book_id != first_id and game.book.playing and game.book.get_variable("score") == null, "Leave one Book for another")
-	await until(game, func(): return segment(game).reads_by_click() and segment(game).current_index == 1)
-	var second := [game.book.book_id, segment(game).segment_id, 1]
+	await until(game, func(): return segment(game).reads_by_click() and segment(game).name == "Segment2")
+	var second := [game.book.book_id, segment(game).segment_id]
 	game.open_screen("Save")
 	check(game.save_bookmark("4") and game.bookmarks.info("4").book == game.books[1].title, "Named in the list")
 	game.new_game(game.books[0])
@@ -221,7 +221,7 @@ func run() -> void:
 	check(game.book.book_id == first_id and game.book.get_variable("clears") == 2, "The values of the whole game belong to their Book")
 	game.load_bookmark("4")
 	await settle(game)
-	check([game.book.book_id, segment(game).segment_id, segment(game).current_index] == second and game.current_screen() == "", "Load across Books")
+	check([game.book.book_id, segment(game).segment_id] == second and game.current_screen() == "", "Load across Books")
 	# The scene was renamed after saving: the Book is found by its ID.
 	var moved: Dictionary = game.bookmarks.read("4")
 	moved.scene = "res://moved.tscn"

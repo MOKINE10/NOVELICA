@@ -13,7 +13,8 @@ const RETIRED := ["auto_advance"]
 const FILES := ["Book.json", "Direction/Blocks.json", "Database/Windows.json", "Database/Characters.json", "UI.tscn"]
 
 # The UI of the Book lies beside its Sections, formerly as UILayer.
-const RESERVED := ["UI", "UILayer"]
+const FUNCTIONAL := "Functional"
+const RESERVED := ["UI", "UILayer", FUNCTIONAL]
 
 var error := ""
 var line_number := 0
@@ -60,11 +61,14 @@ func paths(text: String, file: String) -> Array:
 	if not manifest is Dictionary or not manifest.get("sections") is Array:
 		fail("Invalid Book.json.")
 		return []
-	return _paths(manifest.sections)
+	return _paths(manifest)
 
-func _paths(sections: Array) -> Array:
+func _paths(manifest: Dictionary) -> Array:
 	var result := FILES.duplicate()
-	for section in sections:
+	if not manifest.get("functional", []) is Array:
+		fail("Malformed Functional Segments.")
+		return []
+	for section in manifest.sections + manifest.get("functional", []):
 		if not section is Dictionary or not section.get("scenario") is String or not safe_relative(section.scenario):
 			fail("Invalid scenario path.")
 			return []
@@ -136,7 +140,7 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 	if not validation.is_empty():
 		fail(validation)
 		return {}
-	if _paths(manifest.sections).is_empty(): return {}
+	if _paths(manifest).is_empty(): return {}
 	var catalog := CharacterData.parse(characters)
 	if catalog.has("error"):
 		fail(catalog.error)
@@ -188,15 +192,29 @@ func parse(files: Dictionary, folder := "") -> Dictionary:
 		section["properties"] = properties
 		section["next_section_id"] = properties.get("next_section_id", "")
 		sections.append(section)
+	var functional := []
+	names = {}
+	for data in manifest.get("functional", []):
+		if not data.get("name") is String or data.name.is_empty() or str(data.name).validate_node_name() != data.name or names.has(data.name) or not data.get("properties", {}) is Dictionary or not data.get("segment_id") is String or not files.get(data.scenario) is String:
+			fail("Malformed Functional Segment: " + str(data.get("name")))
+			return {}
+		names[data.name] = true
+		var record := parse_section(files[data.scenario], folder.path_join(data.scenario), ids, {data.segment_id: data.get("properties", {})}, details, windows)
+		if not error.is_empty(): return {}
+		if record.segments.size() != 1 or record.has("structure"):
+			fail("%s must have one Segment." % data.scenario)
+			return {}
+		record.name = data.name
+		functional.append(record)
 	validation = BookModel.validate_routes(book.get("first_section_id", ""), sections, section_ids)
 	if not validation.is_empty():
 		fail(validation)
 		return {}
-	return {"book": book, "sections": sections, "used_ids": ids, "windows": windows,
+	return {"book": book, "sections": sections, "functional": functional, "used_ids": ids, "windows": windows,
 		"characters": characters, "catalog": catalog}
 
 # Inverse mapping for export. The caller captures properties in tree order.
-func build(book: Dictionary, sections: Array) -> Dictionary:
+func build(book: Dictionary, sections: Array, functional: Array = []) -> Dictionary:
 	error = ""
 	if not book.has("book_id"):
 		fail("Missing Book ID.")
@@ -220,7 +238,22 @@ func build(book: Dictionary, sections: Array) -> Dictionary:
 			return {}
 		paths_seen[path.to_lower()] = true
 		records.append({"name": section.name, "properties": section.properties, "segments": settings, "scenario": path})
-	return {"manifest": {"schema_version": VERSION, "book": book, "sections": records}, "details": details}
+	var called := []
+	for segment in functional:
+		if not _register(ids, segment.id): return {}
+		for block in segment.blocks:
+			if not _register(ids, block.id): return {}
+			details[block.id] = block.detail
+		var path := FUNCTIONAL.path_join(scenario_path(segment.name))
+		if paths_seen.has(path.to_lower()):
+			fail("Functional Segments produce the same TXT filename: %s. Rename one of them." % path)
+			return {}
+		paths_seen[path.to_lower()] = true
+		called.append({"name": segment.name, "segment_id": segment.id, "properties": segment.properties, "scenario": path})
+	var manifest := {"schema_version": VERSION, "book": book, "sections": records}
+	# Works without them keep their file as it was.
+	if not called.is_empty(): manifest.functional = called
+	return {"manifest": manifest, "details": details}
 
 func _register(ids: Dictionary, id: String) -> bool:
 	if id.is_empty():

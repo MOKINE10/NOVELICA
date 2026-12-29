@@ -53,6 +53,10 @@ const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 @export_group("Playing")
 ## The screen which opens when the story has ended. Empty is the title.
 @export var ending_screen := ""
+## What a right click does during the story. Open Menu opens the screen Menu, as
+## Esc always does. Hide Interface leaves only the picture until the next click.
+## While a screen or a window is open, a right click goes back or closes it.
+@export_enum("Open Menu", "Hide Interface", "Nothing") var story_right_click := "Open Menu"
 ## Time to fade to black and back between the story and the screens.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var transition := 0.6
 ## Keeps the current place by itself, for Continue.
@@ -81,7 +85,7 @@ signal screen_changed(screen: String)
 const SCREEN_LAYER := 130
 const FIRST := "Startup"
 const TITLE := "Title"
-# Opened during the story by the cancel key or a right click.
+# Opened during the story by the cancel key, and by a right click with Open Menu.
 const MENU := "Menu"
 # Shown while the Book is still being loaded.
 const LOADING := "Loading"
@@ -99,7 +103,6 @@ var book: Node
 var _entry: BookEntry
 var _story: Node
 var _stack: Array[String] = []
-var _was_paused := false
 var _picture: Image
 var _busy := false
 var _new_story := false
@@ -158,7 +161,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_open_in_editor()
 		Shown.watch(self)
-		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(self, node))
+		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(get_instance_id(), node.get_instance_id()))
 		return
 	settings.keep(save_folder.path_join("settings.json"))
 	bookmarks = Bookmarks.new(save_folder.path_join("bookmarks"))
@@ -434,11 +437,10 @@ func open_screen(title: String) -> void:
 		return
 	if _stack.is_empty() and in_story():
 		book.show_interface()
-		_was_paused = book.paused
 		_take_picture()
 		_save_picture()
 		_focused = get_viewport().gui_get_focus_owner()
-		book.pause()
+		book.hold_pause(self)
 	get_viewport().gui_release_focus()
 	if _stack.has(title): _stack.resize(_stack.find(title) + 1)
 	else: _stack.append(title)
@@ -453,7 +455,7 @@ func back() -> void:
 	get_viewport().gui_release_focus()
 	_refresh()
 	if not _stack.is_empty(): return
-	if not _was_paused: book.resume()
+	book.release_pause(self)
 	if not _wanted.is_empty():
 		_wanted = ""
 		book.close_screen()
@@ -663,7 +665,6 @@ func _leave_story() -> void:
 	book = null
 	_entry = null
 	_picture = null
-	_was_paused = false
 	_wanted = ""
 
 func _finish() -> void:
@@ -794,7 +795,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _busy: return
 		if _dialog != null: _close_dialog()
 		elif can_go_back(): back()
-		elif in_story() and _stack.is_empty() and _screen(MENU) != null: open_screen(MENU)
+		elif not in_story() or not _stack.is_empty(): return
+		elif right and story_right_click == "Hide Interface":
+			if not book.hide_interface(): return
+		elif right and story_right_click == "Nothing": return
+		elif _screen(MENU) != null: open_screen(MENU)
 		else: return
 		get_viewport().set_input_as_handled()
 		return

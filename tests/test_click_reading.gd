@@ -34,29 +34,32 @@ func window(text: String, append := "Off", speaker := "") -> Entry:
 	entry.speaker = speaker
 	return entry
 
-func fixture(mode: String, entries: Array) -> Book:
+# apart: every entry has its own Segment, as every click does.
+func fixture(mode: String, entries: Array, apart := false) -> Book:
 	var book := Book.new()
 	book.size = Vector2(1920, 1080)
 	var section := Section.new()
 	section.name = "Start"
 	book.add_child(section)
 	book.first_section_id = section.section_id
-	var segment := Segment.new()
-	segment.advance_mode = mode
+	var segment: Segment
 	for entry in entries:
+		if segment == null or apart:
+			segment = Segment.new()
+			segment.advance_mode = mode
+			section.add_child(segment)
 		var block := Block.new()
 		if entry != null: block.objects = [entry] as Array[Entry]
 		else: block.wait = 0.5
 		segment.add_child(block)
-	section.add_child(segment)
 	root.add_child(book)
 	book.set_process(false)
 	await process_frame
 	await process_frame
 	return book
 
-func body(book: Book, block: int) -> Control:
-	return book.get_sections()[0].get_segments()[0].get_blocks()[block].get_object(0)._obj_child.body
+func body(book: Book, block: int, segment := 0) -> Control:
+	return book.get_sections()[0].get_segments()[segment].get_blocks()[block].get_object(0)._obj_child.body
 
 func press(event: InputEvent) -> void:
 	root.push_input(event, true)
@@ -87,57 +90,85 @@ func key(code: Key, echo := false) -> void:
 
 func check_click() -> void:
 	Settings.shared().reset()
-	var book := await fixture("Click", [window("あいうえお[click]かきくけこ"), null, window("さしすせそ"), window("たちつてと", "Same Line"), window("なに", "New Line")])
+	var book := await fixture("Click", [window("あいうえおかきくけこ"), window("さしすせそ"), window("たちつてと", "Same Line"), window("なに", "New Line")], true)
 	var mark := Mark.new()
 	mark.size = Vector2(32, 24)
 	book.get_ui_layer().ui_root.add_child(mark)
-	var segment: Segment = book.get_sections()[0].get_segments()[0]
+	var segments: Array = book.get_sections()[0].get_segments()
+	var segment: Segment = segments[0]
 	check(book.play(), "Play " + book.last_error)
 	var text := body(book, 0)
 	check(text._revealed == 0, "Nothing is typed yet")
 	book.advance(0.08)
 	check(text._revealed == 2, "25 characters per second %d" % text._revealed)
 	await click()
-	check(text._revealed == 5 and segment.waiting_for_click(), "A click shows the part")
+	book.advance(0.0)
+	check(text._revealed == 10 and segment.waiting_for_click(), "A click shows the whole text")
 	mark._process(0.1)
-	check(mark._shown, "The mark is shown")
+	check(mark._shown and not segment.text_goes_on(), "The mark is shown")
 	book.advance(9.0)
-	check(segment.current_index == 0 and text._revealed == 5, "Wait inside the text")
+	check(segment.playing, "Wait at the end of the Segment")
 	await key(KEY_ENTER, true)
 	check(segment.waiting_for_click(), "Holding the key does nothing")
-	await key(KEY_ENTER)
-	mark._process(0.1)
-	check(not segment.waiting_for_click() and not mark._shown, "Continue the text by key")
-	book.advance(9.0)
-	check(text._revealed == 10 and segment.current_index == 0, "The whole text")
 	book.pause()
 	await click()
 	check(segment.waiting_for_click(), "No clicks during a pause")
 	book.resume()
-	await key(KEY_SPACE)
-	book.advance(0.2)
-	check(segment.current_index == 1 and not segment.reads_by_click(), "A Block without a text goes on by time")
-	book.advance(0.3)
-	check(segment.current_index == 2, "Then the next text")
+	await key(KEY_ENTER)
+	mark._process(0.1)
+	check(not segment.waiting_for_click() and not mark._shown, "Go on by key")
+	book.advance(0.01)
+	check(segments[1].playing, "The next Segment")
 	Settings.shared().text_speed = 0.0
+	book.restart_segment()
+	book.advance(0.01)
+	check(segments[1].waiting_for_click() and segments[1].text_goes_on(), "At once by the setting of the player")
+	Settings.shared().text_speed = 10.0
+	await key(KEY_SPACE)
+	book.advance(0.01)
+	text = body(book, 0, 2)
+	check(segments[2].playing and text._kept == 5 and text.get_text_height() > 0.0, "Keep the text of the Segment before")
 	book.advance(1.0)
 	await click()
-	book.advance(0.01)
-	check(segment.current_index == 3 and segment.waiting_for_click(), "At once by the setting of the player")
-	Settings.shared().text_speed = 10.0
-	text = body(book, 3)
-	check(text._kept == 5 and text.get_text_height() > 0.0, "Keep the earlier text")
-	await click()
 	book.advance(0.1)
-	text = body(book, 4)
-	check(segment.current_index == 4 and text._kept == 11 and text._revealed == 1, "Only the added part is typed %d %d" % [text._kept, text._revealed])
+	text = body(book, 0, 3)
+	check(segments[3].playing and text._kept == 11 and text._revealed == 1, "Only the added part is typed %d %d" % [text._kept, text._revealed])
+	check(book.seek_segment(1) and book.seek_segment(3) and body(book, 0, 3)._kept == 11, "The same after a seek")
 	book.advance(1.0)
 	await click()
 	book.advance(0.01)
 	check(book.completed, "Read to the end")
 	book.free()
+	# Several Blocks in one Segment
+	book = await fixture("Click", [window("あいうえおかきくけこ"), null, window("さしすせそ")])
+	var blocks: Array = book.get_sections()[0].get_segments()[0].get_blocks()
+	blocks[0].wait = 0.6
+	await process_frame
+	await process_frame
+	segment = book.get_sections()[0].get_segments()[0]
+	check(book.play(), "Play " + book.last_error)
+	book.advance(0.2)
+	check(body(book, 0)._revealed == 5 and not segment.waiting_for_click(), "Typed by time %d" % body(book, 0)._revealed)
+	book.advance(0.7)
+	check(segment.current_index == 0, "Its Wait")
+	book.advance(0.2)
+	check(segment.current_index == 1, "Goes on by itself")
+	book.advance(0.5)
+	check(segment.current_index == 2, "To the last one")
+	book.advance(5.0)
+	check(segment.playing and segment.waiting_for_click(), "Where it waits")
+	check(book.capture_bookmark().block_id == "", "A bookmark names the Segment")
+	book.play()
+	book.advance(0.2)
+	await click()
+	book.advance(0.01)
+	check(segment.current_index == 2 and body(book, 2)._revealed == 5 and segment.waiting_for_click(), "A click on the way leads to its end")
+	await click()
+	book.advance(0.01)
+	check(book.completed, "And one more to the next")
+	book.free()
 	# Buttons keep their clicks.
-	book = await fixture("Click", [window("あ"), window("い")])
+	book = await fixture("Click", [window("あ"), window("い")], true)
 	var buttons := PressButton.new()
 	buttons.position = Vector2(100, 100)
 	buttons.size = Vector2(800, 80)
@@ -185,8 +216,14 @@ func check_auto() -> void:
 	entry.window_fade_enabled = false
 	entry.typewriter = "Off"
 	book.get_sections()[0].get_segments()[0].advance_mode = "Click"
-	check(near(block.sequence_timing(null, []).duration, Block.CLICK_WAIT), "Off shows the text at once by click")
+	check(near(block.sequence_timing(null, []).duration, block.wait), "Off shows the text at once")
+	block = book.get_sections()[0].get_segments()[0].get_blocks()[1]
+	block.objects[0].typewriter = "Off"
+	await process_frame
+	await process_frame
+	check(near(block.sequence_timing(null, []).duration, Block.CLICK_WAIT), "The last one waits for its click")
 	book.play()
+	book.advance(0.2)
 	check(book.get_sections()[0].get_segments()[0].waiting_for_click(), "And waits")
 	book.free()
 	finished += 1
@@ -206,6 +243,11 @@ func check_append() -> void:
 	var single := preload("res://Runtime/Godot/Display/MainTextDisplay.gd").new()
 	single.configure(whole)
 	check(joined.body._texts == single.body._texts and joined.body.get_text_height() == single.body.get_text_height(), "Same layout as one text")
+	# Over the border of Segments
+	var apart := await fixture("Click", [window("一", "Off", "太郎"), null, window("二", "New Line")], true)
+	var last: Block = apart.get_sections()[0].get_segments()[2].get_blocks()[0]
+	check(last._speaker(last.objects[0]) == "太郎" and last._continued_texts(last.objects[0]) == [["", "一"]], "Continue the Segment before")
+	apart.free()
 	joined.free()
 	single.free()
 	book.free()

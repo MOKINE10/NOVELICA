@@ -1,6 +1,7 @@
 @tool
 extends HFlowContainer
 
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
@@ -22,7 +23,7 @@ func _ready() -> void:
 	add.setup("Add New Segment", _add, not _can_insert())
 	add_child(add)
 	var group := _button("Add Group", _add_group)
-	group.disabled = not _can_insert()
+	group.disabled = not _can_insert() or Arguments.owner_of(segment) != null
 	group.tooltip_text = "Insert a Group with two Routes immediately after this Segment."
 	_button("Copy", _copy)
 	_paste = _button("Paste", _confirm_paste)
@@ -68,11 +69,16 @@ func _copy() -> void:
 	var blocks := []
 	for block in segment.get_blocks():
 		blocks.append(Blocks.snapshot(block))
-	clipboard = {"on_start": segment.on_start.duplicate(true), "on_end": segment.on_end.duplicate(true), "audio_controls": segment.audio_controls.duplicate(true),
+	clipboard = {"arguments": segment.arguments.duplicate(true), "on_start": segment.on_start.duplicate(true), "on_end": segment.on_end.duplicate(true), "audio_controls": segment.audio_controls.duplicate(true),
 		"ids": segment.get_blocks().map(func(block): return block.block_id),
 		"chapter": segment.chapter, "seek_label": segment.seek_label, "seek_preview": segment.seek_preview, "seek_image": segment.seek_image, "advance_mode": segment.advance_mode,
 		"autoplay": segment.autoplay, "clip_contents": segment.clip_contents, "blocks": blocks}
 	_paste.disabled = false
+
+static func _without_argument(op: Dictionary) -> Dictionary:
+	var result := op.duplicate(true)
+	result.erase("argument")
+	return result
 
 func _confirm_paste() -> void:
 	if clipboard.is_empty(): return
@@ -88,8 +94,12 @@ func _paste_confirmed() -> void:
 	var existing := segment.get_blocks()
 	var incoming: Array = data.blocks
 	var ids := {}
+	data = data.merged({"on_start": Sections.fresh_calls(data.on_start), "on_end": Sections.fresh_calls(data.on_end)}, true)
+	# Only a Functional Segment has arguments. Known ones stay, for its callers.
+	var functional := Arguments.owner_of(segment) == segment
+	if not functional: data = data.merged({"arguments": [], "audio_controls": data.audio_controls.map(func(op): return _without_argument(op))}, true)
 	history.create_action("Paste Segment", UndoRedo.MERGE_DISABLE, segment)
-	for key in ["autoplay", "clip_contents", "on_start", "on_end", "chapter", "seek_label", "seek_preview", "seek_image", "advance_mode"]:
+	for key in ["arguments", "autoplay", "clip_contents", "on_start", "on_end", "chapter", "seek_label", "seek_preview", "seek_image", "advance_mode"]:
 		history.add_do_property(segment, key, data[key])
 		history.add_undo_property(segment, key, segment.get(key))
 	# Reuse matching Blocks to keep their IDs and previous editor history intact.

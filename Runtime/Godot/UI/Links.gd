@@ -16,7 +16,40 @@ const CALL := "Call"
 const DEEPEST := 32
 
 static var _depth := 0
+static var _at_once := false
 static var _formulas := {}
+
+# Value and variable changes are reported on a later frame. Continue the
+# same chain only if that change is still the one being reported.
+class Pending:
+	var depth := 0
+	var at_once := false
+	var expected: Variant
+
+static func remember(pending: Pending, expected: Variant) -> void:
+	pending.depth = _depth
+	pending.at_once = _at_once
+	pending.expected = expected
+
+static func report(pending: Pending, current: Variant, work: Callable) -> void:
+	var matches: bool = pending.depth > 0 and typeof(current) == typeof(pending.expected) and current == pending.expected
+	var depth := pending.depth if matches else 0
+	var instant := matches and pending.at_once
+	pending.depth = 0
+	pending.expected = null
+	_scoped(depth, instant, work)
+
+static func rebuild(work: Callable) -> void:
+	_scoped(_depth, true, work)
+
+static func _scoped(depth: int, instant: bool, work: Callable) -> void:
+	var previous_depth := _depth
+	var previous_mode := _at_once
+	_depth = depth
+	_at_once = instant
+	work.call()
+	_depth = previous_depth
+	_at_once = previous_mode
 
 static func has(source: Node, event: String) -> bool:
 	return not source.events.get(event, []).is_empty() or not source.get_signal_connection_list(event).is_empty()
@@ -25,22 +58,25 @@ static func has(source: Node, event: String) -> bool:
 # the links for which it is not true.
 static func tell(source: Node, event: String, value: Variant = null, at_once := false, fits := Callable()) -> void:
 	if Engine.is_editor_hint() or not source.is_inside_tree(): return
-	if value == null: source.emit_signal(event)
+	if not has(source, event): return
+	if _depth >= DEEPEST:
+		push_warning("%s: the links of %s lead in a circle." % [source.name, event])
+		return
+	_scoped(_depth + 1, _at_once or at_once, _dispatch.bind(source, event, value, fits))
+
+static func _dispatch(source: Node, event: String, value: Variant, fits: Callable) -> void:
+	if value == null and event != "value_changed": source.emit_signal(event)
 	else: source.emit_signal(event, value)
+	if not is_instance_valid(source): return
 	var list: Array = source.events.get(event, [])
 	if list.is_empty(): return
 	# Elements get ready before the Book does. It tells everything again later.
 	var layer := Actions.layer_of(source)
 	if layer != null and not is_instance_valid(layer.book): return
-	if _depth >= DEEPEST:
-		push_warning("%s: the links of %s lead in a circle." % [source.name, event])
-		return
-	_depth += 1
 	for link in list:
 		if not is_instance_valid(source) or not source.is_inside_tree(): break
 		if fits.is_valid() and not fits.call(link): continue
-		if not _run(link, source, value, at_once): break
-	_depth -= 1
+		if not _run(link, source, value, _at_once): break
 
 static func evaluate(expression: String, values: Dictionary) -> Variant:
 	if not _formulas.has(expression): _formulas[expression] = Formula.new(expression)
@@ -85,9 +121,12 @@ static func _run(link: Dictionary, source: Node, value: Variant, at_once: bool) 
 		"SetEnabled": _change(target, "enabled", is_same(given, true))
 		"SetText": _change(target, "text", _written(link.text, source, known))
 		"SetImage": _change(target, "texture", link.get("image"))
-		"SetValue": target.set_value(given)
-		"AddValue": target.add_value(given)
-		"ToggleValue": target.toggle_value()
+		"SetValue", "AddValue", "ToggleValue":
+			match link.do:
+				"SetValue": target.set_value(given)
+				"AddValue": target.add_value(given)
+				"ToggleValue": target.toggle_value()
+			if "value_link" in target: remember(target.value_link, target.current_value())
 		"Reset": target.reset()
 		"Submit":
 			# Nothing goes on while an answer is still missing.
@@ -117,6 +156,11 @@ static func _set_variable(link: Dictionary, source: Node, known: Dictionary) -> 
 	if next != null: next = Variables.combine(link.get("operation", "Set"), Actions.values(source).get(link.variable), next)
 	if next == null: push_warning("Cannot set %s: %s cannot be worked out." % [link.variable, link.expression])
 	elif not owner.set_variable(link.variable, next): push_warning("Cannot set %s: %s" % [link.variable, owner.last_error])
+	else:
+		var layer := Actions.layer_of(source)
+		var keeper := layer if layer != null else Actions.root_of(source)
+		if keeper != null and "variable_link" in keeper:
+			remember(keeper.variable_link, owner.variables.duplicate(true) if layer != null else owner.shared.duplicate(true))
 
 # --- What links have changed goes back when the player moves to another place,
 # or when the screen is closed.

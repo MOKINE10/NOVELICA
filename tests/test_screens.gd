@@ -31,7 +31,7 @@ func check_file() -> void:
 	data = plan(one + ', "screens": {"Title": {}, "Extra": {"role": "Story"}}')
 	check(data.screens.Title == Screens.SCREEN and data.screens.Extra.role == "Story", "What the file leaves out: %s" % data.get("screens"))
 	for bad in ['"screens": {"a/b": {}}', '"screens": {"": {}}', '"screens": {"Title": {"design": 3}}', '"screens": {"Title": {"color": 1}}', '"screens": {"Title": {"role": "Page"}}', '"screens": {"Title": {"over": 1}}', '"screens": {"Title": {"icon_size": [1]}}',
-			'"screens": {"Load": []}', '"books": [{}]', '"books": [{"book": "A", "while_locked": "x"}]', '"pages": []', '"story_buttons": {}', '"dialog": {"yes": 1}', '"dialog": {"design": 3}', '"transition": "a"', '"autosave": 1', '"music": ""']:
+			'"screens": {"Load": []}', '"books": [{}]', '"books": [{"book": "A", "while_locked": "x"}]', '"pages": []', '"story_buttons": {}', '"dialog": {"yes": 1}', '"dialog": {"design": 3}', '"transition": "a"', '"autosave": 1', '"story_right_click": "Hide"', '"music": ""']:
 		plan(bad)
 		check(not last.is_empty(), "Reject " + bad)
 	# The larger elements with their entries.
@@ -117,6 +117,32 @@ func click(button := MOUSE_BUTTON_LEFT, at := Vector2(5, 5)) -> void:
 		event.global_position = at
 		root.push_input(event)
 	await process_frame
+
+# What a right click does during the story, and that Esc and the screens stay as they are.
+func check_right_click(game: Node) -> void:
+	check(game.story_right_click == "Open Menu", "The menu by default")
+	await click(MOUSE_BUTTON_RIGHT)
+	check(game.current_screen() == "Menu" and game.book.paused, "A right click opens the menu")
+	await click(MOUSE_BUTTON_RIGHT)
+	check(game.current_screen() == "" and not game.book.paused, "And closes it")
+	game.story_right_click = "Hide Interface"
+	await click(MOUSE_BUTTON_RIGHT)
+	check(game.book.interface_hidden and game.book.paused and game.current_screen() == "", "A right click leaves only the picture")
+	await click(MOUSE_BUTTON_RIGHT)
+	check(not game.book.interface_hidden and not game.book.paused and game.current_screen() == "", "And brings the rest back")
+	for choice in ["Hide Interface", "Nothing"]:
+		game.story_right_click = choice
+		var key := InputEventAction.new()
+		key.action = "ui_cancel"
+		key.pressed = true
+		root.push_input(key)
+		await process_frame
+		check(game.current_screen() == "Menu", "Esc opens the menu with " + choice)
+		await click(MOUSE_BUTTON_RIGHT)
+		check(game.current_screen() == "" and not game.book.interface_hidden, "A right click goes back with " + choice)
+	await click(MOUSE_BUTTON_RIGHT)
+	check(game.current_screen() == "" and not game.book.interface_hidden and not game.book.paused, "Nothing")
+	game.story_right_click = "Open Menu"
 
 # Pages, the gallery, the encyclopedia, and what the story opens.
 func check_contents() -> void:
@@ -356,6 +382,7 @@ func run() -> void:
 	press(game, "StoryButtons", "Hide")
 	check(game.book.interface_hidden and not game.get_node("StoryButtons").visible, "Hide")
 	game.book.show_interface()
+	await check_right_click(game)
 	press(game, "StoryButtons", "Menu")
 	check(game.current_screen() == "Menu" and game.book.paused, "Menu")
 	press(game, "Menu", "Save")

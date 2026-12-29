@@ -43,6 +43,10 @@ Book
 
 **Reload TXT** で読み戻し、新しいSegmentを選んで再生します。省略したIDやウィンドウ指定は次の **Save TXT** で補われます。新しいBlockに背景や立ち絵を出す場合は、そのBlockにも設定します。前の配置を使いたい場合はInspectorの [Objects Only](Block.md#複製範囲) が便利です。
 
+## 決まった形の場面を使い回す
+
+章の見出しやアイキャッチのように、絵や声だけを変えて何度も使う場面は、Bookの下の `Functional` に[Functional Segment](Interaction.md#functional-segment)として一つ作り、必要な所から呼び出します。シークバーの区切りには数えません。
+
 ## 作品を管理する
 
 | 変えたいもの | 設定 | 何に使うか |

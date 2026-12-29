@@ -8,6 +8,7 @@ const Inspector = preload("res://addons/novelica_block/BlockInspector.gd")
 const CharacterSettings = preload("res://addons/novelica_block/CharacterSettings.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Functional = preload("res://Runtime/Godot/Book/Functional.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
@@ -22,6 +23,8 @@ var _editing_book := false
 var panel: VBoxContainer
 var section_panel: VBoxContainer
 var _editing_section := false
+# What was edited last. Only compared, as it may be gone.
+var _previewed: Variant
 var segment_panel: VBoxContainer
 var _editing_segment := false
 var character_settings: VBoxContainer
@@ -120,15 +123,23 @@ func _edit(object: Object) -> void:
 	_editing_book = object is Book
 	_editing_section = object is Section
 	_editing_segment = object is Segment
+	# A new preview shows and hides nodes. Godot answers that by asking to edit the
+	# same object again, which never ended while it restored the last session.
+	var again: bool = _previewed == object and _is_previewed(object)
+	_previewed = object
 	if object is Book:
 		book_panel.bind_segment(object)
 	elif object is Section:
-		if object.get_parent() is Book:
+		if again: pass
+		elif object is Functional:
+			object.preview_segment(0 if object.get_segments().is_empty() else maxi(object.current_index, 0))
+		elif object.get_parent() is Book:
 			object.get_parent().preview_section(object.get_parent().get_sections().find(object))
 		section_panel.bind_segment(object)
 	elif object is Segment:
 		var section := TreeData.section_of(object)
-		if section != null: section.preview_segment(section.get_segments().find(object))
+		# Godot may ask again for what is already edited, in the middle of Preview With.
+		if section != null and not again and not (section is Functional and section.previews(object)): section.preview_segment(section.get_segments().find(object))
 		segment_panel.bind_segment(object)
 	elif object is BlockScript:
 		if object.get_parent() is Segment:
@@ -143,6 +154,14 @@ func _edit(object: Object) -> void:
 		if index >= 0:
 			panel.selected = index
 			panel._refresh()
+
+# Whether the start of this Section or Segment is still in view.
+func _is_previewed(object: Object) -> bool:
+	if not (object is Section or object is Segment) or not object.visible or object.playing or object.completed: return false
+	if object is Segment:
+		var section := TreeData.section_of(object)
+		return section != null and section.get_current_segment() == object and object.current_index == 0
+	return object is Functional or object.current_index == 0
 
 func _make_visible(visible: bool) -> void:
 	# A free map has no panel of its own.
@@ -166,6 +185,7 @@ func _select_from_inspector(entry: Resource) -> void:
 		panel._refresh()
 
 func _scene_changed(_root: Node) -> void:
+	_previewed = null
 	if is_instance_valid(panel):
 		panel.bind_block(null)
 	if is_instance_valid(segment_panel):

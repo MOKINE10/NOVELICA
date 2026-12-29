@@ -35,6 +35,7 @@ const ScreenTranslationTools = preload("res://addons/novelica_block/ScreenTransl
 const TranslationTools = preload("res://addons/novelica_block/TranslationTools.gd")
 const TextNames = preload("res://addons/novelica_block/TextNames.gd")
 const VariableTable = preload("res://addons/novelica_block/VariableTable.gd")
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
 const Functions = preload("res://addons/novelica_block/Functions.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const AudioControls = preload("res://addons/novelica_block/AudioControls.gd")
@@ -232,6 +233,11 @@ func _parse_begin(object: Object) -> void:
 		actions.segment = object
 		actions.history = history
 		_put(actions)
+		if Arguments.owner_of(object) == object:
+			var arguments := Arguments.new()
+			arguments.segment = object
+			arguments.history = history
+			_put(arguments)
 		var functions := Functions.new()
 		functions.segment = object
 		functions.history = history
@@ -295,6 +301,7 @@ func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: P
 	var picker := CharacterPicker.create_for(name)
 	if picker == null:
 		picker = AssetPicker.create_for(name)
+		if picker != null: picker.history = history
 	if picker != null:
 		add_property_editor(name, picker)
 		if object is Entry and object.kind == "character" and name == "accessory_name":

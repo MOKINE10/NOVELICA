@@ -4,15 +4,28 @@ extends Control
 
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
+const Steps = preload("res://Core/Interaction/Functions.gd")
 signal game_message(message: String, payload: Dictionary)
 @export_storage var on_start: Array = []:
 	set(value):
-		on_start = value.duplicate(true)
+		on_start = Steps.updated(value)
 		if is_node_ready(): _block_edited()
 @export_storage var on_end: Array = []:
 	set(value):
-		on_end = value.duplicate(true)
+		on_end = Steps.updated(value)
 		if is_node_ready(): _block_edited()
+## What a Call Segment step may set, as {"id", "name", "type", "value"}. Only for
+## the Segments below Functional.
+@export_storage var arguments: Array = []:
+	set(value):
+		arguments = value.duplicate(true)
+		if not is_node_ready(): return
+		_block_edited()
+		# Its texts show the initial values.
+		var block := get_current_block()
+		if block != null and not block.playing: block.rebuild_preview(false)
+# The step which this copy of a Functional Segment plays.
+var call_step := {}
 var variables := {}
 var keep_variables_once := false
 var answers := {}
@@ -83,6 +96,20 @@ signal playback_failed(message: String)
 		notify_property_list_changed()
 @export var seek_image: Texture2D
 
+const Calls = preload("res://Runtime/Godot/Book/Calls.gd")
+const Cover = preload("res://Runtime/Godot/Book/Cover.gd")
+const Localization = preload("res://Core/Text/Localization.gd")
+const Formula = preload("res://Core/Interaction/Formula.gd")
+# Lies above the Blocks: the called Segments and what Fade covers the screen with.
+var _stage: Control
+var _cover: Cover
+var _called: Control
+# {call_id: {"stamp", "segment"}}
+var _calls := {}
+# {"bg", "entries"} after a Function has changed the picture, until the next Block.
+var _over := {}
+var _arranging := false
+
 const HeldKey = preload("res://Runtime/Godot/Book/HeldKey.gd")
 const Wheel = preload("res://Runtime/Godot/UI/Wheel.gd")
 var _wheel := Wheel.new()
@@ -131,6 +158,7 @@ func get_current_block() -> Block:
 	return null
 
 func _queue_sync() -> void:
+	if _arranging: return
 	if audio_session != null and audio_session.changing_players: return
 	if not _sync_queued:
 		_sync_queued = true
@@ -222,9 +250,10 @@ func preceding_entries(block: Block = null) -> Array:
 	var counts := segments.map(func(segment): return segment.get_blocks().size())
 	var source := SectionModel.preceding_block(counts, segments.find(self))
 	if source.segment_index < 0: return []
-	return segments[source.segment_index].get_blocks()[source.block_index].objects
+	return section.screen_before(self).entries
 
 func playback_entries() -> Array:
+	if not _over.is_empty(): return _over.entries
 	var current := get_current_block()
 	return current.playback_entries() if current != null else _initial_entries
 
@@ -232,13 +261,15 @@ func audio_timeline() -> Dictionary:
 	var section := TreeData.section_of(self)
 	if section != null and section.has_method("plan_for_segment"):
 		return section.plan_for_segment(self)
-	return AudioSchedule.capture(self, null, [], {}, 0)
+	return AudioSchedule.section_plans([self], null, [], {}, 0)[0]
 
 func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 		session: AudioSession = null, plan: Dictionary = {}, state: Variant = null, from_block := 0) -> bool:
 	if Engine.is_editor_hint(): UniqueIds.separate(self)
 	_claim_parent()
 	_initial_bg = previous_bg
+	_leave_calls()
+	_over = {}
 	_initial_entries = preceding_entries() if previous_entries == null else previous_entries
 	if not is_inside_tree():
 		return false
@@ -256,20 +287,21 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null,
 	_core_playback.variable_types = Variables.types(definitions)
 	_core_playback.system_variables = Variables.system(definitions)
 	_core_playback.answers = answers
+	_core_playback.locals = locals()
 	var data := CoreData.for_segment(self)
 	if session != null:
 		audio_session = session
-	elif not audio_controls.is_empty() or (section_managed and TreeData.section_of(self).has_audio()):
+	elif has_audio() or (section_managed and TreeData.section_of(self).has_audio()):
 		plan = audio_timeline()
 		audio_session = AudioSession.new(self)
 		_owns_audio = true
 		if section_managed and previous_entries == null:
 			_initial_bg = TreeData.section_of(self).bg_before(self)
 	if audio_session != null:
-		if plan.is_empty(): plan = AudioSchedule.capture(self, _initial_bg, _initial_entries, {}, 0)
+		if plan.is_empty(): plan = AudioSchedule.section_plans([self], _initial_bg, _initial_entries, {}, 0)[0]
 		data.audio_plan = plan
 		# In the middle, the time of the Block decides which music may stay.
-		if from_block == 0: audio_session.adopt(plan)
+		if from_block == 0: audio_session.adopt(_first_plan(plan))
 	_core_playback.reading.hurried = HeldKey.hurries()
 	var success := _core_playback.start(data, from_block)
 	last_error = _core_playback.last_error
@@ -297,24 +329,220 @@ func _definitions() -> Array:
 
 # What the text of a Block shows. An edited or stopped Book shows initial values.
 func shown_variables() -> Dictionary:
-	if playing: return variables
+	if playing: return with_locals(variables)
 	var book := _book()
-	return Variables.initial(_definitions()).merged(book.variables if book != null and "variables" in book else {}, true)
+	return with_locals(Variables.initial(_definitions()).merged(book.variables if book != null and "variables" in book else {}, true))
 
-func initial_variables() -> Dictionary: return Variables.initial(_definitions())
+func initial_variables() -> Dictionary: return with_locals(Variables.initial(_definitions()))
 
-# The texts which an entry continues, the earliest first.
+func with_locals(values: Dictionary) -> Dictionary:
+	return values if arguments.is_empty() else values.merged(locals(), true)
+
+# The texts and numbers among the arguments, in the language of the player.
+func locals() -> Dictionary:
+	var result := {}
+	var book := _book() if not arguments.is_empty() else null
+	var entries: Dictionary = book.translation_entries() if book != null and not book.settings.language.is_empty() else {}
+	for argument in arguments:
+		if argument.type not in ["Text", "Number"]: continue
+		var value: Variant = Calls.value_of(argument, call_step)
+		if argument.type == "Text":
+			var key := Calls.text_key(call_step.call_id if call_step.get("arguments", {}).has(argument.id) else segment_id, argument.id)
+			value = Localization.text(entries, key, value)
+		result[argument.name] = value
+	return result
+
+func arguments_problem() -> String:
+	var seen := {}
+	for argument in arguments:
+		if not argument is Dictionary or not argument.get("id") is String or argument.id.is_empty() or not argument.get("name") is String or argument.get("type") not in Calls.TYPES: return "Malformed argument."
+		if not (argument.get("value") is float or argument.get("value") is int) if argument.type == "Number" else not argument.get("value") is String: return "Invalid value of argument " + argument.name
+		if argument.name.strip_edges().is_empty() or argument.type in ["Text", "Number"] and not Formula.valid_name(argument.name): return "Invalid argument name: " + argument.name
+		if seen.has(argument.id) or seen.has("name " + argument.name): return "Duplicate argument: " + argument.name
+		seen[argument.id] = true
+		seen["name " + argument.name] = true
+	return ""
+
+# --- The Functional Segments which are called from here.
+
+# The copy for one step, or null when there is no such Functional Segment.
+func called(step: Dictionary) -> Control:
+	var book := _book()
+	var source: Node = book.functional_segment(step.segment) if book != null and call_step.is_empty() and book.has_method("functional_segment") else null
+	if source == null: return null
+	var stamp := [source.get_instance_id(), step.duplicate(true)]
+	if _calls.has(step.call_id):
+		if _calls[step.call_id].stamp == stamp and is_instance_valid(_calls[step.call_id].segment): return _calls[step.call_id].segment
+		_forget_call(step.call_id)
+	var segment := Calls.make(source, step)
+	_raise_stage()
+	_stage.add_child(segment)
+	segment.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	segment.set_process(false)
+	_calls[step.call_id] = {"stamp": stamp, "segment": segment}
+	return segment
+
+func called_segments(key := "") -> Array:
+	var result := []
+	for step in (on_start + on_end if key.is_empty() else get(key)):
+		var segment: Control = called(step) if step is Dictionary and step.get("action") == "Call Segment" else null
+		if segment != null: result.append(segment)
+	return result
+
+func has_audio() -> bool:
+	return not audio_controls.is_empty() or called_segments().any(func(segment): return not segment.audio_controls.is_empty())
+
+func _raise_stage() -> void:
+	if is_instance_valid(_stage): return
+	_stage = Control.new()
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arranging = true
+	add_child(_stage, false, Node.INTERNAL_MODE_BACK)
+	_arranging = false
+	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+# A Functional Segment has been edited.
+func forget_calls() -> void:
+	for id in _calls.keys(): _forget_call(id)
+
+func _forget_call(id: String) -> void:
+	var segment: Variant = _calls[id].segment
+	_calls.erase(id)
+	if not is_instance_valid(segment): return
+	if segment == _called: _called = null
+	_stage.remove_child(segment)
+	segment.queue_free()
+
+func _leave_calls() -> void:
+	_called = null
+	for id in _calls:
+		if is_instance_valid(_calls[id].segment):
+			_calls[id].segment.stop()
+			_calls[id].segment.hide()
+	if is_instance_valid(_cover): _cover.hide()
+
+# What is shown now: this Segment, or the one which it has called.
+func shown_segment() -> Control:
+	return _called if is_instance_valid(_called) else self
+
+# Whether anything of this Segment has taken the place of what was there before.
+func has_shown() -> bool:
+	return current_index >= 0 or completed or _calls.values().any(func(item): return is_instance_valid(item.segment) and item.segment.visible and item.segment.has_shown())
+
+# The background and poses which are left when the steps have been played. The
+# same rule for playing through and for seeking past them.
+func screen_after(key: String, at: Dictionary) -> Dictionary:
+	for step in get(key):
+		if not step is Dictionary: continue
+		if step.get("action") == "Fade": at = {"bg": Cover.target(step, at.bg), "entries": []}
+		elif step.get("action") == "Call Segment":
+			var segment := called(step)
+			if segment != null: at = segment.screen_through(at)
+	return at
+
+func screen_through(at: Dictionary) -> Dictionary:
+	at = screen_after("on_start", at)
+	var blocks := get_blocks()
+	if not blocks.is_empty(): at = {"bg": blocks.back().bg_image, "entries": blocks.back().objects}
+	return screen_after("on_end", at)
+
+func _screen_now() -> Dictionary:
+	return {"bg": get_bg_image(), "entries": playback_entries()}
+
+func _begin_fade(step: Dictionary) -> void:
+	_raise_stage()
+	if not is_instance_valid(_cover):
+		_cover = Cover.new()
+		_stage.add_child(_cover)
+		_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.move_child(_cover, -1)
+	var book := _book()
+	var at := _screen_now()
+	_over = {"bg": Cover.target(step, at.bg), "entries": []}
+	var picture: Texture2D = _over.bg
+	if book != null and picture != null and not book.settings.language.is_empty(): picture = book.localized_asset(picture)
+	_cover.begin(picture, book.bg_fit if book != null and "bg_fit" in book else "Cover")
+
+func _begin_call(step: Dictionary) -> void:
+	var generation := _core_playback.generation
+	var segment := called(step)
+	if segment == null:
+		push_warning("Call Segment cannot find a Functional Segment: " + step.segment)
+		return
+	_core_playback.functions.hold_screen(true)
+	_called = segment
+	_stage.move_child(segment, -1)
+	segment.show()
+	var at := _screen_now()
+	var success: bool = segment.play(at.bg, at.entries, audio_session, _plan.get("calls", {}).get(step.call_id, {}), variables)
+	if generation != _core_playback.generation: return
+	if not success:
+		_fail_call()
+		return
+	_core_playback.return_time(_advance_called(_core_playback.take_time()))
+
+# Returns the time which is left when the called Segment has ended.
+func _advance_called(delta: float) -> float:
+	var generation := _core_playback.generation
+	var segment := _called
+	var before: float = segment.total_elapsed
+	if segment.playing: segment.advance(delta)
+	if generation != _core_playback.generation: return 0.0
+	if not segment.last_error.is_empty():
+		_fail_call()
+		return 0.0
+	if segment.current_index >= 0 or segment.completed:
+		var block := get_current_block()
+		if block != null: block.hide()
+		if is_instance_valid(_cover): _cover.hide()
+	var used := clampf(segment.total_elapsed - before, 0.0, delta)
+	_core_playback.spend(used)
+	if not segment.completed: return 0.0
+	_over = {"bg": segment.get_bg_image(), "entries": segment.playback_entries()}
+	if not segment.next_segment.is_empty(): _core_playback.functions.target = segment.next_segment
+	_called = null
+	_core_playback.functions.hold_screen(false)
+	return delta - used
+
+func _fail_call() -> void:
+	var problem: String = _called.last_error
+	stop()
+	last_error = problem
+	playback_failed.emit(problem)
+
+# The plan which sounds first, before this Segment itself if it begins with a call.
+func _first_plan(plan: Dictionary) -> Dictionary:
+	for step in on_start:
+		if step.action == "Call Segment" and plan.get("calls", {}).has(step.call_id): return plan.calls[step.call_id]
+	return plan
+
+# The Segment of the story, also for a called one.
+func _story_segment() -> Node:
+	var node: Node = self
+	if not call_step.is_empty():
+		node = get_parent()
+		while node != null and not node.has_method("called_segments"): node = node.get_parent()
+	# Preview With has no caller.
+	return node if node != null else self
+
+# The texts which an entry continues, the earliest first. They may have begun in a
+# Segment before, as every click has its own.
 func continued_texts(block: Block, entry: Resource) -> Array:
 	var result := []
 	var blocks := get_blocks()
-	var index := blocks.find(block) - 1
-	while index >= 0 and entry.append != "Off":
-		for item in blocks[index].objects:
+	blocks.resize(maxi(0, blocks.find(block)))
+	var section := TreeData.section_of(self)
+	var earlier: Variant = null if section != null and section.has_method("segments_before") else []
+	while entry.append != "Off":
+		if blocks.is_empty() and earlier == null: earlier = section.segments_before(self)
+		while blocks.is_empty() and not earlier.is_empty(): blocks = earlier.pop_back().get_blocks()
+		if blocks.is_empty(): break
+		var before: Block = blocks.pop_back()
+		for item in before.objects:
 			if item == null or item.kind != "main_text" or item.display_name != entry.display_name: continue
-			result.push_front({"block": blocks[index], "entry": item})
+			result.push_front({"block": before, "entry": item})
 			entry = item
 			break
-		index -= 1
 	return result
 
 func owning_book() -> Node: return _book()
@@ -333,13 +561,21 @@ func _drain_core() -> void:
 		var command := _core_playback.next_command()
 		_sync_playback_state()
 		if command.is_empty():
+			if is_instance_valid(_cover): _cover.progress(_core_playback.functions.fade_progress())
 			_bind_waiting()
 			return
 		match command.kind:
+			"fade":
+				_begin_fade(command.step)
+				_core_playback.acknowledge(command.token)
+			"call":
+				_begin_call(command.step)
+				if generation != _core_playback.generation: return
+				_core_playback.acknowledge(command.token)
 			"message":
 				game_message.emit(command.message, command.payload)
 				if generation != _core_playback.generation: return
-				var section := TreeData.section_of(self)
+				var section := TreeData.section_of(_story_segment())
 				if section != null: section.send_message(command.message, command.payload)
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
@@ -351,11 +587,11 @@ func _drain_core() -> void:
 					_core_playback.functions.hold_screen(opened)
 				_core_playback.acknowledge(command.token)
 			"toast":
-				if book != null and book.get_ui_layer() != null: book.get_ui_layer().show_toast(Inline.plain(book.localized_message(command.text), variables, book.text_names()), command.toast)
+				if book != null and book.get_ui_layer() != null: book.get_ui_layer().show_toast(Inline.plain(book.localized_message(command.text), with_locals(variables), book.text_names()), command.toast)
 				_core_playback.acknowledge(command.token)
 			"reroute":
-				var section := TreeData.section_of(self)
-				if section != null: section.reroute(self)
+				var section := TreeData.section_of(_story_segment())
+				if section != null: section.reroute(_story_segment())
 				if generation != _core_playback.generation: return
 				_core_playback.acknowledge(command.token)
 			"failed":
@@ -375,7 +611,7 @@ func _drain_core() -> void:
 					else: audio_session.start(_plan)
 					_audio_started = true
 				var previous: Block = _blocks[command.previous_index] if command.previous_index >= 0 else null
-				var previous_bg: Texture2D = previous.get_bg_image() if previous != null else _initial_bg
+				var previous_bg: Texture2D = get_bg_image() if not _over.is_empty() else previous.get_bg_image() if previous != null else _initial_bg
 				if previous != null:
 					previous.playing = false
 					previous.process_mode = Node.PROCESS_MODE_DISABLED
@@ -386,10 +622,9 @@ func _drain_core() -> void:
 					segment_finished.emit(command.segment_id)
 					playback_changed.emit()
 					return
-				var entries := previous.playback_entries() if previous != null else _initial_entries
+				var entries: Array = _over.entries if not _over.is_empty() else previous.playback_entries() if previous != null else _initial_entries
 				# A bookmark starts here without the Block before.
 				if previous != null and entries.is_empty(): entries = previous.objects
-				if command.index > 0 and advance_mode == "Click" and book != null and (book.playing or book._driving): book.checkpoint(self, command.index)
 				var textures: Array = previous.character_textures() if previous != null else []
 				if previous != null: previous.hide()
 				var block := get_current_block()
@@ -399,16 +634,19 @@ func _drain_core() -> void:
 				block.process_mode = Node.PROCESS_MODE_INHERIT
 				block.set_process(false)
 				block.show()
+				_leave_calls()
+				_over = {}
 				_updating = true
 				block.play(previous_bg, entries)
 				textures.clear()
 				_updating = false
 				if generation != _core_playback.generation: return
 				var texts := block.begin_reading() if block.reads_by_click() else []
-				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
+				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts, block.settled_time()):
 					stop()
 					return
-				if book != null and book.has_method("record_texts"): book.record_texts(self, block, _recorded != generation)
+				# On Start has set its variables by now, and nothing changes them before the end.
+				if book != null and book.has_method("record_texts") and _recorded != generation: book.record_texts(self, command.index)
 				_recorded = generation
 				_show_reading()
 				block_started.emit(command.index, command.block_id)
@@ -425,7 +663,7 @@ func _drain_core() -> void:
 				_sync_playback_state()
 				_show_reading()
 				if audio_session != null and _audio_started:
-					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0))
+					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0), command.get("hurried", false))
 					else: audio_session.advance_to(elapsed)
 					if command.get("held", 0.0) > 0.0: audio_session.hold(command.held)
 
@@ -434,7 +672,7 @@ func close_screen() -> void: _core_playback.functions.hold_screen(false)
 func accept_input(button := "") -> bool:
 	return playing and not _halted() and _core_playback.functions.accept(button)
 
-# Shows the rest of the text, or goes on when everything has been read.
+# Goes to the end of the Segment, or on to the next one when it is there.
 func click() -> bool:
 	if _halted() or not _core_playback.click(): return false
 	_show_reading()
@@ -453,22 +691,28 @@ func waiting_for_click() -> bool:
 # Whether the next click leaves the window of the text as it is, because more of
 # the text follows in it.
 func text_goes_on() -> bool:
-	if reads_by_click() and not _core_playback.reading.last_part(): return true
-	var next: Block = _blocks[current_index + 1] if current_index >= 0 and current_index + 1 < _blocks.size() else null
-	return next != null and next.continues_text()
+	if current_index < 0: return false
+	var rest := _blocks.slice(current_index + 1)
+	var section := TreeData.section_of(self)
+	if rest.is_empty() and section != null and section.has_method("segment_after"):
+		var next: Node = section.segment_after(self)
+		if next != null: rest = next.get_blocks()
+	for block in rest:
+		if block.has_text(): return block.continues_text()
+	return false
 
-# Whether the current Block goes on by clicks.
+# Whether this Segment is being read by clicks.
 func reads_by_click() -> bool:
-	return playing and _core_playback.reading.active()
+	return _core_playback.reads_by_click()
 
 func _show_reading() -> void:
 	var block := get_current_block()
-	if block == null or not reads_by_click(): return
+	if block == null or not _core_playback.reading.active(): return
 	for i in _core_playback.reading.count(): block.show_reading(i, _core_playback.reading.shown(i))
 
 # The current text changed its language.
 func update_reading() -> void:
-	if not reads_by_click(): return
+	if not _core_playback.reading.active(): return
 	_core_playback.reading.replace(get_current_block().reading_texts())
 	_show_reading()
 
@@ -492,12 +736,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (_is_click(event) or HeldKey.begins(event) or turned): return
 	if turned and not HeldKey.step(): return
 	HeldKey.clicked()
-	if _read_on(): get_viewport().set_input_as_handled()
+	if read_on(): get_viewport().set_input_as_handled()
 
 # What a click does now. False when it does nothing.
-func _read_on() -> bool:
-	if reads_by_click() or waiting_for_click(): return click()
-	return skip_video() or waiting.get("action") == "Wait Click" and accept_input()
+func read_on() -> bool:
+	return click() or skip_video() or waiting.get("action") == "Wait Click" and accept_input()
 
 # Touches also arrive as mouse events unless the project turns that off.
 func _is_click(event: InputEvent) -> bool:
@@ -575,8 +818,13 @@ func _bind_button() -> void:
 	if next != null: next.pressed.connect(_pressed)
 
 func advance(delta: float) -> void:
+	if is_instance_valid(_called):
+		var generation := _core_playback.generation
+		delta = _advance_called(delta)
+		_sync_playback_state()
+		if generation != _core_playback.generation or is_instance_valid(_called): return
 	if playing and not Engine.is_editor_hint():
-		if HeldKey.due(): _read_on()
+		if HeldKey.due(): read_on()
 		_core_playback.reading.hurried = HeldKey.hurries()
 	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.value
 	if _core_playback.begin_frame(delta):
@@ -588,6 +836,10 @@ func _end_audio() -> void:
 	audio_session = null
 
 func stop() -> void:
+	if is_instance_valid(_called):
+		var segment := _called
+		_called = null
+		segment.stop()
 	_end_audio()
 	_core_playback.stop()
 	halt_input(false)
@@ -611,6 +863,8 @@ func claim_block(block: Block) -> void:
 func _select_block(index: int) -> void:
 	_claim_parent()
 	stop()
+	_leave_calls()
+	_over = {}
 	_core_playback.preview(index, _blocks.size())
 	_sync_playback_state()
 	for i in _blocks.size():
@@ -659,5 +913,6 @@ func _claim_parent() -> void:
 	if section_managed and section != null: section.claim_segment(self)
 
 func get_bg_image() -> Texture2D:
+	if not _over.is_empty(): return _over.bg
 	var current := get_current_block()
 	return current.get_bg_image() if current != null else _initial_bg

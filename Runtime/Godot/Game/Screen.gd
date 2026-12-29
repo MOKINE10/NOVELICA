@@ -57,6 +57,7 @@ signal variables_changed
 @export_storage var events := {}
 # {element: {property: value}} before links have changed it, until it closes.
 var firsts := {}
+var variable_link := Links.Pending.new()
 var _variables: Variant
 # The texts with {variables}, once the screen has been opened.
 var _texts: UiText
@@ -131,6 +132,7 @@ func set_open(value: bool, beneath := false) -> void:
 			_texts = UiText.new()
 			_texts._find_filled(self)
 		_variables = null
+		variable_link = Links.Pending.new()
 		Links.tell(self, "opened", null, true)
 		_tell_variables()
 		Links.settle(self)
@@ -144,7 +146,7 @@ func _tell_variables() -> void:
 	if _variables == now: return
 	var first := _variables == null
 	_variables = now.duplicate(true)
-	Links.tell(self, "variables_changed", null, first)
+	Links.report(variable_link, now, Links.tell.bind(self, "variables_changed", null, first))
 
 func _process(_delta: float) -> void:
 	if not visible or Engine.is_editor_hint(): return

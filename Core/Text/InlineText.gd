@@ -8,7 +8,6 @@ extends RefCounted
 #   [red]...[/red]     a color of the palette
 #   [img=name]         a small picture
 #   [speed=50%]...[/speed]   a share of the text speed; [nowait]...[/nowait] at once
-#   [click]            waits for a click before the rest of the text
 #   \{  \[b]           a plain brace, a plain tag
 # Anything else stays as written: an unknown name, a tag which is never closed.
 const Formula = preload("res://Core/Interaction/Formula.gd")
@@ -16,7 +15,6 @@ const Rules = preload("res://Core/Interaction/InputRules.gd")
 # Also take "off", which switches the setting of the whole text off.
 const SWITCHES := {"b": "bold", "i": "italic", "s": "strike", "u": "underline", "dot": "dot", "edge": "edge", "shadow": "shadow", "nowait": "nowait"}
 const VALUES := ["size", "font", "color", "ruby", "img", "speed"]
-const CLICK := "click"
 # Names for every Book. Its own palette comes first.
 const COLORS := {"white": "#ffffff", "black": "#000000", "gray": "#9aa0a6", "red": "#ff5c5c", "orange": "#ff9f43", "yellow": "#ffe066",
 	"green": "#63d471", "cyan": "#5fd7e8", "blue": "#5b9dff", "purple": "#b98cff", "pink": "#ff8fc4"}
@@ -33,7 +31,6 @@ static func value_text(value: Variant) -> String:
 #   font, color, image    a name; a color may also be "#rrggbb"
 #   ruby, ruby_id    the reading, and which runs share it
 #   speed, nowait    how fast it is typed
-#   click    no text, only the place to wait
 # names holds the "colors", "fonts" and "images" of the Book. Neighbours always
 # differ in style, so an undecorated text is one run and is shaped as a whole.
 static func parse(source: String, variables: Dictionary, names := {}) -> Array:
@@ -52,7 +49,7 @@ static func names(source: String) -> Array:
 
 # A name which [name] can use without being mistaken for something else.
 static func valid_name(name: String) -> bool:
-	return RegEx.create_from_string("^[^\\s\\[\\]{}=/\\\\\"#][^\\[\\]{}=/\\\\\"\\n]*$").search(name) != null and name == name.strip_edges() and not SWITCHES.has(name) and name not in VALUES and name != CLICK
+	return RegEx.create_from_string("^[^\\s\\[\\]{}=/\\\\\"#][^\\[\\]{}=/\\\\\"\\n]*$").search(name) != null and name == name.strip_edges() and not SWITCHES.has(name) and name not in VALUES
 
 # Whether a scenario line in the short form is dialogue although it starts
 # with a bracket. The palette is unknown there, so a color must be closed.
@@ -61,7 +58,6 @@ static func opens_text(line: String) -> bool:
 	if not line.begins_with("[") or end < 0: return false
 	var name := line.substr(1, end - 1).get_slice("=", 0)
 	if name == "img": return line[4] == "=" and end > 5
-	if line.begins_with("[click]"): return true
 	if line.substr(end + 1).strip_edges().is_empty(): return false
 	return SWITCHES.has(name) or name in VALUES or (valid_name(name) and line.find("[/%s]" % name, end) > 0)
 
@@ -109,10 +105,10 @@ static func _read(source: String, variables: Dictionary, style: Dictionary, runs
 				continue
 		elif mark == "[":
 			var tag := _tag(source, at, names)
-			var close: int = -1 if tag.is_empty() or tag.key in ["image", CLICK] else _close_tag(source, tag, names)
-			if not tag.is_empty() and (tag.key in ["image", CLICK] or close >= 0):
+			var close: int = -1 if tag.is_empty() or tag.key == "image" else _close_tag(source, tag, names)
+			if not tag.is_empty() and (tag.key == "image" or close >= 0):
 				_push(runs, source.substr(start, at - start), style)
-				if tag.key in ["image", CLICK]:
+				if tag.key == "image":
 					runs.append(style.merged({"text": "", tag.key: tag.value}))
 					at = tag.end
 				else:
@@ -145,7 +141,7 @@ static func _tag(source: String, at: int, names: Dictionary) -> Dictionary:
 	if value.length() > 1 and value.begins_with("\"") and value.ends_with("\""): value = value.substr(1, value.length() - 2)
 	var result := {"name": name, "key": SWITCHES.get(name, name), "value": value, "end": end + 1}
 	if equals < 0:
-		if SWITCHES.has(name) or name == CLICK: result.value = true
+		if SWITCHES.has(name): result.value = true
 		elif name not in VALUES and _color(name, names) and not name.begins_with("#"): result.merge({"key": "color", "value": name}, true)
 		else: return {}
 		return result

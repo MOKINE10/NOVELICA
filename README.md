@@ -46,7 +46,7 @@ NOVELICAが備えるアーキテクチャの最も大きな特徴は、タイム
 
 [放課後スキップ](Examples/InteractionDemo.tscn)（**Codex作**）は、放課後に「今の時間を終わらせるボタン」を手に入れた二人の短編です。**F6** で再生し、選択の前後でシークバーを動かしてみてください。選択の前に戻ると選び直せます。
 
-[入力部品のサンプル](Examples/InputKitDemo.tscn)（**Claude Code作**）では、名前の入力、スライダー、長押し、連打などを順に試せます。こちらも **F6** で再生します。[窓、地図、フォームのサンプル](Examples/UiPartsDemo.tscn)（**Claude Code作**）では、メッセージの窓、地図からの選択、五問のテストと採点、アンケートを試せます。
+[入力部品のサンプル](Examples/InputKitDemo.tscn)（**Claude Code作**）では、名前の入力、スライダー、長押し、連打などを順に試せます。こちらも **F6** で再生します。[窓、地図、フォームのサンプル](Examples/UiPartsDemo.tscn)（**Claude Code作**）では、メッセージの窓、地図からの選択、五問のテストと採点、アンケートを試せます。[Functional Segmentのサンプル](Examples/FunctionalDemo.tscn)（**Claude Code作**）では、章の見出しを一つ作り、題と音を変えて呼び出す様子を見られます。
 
 ## エディタを試す
 

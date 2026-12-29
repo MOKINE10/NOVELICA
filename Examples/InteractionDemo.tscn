@@ -856,7 +856,7 @@ script = ExtResource("1_mdmqu")
 book_id = "3fee4f8af2b271f8"
 first_section_id = "7583a5335500a950"
 title = "放課後スキップ"
-memo = "Codex作。F6で起動し、クリックで進んで選択。シークバーで戻ると選び直せる（Wait Input の Ask Again）。Book Playbackでは分岐待ちで Answer から選ぶ。"
+memo = "Codex作。F6で起動し、クリックで進んで選択。シークバーで戻ると選び直せる（Wait Input の Save Answer）。Book Playbackでは分岐待ちで Answer から選ぶ。"
 autoplay = true
 text_data_directory = "res://Assets/Books/InteractionDemo"
 text_subdirectory = "InteractionDemo"
@@ -1002,7 +1002,7 @@ on_end = [{
 "payload": "{\"id\":\"bell\"}"
 }, {
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Choice",
 "time_limit": 0.0,
 "timeout_value": "",

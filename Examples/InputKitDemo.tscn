@@ -492,7 +492,7 @@ on_start = [{
 }]
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Name",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -521,7 +521,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Season",
 "time_limit": 5.0,
 "timeout_value": "なし",
@@ -550,7 +550,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Energy",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -579,7 +579,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Items",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -608,7 +608,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Charge",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -637,7 +637,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Taps",
 "time_limit": 5.0,
 "timeout_value": "",
@@ -731,7 +731,7 @@ mouse_filter = 2
 script = ExtResource("3_notas")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Finish",
 "time_limit": 0.0,
 "timeout_value": "",

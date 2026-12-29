@@ -6,6 +6,8 @@ uniform sampler2D to_image : source_color, filter_linear, repeat_disable;
 uniform sampler2D mask_image : filter_linear, repeat_disable;
 uniform vec2 from_shown = vec2(1.0);
 uniform vec2 to_shown = vec2(1.0);
+// What a cover shows beside its picture. Transparent for the Bg of a Block.
+uniform vec4 ground : source_color = vec4(0.0);
 uniform bool has_from = false;
 uniform bool has_to = false;
 uniform bool has_mask = false;
@@ -33,5 +35,5 @@ void fragment() {
 	if (progress <= 0.0) { amount = 0.0; }
 	if (progress >= 1.0) { amount = 1.0; }
 	COLOR = mix(vec4(old_color.rgb * old_color.a, old_color.a),
-		vec4(new_color.rgb * new_color.a, new_color.a), amount);
+		vec4(new_color.rgb * new_color.a, new_color.a) + vec4(ground.rgb, 1.0) * ground.a * (1.0 - new_color.a), amount);
 }

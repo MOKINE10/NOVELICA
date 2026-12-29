@@ -67,6 +67,7 @@ NovelicaSettings.shared().language = ""     # 元の言語
 - 選んだ言語は[設定の保存](Settings.md#保存)で残せます。最初の言語はProject Settingsの `novelica/settings/language` でも決められます。
 - `auto` と書くと、端末の言語で始まります。`novelica/settings/auto_languages` に、元の言語を先頭にして `ja, en` のように並べてください。端末の言語が並びになければ、最後の言語になります。読む人が選んだ言語は、これより優先します。
 - 訳のない箇所は元の言語で表示します。
+- [Functional Segment](Interaction.md#functional-segment)の文字の引数は、呼び出しごとに訳します。中の台詞の訳は一つです。絵と音の引数は、ほかの素材と同じ表で差し替えます。
 - 選択肢の表示だけが変わり、変数に入る値は全言語で同じです。
 - ゲームのスクリプトが書き換えた文言には手を加えません。
 

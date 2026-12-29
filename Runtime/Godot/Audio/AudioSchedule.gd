@@ -4,6 +4,7 @@ extends RefCounted
 const Plan = preload("res://Core/Audio/AudioPlan.gd")
 const State = preload("res://Core/Audio/AudioState.gd")
 const Session = preload("res://Runtime/Godot/Audio/AudioSession.gd")
+const Cover = preload("res://Runtime/Godot/Book/Cover.gd")
 
 # Capture timing with the same inherited Bg, poses, UI and waits as Block.play.
 static func capture(segment: Node, bg: Texture2D, entries: Array, initial: Dictionary, serial: int) -> Dictionary:
@@ -25,14 +26,35 @@ static func section_plans(segments: Array, bg: Texture2D, entries: Array, initia
 			bg = null
 			entries = []
 			initial = {}
-		var plan := capture(segment, bg, entries, initial, serial)
-		plans.append(plan)
-		state.start(plan)
-		state.advance_to(plan.duration)
-		initial = state.persistent_tracks()
-		serial = state.serial
-		var blocks: Array = segment.get_blocks()
-		if not blocks.is_empty():
-			bg = blocks.back().bg_image
-			entries = blocks.back().objects
+		var at := {"bg": bg, "entries": entries, "initial": initial, "serial": serial}
+		plans.append(_whole(segment, at, state))
+		bg = at.bg
+		entries = at.entries
+		initial = at.initial
+		serial = at.serial
 	return plans
+
+# The Segment with those which it calls. The plans of these are kept as "calls".
+static func _whole(segment: Node, at: Dictionary, state: State) -> Dictionary:
+	var calls := {}
+	_steps(segment, "on_start", at, state, calls)
+	var plan := capture(segment, at.bg, at.entries, at.initial, at.serial)
+	state.start(plan)
+	state.advance_to(plan.duration)
+	at.initial = state.persistent_tracks()
+	at.serial = state.serial
+	var blocks: Array = segment.get_blocks()
+	if not blocks.is_empty():
+		at.bg = blocks.back().bg_image
+		at.entries = blocks.back().objects
+	_steps(segment, "on_end", at, state, calls)
+	if not calls.is_empty(): plan.calls = calls
+	return plan
+
+static func _steps(segment: Node, key: String, at: Dictionary, state: State, calls: Dictionary) -> void:
+	for step in segment.get(key):
+		if not step is Dictionary: continue
+		if step.get("action") == "Fade": at.merge({"bg": Cover.target(step, at.bg), "entries": []}, true)
+		elif step.get("action") == "Call Segment":
+			var other: Node = segment.called(step)
+			if other != null: calls[step.call_id] = _whole(other, at, state)

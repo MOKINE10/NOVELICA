@@ -36,9 +36,8 @@
 | --- | --- |
 | `[speed=50%]ゆっくり[/speed]` | 基準の文字速度に対する割合。10〜1000%。Main TextのText Speedの代わりに使う |
 | `[nowait]一度に[/nowait]` | この部分を一度に出す |
-| `[click]` | [Click](Segment.md#クリックで読み進める)のSegmentで、ここでクリックを待つ。閉じるタグは不要 |
 
-`[click]` は、Autoのとき、文の最初と最後、続けて書いた2つ目では働きません。
+文の途中でクリックを待つタグはありません。続きを次のSegmentに置き、[Append](Block.md#文字送りと追記)で書き足してください。
 
 ## Inspectorで入力する
 

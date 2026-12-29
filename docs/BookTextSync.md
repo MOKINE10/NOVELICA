@@ -42,6 +42,7 @@ F5とF6の実行では、Godotが先にシーンを保存します（Editor Sett
 ```text
 Book.json                   Book設定、Section名・経路、Section/Segment設定、音声操作
 <Section名>.txt             Segment、Block、本文、話者、Bg、基本演出
+Functional/<名前>.txt        Functional Segment（使う作品だけ。ほかの設定はBook.jsonの functional）
 Variables.yaml              変数の一覧（変数がある作品だけ）
 Translations/<言語>.json    取り込んだ訳（翻訳がある作品だけ）
 Direction/Blocks.json        Block詳細、obj詳細、UI Controls、Inspector表示順
@@ -130,7 +131,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 - 基本構造は`Segment`→`Block`。[分岐](Interaction.md)がある場合はGroupとRouteでSegment列を囲む。順序はTXTの記述順。名前はSegment1、Block1から振り直す。Section名・経路はBook.jsonで管理する。
 - Segment設定は所属Section内のSegment IDで照合し、Block詳細はBook全体のBlock IDで照合する。別Sectionへ移動したSegmentには移動先の設定を使い、同じIDのBlockには元の詳細を引き継ぐ。
-- `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。同じIDが2つあれば、先に出てくる方がそのIDを保ち、後の方に新しいIDを発行する。後の方は、元のIDの詳細設定を写して始まる。翻訳と、IDを指す移動先は、先の方につながったままになる。SectionのIDは、SegmentとBlockより先に決める。GodotのSceneツリーで複製したノードも、再生か保存のときに同じ規則で分ける。キャラクターIDなど、作者が付けるIDの重複はエラー。
+- `[Segment]`／`[Block]`のIDを省略するとランダムIDを発行し、次回保存でTXTへ反映する。同じIDが2つあれば、先に出てくる方がそのIDを保ち、後の方に新しいIDを発行する。後の方は、元のIDの詳細設定を写して始まる。翻訳と、IDを指す移動先は、先の方につながったままになる。音声のSync Block Headは各Segment内で対応するBlockを指す。Segmentごと複製した場合は複製先、同じSegment内でBlockだけを複製した場合は先のBlockに同期する。SectionのIDは、SegmentとBlockより先に決める。GodotのSceneツリーで複製したノードも、再生か保存のときに同じ規則で分ける。キャラクターIDなど、作者が付けるIDの重複はエラー。
 - `W`と`O`のラベル、解決後のLayerはBlock内で一意。改名は安定IDで追跡せず、「Block ID＋ラベル」で詳細設定と対応させる。外部でラベルを変えても元のラベルの詳細は引き継がれない。Main Textの新しいラベルはWindows.jsonにも登録する。
 - 話者指定は、同じBlock内の後続Wへ適用する。Wの`[Speaker]`で個別指定も可能。次のBlockでは空の話者へ戻る。
 - W本文の改行・空行・先頭末尾の空白を保持する。本文中で行頭に`[/W]`を書きたい場合は`\[/W]`、行頭のバックスラッシュは`\\`とする。本文中の他のタグ風文字列はそのまま書ける。[変数と上付き文字](Block.md#変数と上付き文字)も書いたまま保存する。行頭で`\{score}`と書くときだけ`\\{score}`とする。
@@ -171,7 +172,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 前のBlockの文に[続けて表示](Block.md#文字送りと追記)するには、ウィンドウの行に `[W Main] [Append]SameLine` または `[Append]NewLine` と書く。省略すると続けない。
 
-Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.01秒単位。省略時は0で、0なら書き出さない。続けて `[Wait]1.5 [Click]true` と書くと、その後に[クリックを待つ](Block.md#wait)。
+Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.01秒単位。省略時は0で、0なら書き出さない。以前の `[Wait]1.5 [Click]true` は廃止し、読み込むとエラーになる。
 
 Block内の間は各objの `[T]` で開始時刻を指定する。オレンジの帯は開始時刻と演出時間から自動計算する。
 

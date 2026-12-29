@@ -109,6 +109,5 @@ static func write(segments: Array, context: Dictionary, structure := []) -> Stri
 				+ token("BMC", "Alpha" if bg.bg_mask_channel == 1 else "Luminance"))
 			for entry in block.objects:
 				if entry.kind != "main_text": lines.append(object_line(entry, context))
-			var click: bool = block.get("wait_for_click", false)
-			if block.get("wait", 0.0) > 0.0 or click: lines.append("[Wait]" + quote(block.get("wait", 0.0)) + (token("Click", true) if click else ""))
+			if block.get("wait", 0.0) > 0.0: lines.append("[Wait]" + quote(block.wait))
 	return "\n".join(lines) + "\n"

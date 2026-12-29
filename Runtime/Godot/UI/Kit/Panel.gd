@@ -198,9 +198,13 @@ func leave_player() -> void:
 		_stop_motion()
 		visible = _open
 
+# Restoring a story must notify links in the same scope, before the next frame.
+func sync_shown() -> void:
+	if _tween == null and not Engine.is_editor_hint(): _open = visible
+
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint(): return
-	if _tween == null: _open = visible
+	sync_shown()
 	if close_after > 0.0 and _open and _by_player:
 		_idle = 0.0 if _held else _idle + _delta
 		if _idle >= close_after: close_by_player()
@@ -273,5 +277,5 @@ func _find_book() -> Node: return Actions.book_of(self)
 func _playing_segment() -> Node:
 	var book := _find_book()
 	var section = book.get_current_section() if book != null else null
-	var segment = section.get_current_segment() if section != null else null
+	var segment = section.get_shown_segment() if section != null else null
 	return segment if segment != null and (book.playing or section.playing or segment.playing) else null

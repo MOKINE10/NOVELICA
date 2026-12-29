@@ -141,8 +141,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Map",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "place"
@@ -287,8 +287,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Survey",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "survey"
@@ -335,8 +335,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Quiz",
+							"save_answer": false,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "quiz"
@@ -378,8 +378,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Ready",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "ready"

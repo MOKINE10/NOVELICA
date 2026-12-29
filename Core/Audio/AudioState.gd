@@ -216,14 +216,15 @@ func play_on(delta: float) -> void:
 # A click ends the Block before its planned end. Voices stop there, and sounds
 # which would have started in between are left out. Music goes on from where it
 # is heard, only its fades reach their end. With cut_from, effects which began
-# since that time stop as well. Sounds which lead into the next Block stay.
-func skip_to(time: float, cut_from := -1.0) -> void:
+# since that time stop as well. Sounds which lead into the next Block stay. With
+# keep_voices the Segment is not left yet, so what is being said is said to its end.
+func skip_to(time: float, cut_from := -1.0, keep_voices := false) -> void:
 	_drifted = true
 	time = minf(time, _duration)
 	for key in tracks.keys():
 		var state: Dictionary = tracks[key]
 		var recent: bool = cut_from >= 0.0 and not state.persistent and (state.position - state.get("from", 0.0)) / state.pitch <= elapsed - cut_from + 1e-6
-		if (follows_story(key) or recent) and state.get("head", 0.0) + 1e-6 < time: tracks.erase(key)
+		if (follows_story(key) and not keep_voices or recent) and state.get("head", 0.0) + 1e-6 < time: tracks.erase(key)
 	while _next < _events.size() and _events[_next].at + 1e-9 < time:
 		var event: Dictionary = _events[_next]
 		_next += 1

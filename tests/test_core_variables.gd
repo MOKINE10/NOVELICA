@@ -98,7 +98,7 @@ func check_steps() -> void:
 	# A changed answer invalidates later results, but not earlier ones.
 	functions = Functions.new()
 	variables = {}
-	var ask := {"action":"Wait Input","input":"Q","variable":"q","ask_again":true}
+	var ask := {"action":"Wait Input","input":"Q","variable":"q","save_answer": false}
 	var before := once.merged({"variable":"before"}, true)
 	run_steps(functions, [before], variables, "a")
 	run_steps(functions, [ask], variables, "b")

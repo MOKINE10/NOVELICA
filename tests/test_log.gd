@@ -6,8 +6,8 @@ const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
 const Bookmark = preload("res://Core/Book/Bookmark.gd")
 
-func item(text: String, continues := false, logged := true, window := "Main", speaker := "") -> Dictionary:
-	return {"window": window, "speaker": speaker, "text": text, "continues": continues, "logged": logged, "values": {}}
+func item(text: String, after := "", logged := true, window := "Main", speaker := "") -> Dictionary:
+	return {"window": window, "speaker": speaker, "text": text, "after": after, "logged": logged, "values": {}}
 
 func blocks(log: ReadingLog) -> Array: return log.entries.map(func(entry): return "+".join(entry.parts.map(func(part): return part.block)))
 
@@ -17,28 +17,50 @@ func check_core() -> void:
 	check(log.entries.is_empty(), "Nothing is kept without a limit")
 	log.forget_shown()
 	log.limit = 4
-	log.begin("A")
-	log.show("A", "a1", [item("One", false, true, "Main", "S")])
-	log.show("A", "a2", [item("O ne", false, true, "Main", "S")])
-	log.show("A", "a3", [item("two", true)])
-	log.show("A", "a4", [item(""), item("note", false, true, "Sub")])
+	log.begin(["a1", "a2", "a3", "a4"])
+	log.show("A", "a1", [item("One", "", true, "Main", "S")])
+	log.show("A", "a2", [item("O ne", "", true, "Main", "S")])
+	log.show("A", "a3", [item("two", "a2")])
+	log.show("A", "a4", [item(""), item("note", "", true, "Sub")])
 	check(blocks(log) == ["a1+a3", "a4"], "One text which stays, one which is continued %s" % [blocks(log)])
-	log.begin("A")
-	log.show("A", "a1", [item("One", false, true, "Main", "S")])
+	log.begin(["a1", "a2", "a3", "a4"])
+	log.show("A", "a1", [item("One", "", true, "Main", "S")])
 	check(blocks(log) == ["a1"], "Read again at once, it replaces itself %s" % [blocks(log)])
-	log.begin("B")
+	log.begin(["b1"])
 	log.show("B", "b1", [item("three")])
 	log.forget_shown()
-	log.begin("A")
+	log.begin(["a1", "a2", "a3", "a4"])
 	log.show("A", "a1", [item("One")])
 	check(blocks(log) == ["a1", "b1", "a1"], "Read again later, it is told again")
-	log.show("A", "a2", [item("staff", false, false)])
-	log.show("A", "a3", [item("more", true)])
+	log.show("A", "a2", [item("staff", "", false)])
+	log.show("A", "a3", [item("more", "a2")])
 	check(blocks(log) == ["a1", "b1", "a1", "a3"], "A text which is left out is not continued %s" % [blocks(log)])
 	log.show("A", "a4", [item("last")])
 	check(blocks(log) == ["b1", "a1", "a3", "a4"], "The oldest go first")
-	log.begin("A", ["a1", "a2", "a3"])
+	log.begin(["a4"])
 	check(blocks(log) == ["b1", "a1", "a3"], "A bookmark in the middle of a Segment")
+	# A text which goes on in the next Segment
+	var long := ReadingLog.new()
+	long.limit = 9
+	long.begin(["a1", "a2"])
+	long.show("A", "a1", [item("one")])
+	long.show("A", "a2", [item("note", "", true, "Sub")])
+	long.begin(["b1"])
+	long.show("B", "b1", [item("two", "a1")])
+	check(blocks(long) == ["a1+b1", "a2"], "One entry %s" % [blocks(long)])
+	long.begin(["b1"])
+	long.show("B", "b1", [item("two", "a1")])
+	check(blocks(long) == ["a1+b1", "a2"], "Read again at once %s" % [blocks(long)])
+	long.forget_shown()
+	long.begin(["a1", "a2"])
+	long.show("A", "a1", [item("one")])
+	check(blocks(long) == ["a1+b1", "a1"], "Back to where it began %s" % [blocks(long)])
+	long.begin(["c1"])
+	long.show("C", "c1", [item("three")])
+	long.forget_shown()
+	long.begin(["b1"])
+	long.show("B", "b1", [item("two", "a1")])
+	check(blocks(long) == ["a1+b1", "a1", "c1", "b1"], "After a move it does not join another text %s" % [blocks(long)])
 	var other := ReadingLog.new()
 	other.limit = 2
 	other.restore(JSON.parse_string(JSON.stringify(log.capture())) + [3, {"segment": "A"}, {"segment": "A", "window": "W", "parts": [{"block": 1, "values": {}}]}, {"segment": "A", "window": "W", "parts": [{"block": "b", "values": {"x": []}}]}])
@@ -46,11 +68,17 @@ func check_core() -> void:
 	other.restore("x")
 	check(other.entries.is_empty(), "A damaged log")
 
+# The Block of the n-th text, whether it has its own Segment or not.
+func block_at(book: Book, index: int) -> Block:
+	var blocks := []
+	for segment in book.get_sections()[0].get_segments(): blocks.append_array(segment.get_blocks())
+	return blocks[index]
+
+# By clicks every text has its own Segment. By time the first four share one.
 func make(mode := "Click") -> Book:
 	Settings.shared().reset()
-	var book := await fixture(mode, [window("はじめ{score}点 x^{2}", "Off", "名"), window("つづき", "New Line"), window("なし"), window("おわり")])
-	var segment: Segment = book.get_sections()[0].get_segments()[0]
-	segment.get_blocks()[2].objects[0].show_in_log = false
+	var book := await fixture(mode, [window("はじめ{score}点 x^{2}", "Off", "名"), window("つづき", "New Line"), window("なし"), window("おわり")], mode == "Click")
+	block_at(book, 2).objects[0].show_in_log = false
 	for n in 2:
 		var next := Segment.new()
 		next.advance_mode = mode
@@ -81,13 +109,26 @@ func forward(book: Book, clicks: int) -> void:
 		book._playing_segment().click()
 		book.advance(0.001)
 
+# A Segment tells its texts as soon as it begins, also those which appear later.
+func check_delayed() -> void:
+	var book := await make("Auto")
+	var blocks := book.get_sections()[0].get_segments()[0].get_blocks()
+	blocks[0].objects[0].offset = 4.0
+	for i in 2: await process_frame
+	check(book.play(), "Play delayed text " + book.last_error)
+	book.advance(0.2)
+	check(read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり"], "All of the Segment, before the first text appears %s" % [read_all(book)])
+	check(book.seek_segment(2) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり", "次1"], "What was left in the middle stays, what was passed over is not told %s" % [read_all(book)])
+	book.free()
+
 func check_book() -> void:
 	var book := await make()
 	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
 	var panel: NovelicaStoryPanel = log.get_parent()
 	check(book.play() and book.reading_log.limit == 300, "The Log says how many")
-	forward(book, 1)
+	check(read_all(book) == ["はじめ{score}点 x^{2}"] and book.capture_bookmark().log.size() == 1, "A text is kept as soon as its Segment begins")
 	book.set_variable("score", 9)
+	forward(book, 1)
 	check(read_all(book) == ["はじめ{score}点 x^{2}/つづき"], "Continued %s" % [read_all(book)])
 	check(book.read_texts()[0].text[0][2] == {"score": 3} and book.read_texts()[0].speaker[0][1] == "名", "The value of that moment")
 	forward(book, 3)
@@ -108,7 +149,7 @@ func check_book() -> void:
 	check(not book.paused, "Goes on")
 	# Another language
 	var key := "main:"
-	key = preload("res://Core/Text/Localization.gd").dialogue_key(book.get_sections()[0].get_segments()[0].get_blocks()[3].block_id, "Main")
+	key = preload("res://Core/Text/Localization.gd").dialogue_key(book.get_sections()[0].get_segments()[3].get_blocks()[0].block_id, "Main")
 	book.translations = {"en": {key: {"text": "The end", "source": "おわり"}}}
 	Settings.shared().language = "en"
 	check(read_all(book)[1] == "The end", "In the language of the player")
@@ -127,10 +168,9 @@ func check_book() -> void:
 	mark.log = 5
 	check(book.restore_bookmark(mark), "A damaged log does not keep the story from going on")
 	check(book.play() and read_all(book).size() == 1, "A new start is empty")
-	# In the middle of a Segment which is read by clicks
 	forward(book, 3)
 	mark = book.capture_bookmark()
-	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり"], "Continue in the middle %s" % [read_all(book)])
+	check(book.restore_bookmark(mark) and read_all(book) == ["はじめ{score}点 x^{2}/つづき", "おわり"], "Continue %s" % [read_all(book)])
 	# Data
 	var reader := Elements.new()
 	var data: Array = reader.capture(book.get_ui_layer().ui_root) if reader.has_method("capture") else []
@@ -201,6 +241,7 @@ func check_keys() -> void:
 	book.play()
 	await create_timer(0.12).timeout
 	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	book.advance(0.0)
 	check(book._playing_segment().waiting_for_click(), "The wheel shows the text")
 	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	book.advance(0.01)
@@ -211,11 +252,11 @@ func check_keys() -> void:
 	check(at(book) == [0, 0], "A small movement on a trackpad")
 	await pan(0.6)
 	book.advance(0.01)
-	check(at(book) == [0, 1], "Two fingers read on %s" % [at(book)])
+	check(at(book) == [1, 0], "Two fingers read on %s" % [at(book)])
 	await wheel(MOUSE_BUTTON_WHEEL_UP)
 	check(panel.is_open() and book.paused, "The wheel opens the Log")
 	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
-	check(at(book) == [0, 1], "The story waits behind it")
+	check(at(book) == [1, 0], "The story waits behind it")
 	panel.close_by_player()
 	panel.get_node("Log").open_with_wheel = false
 	await wheel(MOUSE_BUTTON_WHEEL_UP)
@@ -260,23 +301,19 @@ func check_hurry() -> void:
 	check(at(book) == [0, 0] and segment.waiting_for_click(), "The first click completes the text")
 	tap()
 	book.advance(0.001)
-	check(at(book) == [0, 1] and not segment.waiting_for_click(), "After two quick clicks the next text is typed")
+	check(at(book) == [1, 0] and not book._playing_segment().waiting_for_click(), "After two quick clicks the next text is typed")
 	tap()
 	book.advance(0.001)
 	tap()
 	book.advance(0.001)
-	check(at(book) == [0, 2] and segment.waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
+	check(at(book) == [2, 0] and book._playing_segment().waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
 	tap()
 	book.advance(0.001)
-	check(at(book) == [0, 3] and segment.waiting_for_click(), "One click for every text")
-	tap()
-	check(book.playing, "Goes on")
-	book.advance(0.001)
-	check(at(book) == [1, 0] and book._playing_segment().waiting_for_click(), "Also in the next Segment %s" % [at(book)])
+	check(at(book) == [3, 0] and book._playing_segment().waiting_for_click(), "One click for every text")
 	await create_timer(0.35).timeout
 	tap()
 	book.advance(0.001)
-	check(at(book) == [2, 0] and not book._playing_segment().waiting_for_click(), "After a pause it is typed again")
+	check(at(book) == [4, 0] and not book._playing_segment().waiting_for_click(), "After a pause it is typed again")
 	book.free()
 	# A held key
 	book = await make()
@@ -308,7 +345,7 @@ func check_hurry() -> void:
 func check_many() -> void:
 	var book := await make()
 	book.play()
-	var id: String = book.get_sections()[0].get_segments()[0].get_blocks()[3].block_id
+	var id: String = block_at(book, 3).block_id
 	for i in 300: book.reading_log.entries.append({"segment": "s", "window": "Main", "parts": [{"block": id, "values": {}}]})
 	book.reading_log.version += 1
 	var began := Time.get_ticks_usec()
@@ -411,6 +448,7 @@ func run() -> void:
 	check_core()
 	check_look()
 	await check_book()
+	await check_delayed()
 	await check_keys()
 	await check_hurry()
 	await check_many()

@@ -46,3 +46,5 @@ Section
 各Segmentをツリー順に再生し、同じ背景ならそのまま次へ進みます。クリックを待たせたい場面は[Segmentごとに指定](Segment.md#クリックで読み進める)します。
 
 [Book](BookPlayback.md)から再生すると、Sectionの完了後は **Next Section** に従います。章内でどこから再開できるようにするかは[Segment](Segment.md)で決めます。
+
+Bookの下の `Functional` はSectionではなく、[Functional Segment](Interaction.md#functional-segment)の置き場所です。Sectionの名前には使えません。

@@ -11,6 +11,8 @@
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
 ****************************************
+[Segment 869c812f11bcc105]
+****************************************
 [Block ce13810917f31700]
 [エーコ]
 [W Main]
@@ -20,6 +22,8 @@
 [O Su] [Type]Ch [CID]su [L]1 [X]-81.0 [Y]222.0 [S]0.65 [Base]su [Ex]su_kyoton [Ac]"[clear]"
 [O Eiko] [Type]Ch [CID]eiko [L]2 [X]81.0 [Y]218.0 [S]0.65 [Base]eiko [Ex]eiko_yeah [Ac]"[clear]"
 [Wait]1.6
+****************************************
+[Segment 88b902af2b36f629]
 ****************************************
 [Block d721d19defb96c31]
 [スウ]

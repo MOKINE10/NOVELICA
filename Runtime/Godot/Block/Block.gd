@@ -74,6 +74,12 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 				break
 	return _normalize_inspector_order(result, value.size())
 
+# {property: ID of the argument which gives it}, in a Functional Segment.
+@export_storage var argument_links := {}:
+	set(value):
+		argument_links = value.duplicate()
+		_queue_rebuild()
+
 @export_group("Bg")
 @export var bg_image: Texture2D:
 	set(value):
@@ -109,12 +115,6 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 	set(value):
 		wait = CorePlayback.normalized_wait(value)
 		_queue_rebuild()
-## Stay at the end of this Block until the reader clicks, also while the Segment
-## goes on by itself.
-@export var wait_for_click := false:
-	set(value):
-		wait_for_click = value
-		_queue_rebuild()
 @export var autoplay := false
 @export var play_trigger := false
 @export var reset_trigger := false
@@ -145,6 +145,7 @@ var _transitions := {}
 var _plans := {}
 # While the Segment is read by clicks, it decides how much of a text is shown.
 var _read_by_clicks: Array = []
+var _changes := {}
 # Shown in timelines as the place where a Block waits for the click.
 const CLICK_WAIT := 0.1
 
@@ -364,7 +365,7 @@ func _localized_asset(asset: Resource) -> Resource:
 
 func _localized_text(entry: Entry) -> String:
 	var book := _localizing_book()
-	return entry.text if book == null else Localization.text(book.translation_entries(), Localization.dialogue_key(block_id, entry.display_name), entry.text)
+	return entry.text if book == null else Localization.text(book.translation_entries(), Localization.dialogue_key(block_id.get_slice("@", 0), entry.display_name), entry.text)
 
 func _localized_speaker(entry: Entry) -> String:
 	var speaker := _speaker(entry)
@@ -391,6 +392,8 @@ static func _joint(entry: Entry) -> String:
 # Whether a text of this Block goes on in the window of the one before.
 func continues_text() -> bool:
 	return objects.any(func(entry): return _readable(entry) and not _continued(entry).is_empty())
+
+func has_text() -> bool: return objects.any(_readable)
 
 # The end of the last readable text on the screen, in the middle of its line, as
 # {"at", "scale"}. Empty without such a text.
@@ -421,18 +424,19 @@ func _by_click() -> bool:
 static func _readable(entry: Entry) -> bool:
 	return entry != null and entry.kind == "main_text" and not entry.text.strip_edges().is_empty()
 
-# Blocks without a text go on by themselves, so that no empty screen waits.
-func reads_by_click() -> bool:
-	return _by_click() and objects.any(_readable)
-
+# A Segment which is read by clicks waits at its end, with its last Block.
 func waits_for_click() -> bool:
-	return wait_for_click or reads_by_click()
+	return _by_click() and get_parent().get_blocks().back() == self
+
+# Whether the texts of this Block are typed at the speed of the player.
+func reads_by_click() -> bool:
+	return waits_for_click() and has_text()
 
 func _types(entry: Entry) -> bool:
 	return _readable(entry) and (entry.typewriter == "On" or (entry.typewriter == "Default" and _by_click()))
 
 func playback_wait() -> float:
-	return CLICK_WAIT if reads_by_click() else wait
+	return CLICK_WAIT if waits_for_click() else wait
 
 static func _typing_start(entry: Entry) -> float:
 	return entry.window_fade_duration if entry.window_fade_enabled and entry.window_fade_in else 0.0
@@ -457,6 +461,11 @@ func _show_typed(index: int, share: float) -> void:
 	var plan: Dictionary = _plans[index]
 	_instances[index]._obj_child.body.reveal(Typing.shown(plan, share * Typing.duration(plan)) if share < 1.0 else -1)
 
+# When the effects of the running Block are over, without the time to type.
+func settled_time() -> float:
+	if not waits_for_click(): return INF
+	return Timing.new(_snapshots, _timing.bg_duration, ui_controls if _ui_layer != null else [], 0.0, _changes).duration
+
 # Hands the texts over to the reader. See Core/Text/Reading.gd.
 func begin_reading() -> Array:
 	_read_by_clicks = range(_snapshots.size()).filter(func(i): return _readable(_snapshots[i]))
@@ -475,18 +484,19 @@ func show_reading(position: int, count: int) -> void:
 # Texts change at once. Pictures and videos follow with the next Block, so
 # that nothing on the screen starts again.
 func update_language() -> void:
+	var given: Dictionary = get_parent().locals() if get_parent() != null and get_parent().has_method("locals") else {}
 	if not playing:
 		if is_instance_valid(_object_root): rebuild_preview(false)
 		return
 	for i in _snapshots.size():
 		if _snapshots[i] == null: continue
 		var content = _instances[i]._obj_child
-		if _snapshots[i].kind == "sub_text": content.set_source(_localized_text(_snapshots[i]))
+		if _snapshots[i].kind == "sub_text": content.set_source(_localized_text(_snapshots[i]), given)
 		elif _snapshots[i].kind == "main_text":
 			_plans.erase(i)
-			content.body.set_source(_localized_text(_snapshots[i]))
+			content.body.set_source(_localized_text(_snapshots[i]), given)
 			content.body.continue_from(_continued_texts(_snapshots[i]), _joint(_snapshots[i]))
-			content.speaker.set_source(_localized_speaker(_snapshots[i]))
+			content.speaker.set_source(_localized_speaker(_snapshots[i]), given)
 
 # Only the display differs. Timing and transitions use the authored entry.
 func _configure_content(obj: Control, entry: Entry) -> void:
@@ -637,6 +647,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 	_core_playback = CorePlayback.new()
 	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots), _looks))
 	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, playback_wait(), changes, _core_playback)
+	_changes = changes
 	_begin_transitions(changes, previous_entries)
 	for obj in _instances:
 		if obj != null:

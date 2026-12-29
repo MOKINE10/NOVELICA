@@ -75,6 +75,8 @@ var _eyes := {}
 var _saved := {}
 # {element: {property: value}} before links have changed it.
 var firsts := {}
+var variable_link := Links.Pending.new()
+var _pause_link := Links.Pending.new()
 # What has been told last, or null at a new place.
 var _paused: Variant
 var _variables: Variant
@@ -117,7 +119,7 @@ func _follow_screen() -> void:
 	view.hold(self, ui_root, func(): return view.scale_for(_bound, view.story.area), true)
 
 func _added(node: Node) -> void:
-	if node is Control and is_instance_valid(ui_root) and ui_root.is_ancestor_of(node): Shown.watch_new.call_deferred(ui_root, node)
+	if node is Control and is_instance_valid(ui_root) and ui_root.is_ancestor_of(node): Shown.watch_new.call_deferred(ui_root.get_instance_id(), node.get_instance_id())
 
 func _exit_tree() -> void:
 	if get_tree().node_added.is_connected(_added): get_tree().node_added.disconnect(_added)
@@ -307,6 +309,7 @@ func _apply(target: Control, value: Dictionary) -> void:
 	if target.has_method("leave_player"): target.leave_player()
 	var color: Array = value.modulate
 	target.visible = value.visible
+	if target.has_method("sync_shown"): target.sync_shown()
 	target.modulate = Color(color[0], color[1], color[2], color[3])
 
 func begin_data(data: Dictionary) -> int:
@@ -334,7 +337,9 @@ func step_data(data: Dictionary, token: int, elapsed: float) -> void:
 	if not _state.step(id, token, elapsed): return
 	var value := _state.value(id)
 	target.modulate.a = value.modulate[3]
-	if not value.visible: target.hide()
+	if not value.visible:
+		target.hide()
+		if target.has_method("sync_shown"): target.sync_shown()
 
 # Compatibility for direct authoring calls. Playback uses only values and tokens.
 func begin_command(command: Resource) -> void:
@@ -358,6 +363,9 @@ func _capture_controls(node: Node, snapshot: Dictionary) -> void:
 	for child in node.get_children(): _capture_controls(child, snapshot)
 
 func _apply_state(snapshot: Dictionary) -> void:
+	Links.rebuild(_restore_controls.bind(snapshot))
+
+func _restore_controls(snapshot: Dictionary) -> void:
 	for id in snapshot:
 		var target := ui_root.get_node_or_null(NodePath(id))
 		if not target is Control: continue
@@ -395,8 +403,13 @@ func clear_toasts() -> void:
 # Another place in the story: links begin again from what is there.
 func _new_place() -> void:
 	_direct_tokens.clear()
-	Links.restore(self)
+	variable_link = Links.Pending.new()
+	_pause_link = Links.Pending.new()
+	Links.rebuild(Links.restore.bind(self))
 	_paused = null
+
+func notice_pause(value: bool) -> void:
+	Links.remember(_pause_link, value)
 
 func _tell_events() -> void:
 	if Engine.is_editor_hint(): return
@@ -404,10 +417,10 @@ func _tell_events() -> void:
 	if new_place: Links.tell(self, "started", null, true)
 	if new_place or _paused != book.paused:
 		_paused = book.paused
-		Links.tell(self, "pause_changed", _paused, new_place)
+		Links.report(_pause_link, _paused, Links.tell.bind(self, "pause_changed", _paused, new_place))
 	if new_place or _variables != book.variables:
 		_variables = book.variables.duplicate(true)
-		Links.tell(self, "variables_changed", null, new_place)
+		Links.report(variable_link, _variables, Links.tell.bind(self, "variables_changed", null, new_place))
 	if new_place: Links.settle(ui_root)
 
 func restore_state(snapshot: Dictionary) -> void:
@@ -520,7 +533,7 @@ func _process(delta: float) -> void:
 func _follow_current() -> void:
 	var section = book.get_current_section()
 	if section == null: return
-	var segment = section.get_current_segment()
+	var segment = section.get_shown_segment()
 	var block = segment.get_current_block() if segment != null else null
 	if block != null: _follow(block)
 
@@ -530,7 +543,13 @@ func _follow(block: Control) -> bool:
 		if entry == null or entry.kind != "main_text": continue
 		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
 		var window: Rect2 = ScreenView.shared().text_window_in(book.size, Rect2(entry.window_position, entry.window_size), entry.window_reference.to_snake_case())
-		var rect: Rect2 = ui_root.get_canvas_transform().affine_inverse() * book.get_global_transform_with_canvas() * window
+		# A background editor tab is detached during Save All. In the scene
+		# the UI is local to its CanvasLayer, outside the editor canvas.
+		var rect: Rect2 = window
+		if ui_root.is_inside_tree() and book.is_inside_tree():
+			rect = ui_root.get_canvas_transform().affine_inverse() * book.get_global_transform_with_canvas() * window
+		else:
+			rect = ui_root.get_transform().affine_inverse() * transform.affine_inverse() * book.get_global_transform() * window
 		var bounds := TextLayout.seek_bar(rect.position.x, rect.position.y, rect.size.x, seek_bar_height)
 		seek_bar.position = LayoutData.vector(bounds.position)
 		seek_bar.size = LayoutData.vector(bounds.size)

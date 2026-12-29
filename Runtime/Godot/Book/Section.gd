@@ -55,6 +55,7 @@ var _queued := false
 var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 var _held: Segment
+var _behind: CanvasItem
 # The Block which was shown before this Section, by its ID.
 var entry_block := ""
 var _from_block := 0
@@ -111,6 +112,20 @@ func _preview_path(segment: Node) -> Dictionary:
 func preview_sequence(segment: Node) -> Array:
 	return _preview_path(segment).segments
 
+# What came before a Segment and is still on the screen: on the way which the story
+# took, or in the editor on the usual one.
+func segments_before(segment: Node) -> Array:
+	if not (playing or _driving): return preview_sequence(segment).slice(0, -1)
+	var index := _segments.find(segment)
+	var first := index
+	while first > 0 and not routes.resets.has(first): first -= 1
+	return _segments.slice(first, index) if index > 0 else []
+
+# Null at the end, and where a choice is still open.
+func segment_after(segment: Node) -> Node:
+	var index := _segments.find(segment)
+	return _segments[index + 1] if index >= 0 and index + 1 < _segments.size() and not routes.resets.has(index + 1) else null
+
 # The parent chooses what is shown on load. Saving that selection only adds noise.
 func _validate_property(property: Dictionary) -> void:
 	if property.name in ["visible", "process_mode"] and get_parent() != null and get_parent().has_method("get_current_section"):
@@ -134,6 +149,11 @@ func get_current_segment() -> Segment:
 		return _segments[current_index]
 	return null
 
+# The Segment whose Blocks are on the screen: the current one, or what it calls.
+func get_shown_segment() -> Segment:
+	var current := get_current_segment()
+	return current.shown_segment() if current != null else null
+
 func _queue_sync() -> void:
 	if audio_session != null and audio_session.changing_players: return
 	if not _queued:
@@ -153,7 +173,7 @@ func _sync() -> void:
 			if not segment.section_managed:
 				segment.process_mode = Node.PROCESS_MODE_INHERIT
 				segment.set_process(true)
-	TreeData.renumber(self)
+	_renumber()
 	_authored = get_segments()
 	_segments = _authored
 	reset_routes()
@@ -168,6 +188,8 @@ func _sync() -> void:
 		_sync_playback_state()
 		for segment in _segments: segment.hide()
 	configuration_changed.emit()
+
+func _renumber() -> void: TreeData.renumber(self)
 
 func _edited() -> void:
 	if _driving: return
@@ -214,15 +236,20 @@ func nearby_segments() -> Array[Segment]:
 
 func has_audio() -> bool:
 	for segment in get_segments():
-		if not segment.audio_controls.is_empty(): return true
+		if segment.has_audio(): return true
 	return not _entry_audio.is_empty()
 
 func bg_before(segment: Node) -> Texture2D:
+	return screen_before(segment).bg
+
+# The background and poses which the Segments before leave, by their settings.
+func screen_before(segment: Node) -> Dictionary:
 	var path := _preview_path(segment)
-	var segments: Array = path.segments
-	var source := CoreModel.preceding_block(segments.map(func(s): return s.get_blocks().size()), segments.find(segment))
-	if source.segment_index < 0: return null if path.reset else _initial_bg
-	return segments[source.segment_index].get_blocks()[source.block_index].bg_image
+	var at := {"bg": null if path.reset else _initial_bg, "entries": []}
+	for item in path.segments:
+		if item == segment: break
+		at = item.screen_through(at)
+	return at
 
 func plan_for_segment(segment: Node) -> Dictionary:
 	var path := _preview_path(segment)
@@ -231,7 +258,8 @@ func plan_for_segment(segment: Node) -> Dictionary:
 	if index < 0: return {}
 	if path.reset: return AudioSchedule.section_plans(segments, null, [], {}, 0).back()
 	if not has_audio():
-		return AudioSchedule.capture(segment, bg_before(segment), segment.preceding_entries(), {}, 0)
+		var at := screen_before(segment)
+		return AudioSchedule.section_plans([segment], at.bg, at.entries, {}, 0)[0]
 	return AudioSchedule.section_plans(segments.slice(0, index + 1), _initial_bg, _entry_poses, _entry_audio, _entry_serial).back()
 
 func _start_core(index: int, report_errors: bool, session: AudioSession = null, follow := true) -> bool:
@@ -305,9 +333,13 @@ func restore_entry(entry: Dictionary, source: Node) -> void:
 	_entry_serial = entry.serial
 	if source == null: return
 	entry_block = source.block_id
-	_entry_poses = source.objects
+	var at := {"bg": source.bg_image, "entries": source.objects}
+	# What its Segment did after that Block belongs to the entry as well.
+	var segment := source.get_parent()
+	if segment.has_method("screen_after"): at = segment.screen_after("on_end", at)
+	_entry_poses = at.entries
 	_continuing = true
-	_initial_bg = source.bg_image
+	_initial_bg = at.bg
 
 func clear_entry() -> void:
 	entry_block = ""
@@ -382,10 +414,10 @@ func _dispatch() -> void:
 					var source: Dictionary = command.background_source
 					_bg = null if routes.after_join(command.index) else _initial_bg
 					if routes.after_join(command.index): _previous_entries = []
-					if source.segment_index >= 0:
-						var prior = _segments[source.segment_index].get_blocks()[source.block_index]
-						_bg = prior.bg_image
-						_previous_entries = prior.objects
+					var at := {"bg": _bg, "entries": _previous_entries}
+					for i in range(maxi(source.segment_index, routes.head(command.index)), command.index): at = _segments[i].screen_through(at)
+					_bg = at.bg
+					_previous_entries = at.entries
 				elif previous != null:
 					_bg = previous.get_bg_image()
 					_previous_entries = previous.playback_entries()
@@ -411,6 +443,7 @@ func _dispatch() -> void:
 				if previous != null:
 					if not segment.on_start.is_empty() and not routes.resets.has(command.index):
 						_held = previous
+						_put_behind(previous, segment)
 					else: previous.hide()
 				segment.show()
 				segment.process_mode = Node.PROCESS_MODE_INHERIT
@@ -433,7 +466,7 @@ func _dispatch() -> void:
 					playback_changed.emit()
 					playback_failed.emit(last_error)
 					return
-				if segment.current_index >= 0 or segment.completed: _release_held()
+				if segment.has_shown(): _release_held()
 				_core_playback.acknowledge_start(command.token)
 				if book_managed: get_parent().prepare_voices()
 				segment_started.emit(command.index, command.segment_id)
@@ -447,7 +480,7 @@ func _dispatch() -> void:
 				var before := segment.total_elapsed
 				segment.advance(command.delta)
 				if generation != _core_playback.generation: return
-				if segment.current_index >= 0 or segment.completed: _release_held()
+				if segment.has_shown(): _release_held()
 				if segment.completed: _core_playback.jump_target = segment.next_segment
 				if not segment.last_error.is_empty():
 					_fail(segment.last_error)
@@ -481,7 +514,17 @@ func _end_audio() -> void:
 	_owns_audio = false
 	audio_session = null
 
+# After a jump back the Segment which is still shown comes later in the tree, and
+# would hide what the Functions of the new one show.
+func _put_behind(shown: Node, segment: Node) -> void:
+	if not shown.is_greater_than(segment): return
+	while shown.get_parent() != self and not shown.get_parent().is_ancestor_of(segment): shown = shown.get_parent()
+	_behind = shown
+	RenderingServer.canvas_item_set_draw_index(shown.get_canvas_item(), -1)
+
 func _release_held() -> void:
+	if is_instance_valid(_behind): RenderingServer.canvas_item_set_draw_index(_behind.get_canvas_item(), _behind.get_index())
+	_behind = null
 	if is_instance_valid(_held): _held.hide()
 	_held = null
 

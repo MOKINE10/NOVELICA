@@ -29,7 +29,7 @@ func _run() -> void:
 	undo.redo()
 	await settle()
 	check(ui.has_node("Choice") and choice.owner == book, "Redo New Choice")
-	controls._edit(true, "on_start", 0, "ask_again")
+	controls._edit(false, "on_start", 0, "save_answer")
 	controls._edit("choice", "on_start", 0, "variable")
 	await settle()
 	if DisplayServer.get_name() != "headless":

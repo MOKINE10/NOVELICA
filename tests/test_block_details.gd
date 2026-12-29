@@ -1,5 +1,5 @@
 extends SceneTree
-# A click in the middle of an Auto Segment, parts of sounds, the padding of the
+# Parts of sounds, the padding of the
 # text window, and the details of the UI.
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -25,17 +25,7 @@ func check(ok: bool, message: String) -> void:
 func near(a: float, b: float) -> bool: return absf(a - b) < 0.0001
 func _initialize() -> void: call_deferred("run")
 
-func click() -> void:
-	for pressed in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = pressed
-		event.position = Vector2(900, 500)
-		event.global_position = event.position
-		root.push_input(event, true)
-		await process_frame
-
-# Three Blocks of one second. The second waits for a click.
+# Three Blocks of one second.
 func fixture() -> Book:
 	var book := Book.new()
 	book.size = Vector2(1920, 1080)
@@ -48,7 +38,6 @@ func fixture() -> Book:
 	for i in 3:
 		var block := Block.new()
 		block.wait = 1.0
-		block.wait_for_click = i == 1
 		segment.add_child(block)
 	var last: String = segment.get_child(2).block_id
 	segment.audio_controls = [{"track": "BGM", "action": "Play", "asset": TONE, "loop": true},
@@ -59,37 +48,9 @@ func fixture() -> Book:
 	await process_frame
 	return book
 
-func check_click() -> void:
-	for level in [0, 3]:
-		var book := await fixture()
-		var mark := Mark.new()
-		book.get_ui_layer().get_node("Root").add_child(mark)
-		book.settings.speed_level = level
-		var rate: float = book.playback_rate()
-		check(book.play(), book.last_error)
-		var segment := book.get_current_section().get_current_segment()
-		var blocks := segment.get_blocks()
-		book.advance(1.0 / rate + 0.3)
-		check(segment.get_current_block() == blocks[1] and near(blocks[1].elapsed, 0.3 * rate), "The Block plays at the chosen speed: %s" % blocks[1].elapsed)
-		await click()
-		check(segment.get_current_block() == blocks[1] and not segment.waiting_for_click(), "A click before the end does nothing")
-		book.advance(5.0)
-		check(segment.get_current_block() == blocks[1] and segment.waiting_for_click() and near(blocks[1].elapsed, 1.0), "Stay at the end")
-		check(book.audio_session.clock.tracks.keys() == ["BGM"], "Music goes on and the next sound has not begun")
-		check(near(segment.total_elapsed, 1.0 / rate + 5.3), "Real time goes on: %s" % segment.total_elapsed)
-		await click()
-		book.advance(0.1)
-		check(segment.get_current_block() == blocks[2] and near(blocks[2].elapsed, 0.1 * rate), "A click leaves: %s" % blocks[2].elapsed)
-		book.advance(1.0)
-		check(book.completed, "The rest plays by itself")
-		book.settings.speed_level = 0
-		book.free()
-	finished += 1
-
 func check_files() -> void:
 	var book := await fixture()
 	var blocks: Array = book.get_sections()[0].get_segments()[0].get_blocks()
-	blocks[2].wait_for_click = true
 	blocks[2].wait = 0.0
 	var entry := Entry.new()
 	entry.kind = "main_text"
@@ -103,16 +64,16 @@ func check_files() -> void:
 	check(near(display.body.position.x, 157.0), "Padding moves the text: %s" % display.body.position)
 	var io := Text.new()
 	var files := io.export_files(book)
-	check(io.error.is_empty() and files["Scene.txt"].contains("[Wait]1.0 [Click]true") and files["Scene.txt"].contains("[Wait]0.0 [Click]true") and files["Scene.txt"].count("[Click]") == 2, "TXT: " + files.get("Scene.txt", io.error))
+	check(io.error.is_empty() and files["Scene.txt"].count("[Wait]1.0\n") == 2 and not files["Scene.txt"].contains("[Click]"), "TXT: " + files.get("Scene.txt", io.error))
 	var restored = io.import_files(files)
 	check(restored != null, "Read: " + io.error)
 	if restored != null:
 		var found: Array = restored.get_sections()[0].get_segments()[0].get_blocks()
-		check(found.map(func(block): return block.wait_for_click) == [false, true, true], "Clicks survive")
+		check(found.map(func(block): return block.wait) == [1.0, 1.0, 0.0], "Waits survive")
 		check(found[0].objects[0].window_padding_left == 157.0 and found[0].objects[0].window_padding_right == 28.0, "Padding survives")
 		restored.free()
-	files["Scene.txt"] = files["Scene.txt"].replace("[Click]true", "[Click]maybe")
-	check(io.import_files(files) == null and io.error.contains("[Click]true"), "Reject another value: " + io.error)
+	files["Scene.txt"] = files["Scene.txt"].replace("[Wait]1.0", "[Wait]1.0 [Click]true")
+	check(io.import_files(files) == null and io.error.contains("no longer supported"), "The old wait is not dropped silently: " + io.error)
 	book.free()
 	finished += 1
 
@@ -175,10 +136,9 @@ func check_ui() -> void:
 	finished += 1
 
 func run() -> void:
-	await check_click()
 	await check_files()
 	check_audio()
 	await check_ui()
-	check(finished == 4, "Every check ran to its end")
+	check(finished == 3, "Every check ran to its end")
 	print("Block detail checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

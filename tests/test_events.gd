@@ -33,6 +33,7 @@ func run() -> void:
 	check_upgrade()
 	await check_book()
 	await check_places()
+	await check_restore()
 	await check_circle()
 	await check_screen()
 	print("Events ", "PASS" if failures == 0 else "FAIL")
@@ -173,7 +174,9 @@ func check_places() -> void:
 	panel.duration = 0.5
 	var story := named(NovelicaStoryPanel.new(), "Story")
 	story.duration = 0.0
-	var book: Node = await book_with([mark, panel, story])
+	var other := named(NovelicaStoryPanel.new(), "Other")
+	other.duration = 0.0
+	var book: Node = await book_with([mark, panel, story, other])
 	var layer: Node = book.get_ui_layer()
 	layer.events = {"pause_changed": [link("Root/Mark", "SetShown", {"value": "story_paused"})], "variables_changed": [link("Root/Window", "SetShown", {"value": "score > 1"}), {"do": "SetVariable", "variable": "seen", "expression": "score"}]}
 	book.set_variable("score", 1)
@@ -196,13 +199,58 @@ func check_places() -> void:
 	Links.show(story, true)
 	await frames()
 	check(story.is_open() and book.paused, "The story waits for a Story Panel")
+	Links.show(other, true)
 	Links.show(story, false)
 	await frames()
-	check(not book.paused and not story.visible, "And goes on")
+	check(book.paused and other.is_open(), "The second panel keeps the story paused")
+	Links.show(other, false)
+	check(not book.paused and not story.visible, "The last panel releases playback")
+	book.pause()
+	Links.show(other, true)
+	Links.show(other, false)
+	check(book.paused, "Manual pause stays")
+	book.resume()
+	Links.show(other, true)
+	book.hide_interface()
+	other.free()
+	check(book.paused, "Hidden interface still holds playback")
+	book.show_interface()
+	check(not book.paused, "Removed panel releases playback")
 	# A Block has the last word.
 	Links.show(mark, true)
 	layer.set_shown("Mark", true)
 	check(layer._read(mark).visible, "The story has taken it over")
+	book.free()
+
+func check_restore() -> void:
+	var mark := named(NovelicaButton.new(), "Mark")
+	mark.visible = false
+	var slider := named(NovelicaSlider.new(), "Slider")
+	slider.initial_value = 0
+	slider.start_open = true
+	var book: Node = await book_with([mark, slider])
+	book.set_process(false)
+	var layer: Node = book.get_ui_layer()
+	mark.events = {"shown_changed": [{"do": "SetVariable", "variable": "visits", "operation": "Add", "expression": "1"}]}
+	slider.events = {"value_changed": [{"do": "SetVariable", "variable": "moves", "operation": "Add", "expression": "1"}]}
+	layer.events = {"variables_changed": [link("Root/Mark", "SetShown", {"value": "unlocked"})],
+		"started": [link("Root/Slider", "AddValue", {"value": "1"})]}
+	book.set_variable("visits", 0)
+	book.set_variable("moves", 0)
+	book.set_variable("unlocked", true)
+	await frames(4)
+	check(mark.visible and book.get_variable("visits") == 1, "A normal chain counts once")
+	for i in 3:
+		check(book.seek_segment(0), "Seek")
+		await frames(4)
+		check(mark.visible and book.get_variable("visits") == 1 and book.get_variable("moves") == 0, "Restoring does not add to variables")
+	var mark_data: Dictionary = book.capture_bookmark()
+	check(book.restore_bookmark(mark_data), "Restore a bookmark with links")
+	await frames(5)
+	check(mark.visible and book.get_variable("visits") == 1 and book.get_variable("moves") == 0, "Bookmark restores the same values")
+	slider.value = 10
+	await frames(3)
+	check(book.get_variable("moves") == 1, "A later input still counts")
 	book.free()
 
 # Links which lead to each other come to rest.
@@ -213,11 +261,34 @@ func check_circle() -> void:
 		node.max_value = 10; node.initial_value = 0; node.start_open = true
 	a.events = {"value_changed": [link("../B", "SetValue", {"value": "value"})]}
 	b.events = {"value_changed": [link("../A", "SetValue", {"value": "value"})]}
-	var x := named(Control.new(), "X")
+	var x := named(NovelicaStoryPanel.new(), "X")
+	x.duration = 0.0
 	var book: Node = await book_with([a, b, x])
 	a.value = 7
 	await frames(6)
 	check(a.value == 7.0 and b.value == 7.0, "Both the same")
+	book.set_process(false)
+	a.events = {"value_changed": [link(".", "SetValue", {"value": "1 - value"})]}
+	var calls := [0]
+	a.value_changed.connect(func(_v): calls[0] += 1)
+	a.value = 1
+	await frames(75)
+	check(calls[0] == Links.DEEPEST, "An alternating loop stops across frames %s" % [calls])
+	a.events = {}
+	a.value = 5
+	await frames()
+	check(calls[0] == Links.DEEPEST + 1, "A new input begins a new chain")
+	book.get_ui_layer().events = {"variables_changed": [{"do":"SetVariable", "variable":"turns", "expression":"1", "operation":"Add"}]}
+	book.set_variable("turns", 0)
+	await frames(75)
+	check(book.get_variable("turns") == Links.DEEPEST, "Variable changes stop as well")
+	var ui: Node = book.get_ui_layer()
+	ui.events = {"pause_changed": [link("Root/X", "ToggleShown")]}
+	calls[0] = 0
+	ui.pause_changed.connect(func(_v): calls[0] += 1)
+	Links.show(x, true)
+	await frames(75)
+	check(calls[0] == Links.DEEPEST, "Opening and closing a panel also has a limit")
 	book.free()
 
 # The same counters on a screen. Its variables belong to the player.

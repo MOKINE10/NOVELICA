@@ -136,7 +136,7 @@ func _confirm() -> void:
 	var old: Dictionary = book.text_window_defaults.get(name_key, {})
 	var changes := []
 	var affected := 0
-	for section in book.get_sections():
+	for section in book.get_all_sections():
 		for segment in section.get_segments():
 			for other_block in segment.get_blocks():
 				for item in other_block.objects:

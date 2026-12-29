@@ -55,11 +55,16 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 
 ## クリックで読み進める
 
-`click` がtrueのBlockは `rate` を1とする。Adapterは `acknowledge(token, duration, texts)` で、各本文の `start`（Block先頭からの秒数）と `plan` を渡す。`plan` は[Typing](../../Core/Text/Typing.gd)が作る、各文字が出る時刻と `[click]` の位置である。[Reading](../../Core/Text/Reading.gd)が、出した文字数と、クリックで何が起きるかを決める。
+Segmentの `click` がtrueなら、最後のBlockの終わりでクリックを待つ。途中のBlockは時間で進む。Blockの `hold` は、そのBlockの終わりで待つ印で、Adapterが最後のBlockに付ける。`read` は、読者の文字速度で出す本文を持つ印で、`rate` を1とする。
 
-- Blockの時計は終わりの直前で止まり、その後の時間は `wait_elapsed` に入る。`advance_block` の `held` がその時間で、Adapterは `AudioState.hold(held)` でBGMとフェードを進める。
-- `click()` は、文を出し切る、`[click]` の続きを出す、Blockを出る、のどれかを行う。出るときは `skipped` 付きの `advance_block` で残りを一度に進める。`total_elapsed` は増えない。Adapterは `AudioState.skip_to(elapsed)` で声を止め、鳴る前のSEを除く。
-- `AudioPlan` は、`click` のBlockより後のBlockに付いた音を、そのBlockが終わる前には鳴らさない。
+Adapterは `acknowledge(token, duration, texts, settled)` で、`read` のBlockの各本文の `start`（Block先頭からの秒数）と `plan` を渡す。`plan` は[Typing](../../Core/Text/Typing.gd)が作る、各文字が出る時刻である。[Reading](../../Core/Text/Reading.gd)が、出した文字数を決める。`settled` は、文字送りと音を除いた演出が終わる時刻で、これと本文がそろえばクリックで次へ進める。
+
+- 待つBlockの時計は終わりの直前で止まり、その後の時間は `wait_elapsed` に入る。`advance_block` の `held` がその時間で、Adapterは `AudioState.hold(held)` でBGMとフェードを進める。
+- 途中の `click()` は、次のフレームで、待つBlockの終わりまで `hurried` 付きの `advance_block` を続けて返す。間のBlockも順に始めるので、UIや変数の結果は時間で進んだ場合と同じになる。Adapterは `AudioState.skip_to(elapsed, -1, true)` で、話している声だけを残す。
+- `skip` を持つオブジェクトのあるBlockでは、そこで止まる。
+- 待っているときの `click()` は、`skipped` 付きの `advance_block` で残りを一度に進め、Blockを出る。Adapterは `AudioState.skip_to(elapsed)` で声を止め、鳴る前のSEを除く。
+- どちらも `total_elapsed` は増えない。
+- `AudioPlan` は、待つBlockより後のBlockに付いた音を、そのBlockが終わる前には鳴らさない。
 
 自動で進むBlockの文字送りは[BlockPlayback](../../Core/Block/BlockPlayback.gd)が扱う。`typing` に開始時刻と長さを渡すと、Blockの尺に含め、`typed` に0〜1の進み具合を返す。
 

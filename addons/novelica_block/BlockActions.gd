@@ -77,6 +77,12 @@ static func _apply_copy(target: Control, copied: Dictionary) -> void:
 			target.set(key, copied[key])
 	if copied.has("inspector_order"):
 		target.inspector_order = copied.inspector_order
+	if target.get_parent() != null: _prune(target, target.get_parent())
+
+# Links to arguments which are not there mean nothing.
+static func _prune(target: Control, segment: Node) -> void:
+	for object in [target] + Array(target.objects):
+		if object != null and not object.argument_links.is_empty(): load("res://addons/novelica_block/Arguments.gd").prune(object, segment)
 
 static func clone_block(source: Block, mode: AddNewButton.Mode) -> Block:
 	var added := Block.new()
@@ -89,7 +95,7 @@ static func clone_block(source: Block, mode: AddNewButton.Mode) -> Block:
 			if entry == null: continue
 			for key in Block.Entry.TIMING_PROPERTIES:
 				entry.set(key, defaults.get(key))
-		for key in ["bg_mask", "bg_mask_channel", "bg_softness", "ui_controls", "wait", "wait_for_click"]:
+		for key in ["bg_mask", "bg_mask_channel", "bg_softness", "ui_controls", "wait"]:
 			data.erase(key)
 		data.bg_duration = 0.0
 	_apply_copy(added, data)
@@ -99,6 +105,7 @@ static func insert_block(parent: Node, added: Node, index: int, scene_owner: Nod
 	parent.add_child(added, true)
 	parent.move_child(added, mini(index, parent.get_child_count() - 1))
 	added.owner = scene_owner
+	_prune(added, parent)
 
 static func remove_block(parent: Node, added: Node) -> void:
 	parent.remove_child(added)

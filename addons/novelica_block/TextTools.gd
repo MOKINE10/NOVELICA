@@ -61,7 +61,6 @@ func _fill_colors(popup: PopupMenu) -> void:
 func _fill_typing(popup: PopupMenu) -> void:
 	for speed in SPEEDS: _item(popup, "Speed %d%%" % speed, enclose.bind("speed", "%d%%" % speed))
 	_item(popup, "At Once", enclose.bind("nowait"))
-	_item(popup, "Wait for Click", surround.bind("", "[click]"))
 
 func _fill_more(popup: PopupMenu) -> void:
 	_item(popup, "Emphasis Dots", enclose.bind("dot"))

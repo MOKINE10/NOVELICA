@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const UniqueIds = preload("res://Runtime/Godot/Book/UniqueIds.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
@@ -55,7 +56,8 @@ func _context() -> Dictionary:
 	var entry := Entry.new()
 	var keys: Array = []
 	for property in entry.get_property_list():
-		if property.usage & PROPERTY_USAGE_STORAGE and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		# The links to arguments stay in the details.
+		if property.name != "argument_links" and property.usage & PROPERTY_USAGE_STORAGE and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			keys.append(str(property.name))
 	var characters: Dictionary = catalog.get("characters", {})
 	if catalog.is_empty() and database != null:
@@ -77,11 +79,14 @@ func _window(label: String, context: Dictionary, resources: Dictionary) -> void:
 	context.windows[label] = _capture(window, WINDOW_STATIC, "window")
 
 func write(section: Node) -> String:
+	return write_segments(section.get_segments(), TreeData.capture(section).events)
+
+func write_segments(sources: Array, events: Array) -> String:
 	var context := _context()
 	var resources := {}
 	var segments: Array = []
 	var keys: Array = context.defaults.keys()
-	for segment in section.get_segments():
+	for segment in sources:
 		var blocks: Array = []
 		for block in segment.get_blocks():
 			var objects: Array = []
@@ -90,9 +95,9 @@ func write(section: Node) -> String:
 					_window(entry.display_name, context, resources)
 					if not error.is_empty(): return ""
 				objects.append(_capture(entry, keys))
-			blocks.append({"id": block.block_id, "wait": block.wait, "wait_for_click": block.wait_for_click, "background": _capture(block, BG_FIELDS), "objects": objects})
+			blocks.append({"id": block.block_id, "wait": block.wait, "background": _capture(block, BG_FIELDS), "objects": objects})
 		segments.append({"id": segment.segment_id, "blocks": blocks})
-	return Writer.write(segments, context, TreeData.capture(section).events)
+	return Writer.write(segments, context, events)
 
 func assign_id(id: String) -> String:
 	if not id.is_empty(): return id
@@ -177,7 +182,6 @@ func _restore_block(block: Node, parsed: Dictionary, context: Dictionary) -> voi
 		fail(model.error)
 		return
 	block.wait = model.wait
-	block.wait_for_click = model.wait_for_click
 	_apply_values(block, model.background)
 	if not error.is_empty(): return
 	for values in model.objects:
@@ -206,10 +210,13 @@ func restore_section(data: Dictionary) -> Array:
 		var segment := Segment.new()
 		segment.segment_id = assign_id(segment_data.id)
 		segments.append(segment)
+		var block_ids := {}
 		for block_data in segment_data.blocks:
 			line_number = block_data.line
 			var block := Block.new()
 			block.block_id = assign_id(block_data.id)
+			var old: String = block_data.get("copy_of", block_data.id)
+			if not old.is_empty(): block_ids.get_or_add(old, block.block_id)
 			segment.add_child(block)
 			_restore_block(block, block_data, context)
 			if not error.is_empty(): break
@@ -220,6 +227,7 @@ func restore_section(data: Dictionary) -> Array:
 			if not codec.error.is_empty():
 				error = codec.error
 				break
+		UniqueIds.sync_audio(segment, block_ids)
 		var validation: String = segment.validate()
 		if not validation.is_empty():
 			fail(validation)

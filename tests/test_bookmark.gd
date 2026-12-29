@@ -2,7 +2,7 @@ extends SceneTree
 # Reads whole works, leaves a bookmark at every checkpoint and continues from
 # it in a new copy of the Book. Both have to be in the same state.
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
-const WORKS := ["res://Examples/InteractionDemo.tscn", "res://Examples/InputKitDemo.tscn", "res://Examples/PlaybackDemo.tscn", "res://Examples/BookDemo.tscn"]
+const WORKS := ["res://Examples/InteractionDemo.tscn", "res://Examples/InputKitDemo.tscn", "res://Examples/PlaybackDemo.tscn", "res://Examples/FunctionalDemo.tscn", "res://Examples/BookDemo.tscn"]
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -41,7 +41,7 @@ func _path(block: Node, key: String) -> String:
 
 func answer(book: Node, turn: int) -> void:
 	var section = book.get_current_section()
-	var segment = section.get_current_segment() if section != null else null
+	var segment = section.get_shown_segment() if section != null else null
 	if segment == null: return
 	if segment.reads_by_click():
 		segment.click()

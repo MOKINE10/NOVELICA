@@ -55,9 +55,13 @@ Route末尾のOn Endが完了してGroupを抜けるとき、最後の画面を�
 
 ## 時刻と待ち時間
 
+SegmentをTXTやシーンツリーで丸ごと複製すると、**Sync Block Head** の同期先も複製先のBlockに移ります。同じSegment内でBlockだけを複製したときは、先にあるBlockに同期したままです。
+
 **Start Offset** は0.1秒刻みです。通常はSegment先頭からの秒数です。**Sync Block Head** をオンにすると対象Blockの先頭を基準にし、負の値も使えます。Segment先頭より前になる場合は0秒から鳴ります。Blockを並べ替えたり、前の演出を伸ばしたりすると、自動で時刻が変わります。同時刻の操作はInspectorの上から順に適用します。矢印で順番を変え、×で削除できます。
 
 **Wait for Completion** は同期先のBlockがあるときに選べます。標準はオフです。
+
+[Functional Segment](Interaction.md#functional-segment)では、音声ファイルの横の **⇐** で引数につなぎ、呼び出しごとに違う音を鳴らせます。
 
 | 操作 | オンのときに待つもの |
 | --- | --- |

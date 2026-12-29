@@ -9,7 +9,7 @@
 | [NovelicaProject.tscn](../NovelicaProject.tscn) | F5と書き出したアプリで最初に開く[ゲーム](Game.md#最初に開くゲーム) |
 | [Books](../Books/) | Godotで編集するシーンと、作品ごとのUIのシーン |
 | [Templates](../Templates/) | UIを備えた空のBook |
-| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn)、窓・地図・フォームを試す [UiPartsDemo](../Examples/UiPartsDemo.tscn)、再生速度と一時停止を試す [PlaybackDemo](../Examples/PlaybackDemo.tscn)、タイトルから保存と再開まで試す [GameDemo](../Examples/GameDemo.tscn) |
+| [Examples](../Examples/) | 作品全体の再生を試す [BookDemo](../Examples/BookDemo.tscn)、演出を試す [BlockDemo](../Examples/BlockDemo.tscn)、音声・動画・分岐を試す [InteractionDemo](../Examples/InteractionDemo.tscn)、入力部品を試す [InputKitDemo](../Examples/InputKitDemo.tscn)、窓・地図・フォームを試す [UiPartsDemo](../Examples/UiPartsDemo.tscn)、定型の演出の呼び出しを試す [FunctionalDemo](../Examples/FunctionalDemo.tscn)、再生速度と一時停止を試す [PlaybackDemo](../Examples/PlaybackDemo.tscn)、タイトルから保存と再開まで試す [GameDemo](../Examples/GameDemo.tscn) |
 
 ### Assetsに入れるもの
 

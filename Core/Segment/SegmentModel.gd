@@ -34,6 +34,8 @@ static func validate(data: Dictionary) -> String:
 	for op in data.get("audio_controls", []):
 		var problem := AudioPlan.validate(op, ids)
 		if not problem.is_empty(): return "Segment %s: %s" % [data.segment_id, problem]
+		# An argument of a Functional Segment may have no initial sound.
+		if op.action == "Play" and op.asset.is_empty(): continue
 		if op.action == "Play" and data.get("audio_lengths", {}).get(op.asset, 0.0) <= 0.0:
 			return "Missing or empty audio file: " + op.asset
 		if op.action == "Play":

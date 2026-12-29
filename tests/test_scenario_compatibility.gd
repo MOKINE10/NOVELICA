@@ -17,7 +17,7 @@ func snapshot(text: String, details := {}) -> Dictionary:
 	for segment in segments:
 		var item := {"id": segment.segment_id, "blocks": []}
 		for block in segment.get_blocks():
-			var data := codec.properties(block, ["wait_for_click", "objects", "play_trigger", "reset_trigger"])
+			var data := codec.properties(block, ["objects", "play_trigger", "reset_trigger", "argument_links"])
 			data.objects = []
 			for entry in block.objects:
 				var properties := codec.properties(entry)
@@ -30,6 +30,7 @@ func snapshot(text: String, details := {}) -> Dictionary:
 				for key in Scenario.CoreParser.TEXT_STYLE:
 					if properties[key] == initial[key]: properties.erase(key)
 				if properties.append == "Off": properties.erase("append")
+				if properties.argument_links.is_empty(): properties.erase("argument_links")
 				if properties.skip == "Off" and properties.skip_condition == "":
 					properties.erase("skip")
 					properties.erase("skip_condition")
