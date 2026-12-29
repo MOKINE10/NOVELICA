@@ -11,6 +11,7 @@
 | [素材とUI](#素材とui) | 組み込みの型とシーン参照を解決し、編集時のUI初期値を保存する |
 | [選択状態の保存](#選択状態の保存) | 選択中のSegment、シークバーの位置、UIの一時的なIDを保存結果に含めない |
 | [BlockDemoの表示素材](#blockdemoの表示素材) | Generalオブジェクトの保存済み参照をGodot側で解決する |
+| [曲を止めるFunction](#曲を止めるfunction) | On StartとOn EndでBGMとAmbientの停止を指示し、移動先の音量を復元する |
 | [Segmentの音声](#segmentの音声) | 操作と同期先をBook.jsonに保存し、継続音と待ち時間を再計算する |
 | [Videoオブジェクト](#videoオブジェクト) | 動画素材から尺を取得し、Blockの進行と音声同期に反映する |
 | [MP4の直接再生](#mp4の直接再生) | VideoでH.264・HEVCとAACを扱い、OGVの短縮記法を維持する |
@@ -92,6 +93,13 @@ Sectionの並べ替えや改名で再生経路は変わりません。Segmentの
 BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/GeneralSample.tscn) を使います。Godotの台本・JSON読込時には、`res://Scenes/Display/GeneralSample.tscn` と 以前の `res://Resources/Assets/GeneralSample.tscn` もこの素材に解決します。書き出しはschema 1の参照を維持します。Coreの再生規則や演出時間に変更はありません。
 
 [素材のテスト](../tests/test_godot_assets.gd)と[Blockの描画テスト](../tests/test_block.gd)で参照先と表示を確認しています。独自シーンから旧パスを直接指定している場合は参照先を更新してください。他のRuntimeでの表示には対応する素材の割り当てが必要です。
+
+## 曲を止めるFunction
+
+- CoreのFunctionsが BGM Stop と Ambient Stop を順に発行し、SegmentPlaybackは待たずに続行します。AudioStateは通常のStopを使い、Functionで始めたフェードだけをFunctionの経過秒でも進めます。
+- GodotのAudioSessionは同じプレイヤーに音量を反映します。移植時は呼び出し先の経過を二重に加算せず、選択されたRouteのOn Start前と最初のBlockの音声状態を区別します。シーク時はFadeとWait Timerの指定時間を反映し、未知の入力待ち時間は加えません。
+- InspectorとBook.jsonの既存のFunction配列に `action`、`fade_duration`、`fade_curve` を保存します。新しい操作を使った作品は旧版では読めません。既存作品の変換は不要です。ブックマークの形式は維持し、Section入口で進行中の曲には再生状態の `function_stop` が付く場合があります。
+- [検証記録](worklog/2026-12-30-music-stop-functions.md)に自動テスト、エディタ確認と聴感確認の範囲を記載しました。
 
 ## Segmentの音声
 

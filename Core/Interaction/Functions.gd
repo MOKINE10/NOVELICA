@@ -4,6 +4,8 @@ extends RefCounted
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Variables = preload("res://Core/Interaction/Variables.gd")
+const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
+const MUSIC_STOPS := ["BGM Stop", "Ambient Stop"]
 const DEFAULTS := {
 	"Wait Click": {},
 	"Set Next Segment": {"segment_id": "", "jump_priority": false, "fallback": ""},
@@ -13,6 +15,8 @@ const DEFAULTS := {
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
 	"Open Screen": {"screen": ""},
+	"BGM Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR},
+	"Ambient Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR},
 	"Fade": {"to": "Color", "picture": "", "color": "#000000", "duration": 0.5},
 	"Call Segment": {"call_id": "", "segment": "", "arguments": {}},
 	"Show Toast": {"text": "", "toast": ""},
@@ -104,7 +108,9 @@ static func validate(steps: Array) -> String:
 				if not step.get(key, "") is String or step.get("to") == "Picture" and step.get(key, "").is_empty(): return "Choose a picture for Fade."
 			elif key == "color":
 				if not step.get(key, "") is String or not Color.html_is_valid(step.get(key, "#000000")): return "Invalid Fade color."
-			elif key == "duration":
+			elif key == "fade_curve":
+				if value not in FadeCurve.NAMES: return "Invalid Fade Curve."
+			elif key in ["duration", "fade_duration"]:
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0: return "Invalid Fade duration."
 			elif key == "arguments":
 				if not step.get(key, {}) is Dictionary: return "Invalid arguments."
@@ -295,6 +301,10 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 				_index += 1
 				_reset_step()
 				return {"kind": "toast", "text": op.text, "toast": op.get("toast", "")}
+			"BGM Stop", "Ambient Stop":
+				_index += 1
+				_reset_step()
+				return {"kind": "music_stop", "step": op}
 			"Send Message":
 				_index += 1
 				_reset_step()

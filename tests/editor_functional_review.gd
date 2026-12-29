@@ -26,6 +26,22 @@ func _run() -> void:
 	var intro = book.get_sections()[0].get_segments()[0]
 	var controls = await panel_of(intro, FUNCTIONS)
 	var undo: UndoRedo = controls.history.get_history_undo_redo(controls.history.get_object_history_id(intro))
+	for action in Steps.MUSIC_STOPS:
+		controls._add(Steps.DEFAULTS.keys().find(action), "on_start")
+		await settle()
+		check(intro.on_start == [Steps.create(action)], "Add " + action)
+		controls._edit(1.0, "on_start", 0, "fade_duration")
+		await settle()
+		controls._edit("Log 1", "on_start", 0, "fade_curve")
+		await settle()
+		EditorInterface.get_inspector().ensure_control_visible(controls)
+		await picture(action.replace(" ", "-"))
+		var copied = Actions.clone_segment(intro)
+		check(copied.on_start == intro.on_start and copied.on_start[0].fade_curve == "Log 1", "Copy " + action)
+		copied.free()
+		for i in 3: undo.undo()
+		await settle()
+		check(intro.on_start.is_empty(), "Undo " + action)
 	# Fade
 	controls._add(Steps.DEFAULTS.keys().find("Fade"), "on_end")
 	controls._edit("Picture", "on_end", 0, "to")
@@ -124,6 +140,7 @@ func _run() -> void:
 	plain.free()
 	await settle()
 	# Files
+	intro.on_start = [Steps.create("BGM Stop").merged({"fade_duration": 1.0, "fade_curve": "Log 1"}, true), Steps.create("Ambient Stop")]
 	check(EditorInterface.save_scene() == OK and book.text_sync_error.is_empty(), "Save " + book.text_sync_error)
 	await settle(12)
 	var io := Text.new()
@@ -132,6 +149,7 @@ func _run() -> void:
 	if loaded != null and loaded.get_functional() != null:
 		var again = loaded.get_functional().get_segments()[0]
 		check(again.arguments == card.arguments and again.get_blocks()[0].argument_links == block.argument_links and again.get_blocks()[0].objects[1].argument_links == block.objects[1].argument_links, "Saved arguments and links")
+		check(loaded.get_sections()[0].get_segments()[0].on_start == intro.on_start, "Saved music stops")
 		check(loaded.get_sections()[0].get_segments()[0].on_end == intro.on_end, "Saved call")
 		loaded.free()
 	# Deleting

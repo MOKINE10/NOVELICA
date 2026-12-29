@@ -12,6 +12,8 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
+| 2026-12-30 | [曲を止めるFunctionの実装](2026-12-30-music-stop-functions.md) | コピーで確認済み、聴感確認待ち |
+| 2026-12-30 | [曲を止めるFunction（BGM Stop、Ambient Stop）の仕様](2026-12-30-music-stop-function-design.md) | 実装済み |
 | 2026-12-30 | [エディタの操作盤（Controller）の実装と単独再生の操作](2026-12-30-editor-controller.md) | コピーで回帰確認済み |
 | 2026-12-29 | [エディタの操作盤（Controller）の仕様](2026-12-29-editor-controller-design.md) | 実装済み |
 | 2026-12-29 | [Wait For Clickの廃止と、A01のアイキャッチの移し替え](2026-12-29-remove-wait-for-click.md) | 完了 |

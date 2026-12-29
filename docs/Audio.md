@@ -24,6 +24,16 @@
 
 掛け合いであれば、1人目を **Voice Play / Channel 0** でBlock 1に同期し、2人目を **Voice Play / Channel 1** でBlock 2に同期します。2人目の **Start Offset** を `-0.2` にすると、台詞が切り替わる0.2秒前に声が入ります。1人目の声はBlock 2にまたがっても鳴り続けます。
 
+## 入力に合わせて曲を止める
+
+Segmentの **+ Add Function · On Start** または **On End** から **BGM Stop**、**Ambient Stop** を選びます。**Fade Duration** は初期値の0秒で即停止します。正の秒数を入れると **Fade Curve** が現れます。初期値は Linear で、[音声操作](#操作とフェード)と同じカーブを使います。
+
+入力直後に曲を消し始めるには、On Endを **Wait Input → BGM Stop → Fade → Call Segment** の順にします。入力を待つ間に消したいときは、Stopを待ちの前に置きます。曲が鳴っていなければ何も起きません。フェード中にもう一度Stopすると、その時点の音量から新しい指定で消えていきます。
+
+Stopは後続の処理を待たせません。画面のFadeや入力待ち、呼び出したSegment、次のSegmentでもフェードが続きます。同じ曲を消え切る前にPlayしてもフェードは続き、停止後のPlayでは曲が始まります。On StartのStopはそのSegmentのタイムライン先頭のPlayより先に働きます。
+
+[FunctionalDemo](../Examples/FunctionalDemo.tscn)をF6で開き、最初の台詞で少し待ってクリックしてください。BGMが画面の切り替えと同時に小さくなり、0.2秒の画面Fadeを越えて「玄関」の見出しの間に消えます。クリックから合計1秒、カーブは Log 1 です。
+
 ## 操作とフェード
 
 4種類のトラックにそれぞれ **Play**、**Stop**、**Volume** があります。**Fade Duration** は秒数です。0なら即時、正の値なら、その時間をかけて音量を変えます。変え方は **Fade Curve** で選びます。

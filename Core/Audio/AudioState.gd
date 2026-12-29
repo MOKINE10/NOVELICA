@@ -71,7 +71,7 @@ func _start_carried(plan: Dictionary) -> void:
 		else:
 			state.merge({"stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
 			_take_curve(state, planned)
-			if planned.remaining == 0.0: state.volume = planned.volume
+			if planned.remaining == 0.0 or planned.has("function_stop"): state.volume = planned.volume
 		tracks[key] = state
 	serial = maxi(serial, plan.serial) if _drifted else plan.serial
 	carried = {}
@@ -108,7 +108,7 @@ func enter(plan: Dictionary, time: float) -> void:
 		var state: Dictionary = kept[key]
 		state.merge({"resuming": false, "stopping": planned.stopping, "remaining": planned.remaining, "target": planned.target}, true)
 		_take_curve(state, planned)
-		if planned.remaining == 0.0: state.volume = planned.volume
+		if planned.remaining == 0.0 or planned.has("function_stop"): state.volume = planned.volume
 		tracks[key] = state
 		_drifted = true
 	if not kept.is_empty(): serial = maxi(serial, last)
@@ -150,7 +150,7 @@ func _step_track(key: String, state: Dictionary, heard: float, delta: float) -> 
 
 # A fade which goes on in another plan keeps its curve. Linear ones have none.
 static func _take_curve(state: Dictionary, from: Dictionary) -> void:
-	for key in ["curve", "span"]:
+	for key in ["curve", "span", "function_stop"]:
 		if from.has(key): state[key] = from[key]
 		else: state.erase(key)
 
@@ -174,6 +174,7 @@ func _apply(event: Dictionary) -> void:
 			tracks[key] = state
 	elif state.is_empty():
 		return
+	state.erase("function_stop")
 	state.stopping = event.action == "Stop"
 	state.target = 0.0 if state.stopping else event.volume
 	state.remaining = fade
@@ -182,6 +183,23 @@ func _apply(event: Dictionary) -> void:
 	if fade == 0.0:
 		state.volume = state.target
 		if state.stopping: tracks.erase(key)
+
+# Only these fades run during Functions. Ordinary timeline cues keep their old clock.
+func stop_music(step: Dictionary) -> void:
+	var key: String = step.action.get_slice(" ", 0)
+	if not tracks.has(key): return
+	_drifted = true
+	_apply({"key": key, "action": "Stop", "fade_duration": step.fade_duration, "fade_curve": step.fade_curve})
+	if tracks.has(key): tracks[key].function_stop = true
+
+func advance_functions(seconds: float) -> bool:
+	if seconds <= 0.0: return false
+	var changed := false
+	for key in tracks.keys():
+		if tracks[key].get("function_stop", false):
+			_step_track(key, tracks[key], seconds, seconds)
+			changed = true
+	return changed
 
 func advance_to(time: float) -> void:
 	if time < elapsed or not is_finite(time): return
