@@ -172,7 +172,7 @@ FunctionはBook.jsonの `sections[].segments[ID].on_start` と `on_end` に実�
 
 前のBlockの文に[続けて表示](Block.md#文字送りと追記)するには、ウィンドウの行に `[W Main] [Append]SameLine` または `[Append]NewLine` と書く。省略すると続けない。
 
-Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.01秒単位。省略時は0で、0なら書き出さない。続けて `[Wait]1.5 [Click]true` と書くと、その後に[クリックを待つ](Block.md#wait)。
+Blockの末尾に1.5秒の間を取る場合は、本文の外に `[Wait]1.5` と書く。1つのBlockで1回まで、非負の秒数で0.01秒単位。省略時は0で、0なら書き出さない。以前の `[Wait]1.5 [Click]true` は廃止し、読み込むとエラーになる。
 
 Block内の間は各objの `[T]` で開始時刻を指定する。オレンジの帯は開始時刻と演出時間から自動計算する。
 

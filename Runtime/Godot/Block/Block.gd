@@ -115,12 +115,6 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 	set(value):
 		wait = CorePlayback.normalized_wait(value)
 		_queue_rebuild()
-## Stay at the end of this Block until the reader clicks, also while the Segment
-## goes on by itself.
-@export var wait_for_click := false:
-	set(value):
-		wait_for_click = value
-		_queue_rebuild()
 @export var autoplay := false
 @export var play_trigger := false
 @export var reset_trigger := false
@@ -431,21 +425,18 @@ static func _readable(entry: Entry) -> bool:
 	return entry != null and entry.kind == "main_text" and not entry.text.strip_edges().is_empty()
 
 # A Segment which is read by clicks waits at its end, with its last Block.
-func _ends_by_click() -> bool:
+func waits_for_click() -> bool:
 	return _by_click() and get_parent().get_blocks().back() == self
 
 # Whether the texts of this Block are typed at the speed of the player.
 func reads_by_click() -> bool:
-	return _ends_by_click() and has_text()
-
-func waits_for_click() -> bool:
-	return wait_for_click or _ends_by_click()
+	return waits_for_click() and has_text()
 
 func _types(entry: Entry) -> bool:
 	return _readable(entry) and (entry.typewriter == "On" or (entry.typewriter == "Default" and _by_click()))
 
 func playback_wait() -> float:
-	return CLICK_WAIT if _ends_by_click() else wait
+	return CLICK_WAIT if waits_for_click() else wait
 
 static func _typing_start(entry: Entry) -> float:
 	return entry.window_fade_duration if entry.window_fade_enabled and entry.window_fade_in else 0.0
@@ -472,7 +463,7 @@ func _show_typed(index: int, share: float) -> void:
 
 # When the effects of the running Block are over, without the time to type.
 func settled_time() -> float:
-	if not _ends_by_click(): return INF
+	if not waits_for_click(): return INF
 	return Timing.new(_snapshots, _timing.bg_duration, ui_controls if _ui_layer != null else [], 0.0, _changes).duration
 
 # Hands the texts over to the reader. See Core/Text/Reading.gd.

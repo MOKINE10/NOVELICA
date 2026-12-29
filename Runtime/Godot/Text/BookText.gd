@@ -106,7 +106,7 @@ func _record(segment: Node, windows: Dictionary, initial: Dictionary) -> Diction
 			objects[entry.display_name] = Composer.export_detail(values, windows, initial)
 		var order := []
 		for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
-		var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait", "wait_for_click"]),
+		var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait"]),
 			"objects": objects, "inspector_order": order}
 		if block.argument_links.is_empty(): detail.properties.erase("argument_links")
 		blocks.append({"id": block.block_id, "detail": detail})

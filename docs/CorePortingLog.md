@@ -63,6 +63,7 @@
 | [操作の単位をSegmentにする](#操作の単位をsegmentにする) | クリックで待つのはSegmentの最後だけにし、履歴、再開、続きの文もSegmentを単位にする。`[click]` は廃止 |
 | [Functional SegmentとFade](#functional-segmentとfade) | 引数を渡して呼び出すSegmentを `Functional` に持ち、画面を絵や色で覆うFunctionを加える。使わない作品のファイルは変わらない |
 | [回答を保存する設定](#回答を保存する設定) | Wait Inputの `ask_again` を、意味が逆の `save_answer` に改める。前の書き方も読む |
+| [Wait For Clickの廃止](#wait-for-clickの廃止) | Blockの `wait_for_click` と、TXTの `[Wait]… [Click]true` をなくす。古いTXTはエラーで知らせる |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -358,7 +359,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 ## 背景の合わせ方とA01で足りなかった設定
 
 - **背景**　[PictureFit](../Core/Layout/PictureFit.gd)が、絵と画面の大きさから、見せる範囲を割合で返します。Bookの `bg_fit` は `Cover`（初期値）、`Contain`、`Stretch` で、初期値以外のときだけBook.jsonに入ります。切り替えのマスクは今までどおり画面の全体に広げます。
-- **クリック待ち**　Blockの `wait_for_click` を、TXTに `[Wait]1.0 [Click]true` と書きます。Block全体を選んだ速度で再生し、終わりの直前で時計を止めます。次のBlockの音は、クリックの後に始まります。
+- **クリック待ち（[廃止](#wait-for-clickの廃止)）**　Blockの `wait_for_click` を、TXTに `[Wait]1.0 [Click]true` と書きます。Block全体を選んだ速度で再生し、終わりの直前で時計を止めます。次のBlockの音は、クリックの後に始まります。
 - **Wait**　0.1秒単位から0.01秒単位になりました。
 - **窓の余白**　Main Textの `window_padding_left`、`_top`、`_right`、`_bottom`。初期値は28、14、28、20で、初期値以外のときだけBlocks.jsonとWindows.jsonに入ります。
 - **音の区間**　Playの `play_from` と、VoiceとSEの `play_to`（秒）。0なら書きません。待ち時間は区間の長さで計算します。
@@ -510,7 +511,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **対象**　Coreの[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)、[Reading](../Core/Text/Reading.gd)、[Typing](../Core/Text/Typing.gd)、[InlineText](../Core/Text/InlineText.gd)、[ReadingLog](../Core/Text/ReadingLog.gd)、[AudioState](../Core/Audio/AudioState.gd)。Godotの[Segment](../Runtime/Godot/Book/Segment.gd)、[Section](../Runtime/Godot/Book/Section.gd)、[Block](../Runtime/Godot/Block/Block.gd)、[Book](../Runtime/Godot/Book/Book.gd)です。
 - **保存**　ファイルの形は変わりません。ブックマークの `block_id` は空、`block_index` は0になります。以前の、途中のBlockを指すブックマークも読めます。
 - **既存作品**　`Click` のSegmentに本文のBlockが2つ以上ある作品は、**再生が変わります**。途中の文は時間で流れます。文ごとにSegmentを分けてください。本文の `[click]` は、書いたとおりの文字として表示されます。`Auto` の作品と、文が1つだけの `Click` のSegmentの尺は変わりません。
-- **残した例外**　Blockの `wait_for_click` は、Segmentの途中で待つ唯一の設定です。アイキャッチの置き場所ができたら廃止する予定です。
+- **残した例外**　Blockの `wait_for_click` だけは、Segmentの途中で待つ設定として残しました。その後、[廃止しました](#wait-for-clickの廃止)。
 - **移植**　履歴は、Segmentの最初のBlockを始めるときに全文を記録します。続きの文は、通ってきた道筋の前のSegmentからさかのぼり、画面を初期化する所で止めます。
 - **確認**　[Core](../tests/test_core_reading.gd)、[再生](../tests/test_click_reading.gd)、[履歴](../tests/test_log.gd)、[エディタ](../tests/editor_click_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-segment-unit.md)にあります。
 
@@ -528,6 +529,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 - **変更**　Wait Inputの `ask_again` を `save_answer` に改めました。意味は逆で、初期値は `true` です。`ask_again: false` と `save_answer: true` は同じです。どちらも省いたときの再生は変わりません。
 - **移植**　前の `ask_again` も読みます。Godotでは、Segmentに入れるときに `save_answer` へ置き換え、次の保存から新しい名前で書きます。両方あれば `save_answer` を使います。
+
+## Wait For Clickの廃止
+
+- **変更**　Blockの `wait_for_click` をなくしました。入力を待つのは、Segmentの前後だけです。
+- **対象**　Coreの[ScenarioParser](../Core/Text/ScenarioParser.gd)、[ScenarioWriter](../Core/Text/ScenarioWriter.gd)、[ScenarioComposer](../Core/Text/ScenarioComposer.gd)と、Godotの[Block](../Runtime/Godot/Block/Block.gd)、[Scenario](../Runtime/Godot/Text/Scenario.gd)です。
+- **既存作品**　TXTに `[Click]` があれば、読み込みを止めて直し方を知らせます。黙って外すと、待つはずの所を通り過ぎるためです。Godotのシーンに残った `wait_for_click` は無視されるので、**先に作品を直してください**。Segmentを分けるか、[Functional Segment](#functional-segmentとfade)に移します。使っていない作品は変わりません。
+- **移植**　Blockの `hold` は、クリックで読むSegmentの最後のBlockだけに付きます。
+- **確認**　[TXTの読み書き](../tests/test_block_details.gd)と全テスト。結果は[作業記録](worklog/2026-12-29-remove-wait-for-click.md)にあります。
 
 ## 右クリックの働き
 

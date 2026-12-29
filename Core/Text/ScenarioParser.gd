@@ -293,8 +293,8 @@ func parse(text: String, file: String, windows: Dictionary = {}) -> Array:
 		elif head == "Wait" and not tokens[0].raw.is_empty():
 			if block.has("wait") or tokens.size() > 2: fail("Expected one [Wait] per Block."); break
 			if tokens.size() == 2:
-				if tokens[1].head != "Click" or tokens[1].raw.to_lower() not in ["true", "false"]: fail("Expected [Click]true after [Wait]."); break
-				block["wait_for_click"] = tokens[1].raw.to_lower() == "true"
+				# Waiting belongs to a Segment. Dropping the old tag would change the story.
+				fail("[Click] is no longer supported. End the Segment here, or call a Functional Segment with Wait Click." if tokens[1].head == "Click" else "Expected only a number after [Wait]."); break
 			var seconds := number(tokens[0].raw)
 			if seconds < 0.0: fail("Negative Block Wait."); break
 			block["wait"] = BlockPlayback.normalized_wait(seconds)

@@ -55,7 +55,7 @@ CoreとAdapterの間ではID、数値、真偽値、配列、辞書を使う。
 
 ## クリックで読み進める
 
-Segmentの `click` がtrueなら、最後のBlockの終わりでクリックを待つ。途中のBlockは時間で進む。Blockの `hold` は、そのBlockの終わりで待つ印で、Adapterが最後のBlockと `Wait For Click` のBlockに付ける。`read` は、読者の文字速度で出す本文を持つ印で、`rate` を1とする。
+Segmentの `click` がtrueなら、最後のBlockの終わりでクリックを待つ。途中のBlockは時間で進む。Blockの `hold` は、そのBlockの終わりで待つ印で、Adapterが最後のBlockに付ける。`read` は、読者の文字速度で出す本文を持つ印で、`rate` を1とする。
 
 Adapterは `acknowledge(token, duration, texts, settled)` で、`read` のBlockの各本文の `start`（Block先頭からの秒数）と `plan` を渡す。`plan` は[Typing](../../Core/Text/Typing.gd)が作る、各文字が出る時刻である。[Reading](../../Core/Text/Reading.gd)が、出した文字数を決める。`settled` は、文字送りと音を除いた演出が終わる時刻で、これと本文がそろえばクリックで次へ進める。
 
