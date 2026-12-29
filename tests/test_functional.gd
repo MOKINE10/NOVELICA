@@ -301,6 +301,26 @@ func test_music_stop() -> void:
 	check(not clock.tracks.has("BGM"), "stopped on time")
 	book.free()
 
+func test_music_wait() -> void:
+	var stop := step("BGM Stop", {"fade_duration": 1.0, "wait_for_completion": true})
+	var book := await fixture()
+	var first := parts(book)[0]
+	first.on_end = [step("Wait Click"), stop, step("Fade", {"duration": 0.2})]
+	var second := parts(book)[1]
+	second.on_start = [step("Ambient Stop", {"fade_duration": 1.0, "wait_for_completion": true})]
+	check(book.play(), "serial stop")
+	book.advance(0.5)
+	first.accept_input()
+	book.advance(0.4)
+	check(first.waiting.get("action") == "BGM Stop" and near(book.audio_session.clock.tracks.BGM.volume, 0.6), "music fades before picture")
+	book.advance(0.7)
+	check(first.waiting.get("action") == "Fade" and near(first._cover._picture.progress, 0.5), "only leftover time goes to Fade")
+	book.advance(0.1)
+	check(second.current_index == 0 and book.audio_session.clock.tracks.is_empty(), "no silent wait")
+	book.seek_segment(1)
+	check(second.current_index == 0 and book.audio_session.clock.tracks.is_empty(), "seek past serial stop")
+	book.free()
+
 func test_music_in_flight() -> void:
 	var book := await fixture()
 	var first := parts(book)[0]
@@ -356,7 +376,7 @@ func test_music_seek() -> void:
 	book.free()
 
 func run() -> void:
-	for test in [test_music_stop, test_music_in_flight, test_music_seek, test_fade, test_call, test_seek, test_answers, test_checks, test_files]:
+	for test in [test_music_wait, test_music_stop, test_music_in_flight, test_music_seek, test_fade, test_call, test_seek, test_answers, test_checks, test_files]:
 		var before := failures
 		await test.call()
 		print("done ", test.get_method(), " failures ", failures - before)

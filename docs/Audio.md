@@ -26,11 +26,11 @@
 
 ## 入力に合わせて曲を止める
 
-Segmentの **+ Add Function · On Start** または **On End** から **BGM Stop**、**Ambient Stop** を選びます。**Fade Duration** は初期値の0秒で即停止します。正の秒数を入れると **Fade Curve** が現れます。初期値は Linear で、[音声操作](#操作とフェード)と同じカーブを使います。
+Segmentの **+ Add Function · On Start** または **On End** から **BGM Stop**、**Ambient Stop** を選びます。**Fade Duration** は初期値の0秒で即停止します。正の秒数を入れると **Fade Curve** が現れます。同じ欄で **Wait for Completion** も選べます。カーブの初期値は Linear で、[音声操作](#操作とフェード)と同じカーブを使います。
 
 入力直後に曲を消し始めるには、On Endを **Wait Input → BGM Stop → Fade → Call Segment** の順にします。入力を待つ間に消したいときは、Stopを待ちの前に置きます。曲が鳴っていなければ何も起きません。フェード中にもう一度Stopすると、その時点の音量から新しい指定で消えていきます。
 
-Stopは後続の処理を待たせません。画面のFadeや入力待ち、呼び出したSegment、次のSegmentでもフェードが続きます。同じ曲を消え切る前にPlayしてもフェードは続き、停止後のPlayでは曲が始まります。On StartのStopはそのSegmentのタイムライン先頭のPlayより先に働きます。
+**Wait for Completion** をオンにすると、対象の曲が止まってから次のFunctionに進みます。たとえば1秒のBGM Stopの後に0.2秒の画面Fadeを置くと、合計1.2秒です。曲がなければすぐに画面Fadeが始まります。初期値のオフでは後続の処理を待たせません。画面のFadeや入力待ち、呼び出したSegment、次のSegmentでもフェードが続きます。同じ曲を消え切る前にPlayしてもフェードは続き、停止後のPlayでは曲が始まります。On StartのStopはそのSegmentのタイムライン先頭のPlayより先に働きます。
 
 [FunctionalDemo](../Examples/FunctionalDemo.tscn)をF6で開き、最初の台詞で少し待ってクリックしてください。BGMが画面の切り替えと同時に小さくなり、0.2秒の画面Fadeを越えて「玄関」の見出しの間に消えます。クリックから合計1秒、カーブは Log 1 です。
 

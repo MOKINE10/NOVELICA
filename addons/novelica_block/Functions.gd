@@ -119,13 +119,14 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		_call(card, op, key, i)
 		return
 	for field in Steps.DEFAULTS[op.action]:
-		if field == "fade_curve" and op.fade_duration <= 0.0: continue
+		if field in ["fade_curve", "wait_for_completion"] and op.fade_duration <= 0.0: continue
 		# Only what the chosen target needs.
 		if op.action == "Fade" and field in ["picture", "color"] and op.to != field.capitalize(): continue
 		var row := HBoxContainer.new()
 		card.add_child(row)
 		var caption := Label.new()
 		caption.text = "Target" if field == "segment_id" else field.capitalize()
+		if field == "wait_for_completion": caption.text = "Wait for Completion"
 		row.add_child(caption)
 		var changed := _edit.bind(key, i, field)
 		var input: Control
@@ -160,10 +161,11 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 			color.custom_minimum_size.y = 28
 			color.popup_closed.connect(func(): changed.call("#" + color.color.to_html(false)))
 			input = color
-		elif field in ["jump_priority", "save_answer", "run_again"]:
+		elif field in ["jump_priority", "save_answer", "run_again", "wait_for_completion"]:
 			var check := CheckBox.new()
 			check.button_pressed = op.get(field, false)
-			check.tooltip_text = {"jump_priority": "Switch an already opened Group to the target Route.",
+			check.tooltip_text = {"wait_for_completion": "Wait for the fade before the next Function.",
+				"jump_priority": "Switch an already opened Group to the target Route.",
 				"save_answer": "Keep the answer, and go on with it when the reader comes back. Off asks every time.",
 				"run_again": "Calculate again after rewinding. Off restores the first result, so Add does not count twice."}[field]
 			check.toggled.connect(changed)

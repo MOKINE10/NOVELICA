@@ -192,6 +192,14 @@ func stop_music(step: Dictionary) -> void:
 	_apply({"key": key, "action": "Stop", "fade_duration": step.fade_duration, "fade_curve": step.fade_curve})
 	if tracks.has(key): tracks[key].function_stop = true
 
+# A paused story can still finish the fade. Query the live clock on every frame.
+func stop_wait(step: Dictionary) -> float:
+	if not step.get("wait_for_completion", false): return 0.0
+	var track: Dictionary = tracks.get(step.action.get_slice(" ", 0), {})
+	if not track.has("function_stop"): return 0.0
+	if track.loop: return track.remaining
+	return minf(track.remaining, maxf(0.0, (track.length - track.position) / track.pitch))
+
 func advance_functions(seconds: float) -> bool:
 	if seconds <= 0.0: return false
 	var changed := false

@@ -96,7 +96,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 曲を止めるFunction
 
-- CoreのFunctionsが BGM Stop と Ambient Stop を順に発行し、SegmentPlaybackは待たずに続行します。AudioStateは通常のStopを使い、Functionで始めたフェードだけをFunctionの経過秒でも進めます。
+- CoreのFunctionsが BGM Stop と Ambient Stop を順に発行し、SegmentPlaybackは任意の真偽値 `wait_for_completion` が有効なときだけ、対象の残りフェード時間と音源の残り時間の短い方を待ちます。移植時は一時停止中にも残り時間を再確認し、シーク計算でも同じ時間を進めます。指定のない旧データは待ちません。追加キーを持つデータは旧版では読めません。AudioStateは通常のStopを使い、Functionで始めたフェードだけをFunctionの経過秒でも進めます。
 - GodotのAudioSessionは同じプレイヤーに音量を反映します。移植時は呼び出し先の経過を二重に加算せず、選択されたRouteのOn Start前と最初のBlockの音声状態を区別します。シーク時はFadeとWait Timerの指定時間を反映し、未知の入力待ち時間は加えません。
 - InspectorとBook.jsonの既存のFunction配列に `action`、`fade_duration`、`fade_curve` を保存します。新しい操作を使った作品は旧版では読めません。既存作品の変換は不要です。ブックマークの形式は維持し、Section入口で進行中の曲には再生状態の `function_stop` が付く場合があります。
 - [検証記録](worklog/2026-12-30-music-stop-functions.md)に自動テスト、エディタ確認と聴感確認の範囲を記載しました。

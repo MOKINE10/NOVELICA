@@ -120,7 +120,7 @@ Wait Inputの **Save Answer** で選びます。回答は一回の再生の間�
 | Open Screen | [ゲームの画面](UiSpec.md#物語から開く)（セーブ、ギャラリー、図鑑、自分で作った画面など）を開き、閉じるまで待つ。その画面がないとき、Bookだけを再生しているときは待たずに進む |
 | Show Toast | [短い知らせ](UI.md#短い知らせを出す)を出す。`{変数}` を使える。待たずに進む |
 | Update Variable | Expressionの値で変数を[更新](Variables.md#変数を更新する)する |
-| BGM Stop / Ambient Stop | [曲や環境音を止める](Audio.md#入力に合わせて曲を止める)。音が消えるのを待たずに次へ進む |
+| BGM Stop / Ambient Stop | [曲や環境音を止める](Audio.md#入力に合わせて曲を止める)。Wait for Completionで停止を待つか選ぶ |
 | Fade | 今の画面に[絵や色を重ねる](#画面を絵や色で覆う) |
 | Call Segment | [Functional Segment](#functional-segment)を、値を渡して呼び出す |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |
