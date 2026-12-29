@@ -1,5 +1,7 @@
 @tool
 extends VBoxContainer
+
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
 # The colors, fonts and pictures which texts of this Book use by name.
 const Inline = preload("res://Core/Text/InlineText.gd")
 const KINDS := {"text_colors": ["Color", "color"], "text_fonts": ["Font", "font"], "text_images": ["Image", "image"]}
@@ -25,7 +27,7 @@ func _refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 	_shown = _state()
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	var row := HBoxContainer.new()
 	add_child(row)
 	for property in KINDS:

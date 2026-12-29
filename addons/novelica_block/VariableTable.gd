@@ -1,6 +1,8 @@
 @tool
 extends VBoxContainer
 
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
+
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
 const Catalog = preload("res://Core/Assets/CharacterCatalog.gd")
@@ -34,7 +36,7 @@ func _refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 	_shown = book.variable_definitions.duplicate(true)
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	var add := Button.new()
 	add.text = "+ Add Variable"
 	add.tooltip_text = "Saved in Screens.json, for the screens of this player. Show it in a text as {name} and change it with Events. It outlives every story, and a Book which lists the name with Save In Shared has the same value." if _is_player() else "Saved in Variables.yaml, which may also be edited by hand. Show it in dialogue as {name} and use it in Conditions and Expressions."

@@ -107,6 +107,8 @@ Wait Inputの **Save Answer** で選びます。回答は一回の再生の間�
 
 ## SegmentのFunction
 
+Inspectorの **On Start** と **On End** では、横線で各Functionを区切ります。番号から次の区切りまでが、そのFunctionの設定です。
+
 **On Start** は最初のBlockとその音声が始まる前、**On End** は最後のBlockとWaitの後に実行します。上から順に進み、未完了の項目で待ちます。矢印で移動、×で削除できます。待ち時間はBlockや音声のタイムラインに加算しません。
 
 | Function | 動作 |

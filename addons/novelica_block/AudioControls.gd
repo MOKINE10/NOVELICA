@@ -1,6 +1,8 @@
 @tool
 extends VBoxContainer
 
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
+
 const Plan = preload("res://Core/Audio/AudioPlan.gd")
 const Arguments = preload("res://addons/novelica_block/Arguments.gd")
 const Session = preload("res://Runtime/Godot/Audio/AudioSession.gd")
@@ -18,7 +20,7 @@ static func commit(target: Control, undo: EditorUndoRedoManager, ops: Array, tit
 	undo.commit_action()
 
 func _ready() -> void:
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	var menu := MenuButton.new()
 	menu.text = "+ Add Audio Control"
 	menu.flat = false
@@ -155,6 +157,8 @@ func _part_range(body: Node, i: int, op: Dictionary, length: float) -> void:
 func _card(i: int, raw: Dictionary) -> void:
 	var op := Plan.create(raw.track, raw.action).merged(raw, true).merged(Plan.ADDED)
 	var panel := PanelContainer.new()
+	if i > 0:
+		_cards.add_child(Divider.new())
 	_cards.add_child(panel)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
@@ -203,7 +207,7 @@ func _card(i: int, raw: Dictionary) -> void:
 		curve.tooltip_text = "Log changes fast at first, Exp at the end."
 		curve.item_selected.connect(func(j): _edit(Plan.FadeCurve.NAMES[j], i, "fade_curve"))
 		_row(body, "Fade Curve", curve)
-	body.add_child(HSeparator.new())
+	body.add_child(Divider.new(true))
 	var blocks: Array = segment.get_blocks()
 	var synced: bool = not op.block_id.is_empty()
 	_check(body, "Sync Block Head", synced, func(on): _edit(blocks[0].block_id if on else "", i, "block_id")).disabled = blocks.is_empty() and not synced

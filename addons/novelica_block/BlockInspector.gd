@@ -1,6 +1,8 @@
 @tool
 extends EditorInspectorPlugin
 
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
+
 const Design = preload("res://addons/novelica_block/Design.gd")
 const DesignLinks = preload("res://addons/novelica_block/DesignLinks.gd")
 const LookPanel = preload("res://addons/novelica_block/LookPanel.gd")
@@ -117,11 +119,13 @@ func _add_element(object: Object) -> void:
 		events.node = object
 		events.history = history
 		_put(events)
+		_put(Divider.new())
 	if PlaceEditor.can_place(object):
 		var place := PlaceEditor.new()
 		place.node = object
 		place.history = history
 		_put(place)
+		_put(Divider.new())
 	if _is_kit(object):
 		var book: Node = object
 		while book != null and not book is Book: book = book.get_parent()
@@ -208,6 +212,7 @@ func _parse_begin(object: Object) -> void:
 			ancestor = ancestor.get_parent()
 		text_actions.history = history
 		_put(text_actions)
+		_put(Divider.new())
 	if object is Section or object is Book or object is Group or object is Route:
 		var actions := SectionActions.new()
 		actions.book_mode = object is Book
@@ -258,6 +263,8 @@ func _label_of(object: Object, name: String) -> String:
 	return LABELS.get(Elements.type_of(object), {}).get(name, "") if object is Control else ""
 
 func _parse_property(object: Object, _type: Variant.Type, name: String, _hint: PropertyHint, _hint_string: String, _usage: int, _wide: bool) -> bool:
+	if object is Block and name in ["objects", "bg_image", "ui_controls", "wait"]:
+		_put(Divider.new())
 	if object is Entry and name in ["fade_in", "window_fade_in"]:
 		add_property_editor(name, FadeDirection.new(), false, "Direction")
 		return true

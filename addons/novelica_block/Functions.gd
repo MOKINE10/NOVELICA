@@ -1,6 +1,8 @@
 @tool
 extends VBoxContainer
 
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
+
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Steps = preload("res://Core/Interaction/Functions.gd")
@@ -42,8 +44,9 @@ func _refresh() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	for key in ["on_start", "on_end"]:
+		if key == "on_end" and not segment.on_start.is_empty(): add_child(Divider.new())
 		var menu := MenuButton.new()
 		menu.text = "+ Add Function  ·  " + key.capitalize()
 		menu.flat = false
@@ -100,6 +103,8 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 	op = Steps.create(Steps.action_of(op)).merged(op, true)
 	op.action = Steps.action_of(op)
 	var panel := PanelContainer.new()
+	if i > 0:
+		add_child(Divider.new())
 	add_child(panel)
 	var card := VBoxContainer.new()
 	panel.add_child(card)

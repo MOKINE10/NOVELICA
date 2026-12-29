@@ -1,5 +1,7 @@
 @tool
 extends VBoxContainer
+
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
 const Text = preload("res://Runtime/Godot/Text/BookText.gd")
 const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
@@ -13,7 +15,7 @@ var _message: Label
 var _shown := []
 
 func _ready() -> void:
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	var row := HBoxContainer.new()
 	add_child(row)
 	var code := LineEdit.new()

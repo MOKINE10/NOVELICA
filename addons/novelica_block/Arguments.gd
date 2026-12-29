@@ -1,5 +1,7 @@
 @tool
 extends VBoxContainer
+
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
 # What a Functional Segment takes from its callers. The initial values are what is
 # seen and heard while it is edited.
 
@@ -187,7 +189,7 @@ func _refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 	_shown = segment.arguments.duplicate(true)
-	add_child(HSeparator.new())
+	add_child(Divider.new())
 	var menu := MenuButton.new()
 	menu.text = "+ Add Argument"
 	menu.flat = false
@@ -207,6 +209,8 @@ func _refresh() -> void:
 func _row(i: int) -> void:
 	var item: Dictionary = _shown[i]
 	var panel := PanelContainer.new()
+	if i > 0:
+		add_child(Divider.new())
 	add_child(panel)
 	var card := VBoxContainer.new()
 	panel.add_child(card)

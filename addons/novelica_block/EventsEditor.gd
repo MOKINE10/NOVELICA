@@ -1,5 +1,7 @@
 @tool
 extends VBoxContainer
+
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
 # What happens when an element tells something: for every event a list of links,
 # each with an element, one of its functions and what goes with it.
 const Links = preload("res://Runtime/Godot/UI/Links.gd")
@@ -58,6 +60,7 @@ func _refresh() -> void:
 	add_child(more)
 
 func _event(event: String) -> void:
+	if get_child_count() > 0: add_child(Divider.new(true))
 	var row := HBoxContainer.new()
 	var label := Label.new()
 	label.text = event.capitalize()
@@ -74,6 +77,8 @@ func _event(event: String) -> void:
 func _link(event: String, i: int) -> void:
 	var link: Dictionary = node.events[event][i]
 	var frame := PanelContainer.new()
+	if i > 0:
+		add_child(Divider.new())
 	add_child(frame)
 	var box := VBoxContainer.new()
 	frame.add_child(box)
