@@ -66,7 +66,9 @@ static func _steps(segment: Node, key: String, at: Dictionary, state: State, cal
 		if not step is Dictionary: continue
 		if step.get("action") == "Fade": at.merge({"bg": Cover.target(step, at.bg), "entries": []}, true)
 		if step.get("action") in Steps.MUSIC_STOPS:
-			if Steps.validate([step]).is_empty(): state.stop_music(step)
+			if Steps.validate([step]).is_empty():
+				state.stop_music(step)
+				state.advance_functions(state.stop_wait(step))
 			at.initial = state.persistent_tracks()
 		elif step.get("action") in ["Fade", "Wait Timer"]:
 			var seconds: Variant = step.get("duration" if step.action == "Fade" else "seconds")

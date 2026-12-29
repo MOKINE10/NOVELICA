@@ -562,6 +562,9 @@ func _drain_core() -> void:
 		# Only the Book prepares voices, so smaller previews keep the authored speed.
 		_core_playback.next_rate = book.playback_rate() if book != null and (book.playing or book._driving) else 1.0
 		# Only time spent inside this step. A called Segment ticks its own clock.
+		var functions := _core_playback.functions
+		if audio_session != null and functions.waiting.get("action") in Steps.MUSIC_STOPS:
+			functions.music_wait = audio_session.clock.stop_wait(functions.waiting)
 		var before := _core_playback.wait_elapsed
 		var command := _core_playback.next_command()
 		if audio_session != null and _core_playback.wait_elapsed > before:
@@ -573,7 +576,9 @@ func _drain_core() -> void:
 			return
 		match command.kind:
 			"music_stop":
-				if audio_session != null: audio_session.stop_music(command.step)
+				if audio_session != null:
+					audio_session.stop_music(command.step)
+					functions.music_wait = audio_session.clock.stop_wait(command.step)
 				_core_playback.acknowledge(command.token)
 			"fade":
 				_begin_fade(command.step)

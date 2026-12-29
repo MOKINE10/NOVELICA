@@ -15,8 +15,8 @@ const DEFAULTS := {
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
 	"Open Screen": {"screen": ""},
-	"BGM Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR},
-	"Ambient Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR},
+	"BGM Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR, "wait_for_completion": false},
+	"Ambient Stop": {"fade_duration": 0.0, "fade_curve": FadeCurve.LINEAR, "wait_for_completion": false},
 	"Fade": {"to": "Color", "picture": "", "color": "#000000", "duration": 0.5},
 	"Call Segment": {"call_id": "", "segment": "", "arguments": {}},
 	"Show Toast": {"text": "", "toast": ""},
@@ -51,6 +51,7 @@ var system := {}
 var draft: Variant
 var waiting := {}
 var target := {}
+var music_wait := 0.0
 var consumed := 0.0
 var error := ""
 
@@ -89,7 +90,7 @@ static func validate(steps: Array) -> String:
 			if not defaults.has(key): return "Unknown Function property: " + str(key)
 		for key in defaults:
 			var value: Variant = step.get(key)
-			if key in ["jump_priority", "save_answer", "run_again"]:
+			if key in ["jump_priority", "save_answer", "run_again", "wait_for_completion"]:
 				if not step.get(key, defaults[key]) is bool: return "Invalid %s." % key.capitalize()
 			elif key == "operation":
 				if step.get(key, "Set") not in Variables.OPERATIONS: return "Unknown Operation."
@@ -135,6 +136,7 @@ func start(steps: Array, scope := "") -> void:
 	_reset_step()
 
 func _reset_step() -> void:
+	music_wait = 0.0
 	_timer = 0.0
 	_formula = null
 	waiting = {}
@@ -302,9 +304,13 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 				_reset_step()
 				return {"kind": "toast", "text": op.text, "toast": op.get("toast", "")}
 			"BGM Stop", "Ambient Stop":
-				_index += 1
-				_reset_step()
-				return {"kind": "music_stop", "step": op}
+				if not _asked:
+					_asked = true
+					return {"kind": "music_stop", "step": op}
+				var amount := minf(delta - consumed, music_wait)
+				consumed += amount
+				music_wait -= amount
+				done = music_wait <= 1e-9
 			"Send Message":
 				_index += 1
 				_reset_step()
