@@ -36,7 +36,7 @@ func _element() -> String: return "ScenePicker"
 func _can_be_held() -> bool: return true
 
 func _build() -> void:
-	var book := _find_book() if not Engine.is_editor_hint() else null
+	var book := _find_book() if not Engine.is_editor_hint() or Links.preview(self) and is_visible_in_tree() else null
 	_view = {"scenes": book.scenes(sections) if book != null else [], "shown": -1, "whole": shown_text == "All"}
 	_view.chapter = _long_text("", "chapter")
 	_body.add_child(_view.chapter)
@@ -101,6 +101,19 @@ func _reset() -> void:
 	_pictures = null
 	_picked = []
 	_rebuild()
+
+# The live panel can be built several Sections before its page opens.
+var _preview_open := false
+
+func _preview_tick(delta: float) -> void:
+	if not _preview_open:
+		_preview_open = true
+		_came()
+	_tick(delta)
+
+func _notification(what: int) -> void:
+	super(what)
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree(): _preview_open = false
 
 func _tick(_delta: float) -> void: SceneShow.draw(self, _view, lines, _least())
 func held_question() -> Dictionary: return super().merged({"type": "Scene", "options": buttons}, true)

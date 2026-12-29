@@ -12,6 +12,7 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
+| 2026-12-30 | [Controllerの入力パネルと数値演出](2026-12-30-controller-survey.md) | コピーで確認済み |
 | 2026-12-30 | [曲の停止完了を待つ](2026-12-30-music-stop-wait.md) | 直列再生を確認 |
 | 2026-12-30 | [曲を止めるFunctionの実装](2026-12-30-music-stop-functions.md) | コピーで確認済み、聴感確認待ち |
 | 2026-12-30 | [曲を止めるFunction（BGM Stop、Ambient Stop）の仕様](2026-12-30-music-stop-function-design.md) | 実装済み |

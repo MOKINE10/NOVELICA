@@ -155,7 +155,7 @@ func suggestions() -> Array:
 	var result := []
 	for node in find_children("*", "Control", true, false):
 		if not node.has_method("submits"): continue
-		for value in node.submits(): result.append({"text": node.text, "value": value})
+		for value in node.submits(): result.append({"text": "Button" if node.text.strip_edges().is_empty() else node.text, "value": value})
 	var questions := _questions(_inputs(self))
 	if not questions.is_empty() and FormRules.validate([{"questions": questions}]).is_empty(): result.append({"text": "Sample", "value": FormRules.sample([{"questions": questions}])})
 	return result
