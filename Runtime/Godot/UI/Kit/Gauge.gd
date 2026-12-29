@@ -66,11 +66,13 @@ func _element() -> String: return "Gauge"
 func _revealed(value: Variant, delta: float) -> Variant:
 	var running := _revealing
 	_revealing = false
-	if reveal == "None" or Engine.is_editor_hint() or not (value is int or value is float): return value
+	if reveal == "None" or (Engine.is_editor_hint() and not Links.preview(self)) or not (value is int or value is float): return value
 	var book := _find_book()
-	if book == null or not book.paused: _age += delta
+	if Engine.is_editor_hint():
+		if not Links.Actions.layer_of(self).story_paused(): _age += delta
+	elif book == null or not book.paused: _age += delta
 	if _age >= reveal_seconds:
-		if running: UiSound.play(reveal_sound, get_tree())
+		if running and not Engine.is_editor_hint(): UiSound.play(reveal_sound, get_tree())
 		return value
 	_revealing = true
 	if reveal == "Count Up": return Rules.number(roundf(lerpf(min_value, value, _age / reveal_seconds)))

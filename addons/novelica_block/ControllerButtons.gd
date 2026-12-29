@@ -75,6 +75,18 @@ func _add_part(part: Control) -> void:
 		for i in options.size():
 			_button(part, title + " · " + options[i].text, _toggle.bind(part, i)).set_meta("index", i)
 		if not part.is_held(): _button(part, title + " · Submit", _submit.bind(part))
+	elif part is NovelicaScenePicker:
+		var row: Control = pad._row(list)
+		pad._label(row, title)
+		var slider := HSlider.new()
+		slider.size_flags_horizontal = SIZE_EXPAND_FILL
+		slider.min_value = 1
+		slider.value_changed.connect(func(value):
+			if _allowed(part) and not part._view.scenes.is_empty(): part._view.slider.value = value)
+		row.add_child(slider)
+		pad._label(row, "")
+		for i in part._ranks.size():
+			_button(part, "", part._take.bind(i)).set_meta("index", i)
 	elif part is NovelicaSlider or part is NovelicaTextInput:
 		var row: Control = pad._row(list)
 		pad._label(row, title)
@@ -189,7 +201,21 @@ func refresh(node: Node, waiting: Node, halted: bool) -> void:
 		if part is NovelicaPanel: control.visible = enabled
 		elif part is NovelicaSkipButton: control.visible = node != null and node.can_skip_video()
 		elif part is NovelicaButton:
-			control.text = str(part.name) + " · " + part.text
+			control.text = "Button" if part.text.strip_edges().is_empty() else str(part.name) + " · " + part.text
+		elif part is NovelicaScenePicker:
+			var count_of_scenes: int = part._view.scenes.size()
+			enabled = enabled and not halted and count_of_scenes > 0
+			if control is Button:
+				var index: int = control.get_meta("index")
+				control.text = part._ranks[index].text
+			else:
+				var slider: HSlider = control.get_child(1)
+				slider.editable = enabled and count_of_scenes > 1
+				slider.max_value = maxi(1, count_of_scenes)
+				slider.set_value_no_signal(part._view.slider.value)
+				control.get_child(2).text = "%d / %d" % [slider.value if count_of_scenes else 0, count_of_scenes]
+				count += 1
+				continue
 		elif part is NovelicaHideButton:
 			enabled = enabled and pad.panel.book_mode
 		elif part is BaseButton or part is NovelicaSettingToggle:

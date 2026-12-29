@@ -1,3 +1,4 @@
+@tool
 extends Control
 # Stands in for the Segment around a Block that is drawn as a small picture.
 var book: Node

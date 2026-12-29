@@ -41,9 +41,17 @@ func _run() -> void:
 	var survey = part(root, NovelicaInputPanel.new(), "Survey")
 	survey.paged = true
 	var page = part(survey, NovelicaPanel.new(), "Page1")
+	var gauge = part(page, NovelicaGauge.new(), "Score")
+	gauge.reveal = "Shuffle"
+	gauge.reveal_seconds = 10.0
 	var forward = part(page, NovelicaButton.new(), "Forward")
+	forward.text = ""
 	var second = part(survey, NovelicaPanel.new(), "Page2")
+	var picker = part(second, NovelicaScenePicker.new(), "Scenes")
+	picker.answer_name = "scene"
+	picker.required = false
 	var done = part(second, NovelicaButton.new(), "Done")
+	done.text = ""
 	open.events = {"pressed": [
 		{"do":"Show", "target":^"../Phone"},
 		{"do":"SetText", "target":^"../Phone/Title", "text":"Changed"},
@@ -83,6 +91,15 @@ func _run() -> void:
 	await settle()
 	check(not book.paused and not button_for("Close").visible, "Close resumes")
 	check(button_for("Forward").visible and not button_for("Done").visible, "Survey starts at page 1")
+	check(live.get_node("Survey/Page1/Score")._revealing and not gauge._revealing, "Shuffle only in preview")
+	check(button_for("Forward").text == "Button" and pad._choices.get_child(0).text == "Button", "Empty control and answer labels")
+	# Simulate the page being closed at a Section boundary.
+	var active = live.get_node("Survey")
+	book.get_ui_layer().take_back(active)
+	active.get_node("Page1").hide()
+	book.get_ui_layer().lend(active)
+	await settle()
+	check(active.get_node("Page1").is_visible_in_tree(), "Reopen the current page at Wait Input")
 	button_for("Forward").pressed.emit()
 	await settle()
 	check(button_for("Done").visible and not button_for("Forward").visible, "Page 2")

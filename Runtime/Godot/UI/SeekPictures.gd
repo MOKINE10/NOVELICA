@@ -1,3 +1,4 @@
+@tool
 extends Node
 # Draws the first Block of a Segment in a small, separate view and remembers
 # the picture. Nothing here plays, sounds or touches the running Book.

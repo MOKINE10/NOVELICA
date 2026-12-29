@@ -265,7 +265,11 @@ func lend(target: Control) -> void:
 	_begin_preview()
 	_empty(target)
 	_lent[target] = Shown.now(target)
-	Shown.apply(target, true)
+	# A Section reset can close the pages while their parent stays hidden.
+	# Opening the disposable panel must restore its current page like the game.
+	if in_controller() and target is NovelicaInputPanel and not target.visible:
+		target.appear(true)
+	else: Shown.apply(target, true)
 	if target.has_method("take_focus") and not Engine.is_editor_hint(): target.take_focus()
 
 func take_back(target: Control) -> void:

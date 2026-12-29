@@ -11,6 +11,7 @@
 | [素材とUI](#素材とui) | 組み込みの型とシーン参照を解決し、編集時のUI初期値を保存する |
 | [選択状態の保存](#選択状態の保存) | 選択中のSegment、シークバーの位置、UIの一時的なIDを保存結果に含めない |
 | [BlockDemoの表示素材](#blockdemoの表示素材) | Generalオブジェクトの保存済み参照をGodot側で解決する |
+| [Controllerの入力パネル](#controllerの入力パネル) | Section移動後のページ表示と、数値演出・場面選択のプレビュー |
 | [曲を止めるFunction](#曲を止めるfunction) | On StartとOn EndでBGMとAmbientの停止を指示し、移動先の音量を復元する |
 | [Segmentの音声](#segmentの音声) | 操作と同期先をBook.jsonに保存し、継続音と待ち時間を再計算する |
 | [Videoオブジェクト](#videoオブジェクト) | 動画素材から尺を取得し、Blockの進行と音声同期に反映する |
@@ -93,6 +94,10 @@ Sectionの並べ替えや改名で再生経路は変わりません。Segmentの
 BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/GeneralSample.tscn) を使います。Godotの台本・JSON読込時には、`res://Scenes/Display/GeneralSample.tscn` と 以前の `res://Resources/Assets/GeneralSample.tscn` もこの素材に解決します。書き出しはschema 1の参照を維持します。Coreの再生規則や演出時間に変更はありません。
 
 [素材のテスト](../tests/test_godot_assets.gd)と[Blockの描画テスト](../tests/test_block.gd)で参照先と表示を確認しています。独自シーンから旧パスを直接指定している場合は参照先を更新してください。他のRuntimeでの表示には対応する素材の割り当てが必要です。
+
+## Controllerの入力パネル
+
+GodotのUILayerは再生用のInput Panelを開くときに現在ページを再表示します。Gaugeは再生用の写しで数値を動かし、Scene Pickerはページ表示時に候補を取得します。他環境でも編集データから独立した表示を使い、Controllerのスライダーと順位を実際の回答に接続します。ボタンのTextが空欄なら操作欄と回答候補にButtonを表示します。Core、保存形式、既存の作品データとゲームの操作は変わりません。[確認結果と未確認事項](worklog/2026-12-30-controller-survey.md)。
 
 ## 曲を止めるFunction
 
