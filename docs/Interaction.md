@@ -96,14 +96,14 @@ Variableが `quiz`、質問の名前が `q1` なら、答えは `quiz_q1` に入
 
 ### もう一度入力を求めるか
 
-Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だけ記録し、Play Bookで最初から再生すると消えます。
+Wait Inputの **Save Answer** で選びます。回答は一回の再生の間だけ記録し、Play Bookで最初から再生すると消えます。
 
-| Ask Again | 巻き戻しやジャンプで同じ入力に戻ったとき |
+| Save Answer | 巻き戻しやジャンプで同じ入力に戻ったとき |
 | --- | --- |
-| オフ（初期値） | 前の回答を変数に入れ直して、待たずに進む |
-| オン | もう一度入力を待つ。回答が変わると、同じSectionの後ろにあるGroupと、ほかのSectionのGroupを未確定に戻し、条件を評価し直す。同じ回答なら開いたRouteを維持する |
+| オン（初期値） | 前の回答を変数に入れ直して、待たずに進む |
+| オフ | もう一度入力を待つ。回答が変わると、同じSectionの後ろにあるGroupと、ほかのSectionのGroupを未確定に戻し、条件を評価し直す。同じ回答なら開いたRouteを維持する |
 
-オンでも、答えずにシークバーで先へ進むと前の回答と経路のまま再生します。変数だけを書き換えても確定済みのRouteは変わりません。
+オフでも、答えずにシークバーで先へ進むと前の回答と経路のまま再生します。変数だけを書き換えても確定済みのRouteは変わりません。
 
 ## SegmentのFunction
 
@@ -120,11 +120,52 @@ Wait Inputの **Ask Again** で選びます。回答は一回の再生の間だ�
 | Open Screen | [ゲームの画面](UiSpec.md#物語から開く)（セーブ、ギャラリー、図鑑、自分で作った画面など）を開き、閉じるまで待つ。その画面がないとき、Bookだけを再生しているときは待たずに進む |
 | Show Toast | [短い知らせ](UI.md#短い知らせを出す)を出す。`{変数}` を使える。待たずに進む |
 | Update Variable | Expressionの値で変数を[更新](Variables.md#変数を更新する)する |
+| Fade | 今の画面に[絵や色を重ねる](#画面を絵や色で覆う) |
+| Call Segment | [Functional Segment](#functional-segment)を、値を渡して呼び出す |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |
 
 再生パネルの **Click** または **Press …** で入力を代行できます。**Variables** は再生スコープの変数をJSONで置き換えます。SceneやTXTに保存されません。Segment単独再生はそのSegmentまで、Section単独再生は同じSection内のジャンプまでを確認できます。別SectionへのジャンプはBook再生で確認します。
 
-### ゲーム連携
+### 画面を絵や色で覆う
+
+**Fade** は、今の画面から指定した絵や色へ、**Duration** の秒数で切り替えます。背景、人物、文字がまとめて覆われ、シークバーなどのUIは残ります。
+
+| To | 使いどころ |
+| --- | --- |
+| Picture | 任意の絵に切り替える |
+| Color | 黒で暗転、白でホワイトアウト |
+| Current Background | 人物と文字だけを消し、背景を残す |
+
+覆った画面は、次のBlockが始まるまで残ります。次のBlockの背景は、そこから **Bg** の **Fade Duration** で切り替わります。たとえばOn Endで黒くし、次のSegmentの最初のBlockのFade Durationを1秒にすると、暗転から1秒で明けます。シークで通り過ぎたFadeは見せませんが、次の背景は同じ所から始まります。
+
+## Functional Segment
+
+決まった形のSegmentを一つ作り、絵や声だけを変えて何度でも呼び出します。章の見出しやアイキャッチに向いています。[FunctionalDemo](../Examples/FunctionalDemo.tscn)（Claude Code作、声の代わりに自作の合成音を使用）で試せます。
+
+### 作って呼び出す
+
+1. 呼び出したいSegmentで **+ Add Function · On End → Call Segment** を追加し、**New** を押します。Bookの下に `Functional` ができ、その中にSegmentが入ります。ツリーで分かりやすい名前に変えます。
+2. **Edit** で開き、普通のSegmentと同じようにBlock、音声、Functionを作ります。
+3. 変えたい所を引数にします。絵は **Bg Image** などの横の **⇐**、音はAudio Controlの **⇐** から **New Argument** を選びます。文字と数は **+ Add Argument** で加え、本文に `{名前}` と書きます。式の中でも使えます。
+4. 呼び出し元のCall Segmentに引数が並ぶので、値を入れます。入れなければ **Initial Value** を使います。**↺** で初期値に戻ります。
+
+引数にできるのは、背景、Image、話者とウィンドウの画像、音声ファイル、文字、数です。一つの引数を、いくつもの所につなげます。引数を削除すると、つないでいた所には初期値がそのまま残り、呼び出し元の値は消えます。Undoで戻せます。
+
+### 編集中の見え方
+
+画面とタイムラインは初期値で表示します。初期値のない音は、長さ0で名前だけを出します。**Segment Playback** の **Preview With** で呼び出し元を選ぶと、その値で再生します。
+
+### 再生のきまり
+
+- 番号とシークバーは呼び出し元のものです。Functional Segmentは数に入りません。
+- 「>>」は次のSegmentへ、「<<」やブックマークからの再開は呼び出し元の先頭へ進みます。
+- シークで通り過ぎた呼び出しは再生しません。背景、BGM、UI Controlsの結果は、通して見たときと同じになります。中の **Update Variable** は、ほかのFunctionと同じく実行しません。
+- 引数はその呼び出しの中だけの値です。Bookの変数は変えません。中のUpdate Variableで引数は書き換えられません。
+- 中の[Wait Input](#もう一度入力を求めるか)の回答は、呼び出しごとに記録します。
+- [台詞の履歴](UI.md#台詞の履歴を見せる)には、呼び出したときに中の全文が残ります。
+- Functional Segmentから、別のFunctional Segmentは呼べません。
+
+## ゲーム連携
 
 ゲーム側でBookの変数とシグナルを使う例です。On EndにSend Message（Messageは `question`、Payloadは `{"id": 1}`）、続けてWait Until（`answered`）を置きます。RouteAのConditionを `choice` にします。
 
@@ -161,7 +202,7 @@ Routeが終わると、最後の画面で[Groupの音声フェードアウト](A
 
 - 未確定Groupには **Seek Length Mode** で仮の区間数を割り当てます。AverageはRoute長の平均を四捨五入、Randomは最短〜最長の整数を選んで再生中は固定、FixedはFixed Lengthを使います。
 - 未確定Group以降へバーを動かして離すと元の位置に戻ります。Group到達時に選択したRouteを展開し、総区間数を更新します。入れ子も同じ規則です。
-- 巻き戻しても一度開いたRouteは維持されます。選び直せるようにするには[Ask Again](#もう一度入力を求めるか)をオンにします。Play Bookで最初から再生すると選択履歴を初期化します。シークで飛ばしたSegmentのFunctionは実行しません。再び入ったSegmentのFunctionは再実行するため、ゲーム側で一度だけ受け取りたいイベントは処理済みフラグを管理してください。
+- 巻き戻しても一度開いたRouteは維持されます。選び直せるようにするには[Save Answer](#もう一度入力を求めるか)をオフにします。Play Bookで最初から再生すると選択履歴を初期化します。シークで飛ばしたSegmentのFunctionは実行しません。再び入ったSegmentのFunctionは再実行するため、ゲーム側で一度だけ受け取りたいイベントは処理済みフラグを管理してください。
 - **Set Next Segment → Target** はBook全体の階層から選びます。未確定Group内の指定ならその経路を開きます。飛び越えた未確定Groupは仮の幅を保ち、その区間だけシークできません。後から順番にそこへ到達すれば条件を評価します。
 - **Jump Priority** は初期値がオフです。確定したRouteと衝突した場合や対象が見つからない場合は **Fallback** を試します。Skipまたは代替先も無効なら通常進行です。オンなら指定先に合わせて確定済みRouteも切り替えます。時間が進まないジャンプの循環は停止してエラーを表示します。
 - `book.seek_segment(index)` はシークバー左端を0とした区間番号を受け取ります。仮の区間や範囲外ならfalseを返します。通常のシークで分岐は変わりません。

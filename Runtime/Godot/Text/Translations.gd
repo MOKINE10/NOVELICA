@@ -10,6 +10,7 @@ const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const UiText = preload("res://Runtime/Godot/UI/UiText.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
+const Calls = preload("res://Runtime/Godot/Book/Calls.gd")
 const FOLDER := "Translations"
 
 var error := ""
@@ -38,10 +39,14 @@ static func items(book: Node) -> Array:
 	var messages := {}
 	var texts := []
 	var assets := {}
-	for section in book.get_sections():
+	for section in book.get_all_sections():
 		for segment in section.get_segments():
 			for step in segment.on_start + segment.on_end:
-				if step is Dictionary and step.get("action") == "Show Toast": messages[step.text] = true
+				if not step is Dictionary: continue
+				if step.get("action") == "Show Toast": messages[step.text] = true
+				if step.get("action") == "Fade" and step.get("to") == "Picture": assets[GodotAssets.runtime_path(step.picture)] = true
+				if step.get("action") == "Call Segment": _arguments(book.functional_segment(step.segment), step, "%s / %s" % [section.name, section.get_path_to(segment)], texts, assets)
+			_arguments(segment, {}, "%s / %s" % [section.name, section.get_path_to(segment)], texts, assets)
 			for text in [segment.chapter, segment.seek_label]:
 				if not Localization.blank(text): seek[text] = true
 			if segment.seek_preview == "Image" and segment.seek_image != null: assets[segment.seek_image.resource_path] = true
@@ -68,6 +73,15 @@ static func items(book: Node) -> Array:
 	for path in assets:
 		if path.begins_with("res://") and not path.contains("::"): result.append({"key": asset_key(path), "kind": "asset", "speaker": "", "source": GodotAssets.stored_path(path)})
 	return result
+
+# What a call gives to a Functional Segment, or without a step its initial values.
+static func _arguments(source: Node, step: Dictionary, place: String, texts: Array, assets: Dictionary) -> void:
+	for argument in source.arguments if source != null else []:
+		if not step.is_empty() and not step.get("arguments", {}).has(argument.id): continue
+		var value: Variant = Calls.value_of(argument, step)
+		if argument.type == "Picture" and not value.is_empty(): assets[GodotAssets.runtime_path(value)] = true
+		if argument.type == "Text" and not Localization.blank(value):
+			texts.append({"key": Calls.text_key(step.get("call_id", source.segment_id), argument.id), "kind": "text", "speaker": "", "source": value, "place": "%s / %s" % [place, argument.name]})
 
 static func _assets(entry: Resource) -> Array:
 	var found := []
@@ -174,18 +188,19 @@ static func _overflow(book: Node, entries: Dictionary) -> Array:
 	var result := []
 	var values: Dictionary = Variables.initial(book.variable_definitions)
 	var label := DialogueText.new()
-	for section in book.get_sections():
+	for section in book.get_all_sections():
 		for segment in section.get_segments():
 			for block in segment.get_blocks():
+				var known: Dictionary = segment.with_locals(values)
 				for entry in block.objects:
 					if entry == null or entry.kind != "main_text": continue
 					var key := Localization.dialogue_key(block.block_id, entry.display_name)
 					var text := Localization.text(entries, key, "")
 					if text.is_empty(): continue
 					var size := LayoutData.vector(Layout.regions(LayoutData.pair(entry.window_size), entry.font_size, entry.window_padding(), entry.speaker_font_size, entry.speaker_gap).body_size)
-					if label.fits(text, entry, size, values, book.text_names()): continue
+					if label.fits(text, entry, size, known, book.text_names()): continue
 					var lines := label.get_line_count()
-					if not label.fits(entry.text, entry, size, values, book.text_names()) and lines <= label.get_line_count(): continue
+					if not label.fits(entry.text, entry, size, known, book.text_names()) and lines <= label.get_line_count(): continue
 					result.append(key)
 	label.free()
 	return result

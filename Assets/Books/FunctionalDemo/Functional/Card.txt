@@ -1,0 +1,6 @@
+****************************************
+[Segment 326bd74c1edc2635]
+****************************************
+[Block 4c5c0b0ec38f69b1]
+[Bg]Bg/genkan.png [BM]"" [BD]0.6 [BS]0.05 [BMC]Luminance
+[O Title] [Type]Text [T]0.3 [L]5 [Text]"[edge]{title}[/edge]" [Font]Font/mplus-1c-regular.ttf [FS]96 [FI]0.4 [FT]Linear

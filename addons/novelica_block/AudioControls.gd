@@ -2,6 +2,7 @@
 extends VBoxContainer
 
 const Plan = preload("res://Core/Audio/AudioPlan.gd")
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
 const Session = preload("res://Runtime/Godot/Audio/AudioSession.gd")
 var segment: Control
 var history: EditorUndoRedoManager
@@ -174,9 +175,17 @@ func _card(i: int, raw: Dictionary) -> void:
 	if op.has("channel"): _number(body, "Channel", i, op, "channel", 1, 0, 10)
 	if op.action == "Play":
 		var stream := Session.source(op.asset)
-		var file := _button(body, "Choose Audio…" if stream == null else "%s   ·   %.2f s" % [op.asset.get_file(), stream.get_length()], _file.bind(i, op.asset))
+		var line := HBoxContainer.new()
+		body.add_child(line)
+		var file := _button(line, "Choose Audio…" if stream == null else "%s   ·   %.2f s" % [op.asset.get_file(), stream.get_length()], _file.bind(i, op.asset))
 		file.clip_text = true
 		file.tooltip_text = op.asset
+		file.size_flags_horizontal = SIZE_EXPAND_FILL
+		file.disabled = not op.argument.is_empty()
+		var link := MenuButton.new()
+		Arguments.fill_link(link, Arguments.owner_of(segment), "Sound", op.argument)
+		link.get_popup().index_pressed.connect(func(index): Arguments.link_sound(history, segment, i, link.get_popup().get_item_metadata(index)))
+		line.add_child(link)
 		if op.has("loop"):
 			_check(body, "Loop", op.loop, _edit.bind(i, "loop"))
 			_part_range(body, i, op, stream.get_length() if stream != null else 0.0)

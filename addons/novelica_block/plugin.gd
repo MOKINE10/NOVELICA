@@ -8,6 +8,7 @@ const Inspector = preload("res://addons/novelica_block/BlockInspector.gd")
 const CharacterSettings = preload("res://addons/novelica_block/CharacterSettings.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Functional = preload("res://Runtime/Godot/Book/Functional.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const SegmentPlayback = preload("res://addons/novelica_block/SegmentPlayback.gd")
@@ -123,12 +124,15 @@ func _edit(object: Object) -> void:
 	if object is Book:
 		book_panel.bind_segment(object)
 	elif object is Section:
-		if object.get_parent() is Book:
+		if object is Functional:
+			object.preview_segment(0 if object.get_segments().is_empty() else maxi(object.current_index, 0))
+		elif object.get_parent() is Book:
 			object.get_parent().preview_section(object.get_parent().get_sections().find(object))
 		section_panel.bind_segment(object)
 	elif object is Segment:
 		var section := TreeData.section_of(object)
-		if section != null: section.preview_segment(section.get_segments().find(object))
+		# Godot may ask again for what is already edited, in the middle of Preview With.
+		if section != null and not (section is Functional and section.previews(object)): section.preview_segment(section.get_segments().find(object))
 		segment_panel.bind_segment(object)
 	elif object is BlockScript:
 		if object.get_parent() is Segment:

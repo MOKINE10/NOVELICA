@@ -98,8 +98,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Taps",
+							"save_answer": false,
 							"time_limit": 5.0,
 							"timeout_value": "",
 							"variable": "taps"
@@ -141,8 +141,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Name",
+							"save_answer": false,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "name"
@@ -191,8 +191,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Finish",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "finished"
@@ -234,8 +234,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Energy",
+							"save_answer": false,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "energy"
@@ -310,8 +310,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Items",
+							"save_answer": false,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "item"
@@ -353,8 +353,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Charge",
+							"save_answer": false,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "charge"
@@ -429,8 +429,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": true,
 							"input": "Season",
+							"save_answer": false,
 							"time_limit": 5.0,
 							"timeout_value": "なし",
 							"variable": "season"

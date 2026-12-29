@@ -48,7 +48,7 @@ func check_book(scene_path: String, folder: String) -> void:
 		check(restored.get_node("UI").has_method("capture_state"), "Legacy UILayer resolves")
 		var exported := io.export_files(restored)
 		check(io.error.is_empty(), "Re-export " + folder + " " + io.error)
-		for record in manifest.sections:
+		for record in manifest.sections + manifest.get("functional", []):
 			var path: String = record.scenario
 			check(exported.has(path) and exported[path] == files[path], "Sample TXT re-exports without changes: " + path)
 		for key in files:
@@ -80,6 +80,7 @@ func _initialize() -> void:
 	check_book("res://Examples/InteractionDemo.tscn", "res://Assets/Books/InteractionDemo")
 	check_book("res://Examples/InputKitDemo.tscn", "res://Assets/Books/InputKitDemo")
 	check_book("res://Examples/PlaybackDemo.tscn", "res://Assets/Books/PlaybackDemo")
+	check_book("res://Examples/FunctionalDemo.tscn", "res://Assets/Books/FunctionalDemo")
 	check_book("res://Books/SuKawaii.tscn", "res://Assets/Books/SuKawaii")
 	var codec := Values.new()
 	var invalid = codec.decode({"$type": "DataResource", "script": "res://Runtime/Godot/Book/Book.gd"})

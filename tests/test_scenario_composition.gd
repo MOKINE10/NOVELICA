@@ -57,6 +57,7 @@ func snapshot(body: String) -> Dictionary:
 			for key in Scenario.CoreParser.TEXT_STYLE:
 				if properties[key] == initial[key]: properties.erase(key)
 			if properties.append == "Off": properties.erase("append")
+			if properties.argument_links.is_empty(): properties.erase("argument_links")
 			if properties.skip == "Off" and properties.skip_condition == "":
 				properties.erase("skip")
 				properties.erase("skip_condition")

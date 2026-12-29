@@ -8,11 +8,13 @@ const DEFAULTS := {
 	"Wait Click": {},
 	"Set Next Segment": {"segment_id": "", "jump_priority": false, "fallback": ""},
 	"Wait Button": {"button": "ui_accept"},
-	"Wait Input": {"input": "", "variable": "answer", "ask_again": false, "time_limit": 0.0, "timeout_value": ""},
+	"Wait Input": {"input": "", "variable": "answer", "save_answer": true, "time_limit": 0.0, "timeout_value": ""},
 	"Wait Timer": {"seconds": 1.0},
 	"Wait Until": {"expression": "ready"},
 	"Send Message": {"message": "event", "payload": "{}"},
 	"Open Screen": {"screen": ""},
+	"Fade": {"to": "Color", "picture": "", "color": "#000000", "duration": 0.5},
+	"Call Segment": {"call_id": "", "segment": "", "arguments": {}},
 	"Show Toast": {"text": "", "toast": ""},
 	"Update Variable": {"variable": "ready", "operation": "Set", "expression": "true", "run_again": true},
 }
@@ -20,6 +22,7 @@ const DEFAULTS := {
 # Former names. Saved works may use them and keep them until the step is edited.
 const RENAMED := {"Set Variable": "Update Variable"}
 const RESULT := "result:"
+const FADE_TO := ["Picture", "Color", "Current Background"]
 
 var _steps: Array = []
 var _index := 0
@@ -35,6 +38,8 @@ var _open := false
 var answers := {}
 # Types of the listed variables, by name.
 var types := {}
+# The arguments of a called Segment. They are read like variables, never stored.
+var locals := {}
 # {name: true} of the variables of the whole game. What a step has already done
 # to them is not repeated, because they may have changed since then.
 var system := {}
@@ -52,15 +57,35 @@ static func action_of(step: Dictionary) -> Variant:
 	var action: Variant = step.get("action")
 	return RENAMED.get(action, action)
 
+# Whether an answer is used again when the reader comes back. Works used to say
+# the opposite, as ask_again.
+static func saves_answer(step: Dictionary) -> bool:
+	return step.get("save_answer", not step.get("ask_again", false))
+
+# A copy of the steps in the words of now.
+static func updated(steps: Array) -> Array:
+	var result := steps.duplicate(true)
+	for i in result.size():
+		if not result[i] is Dictionary or not result[i].get("ask_again") is bool: continue
+		var step := {}
+		for key in result[i]:
+			if key != "ask_again": step[key] = result[i][key]
+			elif not result[i].has("save_answer"): step.save_answer = saves_answer(result[i])
+		result[i] = step
+	return result
+
 static func validate(steps: Array) -> String:
 	for step in steps:
 		if not step is Dictionary or not DEFAULTS.has(action_of(step)): return "Unknown Function."
 		var defaults := create(action_of(step))
 		for key in step:
+			if key == "ask_again" and defaults.has("save_answer"):
+				if not step[key] is bool: return "Invalid Ask Again."
+				continue
 			if not defaults.has(key): return "Unknown Function property: " + str(key)
 		for key in defaults:
 			var value: Variant = step.get(key)
-			if key in ["jump_priority", "ask_again", "run_again"]:
+			if key in ["jump_priority", "save_answer", "run_again"]:
 				if not step.get(key, defaults[key]) is bool: return "Invalid %s." % key.capitalize()
 			elif key == "operation":
 				if step.get(key, "Set") not in Variables.OPERATIONS: return "Unknown Operation."
@@ -73,6 +98,16 @@ static func validate(steps: Array) -> String:
 				if not step.get(key, "") is String: return "Invalid Fallback."
 			elif key == "toast":
 				if not step.get(key, "") is String: return "Invalid Toast."
+			elif key == "to":
+				if value not in FADE_TO: return "Unknown Fade target."
+			elif key == "picture":
+				if not step.get(key, "") is String or step.get("to") == "Picture" and step.get(key, "").is_empty(): return "Choose a picture for Fade."
+			elif key == "color":
+				if not step.get(key, "") is String or not Color.html_is_valid(step.get(key, "#000000")): return "Invalid Fade color."
+			elif key == "duration":
+				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0: return "Invalid Fade duration."
+			elif key == "arguments":
+				if not step.get(key, {}) is Dictionary: return "Invalid arguments."
 			elif key == "seconds":
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value < 0:
 					return "Invalid Wait Timer."
@@ -110,7 +145,13 @@ func accept(button := "") -> bool:
 		_accepted = true
 	return _accepted
 
-# The host has opened the screen of Open Screen, or has closed it again.
+# How far the picture of Fade covers the screen, from 0 to 1.
+func fade_progress() -> float:
+	if waiting.get("action") != "Fade" or waiting.duration <= 0.0: return 1.0
+	return clampf(_timer / waiting.duration, 0.0, 1.0)
+
+# The host has opened the screen of Open Screen, or has closed it again. The same
+# holds the story while a called Segment plays.
 func hold_screen(open: bool) -> void:
 	_open = open and _asked
 
@@ -135,11 +176,15 @@ func _timeout_answer(op: Dictionary) -> Variant:
 	if not authored.strip_edges().is_empty(): return Rules.literal(authored)
 	return draft if Rules.valid_answer(draft) else false
 
+func _readable(variables: Dictionary) -> Dictionary:
+	return variables if locals.is_empty() else variables.merged(locals, true)
+
 func _store(variable: String, value: Variant, variables: Dictionary) -> bool:
 	var changes := {}
 	Rules.store(changes, variable, value)
 	for name in changes:
-		if types.has(name): error = Variables.problem(types, name, changes[name])
+		if locals.has(name): error = "An argument cannot be changed: " + name
+		elif types.has(name): error = Variables.problem(types, name, changes[name])
 		if not error.is_empty(): return false
 	variables.merge(changes, true)
 	return true
@@ -178,7 +223,7 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 				var key := input_key()
 				var known := answers.has(key)
 				var limit: float = op.get("time_limit", 0.0)
-				if not _accepted and limit > 0.0 and (not known or op.get("ask_again", false)):
+				if not _accepted and limit > 0.0 and (not known or not saves_answer(op)):
 					var amount := minf(delta - consumed, maxf(0.0, limit - _timer))
 					_timer += amount
 					consumed += amount
@@ -195,7 +240,7 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 						_index += 1
 						_reset_step()
 						return {"kind": "reroute"}
-				elif known and not op.get("ask_again", false):
+				elif known and saves_answer(op):
 					if system.has(op.variable) and variables.has(op.variable): pass
 					elif not _store(op.variable, answers[key], variables): return {"kind": "failed", "message": error}
 				else:
@@ -206,8 +251,23 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 					_asked = true
 					return {"kind": "screen", "screen": op.screen}
 				done = not _open
+			"Fade":
+				# The host takes what is shown now before the time begins.
+				if not _asked:
+					_asked = true
+					return {"kind": "fade", "step": op}
+				var amount := minf(delta - consumed, maxf(0.0, op.duration - _timer))
+				_timer += amount
+				consumed += amount
+				done = _timer + 1e-9 >= op.duration
+			"Call Segment":
+				# A host which does not know that Segment goes on without it.
+				if not _asked:
+					_asked = true
+					return {"kind": "call", "step": op}
+				done = not _open
 			"Wait Until":
-				done = _formula.matches(variables)
+				done = _formula.matches(_readable(variables))
 			"Update Variable":
 				var key := RESULT + input_key()
 				var once: bool = not op.get("run_again", true)
@@ -219,7 +279,7 @@ func step(delta: float, variables: Dictionary) -> Dictionary:
 					continue
 				if known: value = answers[key].value
 				else:
-					value = _formula.evaluate(variables)
+					value = _formula.evaluate(_readable(variables))
 					if value != null: value = Variables.combine(op.get("operation", "Set"), variables.get(op.variable), value)
 					if value == null:
 						error = "Cannot evaluate %s %s %s" % [op.get("operation", "Set"), op.variable, op.expression]

@@ -12,6 +12,7 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
+| 2026-12-29 | [Functional SegmentとFade、Save Answer](2026-12-29-functional-segment.md) | 完了。A01本体の移し替えと `Wait For Click` の廃止は次の作業 |
 | 2026-12-29 | [Functional Segmentの設計案](2026-12-29-functional-segment-design.md) | 承認済み |
 | 2026-12-29 | [操作の単位をSegmentにする](2026-12-29-segment-unit.md) | 完了 |
 | 2026-12-29 | [右クリックの働き](2026-12-29-right-click.md) | 利用者の確認待ち |

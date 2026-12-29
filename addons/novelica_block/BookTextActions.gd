@@ -222,7 +222,7 @@ static func settings(node: Node) -> Dictionary:
 
 static func content(node: Node) -> Array:
 	var result: Array=[]
-	result.append_array(node.get_sections())
+	result.append_array(node.get_all_sections())
 	var ui:=node.get_node_or_null("UI")
 	if ui!=null: result.append(ui)
 	return result

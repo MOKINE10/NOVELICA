@@ -131,10 +131,13 @@ static func _append(runs: Array, run: Dictionary) -> void:
 		runs.back().text += run.text
 	else: runs.append(run)
 
-# Another language of the same text. Variables keep the values already shown.
-func set_source(value: String) -> void:
-	if value == _source: return
+# Another language of the same text. Variables keep the values already shown, but
+# the texts which a call gives have a language as well.
+func set_source(value: String, given := {}) -> void:
+	var known := _variables.merged(given, true)
+	if value == _source and known == _variables: return
 	_source = value
+	_variables = known
 	_layout()
 
 func set_names(value: Dictionary) -> void:

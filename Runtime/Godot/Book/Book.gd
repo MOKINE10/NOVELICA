@@ -10,6 +10,7 @@ const Links = preload("res://Runtime/Godot/UI/Links.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UILayerScene = preload("res://Runtime/Godot/UI/UILayer.tscn")
+const Functional = preload("res://Runtime/Godot/Book/Functional.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const CharacterDatabase = preload("res://Runtime/Godot/Character/CharacterDatabase.gd")
 const UniqueIds = preload("res://Runtime/Godot/Book/UniqueIds.gd")
@@ -186,8 +187,32 @@ func _ready() -> void:
 func get_sections() -> Array[Section]:
 	var result: Array[Section] = []
 	for child in get_children():
-		if child is Section: result.append(child)
+		if child is Section and not child is Functional: result.append(child)
 	return result
+
+# Where the Functional Segments lie, or null.
+func get_functional() -> Section:
+	for child in get_children():
+		if child is Functional: return child
+	return null
+
+# Everything which holds Segments, also those which the story does not pass.
+func get_all_sections() -> Array:
+	var result: Array = get_sections()
+	if get_functional() != null: result.append(get_functional())
+	return result
+
+func functional_segment(id: String) -> Node:
+	var place := get_functional()
+	if place != null:
+		for segment in place.get_segments():
+			if segment.segment_id == id: return segment
+	return null
+
+func _functional_edited() -> void:
+	for section in _sections:
+		for segment in section.get_segments(): segment.forget_calls()
+	_edited()
 
 func get_current_section() -> Section:
 	if current_index >= 0 and current_index < _sections.size() and is_instance_valid(_sections[current_index]):
@@ -213,6 +238,13 @@ func _sync() -> void:
 			if not section.book_managed:
 				section.process_mode = Node.PROCESS_MODE_INHERIT
 				section.set_process(true)
+	var functional := get_functional()
+	if functional != null:
+		functional.book_managed = true
+		functional.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		# In the editor it stays in view while it is edited.
+		if not Engine.is_editor_hint() or not functional.editing: functional.hide()
+		if not functional.configuration_changed.is_connected(_functional_edited): functional.configuration_changed.connect(_functional_edited)
 	_sections = get_sections()
 	for section in _sections:
 		section.book_managed = true
@@ -233,8 +265,8 @@ func claim_section(section: Control) -> void:
 	_core_playback.select_preview(_sections.find(section), _sections.size(), false)
 	_sync_playback_state()
 	if is_instance_valid(_ui_layer): _ui_layer.mark_section()
-	for child in _sections:
-		child.visible = child == section
+	for child in get_all_sections(): child.visible = child == section
+	if get_functional() != null: get_functional().editing = section == get_functional()
 	section.process_mode = Node.PROCESS_MODE_INHERIT
 	section.set_process(true)
 
@@ -243,7 +275,9 @@ func _capture_core(include_seek := false) -> Dictionary:
 
 func validate() -> String:
 	var problem := Variables.validate(variable_definitions)
-	return problem if not problem.is_empty() else CoreModel.validate(_capture_core())
+	if problem.is_empty(): problem = CoreModel.validate(_capture_core())
+	if problem.is_empty() and get_functional() != null: problem = get_functional().validate()
+	return problem
 
 func text_names() -> Dictionary:
 	return {"colors": text_colors, "fonts": text_fonts, "images": text_images}
@@ -286,7 +320,7 @@ func localized_message(source: String) -> String:
 
 func _shown_block() -> Node:
 	var section := get_current_section()
-	var segment := section.get_current_segment() if section != null else null
+	var segment := section.get_shown_segment() if section != null else null
 	return segment.get_current_block() if segment != null else null
 
 # The Main Texts on the screen.
@@ -436,13 +470,15 @@ func prepare_voices() -> void:
 	var wanted := []
 	var section := get_current_section()
 	var current := section.get_current_segment() if section != null else null
-	if current != null: _add_voices(wanted, current, current.current_rate())
+	if current != null: _add_voices(wanted, current.shown_segment(), current.shown_segment().current_rate())
 	if settings.speed_level != 0:
 		if section == null and not _sections.is_empty(): section = _sections[0]
 		var segments := section.nearby_segments() if section != null else []
 		for next in get_sections():
 			if section != null and next.section_id == section.next_section_id: segments.append_array(next.nearby_segments().slice(0, 1))
-		for segment in segments: _add_voices(wanted, segment, playback_rate())
+		for segment in segments:
+			_add_voices(wanted, segment, playback_rate())
+			for other in segment.called_segments(): _add_voices(wanted, other, playback_rate())
 	_voices.prepare(wanted, AudioSession.source)
 
 func _add_voices(wanted: Array, segment: Node, rate: float) -> void:
@@ -529,8 +565,8 @@ func _apply_halt() -> void:
 	var segment := section.get_current_segment() if section != null else null
 	if playing:
 		if section != null: section.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
-		if segment != null: segment.halt_input(paused)
-	var block := segment.get_current_block() if segment != null else null
+		if segment != null: segment.shown_segment().halt_input(paused)
+	var block: Node = segment.shown_segment().get_current_block() if segment != null else null
 	if block != null and block.playing: block.pause_videos(halted)
 
 # Index of a neighbouring Segment on the path within this Section, or -1.
@@ -571,7 +607,7 @@ func go_to_segment(id: String) -> bool:
 
 func _playing_segment() -> Node:
 	var section := get_current_section()
-	return section.get_current_segment() if playing and section != null else null
+	return section.get_shown_segment() if playing and section != null else null
 
 # The screen for which the story waits now, or an empty text.
 func wanted_screen() -> String:
@@ -686,9 +722,15 @@ func _texts(block: Node) -> Array:
 		result.append(_plain_text(block, entry))
 	return result
 
+# With the arguments, when it is a called one.
+func _values(block: Node) -> Dictionary:
+	var segment := block.get_parent()
+	return segment.with_locals(variables) if segment != null and segment.has_method("with_locals") else variables
+
 func _plain_text(block: Node, entry: Resource) -> Dictionary:
-	return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
-		"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
+	var values := _values(block)
+	return {"speaker": Inline.plain(block._localized_speaker(entry), values, text_names()),
+		"text": Inline.plain(block._localized_text(entry), values, text_names()).replace("\n", " ").strip_edges()}
 
 # The story has entered a Segment: all of its texts are told, however the reader
 # goes on. from: its first Block, unless an older bookmark led into the middle.
@@ -700,14 +742,15 @@ func record_texts(segment: Node, from: int) -> void:
 
 func _told_texts(block: Node) -> Array:
 	var texts := []
+	var known := _values(block)
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text": continue
 		var values := {}
 		for source in [entry.text, entry.speaker, block._localized_text(entry), block._localized_speaker(entry)]:
 			for name in Inline.names(source):
-				if variables.has(name): values[name] = variables[name]
+				if known.has(name): values[name] = known[name]
 		var continued: Array = block._continued(entry)
-		texts.append({"window": entry.display_name, "speaker": block._speaker(entry), "text": Inline.plain(entry.text, variables, text_names()),
+		texts.append({"window": entry.display_name, "speaker": block._speaker(entry), "text": Inline.plain(entry.text, known, text_names()),
 			"after": continued.back().block.block_id if not continued.is_empty() else "", "logged": entry.show_in_log, "values": values})
 	return texts
 
@@ -718,18 +761,21 @@ func read_texts() -> Array:
 	var blocks := {}
 	for section in _sections:
 		for segment in section.get_segments():
-			for block in segment.get_blocks(): blocks[block.block_id] = block
+			for part in [segment] + segment.called_segments():
+				for block in part.get_blocks(): blocks[block.block_id] = block
 	var result := []
 	for item in reading_log.entries:
 		var found := {"speaker": [], "text": []}
 		for part in item.parts:
 			var block: Node = blocks.get(part.block)
 			if block == null: continue
+			# Arguments are read again, in the language of now.
+			var values: Dictionary = part.values.merged(block.get_parent().locals(), true)
 			for entry in block.objects:
 				if entry == null or entry.kind != "main_text" or entry.display_name != item.window: continue
 				var speaker: String = block._localized_speaker(entry)
-				if found.speaker.is_empty() and not speaker.strip_edges().is_empty(): found.speaker = [["", speaker, part.values]]
-				found.text.append([block._joint(entry), block._localized_text(entry), part.values])
+				if found.speaker.is_empty() and not speaker.strip_edges().is_empty(): found.speaker = [["", speaker, values]]
+				found.text.append([block._joint(entry), block._localized_text(entry), values])
 				break
 		if not found.text.is_empty(): result.append(found)
 	return result
@@ -959,6 +1005,7 @@ func preview_section(index: int) -> void:
 	_sync_playback_state()
 	if is_instance_valid(_ui_layer): _ui_layer.mark_section()
 	_driving = true
+	if get_functional() != null and not get_functional().editing: get_functional().hide()
 	for i in _sections.size():
 		_sections[i].visible = i == current_index
 		if i == current_index:
@@ -991,6 +1038,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 func _exit_tree() -> void:
+	var functional := get_functional()
+	if functional != null and functional.configuration_changed.is_connected(_functional_edited): functional.configuration_changed.disconnect(_functional_edited)
 	_manual_pause = false
 	_pause_owners.clear()
 	paused = false

@@ -1,0 +1,17 @@
+{
+	"ui_version": 1,
+	"elements": [
+		{
+			"name": "SeekBar",
+			"type": "SeekBar",
+			"settings": {
+				"follow_text_window": true,
+				"text_window_label": "",
+				"height": 24,
+				"design": 1,
+				"preview": true,
+				"preview_width": 320
+			}
+		}
+	]
+}

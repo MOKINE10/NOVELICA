@@ -167,7 +167,9 @@ static func unlisted(target: Node) -> Array:
 	var known := Variables.types(target.variable_definitions)
 	var prefixes := []
 	var characters := []
-	for section in target.get_sections():
+	for section in target.get_all_sections():
+		for segment in section.get_segments():
+			for argument in segment.arguments: known[argument.name] = true
 		for route in section.find_children("*", "", true, false):
 			if route is Route and not route.condition.strip_edges().is_empty(): _expression(route.condition, read)
 		for segment in section.get_segments():

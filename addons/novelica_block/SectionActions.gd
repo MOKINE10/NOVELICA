@@ -3,6 +3,7 @@ extends VBoxContainer
 const Group = preload("res://Runtime/Godot/Book/Group.gd")
 const Route = preload("res://Runtime/Godot/Book/Route.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
+const Functional = preload("res://Runtime/Godot/Book/Functional.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 var book_mode := false
 const AudioPlan = preload("res://Core/Audio/AudioPlan.gd")
@@ -21,7 +22,8 @@ func _ready() -> void:
 	add_child(row)
 	var kind := "Section" if book_mode else ("Route" if section is Group else "Segment")
 	var tools := [["Add " + kind, _add]]
-	if not book_mode and not section is Group: tools.append(["Add Group", _add_group])
+	if not book_mode and not section is Group and not section is Functional: tools.append(["Add Group", _add_group])
+	if book_mode: tools.append(["Add Functional Segment", func(): EditorInterface.edit_node(add_functional(section, history))])
 	tools.append_array([["Duplicate",_duplicate],["↑",_up],["↓",_down],["Remove",_remove]])
 	for item in tools:
 		var button := Button.new()
@@ -111,6 +113,7 @@ func _add() -> void:
 	var segment := Segment.new()
 	var block := Block.new()
 	segment.add_child(block)
+	if section is Functional: segment.name = "Function1"
 	_insert(segment)
 
 func _duplicate() -> void:
@@ -201,6 +204,37 @@ static func _own_children(node: Node, root: Node) -> void:
 		child.owner = root
 		_own_children(child,root)
 
+# The same calls again, which are others for the answers and the translations.
+static func fresh_calls(steps: Array) -> Array:
+	var result := steps.duplicate(true)
+	for step in result:
+		if step.get("action") == "Call Segment": step.call_id = Crypto.new().generate_random_bytes(8).hex_encode()
+	return result
+
+# A new Functional Segment, and where they lie if this is the first one.
+static func add_functional(book: Node, history: EditorUndoRedoManager, also := Callable()) -> Segment:
+	var made := Segment.new()
+	made.add_child(Block.new())
+	var place: Node = book.get_functional()
+	var number := 1
+	while place != null and place.has_node(NodePath("Function%d" % number)): number += 1
+	made.name = "Function%d" % number
+	var root := EditorInterface.get_edited_scene_root()
+	history.create_action("Add Functional Segment", UndoRedo.MERGE_DISABLE, book)
+	var added: Node = made
+	var parent := place
+	if place == null:
+		added = Functional.new()
+		added.name = "Functional"
+		added.add_child(made)
+		parent = book
+	history.add_do_method(load("res://addons/novelica_block/SectionActions.gd"), "insert", parent, added, parent.get_child_count(), root)
+	history.add_do_reference(added)
+	history.add_undo_method(load("res://addons/novelica_block/SectionActions.gd"), "remove", parent, added)
+	if also.is_valid(): also.call(made)
+	history.commit_action()
+	return made
+
 static func clone_segment(source: Segment, mode := Actions.AddNewButton.Mode.DUPLICATE_ALL) -> Segment:
 	var result := Segment.new()
 	result.clip_contents = source.clip_contents
@@ -214,7 +248,8 @@ static func clone_segment(source: Segment, mode := Actions.AddNewButton.Mode.DUP
 		ids[original.block_id] = copy.block_id
 		result.add_child(copy)
 	if mode == Actions.AddNewButton.Mode.DUPLICATE_ALL:
-		result.on_start = source.on_start
-		result.on_end = source.on_end
+		result.arguments = source.arguments
+		result.on_start = fresh_calls(source.on_start)
+		result.on_end = fresh_calls(source.on_end)
 		result.audio_controls = AudioPlan.remap(source.audio_controls, ids)
 	return result

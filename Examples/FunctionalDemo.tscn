@@ -1,0 +1,465 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Book.gd" id="1_nlwwf"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Section.gd" id="2_67td0"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Segment.gd" id="3_5hb4c"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/Block.gd" id="4_36yp1"]
+[ext_resource type="Script" path="res://Runtime/Godot/Block/BlockEntry.gd" id="5_w6oir"]
+[ext_resource type="FontFile" path="res://Assets/Font/mplus-1c-regular.ttf" id="6_awoyt"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/classroom1.png" id="7_u3bw5"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/genkan.png" id="8_3vusm"]
+[ext_resource type="Texture2D" path="res://Assets/Bg/classroom3.png" id="9_q21pq"]
+[ext_resource type="Script" path="res://Runtime/Godot/Book/Functional.gd" id="10_5coln"]
+[ext_resource type="PackedScene" path="res://Runtime/Godot/UI/UILayer.tscn" id="11_och3s"]
+[ext_resource type="Script" path="res://Runtime/Godot/UI/UILayer.gd" id="12_0jyw1"]
+
+[sub_resource type="Resource" id="Resource_jl7jx"]
+resource_local_to_scene = true
+script = ExtResource("5_w6oir")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "場面が変わるたびに、同じ形の見出しをはさみたいな。"
+speaker = "エーコ"
+font = ExtResource("6_awoyt")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_bwcqk"]
+resource_local_to_scene = true
+script = ExtResource("5_w6oir")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "絵と声と題だけを渡せば、一つの演出を何度でも呼べるよ。"
+speaker = "スウ"
+font = ExtResource("6_awoyt")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_qaa06"]
+resource_local_to_scene = true
+script = ExtResource("5_w6oir")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "うわ、まぶしい！"
+speaker = "エーコ"
+font = ExtResource("6_awoyt")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_1cu6y"]
+resource_local_to_scene = true
+script = ExtResource("5_w6oir")
+display_name = "Main"
+kind = "main_text"
+layer = 20
+text = "白くしたり暗くしたりするのは、Fadeだけでできるね。"
+speaker = "スウ"
+font = ExtResource("6_awoyt")
+fade_enabled = true
+fade_duration = 0.14
+q_duration_x = 0.0
+q_duration_y = 0.32
+q_gain_x = 0.0
+q_gain_y = 11.0
+window_color = Color(0.047058824, 0.09019608, 0.16862746, 0.9490196)
+
+[sub_resource type="Resource" id="Resource_jvxmw"]
+resource_local_to_scene = true
+script = ExtResource("5_w6oir")
+display_name = "Title"
+kind = "sub_text"
+layer = 5
+offset = 0.3
+text = "[edge]{title}[/edge]"
+horizontal_alignment = 1
+font = ExtResource("6_awoyt")
+font_size = 96
+fade_enabled = true
+fade_duration = 0.4
+
+[sub_resource type="Gradient" id="Gradient_jd5mf"]
+offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
+colors = PackedColorArray(0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0.7490196, 0.99607843, 0.99607843, 0.99607843, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_4t4uk"]
+gradient = SubResource("Gradient_jd5mf")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_scr7s"]
+offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
+colors = PackedColorArray(1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0.36862746, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wylic"]
+gradient = SubResource("Gradient_scr7s")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_1p302"]
+offsets = PackedFloat32Array(0, 0.690334, 0.814878, 0.814878, 0.939422)
+colors = PackedColorArray(0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 1, 0.99607843, 0.99607843, 0.99607843, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_stu7a"]
+gradient = SubResource("Gradient_1p302")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vxfu8"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.4)
+border_color = Color(1, 1, 1, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ange"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.7490196)
+border_color = Color(1, 1, 1, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rqk1l"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.6)
+border_color = Color(1, 1, 1, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_rwete"]
+LookSeekBar1Bar/base_type = &"HSlider"
+LookSeekBar1Bar/constants/grabber_offset = 0
+LookSeekBar1Bar/icons/grabber = SubResource("GradientTexture2D_4t4uk")
+LookSeekBar1Bar/icons/grabber_disabled = SubResource("GradientTexture2D_wylic")
+LookSeekBar1Bar/icons/grabber_highlight = SubResource("GradientTexture2D_stu7a")
+LookSeekBar1Bar/styles/grabber_area = SubResource("StyleBoxFlat_vxfu8")
+LookSeekBar1Bar/styles/grabber_area_highlight = SubResource("StyleBoxFlat_6ange")
+LookSeekBar1Bar/styles/slider = SubResource("StyleBoxFlat_rqk1l")
+
+[node name="FunctionalDemo" type="Control" unique_id=2004245581]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_nlwwf")
+book_id = "7fd8486f85b6b9d5"
+first_section_id = "0a392840b7356591"
+title = "定型の演出を使い回すサンプル"
+memo = "Claude Code作。クリックで進む。場面の間の「Card」はFunctionalの中のSegmentで、Call Segmentが絵と声と題を渡して呼ぶ。声の代わりに、自作の合成音を使っています。"
+text_data_directory = "res://Assets/Books/FunctionalDemo"
+text_subdirectory = "FunctionalDemo"
+text_window_defaults = {
+"Main": {
+"flip_h": false,
+"flip_v": false,
+"font": {
+"$type": "Asset",
+"path": "Font/mplus-1c-regular.ttf"
+},
+"font_color": {
+"$type": "Color",
+"value": [1.0, 1.0, 1.0, 1.0]
+},
+"font_size": 40.0,
+"horizontal_alignment": 0.0,
+"layer": 20.0,
+"obj_pos_x": 0.0,
+"obj_pos_y": 0.0,
+"obj_rotation": 0.0,
+"obj_scale": 1.0,
+"speaker_align_to_text": false,
+"speaker_image": null,
+"speaker_offset_x": 0.0,
+"speaker_text_visible": true,
+"window_color": {
+"$type": "Color",
+"value": [0.047058824, 0.0901960805058479, 0.168627455830574, 0.949019610881805]
+},
+"window_image": null,
+"window_position": {
+"$type": "Vector2",
+"value": [240.0, 780.0]
+},
+"window_rect_visible": true,
+"window_size": {
+"$type": "Vector2",
+"value": [1440.0, 260.0]
+}
+}
+}
+
+[node name="定型の演出" type="Control" parent="." unique_id=1985369596]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_67td0")
+section_id = "0a392840b7356591"
+title = "定型の演出"
+
+[node name="Segment1" type="Control" parent="定型の演出" unique_id=397958366]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_5hb4c")
+on_end = [{
+"action": "Fade",
+"color": "#000000",
+"duration": 0.2,
+"picture": "",
+"to": "Current Background"
+}, {
+"action": "Call Segment",
+"arguments": {
+"title": "玄関"
+},
+"call_id": "acddbdfe6a884c12",
+"segment": "326bd74c1edc2635"
+}]
+segment_id = "53681799ec0b3d23"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="定型の演出/Segment1" unique_id=344866523]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_36yp1")
+block_id = "3e74d37c709227ad"
+objects = Array[ExtResource("5_w6oir")]([SubResource("Resource_jl7jx")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("7_u3bw5")
+bg_duration = 0.0
+wait = 0.3
+
+[node name="Segment2" type="Control" parent="定型の演出" unique_id=452295071]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_5hb4c")
+on_end = [{
+"action": "Fade",
+"color": "#000000",
+"duration": 0.2,
+"picture": "",
+"to": "Current Background"
+}, {
+"action": "Call Segment",
+"arguments": {
+"picture": "Bg/classroom3.png",
+"title": "教室",
+"voice": "Audio/PlaceholderVoice2.wav"
+},
+"call_id": "ef038ae8d70d0f3e",
+"segment": "326bd74c1edc2635"
+}]
+segment_id = "93236eb68d59c4b0"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="定型の演出/Segment2" unique_id=2053893235]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_36yp1")
+block_id = "19075d3aa1e6a94b"
+objects = Array[ExtResource("5_w6oir")]([SubResource("Resource_bwcqk")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("8_3vusm")
+bg_duration = 0.4
+wait = 0.3
+
+[node name="Segment3" type="Control" parent="定型の演出" unique_id=582854558]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_5hb4c")
+on_end = [{
+"action": "Fade",
+"color": "#ffffff",
+"duration": 0.6,
+"picture": "",
+"to": "Color"
+}]
+segment_id = "7d49fb9a41c1f0d0"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="定型の演出/Segment3" unique_id=1667938602]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_36yp1")
+block_id = "d489158524ed7746"
+objects = Array[ExtResource("5_w6oir")]([SubResource("Resource_qaa06")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("9_q21pq")
+bg_duration = 0.4
+wait = 0.3
+
+[node name="Segment4" type="Control" parent="定型の演出" unique_id=1211399847]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_5hb4c")
+segment_id = "b372175c755ba9b7"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="定型の演出/Segment4" unique_id=876056744]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_36yp1")
+block_id = "1a7ac01d749215ee"
+objects = Array[ExtResource("5_w6oir")]([SubResource("Resource_1cu6y")])
+inspector_order = PackedInt32Array(0)
+bg_image = ExtResource("7_u3bw5")
+bg_duration = 0.8
+wait = 0.3
+
+[node name="Functional" type="Control" parent="." unique_id=1985063370]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10_5coln")
+section_id = "9b9582e240d50848"
+
+[node name="Card" type="Control" parent="Functional" unique_id=1115808097]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_5hb4c")
+on_end = [{
+"action": "Wait Click"
+}]
+arguments = [{
+"id": "picture",
+"name": "Picture",
+"type": "Picture",
+"value": "Bg/genkan.png"
+}, {
+"id": "voice",
+"name": "Voice",
+"type": "Sound",
+"value": "Audio/PlaceholderVoice1.wav"
+}, {
+"id": "title",
+"name": "title",
+"type": "Text",
+"value": "題"
+}]
+audio_controls = [{
+"action": "Play",
+"argument": "voice",
+&"asset": "res://Assets/Audio/PlaceholderVoice1.wav",
+"block_id": "4c5c0b0ec38f69b1",
+&"channel": 0,
+"fade_duration": 0.0,
+"offset": 0.3,
+&"pan": 0.0,
+&"pitch": 1.0,
+"track": "Voice",
+&"volume": 1.0,
+"wait_for_completion": true
+}, {
+"action": "Play",
+&"asset": "res://Assets/Audio/Chime.wav",
+"block_id": "",
+&"channel": 0,
+"fade_duration": 0.0,
+"offset": 0.0,
+&"pan": 0.0,
+&"pitch": 1.0,
+"track": "SE",
+&"volume": 0.4,
+"wait_for_completion": false
+}]
+segment_id = "326bd74c1edc2635"
+
+[node name="Block1" type="Control" parent="Functional/Card" unique_id=952121844]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_36yp1")
+block_id = "4c5c0b0ec38f69b1"
+objects = Array[ExtResource("5_w6oir")]([SubResource("Resource_jvxmw")])
+inspector_order = PackedInt32Array(0)
+argument_links = {
+"bg_image": "picture"
+}
+bg_image = ExtResource("8_3vusm")
+bg_duration = 0.6
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=290993503 instance=ExtResource("11_och3s")]
+layer = 128
+script = ExtResource("12_0jyw1")
+
+[node name="Root" type="Control" parent="UI" unique_id=786714872]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SeekBar" type="HSlider" parent="UI/Root" unique_id=963757640]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 780.0
+theme = SubResource("Theme_rwete")
+theme_type_variation = &"LookSeekBar1Bar"
+max_value = 4.0

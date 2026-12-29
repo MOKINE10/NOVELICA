@@ -28,7 +28,7 @@ func bind(target: Control) -> void:
 	_scale = EditorInterface.get_editor_scale()
 	if not plan.is_empty():
 		for key in plan.initial: lanes.append(key)
-		for event in plan.events:
+		for event in plan.events + plan.get("unset", []):
 			if event.key not in lanes: lanes.append(event.key)
 		var end: float = plan.duration
 		for event in plan.events: end = maxf(end, event.get("end", event.at + event.span))
@@ -107,6 +107,8 @@ func _draw() -> void:
 		if room >= 12: _text(x + 8, y, label, Color.WHITE, room)
 		if event.get("cut_at_end", false) and event.at <= plan.duration:
 			_text(boundary + 6, y, "Cut", WAIT)
+	for event in plan.get("unset", []):
+		_text(_left(event.at), 57.0 + 30*lanes.find(event.key), "⇐ " + _argument(event.argument), CLIP)
 	if _elapsed >= 0:
 		draw_line(Vector2(_left(_elapsed),0),Vector2(_left(_elapsed),h),Color.WHITE,2)
 	if not _drag.is_empty():
@@ -119,6 +121,11 @@ func _draw() -> void:
 		_text(106, h-25, "Audio wait", CLIP)
 		_text(204, h-25, "Wait / ▼ Click" if plan.blocks.any(func(bar): return bar.get("click", false)) else "Wait", WAIT)
 		_text(310, h-25, "Drag a marker to adjust Start Offset", Color("aabfd6"))
+
+func _argument(id: String) -> String:
+	for item in segment.arguments if is_instance_valid(segment) else []:
+		if item.id == id: return item.name
+	return "(Missing)"
 
 func _hit(pos: Vector2) -> Dictionary:
 	if plan.is_empty(): return {}

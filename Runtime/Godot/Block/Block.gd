@@ -74,6 +74,12 @@ func inspector_order_for_objects(value: Array[Entry]) -> PackedInt32Array:
 				break
 	return _normalize_inspector_order(result, value.size())
 
+# {property: ID of the argument which gives it}, in a Functional Segment.
+@export_storage var argument_links := {}:
+	set(value):
+		argument_links = value.duplicate()
+		_queue_rebuild()
+
 @export_group("Bg")
 @export var bg_image: Texture2D:
 	set(value):
@@ -365,7 +371,7 @@ func _localized_asset(asset: Resource) -> Resource:
 
 func _localized_text(entry: Entry) -> String:
 	var book := _localizing_book()
-	return entry.text if book == null else Localization.text(book.translation_entries(), Localization.dialogue_key(block_id, entry.display_name), entry.text)
+	return entry.text if book == null else Localization.text(book.translation_entries(), Localization.dialogue_key(block_id.get_slice("@", 0), entry.display_name), entry.text)
 
 func _localized_speaker(entry: Entry) -> String:
 	var speaker := _speaker(entry)
@@ -487,18 +493,19 @@ func show_reading(position: int, count: int) -> void:
 # Texts change at once. Pictures and videos follow with the next Block, so
 # that nothing on the screen starts again.
 func update_language() -> void:
+	var given: Dictionary = get_parent().locals() if get_parent() != null and get_parent().has_method("locals") else {}
 	if not playing:
 		if is_instance_valid(_object_root): rebuild_preview(false)
 		return
 	for i in _snapshots.size():
 		if _snapshots[i] == null: continue
 		var content = _instances[i]._obj_child
-		if _snapshots[i].kind == "sub_text": content.set_source(_localized_text(_snapshots[i]))
+		if _snapshots[i].kind == "sub_text": content.set_source(_localized_text(_snapshots[i]), given)
 		elif _snapshots[i].kind == "main_text":
 			_plans.erase(i)
-			content.body.set_source(_localized_text(_snapshots[i]))
+			content.body.set_source(_localized_text(_snapshots[i]), given)
 			content.body.continue_from(_continued_texts(_snapshots[i]), _joint(_snapshots[i]))
-			content.speaker.set_source(_localized_speaker(_snapshots[i]))
+			content.speaker.set_source(_localized_speaker(_snapshots[i]), given)
 
 # Only the display differs. Timing and transitions use the authored entry.
 func _configure_content(obj: Control, entry: Entry) -> void:

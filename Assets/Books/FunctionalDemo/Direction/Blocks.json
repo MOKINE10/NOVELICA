@@ -1,0 +1,531 @@
+{
+	"19075d3aa1e6a94b": {
+		"inspector_order": [
+			"Main"
+		],
+		"objects": {
+			"Main": {
+				"accessory_name": "[clear]",
+				"asset_root_path": "Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.14,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"image": null,
+				"kind": "main_text",
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.0,
+				"q_duration_y": 0.32,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 0.0,
+				"q_gain_y": 11.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "スウ",
+				"text": "絵と声と題だけを渡せば、一つの演出を何度でも呼べるよ。",
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0
+			}
+		},
+		"properties": {
+			"anchor_bottom": 1.0,
+			"anchor_left": 0.0,
+			"anchor_right": 1.0,
+			"anchor_top": 0.0,
+			"anchors_preset": 0,
+			"autoplay": false,
+			"bg_duration": 0.4,
+			"bg_image": {
+				"$type": "Asset",
+				"path": "Bg/genkan.png"
+			},
+			"bg_mask": null,
+			"bg_mask_channel": 0,
+			"bg_softness": 0.05,
+			"clip_contents": false,
+			"grow_horizontal": 1,
+			"grow_vertical": 1,
+			"layout_mode": 0,
+			"mouse_filter": 2,
+			"offset_bottom": 0.0,
+			"offset_left": 0.0,
+			"offset_right": 0.0,
+			"offset_top": 0.0,
+			"pivot_offset": {
+				"$type": "Vector2",
+				"value": [
+					0.0,
+					0.0
+				]
+			},
+			"rotation": 0.0,
+			"scale": {
+				"$type": "Vector2",
+				"value": [
+					1.0,
+					1.0
+				]
+			},
+			"ui_controls": []
+		}
+	},
+	"1a7ac01d749215ee": {
+		"inspector_order": [
+			"Main"
+		],
+		"objects": {
+			"Main": {
+				"accessory_name": "[clear]",
+				"asset_root_path": "Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.14,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"image": null,
+				"kind": "main_text",
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.0,
+				"q_duration_y": 0.32,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 0.0,
+				"q_gain_y": 11.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "スウ",
+				"text": "白くしたり暗くしたりするのは、Fadeだけでできるね。",
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0
+			}
+		},
+		"properties": {
+			"anchor_bottom": 1.0,
+			"anchor_left": 0.0,
+			"anchor_right": 1.0,
+			"anchor_top": 0.0,
+			"anchors_preset": 0,
+			"autoplay": false,
+			"bg_duration": 0.8,
+			"bg_image": {
+				"$type": "Asset",
+				"path": "Bg/classroom1.png"
+			},
+			"bg_mask": null,
+			"bg_mask_channel": 0,
+			"bg_softness": 0.05,
+			"clip_contents": false,
+			"grow_horizontal": 1,
+			"grow_vertical": 1,
+			"layout_mode": 0,
+			"mouse_filter": 2,
+			"offset_bottom": 0.0,
+			"offset_left": 0.0,
+			"offset_right": 0.0,
+			"offset_top": 0.0,
+			"pivot_offset": {
+				"$type": "Vector2",
+				"value": [
+					0.0,
+					0.0
+				]
+			},
+			"rotation": 0.0,
+			"scale": {
+				"$type": "Vector2",
+				"value": [
+					1.0,
+					1.0
+				]
+			},
+			"ui_controls": []
+		}
+	},
+	"3e74d37c709227ad": {
+		"inspector_order": [
+			"Main"
+		],
+		"objects": {
+			"Main": {
+				"accessory_name": "[clear]",
+				"asset_root_path": "Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.14,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"image": null,
+				"kind": "main_text",
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.0,
+				"q_duration_y": 0.32,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 0.0,
+				"q_gain_y": 11.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "エーコ",
+				"text": "場面が変わるたびに、同じ形の見出しをはさみたいな。",
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0
+			}
+		},
+		"properties": {
+			"anchor_bottom": 1.0,
+			"anchor_left": 0.0,
+			"anchor_right": 1.0,
+			"anchor_top": 0.0,
+			"anchors_preset": 0,
+			"autoplay": false,
+			"bg_duration": 0.0,
+			"bg_image": {
+				"$type": "Asset",
+				"path": "Bg/classroom1.png"
+			},
+			"bg_mask": null,
+			"bg_mask_channel": 0,
+			"bg_softness": 0.05,
+			"clip_contents": false,
+			"grow_horizontal": 1,
+			"grow_vertical": 1,
+			"layout_mode": 0,
+			"mouse_filter": 2,
+			"offset_bottom": 0.0,
+			"offset_left": 0.0,
+			"offset_right": 0.0,
+			"offset_top": 0.0,
+			"pivot_offset": {
+				"$type": "Vector2",
+				"value": [
+					0.0,
+					0.0
+				]
+			},
+			"rotation": 0.0,
+			"scale": {
+				"$type": "Vector2",
+				"value": [
+					1.0,
+					1.0
+				]
+			},
+			"ui_controls": []
+		}
+	},
+	"4c5c0b0ec38f69b1": {
+		"inspector_order": [
+			"Title"
+		],
+		"objects": {
+			"Title": {
+				"accessory_name": "[clear]",
+				"asset_root_path": "Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Title",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.4,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"flip_h": false,
+				"flip_v": false,
+				"font": {
+					"$type": "Asset",
+					"path": "Font/mplus-1c-regular.ttf"
+				},
+				"font_color": {
+					"$type": "Color",
+					"value": [
+						1.0,
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				"font_size": 96,
+				"horizontal_alignment": 1,
+				"image": null,
+				"kind": "sub_text",
+				"layer": 5,
+				"obj_pos_x": 0.0,
+				"obj_pos_y": 0.0,
+				"obj_rotation": 0.0,
+				"obj_scale": 1.0,
+				"offset": 0.3,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.5,
+				"q_duration_y": 0.5,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 10.0,
+				"q_gain_y": 10.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "",
+				"speaker_align_to_text": false,
+				"speaker_image": null,
+				"speaker_offset_x": 0.0,
+				"speaker_text_visible": true,
+				"text": "[edge]{title}[/edge]",
+				"window_color": {
+					"$type": "Color",
+					"value": [
+						0.0399999991059303,
+						0.0599999986588955,
+						0.100000001490116,
+						0.899999976158142
+					]
+				},
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0,
+				"window_image": null,
+				"window_position": {
+					"$type": "Vector2",
+					"value": [
+						240.0,
+						780.0
+					]
+				},
+				"window_rect_visible": true,
+				"window_size": {
+					"$type": "Vector2",
+					"value": [
+						1440.0,
+						260.0
+					]
+				}
+			}
+		},
+		"properties": {
+			"anchor_bottom": 1.0,
+			"anchor_left": 0.0,
+			"anchor_right": 1.0,
+			"anchor_top": 0.0,
+			"anchors_preset": 0,
+			"argument_links": {
+				"bg_image": "picture"
+			},
+			"autoplay": false,
+			"bg_duration": 0.6,
+			"bg_image": {
+				"$type": "Asset",
+				"path": "Bg/genkan.png"
+			},
+			"bg_mask": null,
+			"bg_mask_channel": 0,
+			"bg_softness": 0.05,
+			"clip_contents": false,
+			"grow_horizontal": 1,
+			"grow_vertical": 1,
+			"layout_mode": 0,
+			"mouse_filter": 2,
+			"offset_bottom": 0.0,
+			"offset_left": 0.0,
+			"offset_right": 0.0,
+			"offset_top": 0.0,
+			"pivot_offset": {
+				"$type": "Vector2",
+				"value": [
+					0.0,
+					0.0
+				]
+			},
+			"rotation": 0.0,
+			"scale": {
+				"$type": "Vector2",
+				"value": [
+					1.0,
+					1.0
+				]
+			},
+			"ui_controls": []
+		}
+	},
+	"d489158524ed7746": {
+		"inspector_order": [
+			"Main"
+		],
+		"objects": {
+			"Main": {
+				"accessory_name": "[clear]",
+				"asset_root_path": "Fg/",
+				"base_name": "[clear]",
+				"capture_size": {
+					"$type": "Vector2",
+					"value": [
+						500.0,
+						500.0
+					]
+				},
+				"character_id": "",
+				"display_name": "Main",
+				"editor_visible": true,
+				"expression_name": "[clear]",
+				"fade_duration": 0.14,
+				"fade_enabled": true,
+				"fade_in": true,
+				"fade_type": 0,
+				"image": null,
+				"kind": "main_text",
+				"offset": 0.0,
+				"q_decay_enabled": true,
+				"q_duration_x": 0.0,
+				"q_duration_y": 0.32,
+				"q_frequency_x": 5.0,
+				"q_frequency_y": 5.0,
+				"q_gain_x": 0.0,
+				"q_gain_y": 11.0,
+				"q_jitter": false,
+				"q_jitter_amount": 1.0,
+				"quake_enabled": false,
+				"scene": null,
+				"slide_duration": 1.0,
+				"slide_enabled": false,
+				"slide_from_rotation": 0.0,
+				"slide_from_scale": 1.0,
+				"slide_from_x": 0.0,
+				"slide_from_y": 0.0,
+				"slide_type": 0,
+				"speaker": "エーコ",
+				"text": "うわ、まぶしい！",
+				"window_fade_duration": 1.0,
+				"window_fade_enabled": false,
+				"window_fade_in": true,
+				"window_fade_type": 0
+			}
+		},
+		"properties": {
+			"anchor_bottom": 1.0,
+			"anchor_left": 0.0,
+			"anchor_right": 1.0,
+			"anchor_top": 0.0,
+			"anchors_preset": 0,
+			"autoplay": false,
+			"bg_duration": 0.4,
+			"bg_image": {
+				"$type": "Asset",
+				"path": "Bg/classroom3.png"
+			},
+			"bg_mask": null,
+			"bg_mask_channel": 0,
+			"bg_softness": 0.05,
+			"clip_contents": false,
+			"grow_horizontal": 1,
+			"grow_vertical": 1,
+			"layout_mode": 0,
+			"mouse_filter": 2,
+			"offset_bottom": 0.0,
+			"offset_left": 0.0,
+			"offset_right": 0.0,
+			"offset_top": 0.0,
+			"pivot_offset": {
+				"$type": "Vector2",
+				"value": [
+					0.0,
+					0.0
+				]
+			},
+			"rotation": 0.0,
+			"scale": {
+				"$type": "Vector2",
+				"value": [
+					1.0,
+					1.0
+				]
+			},
+			"ui_controls": []
+		}
+	}
+}

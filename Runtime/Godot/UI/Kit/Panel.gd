@@ -277,5 +277,5 @@ func _find_book() -> Node: return Actions.book_of(self)
 func _playing_segment() -> Node:
 	var book := _find_book()
 	var section = book.get_current_section() if book != null else null
-	var segment = section.get_current_segment() if section != null else null
+	var segment = section.get_shown_segment() if section != null else null
 	return segment if segment != null and (book.playing or section.playing or segment.playing) else null

@@ -639,7 +639,7 @@ mouse_filter = 2
 script = ExtResource("3_cvlop")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Map",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -668,7 +668,7 @@ mouse_filter = 2
 script = ExtResource("3_cvlop")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Ready",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -697,7 +697,7 @@ mouse_filter = 2
 script = ExtResource("3_cvlop")
 on_end = [{
 "action": "Wait Input",
-"ask_again": true,
+"save_answer": false,
 "input": "Quiz",
 "time_limit": 0.0,
 "timeout_value": "",
@@ -772,7 +772,7 @@ mouse_filter = 2
 script = ExtResource("3_cvlop")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Survey",
 "time_limit": 0.0,
 "timeout_value": "",

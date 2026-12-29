@@ -1,7 +1,7 @@
 # Functional Segmentの設計案
 
 - 日付：2026-12-29
-- 状態：承認済み（2026-12-29）
+- 状態：承認済み（2026-12-29）。[実装の記録](2026-12-29-functional-segment.md)
 - 土台：[操作の単位をSegmentにする](2026-12-29-segment-unit.md)
 
 ## 1　何をするものか
@@ -158,7 +158,7 @@ Fade
 
 ```
 呼び出し元のSegment
-  On End   Wait Input（Touch、Ask Again: オン）
+  On End   Wait Input（Touch、Save Answer: オフ）
            Fade（To: Current Background、0.2秒）
            Call Segment（EyeCatch：Voice、Picture）
 
@@ -167,7 +167,7 @@ EyeCatch（引数：Voice、Picture）
   On End   Wait Click
 ```
 
-- Ask Againがオフだと、戻って見直したときに「Touch」が出ずに進んでしまう
+- Save Answer（実装時にAsk Againから意味を逆にして改名）がオンだと、戻って見直したときに「Touch」が出ずに進んでしまう
 - Functional Segmentの中のWait Inputの回答は、呼び出しごとに分けて記録する。分けないと、1か所の回答がほかの呼び出しでも使われる
 - 題の絵の待ち時間は、声が終わるまで待つ設定にすれば、引数にしなくてよい
 - 「Touch」のために台詞を出し直している8つのBlockは要らなくなる

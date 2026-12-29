@@ -61,6 +61,8 @@ SegmentをTXTやシーンツリーで丸ごと複製すると、**Sync Block Hea
 
 **Wait for Completion** は同期先のBlockがあるときに選べます。標準はオフです。
 
+[Functional Segment](Interaction.md#functional-segment)では、音声ファイルの横の **⇐** で引数につなぎ、呼び出しごとに違う音を鳴らせます。
+
 | 操作 | オンのときに待つもの |
 | --- | --- |
 | Voice Play、SE Play | 音源の長さ（Play FromからPlay Toまで）をPitchで割った再生時間 |

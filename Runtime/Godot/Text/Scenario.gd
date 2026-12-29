@@ -56,7 +56,8 @@ func _context() -> Dictionary:
 	var entry := Entry.new()
 	var keys: Array = []
 	for property in entry.get_property_list():
-		if property.usage & PROPERTY_USAGE_STORAGE and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		# The links to arguments stay in the details.
+		if property.name != "argument_links" and property.usage & PROPERTY_USAGE_STORAGE and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			keys.append(str(property.name))
 	var characters: Dictionary = catalog.get("characters", {})
 	if catalog.is_empty() and database != null:
@@ -78,11 +79,14 @@ func _window(label: String, context: Dictionary, resources: Dictionary) -> void:
 	context.windows[label] = _capture(window, WINDOW_STATIC, "window")
 
 func write(section: Node) -> String:
+	return write_segments(section.get_segments(), TreeData.capture(section).events)
+
+func write_segments(sources: Array, events: Array) -> String:
 	var context := _context()
 	var resources := {}
 	var segments: Array = []
 	var keys: Array = context.defaults.keys()
-	for segment in section.get_segments():
+	for segment in sources:
 		var blocks: Array = []
 		for block in segment.get_blocks():
 			var objects: Array = []
@@ -93,7 +97,7 @@ func write(section: Node) -> String:
 				objects.append(_capture(entry, keys))
 			blocks.append({"id": block.block_id, "wait": block.wait, "wait_for_click": block.wait_for_click, "background": _capture(block, BG_FIELDS), "objects": objects})
 		segments.append({"id": segment.segment_id, "blocks": blocks})
-	return Writer.write(segments, context, TreeData.capture(section).events)
+	return Writer.write(segments, context, events)
 
 func assign_id(id: String) -> String:
 	if not id.is_empty(): return id

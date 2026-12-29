@@ -16,6 +16,9 @@ const KINDS := {
 	"FreeMap": [preload("res://Runtime/Godot/UI/Kit/FreeMap.gd"), Vector2(1920, 1080)],
 	"InputPanel": [preload("res://Runtime/Godot/UI/Kit/InputPanel.gd"), Vector2(1000, 500)],
 }
+const Arguments = preload("res://addons/novelica_block/Arguments.gd")
+const Sections = preload("res://addons/novelica_block/SectionActions.gd")
+const AssetButton = preload("res://addons/novelica_block/AssetButton.gd")
 const TreeData = preload("res://Runtime/Godot/Book/BranchTree.gd")
 var segment: Control
 var history: EditorUndoRedoManager
@@ -24,6 +27,8 @@ var _shown := {}
 
 func _ready() -> void:
 	segment.configuration_changed.connect(_schedule)
+	var place: Node = _book().get_functional() if _book() != null else null
+	if place != null: place.configuration_changed.connect(_refresh, CONNECT_DEFERRED)
 	_refresh()
 
 func _schedule() -> void:
@@ -42,7 +47,9 @@ func _refresh() -> void:
 		var menu := MenuButton.new()
 		menu.text = "+ Add Function  ·  " + key.capitalize()
 		menu.flat = false
-		for action in Steps.DEFAULTS: menu.get_popup().add_item(action)
+		for action in Steps.DEFAULTS:
+			# A Functional Segment calls no other one.
+			if action != "Call Segment" or Arguments.owner_of(segment) == null: menu.get_popup().add_item(action, Steps.DEFAULTS.keys().find(action))
 		menu.get_popup().id_pressed.connect(_add.bind(key))
 		add_child(menu)
 		var steps: Array = segment.get(key)
@@ -71,6 +78,7 @@ func _add(id: int, key: String) -> void:
 		if found.size() == 1: step.input = str(_ui_root().get_path_to(found[0]))
 	# Without the property a saved Update Variable runs every time, as it always did.
 	if step.action == "Update Variable": step.run_again = false
+	if step.action == "Call Segment": step.call_id = Crypto.new().generate_random_bytes(8).hex_encode()
 	steps.append(step)
 	_commit(key, steps)
 
@@ -88,6 +96,7 @@ func _edit(value: Variant, key: String, i: int, field: String) -> void:
 	_commit(key, steps)
 
 func _card(op: Dictionary, key: String, i: int) -> void:
+	op = Steps.updated([op])[0]
 	op = Steps.create(Steps.action_of(op)).merged(op, true)
 	op.action = Steps.action_of(op)
 	var panel := PanelContainer.new()
@@ -106,7 +115,12 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 		button.disabled = i + direction < 0 or i + direction >= segment.get(key).size()
 		button.pressed.connect(_move.bind(key, i, direction))
 		title.add_child(button)
+	if op.action == "Call Segment":
+		_call(card, op, key, i)
+		return
 	for field in Steps.DEFAULTS[op.action]:
+		# Only what the chosen target needs.
+		if op.action == "Fade" and field in ["picture", "color"] and op.to != field.capitalize(): continue
 		var row := HBoxContainer.new()
 		card.add_child(row)
 		var caption := Label.new()
@@ -127,15 +141,33 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 			options.tooltip_text = "Set replaces the value. The others calculate with the current value."
 			options.item_selected.connect(func(index): changed.call(Steps.Variables.OPERATIONS[index]))
 			input = options
-		elif field in ["jump_priority", "ask_again", "run_again"]:
+		elif field == "to":
+			var options := OptionButton.new()
+			for target in Steps.FADE_TO: options.add_item(target)
+			options.select(Steps.FADE_TO.find(op[field]))
+			options.tooltip_text = "Covers what is on the screen until the next Block starts. Current Background leaves only the background."
+			options.item_selected.connect(func(index): changed.call(Steps.FADE_TO[index]))
+			input = options
+		elif field == "picture":
+			var button := AssetButton.new()
+			button.setup("Picture", op[field], changed)
+			input = button
+		elif field == "color":
+			var color := ColorPickerButton.new()
+			color.color = Color.from_string(op[field], Color.BLACK)
+			color.edit_alpha = false
+			color.custom_minimum_size.y = 28
+			color.popup_closed.connect(func(): changed.call("#" + color.color.to_html(false)))
+			input = color
+		elif field in ["jump_priority", "save_answer", "run_again"]:
 			var check := CheckBox.new()
 			check.button_pressed = op.get(field, false)
 			check.tooltip_text = {"jump_priority": "Switch an already opened Group to the target Route.",
-				"ask_again": "Ask every time this Segment is played, also after rewinding. Off reuses the previous answer.",
+				"save_answer": "Keep the answer, and go on with it when the reader comes back. Off asks every time.",
 				"run_again": "Calculate again after rewinding. Off restores the first result, so Add does not count twice."}[field]
 			check.toggled.connect(changed)
 			input = check
-		elif field in ["seconds", "time_limit"]:
+		elif field in ["seconds", "time_limit", "duration"]:
 			var spin := SpinBox.new()
 			if field == "time_limit": spin.tooltip_text = "Seconds to answer. 0 waits without a limit."
 			spin.max_value = 10
@@ -154,6 +186,87 @@ func _card(op: Dictionary, key: String, i: int) -> void:
 			input = line
 		input.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(input)
+
+# Which Functional Segment, and what it gets.
+func _call(card: Control, op: Dictionary, key: String, i: int) -> void:
+	var book := _book()
+	var place: Node = book.get_functional() if book != null else null
+	var known: Array = place.get_segments() if place != null else []
+	var row := HBoxContainer.new()
+	card.add_child(row)
+	var options := OptionButton.new()
+	options.fit_to_longest_item = false
+	options.size_flags_horizontal = SIZE_EXPAND_FILL
+	options.add_item("Select Functional Segment")
+	options.set_item_disabled(0, true)
+	for source in known:
+		options.add_item(str(source.name))
+		options.set_item_metadata(options.item_count - 1, source.segment_id)
+		if source.segment_id == op.segment: options.select(options.item_count - 1)
+	if not op.segment.is_empty() and options.selected <= 0:
+		options.add_item("Missing · " + op.segment)
+		options.select(options.item_count - 1)
+		options.set_item_disabled(options.item_count - 1, true)
+	options.item_selected.connect(func(index): _choose_call(key, i, options.get_item_metadata(index)))
+	row.add_child(options)
+	var create := Button.new()
+	create.text = "New"
+	create.tooltip_text = "Add a Functional Segment to the Book and call it here."
+	create.disabled = book == null or segment.owner == null and segment != EditorInterface.get_edited_scene_root()
+	create.pressed.connect(func(): _new_call(key, i))
+	row.add_child(create)
+	var source: Node = book.functional_segment(op.segment) if book != null else null
+	var edit := Button.new()
+	edit.text = "Edit"
+	edit.disabled = source == null
+	edit.pressed.connect(func(): EditorInterface.edit_node(source))
+	row.add_child(edit)
+	for item in source.arguments if source != null else []:
+		var line := HBoxContainer.new()
+		card.add_child(line)
+		var caption := Label.new()
+		caption.text = item.name
+		line.add_child(caption)
+		var given: bool = op.arguments.has(item.id)
+		var input := Arguments.input(item, op.arguments.get(item.id, item.value), func(value): _give(key, i, item.id, value))
+		input.size_flags_horizontal = SIZE_EXPAND_FILL
+		if not given: input.modulate.a = 0.6
+		line.add_child(input)
+		var initial := Button.new()
+		initial.text = "↺"
+		initial.disabled = not given
+		initial.tooltip_text = "Use the initial value of the Functional Segment."
+		initial.pressed.connect(func(): _give(key, i, item.id, null))
+		line.add_child(initial)
+
+func _choose_call(key: String, i: int, id: String) -> void:
+	var steps: Array = segment.get(key).duplicate(true)
+	if i >= steps.size() or steps[i].get("action") != "Call Segment": return
+	# Values belong to the arguments of one Functional Segment.
+	if steps[i].segment != id: steps[i].arguments = {}
+	steps[i].segment = id
+	_commit(key, steps)
+
+func _give(key: String, i: int, id: String, value: Variant) -> void:
+	var steps: Array = segment.get(key).duplicate(true)
+	if i >= steps.size() or steps[i].get("action") != "Call Segment": return
+	if value == null: steps[i].arguments.erase(id)
+	else: steps[i].arguments[id] = value
+	_commit(key, steps)
+
+func _new_call(key: String, i: int) -> void:
+	var steps: Array = segment.get(key).duplicate(true)
+	if i >= steps.size() or steps[i].get("action") != "Call Segment": return
+	Sections.add_functional(_book(), history, func(made: Node):
+		steps[i].segment = made.segment_id
+		steps[i].arguments = {}
+		history.add_do_property(segment, key, steps)
+		history.add_undo_property(segment, key, segment.get(key)))
+
+func _book() -> Node:
+	var section := TreeData.section_of(segment)
+	var book: Node = section.get_parent() if section != null else null
+	return book if book != null and book.has_method("get_functional") else null
 
 func _ui_root() -> Control:
 	var book := TreeData.section_of(segment).get_parent() if TreeData.section_of(segment) != null else null

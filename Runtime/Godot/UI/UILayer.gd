@@ -533,7 +533,7 @@ func _process(delta: float) -> void:
 func _follow_current() -> void:
 	var section = book.get_current_section()
 	if section == null: return
-	var segment = section.get_current_segment()
+	var segment = section.get_shown_segment()
 	var block = segment.get_current_block() if segment != null else null
 	if block != null: _follow(block)
 

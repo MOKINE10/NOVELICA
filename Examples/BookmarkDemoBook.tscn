@@ -641,7 +641,7 @@ mouse_filter = 2
 script = ExtResource("3_gwlxw")
 on_end = [{
 "action": "Wait Input",
-"ask_again": false,
+"save_answer": true,
 "input": "Choice",
 "time_limit": 0.0,
 "timeout_value": "",

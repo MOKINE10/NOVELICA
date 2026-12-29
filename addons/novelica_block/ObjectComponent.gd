@@ -173,6 +173,9 @@ func _build_fields() -> void:
 			editor = FadeDirection.new()
 		if editor == null:
 			editor = AssetPicker.create_for(property.name)
+			if editor != null:
+				editor.block = block
+				editor.history = history
 		if editor == null:
 			editor = EditorInspector.instantiate_property_editor(entry, property.type, property.name, property.hint, property.hint_string, property.usage)
 		if editor == null:

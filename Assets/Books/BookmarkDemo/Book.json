@@ -421,8 +421,8 @@
 					"on_end": [
 						{
 							"action": "Wait Input",
-							"ask_again": false,
 							"input": "Choice",
+							"save_answer": true,
 							"time_limit": 0.0,
 							"timeout_value": "",
 							"variable": "place"

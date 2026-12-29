@@ -2,6 +2,7 @@
 extends RefCounted
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
+const Functional = preload("res://Runtime/Godot/Book/Functional.gd")
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Values = preload("res://Runtime/Godot/Text/Values.gd")
 const Composer = preload("res://Core/Text/ScenarioComposer.gd")
@@ -95,6 +96,27 @@ func _owners(node: Node, root: Node, owners: Dictionary) -> void:
 			child.owner=root
 		_owners(child,root,owners)
 
+func _record(segment: Node, windows: Dictionary, initial: Dictionary) -> Dictionary:
+	var blocks := []
+	for block in segment.get_blocks():
+		var objects := {}
+		for entry in block.objects:
+			var values := codec.properties(entry)
+			if entry.argument_links.is_empty(): values.erase("argument_links")
+			objects[entry.display_name] = Composer.export_detail(values, windows, initial)
+		var order := []
+		for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
+		var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait", "wait_for_click"]),
+			"objects": objects, "inspector_order": order}
+		if block.argument_links.is_empty(): detail.properties.erase("argument_links")
+		blocks.append({"id": block.block_id, "detail": detail})
+	var properties := props(segment, ["segment_id"])
+	for key in ["audio_controls", "on_start", "on_end", "arguments"]:
+		if segment.get(key).is_empty(): properties.erase(key)
+	for key in SEEK:
+		if segment.get(key) == SEEK[key]: properties.erase(key)
+	return {"id": segment.segment_id, "properties": properties, "blocks": blocks}
+
 func export_files(book: Node) -> Dictionary:
 	error=""; codec.error=""
 	var validation: String=book.validate()
@@ -106,24 +128,10 @@ func export_files(book: Node) -> Dictionary:
 	var initial := Scenario.text_style()
 	for section in nodes:
 		var segments := []
-		for segment in section.get_segments():
-			var blocks := []
-			for block in segment.get_blocks():
-				var objects := {}
-				for entry in block.objects:
-					objects[entry.display_name] = Composer.export_detail(codec.properties(entry), windows, initial)
-				var order := []
-				for index in block.get_inspector_order(): order.append(block.objects[index].display_name)
-				var detail := {"properties": props(block, ["objects", "inspector_order", "block_id", "wait", "wait_for_click"]),
-					"objects": objects, "inspector_order": order}
-				blocks.append({"id": block.block_id, "detail": detail})
-			var properties := props(segment, ["segment_id"])
-			for key in ["audio_controls", "on_start", "on_end"]:
-				if segment.get(key).is_empty(): properties.erase(key)
-			for key in SEEK:
-				if segment.get(key) == SEEK[key]: properties.erase(key)
-			segments.append({"id": segment.segment_id, "properties": properties, "blocks": blocks})
+		for segment in section.get_segments(): segments.append(_record(segment, windows, initial))
 		sections.append({"name": str(section.name), "properties": props(section), "segments": segments})
+	var called: Array = book.get_functional().get_segments() if book.get_functional() != null else []
+	var functional := called.map(func(segment): return _record(segment, windows, initial).merged({"name": str(segment.name)}))
 	var core := Manifest.new()
 	var properties := props(book)
 	properties.erase("variable_definitions")
@@ -131,7 +139,7 @@ func export_files(book: Node) -> Dictionary:
 	if book.screen_size == Vector2i(1920, 1080): properties.erase("screen_size")
 	for key in ["text_colors", "text_fonts", "text_images"]:
 		if properties[key].is_empty(): properties.erase(key)
-	var result := core.build(properties, sections)
+	var result := core.build(properties, sections, functional)
 	if not core.error.is_empty():
 		fail(core.error)
 		return {}
@@ -142,6 +150,8 @@ func export_files(book: Node) -> Dictionary:
 	scenario.windows = windows
 	for i in nodes.size():
 		files[result.manifest.sections[i].scenario] = scenario.write(nodes[i])
+	for i in called.size():
+		files[result.manifest.functional[i].scenario] = scenario.write_segments([called[i]], [{"kind": "segment", "index": 0}])
 	if not scenario.error.is_empty(): fail(scenario.error)
 	files["Book.json"] = JSON.stringify(result.manifest, "\t") + "\n"
 	var variables := VariableFile.new().write(book.variable_definitions, book.variable_source)
@@ -266,6 +276,16 @@ func import_files(files: Dictionary, folder := "") -> Node:
 		if not scenario.error.is_empty(): fail(scenario.error); break
 		for segment in segments: section.add_child(segment)
 		Section.TreeData.renumber(section)
+	if error.is_empty() and not data.functional.is_empty():
+		var functional := Functional.new()
+		functional.name = Manifest.FUNCTIONAL
+		functional.section_id = scenario.assign_id("")
+		book.add_child(functional)
+		for record in data.functional:
+			var segments := scenario.restore_section(record)
+			if not scenario.error.is_empty(): fail(scenario.error); break
+			segments[0].name = record.name
+			functional.add_child(segments[0])
 	if error.is_empty():
 		var ui_path := (OS.get_environment("TMPDIR") if not OS.get_environment("TMPDIR").is_empty() else (OS.get_environment("TEMP") if OS.has_environment("TEMP") else "/tmp")).path_join("novelica_ui_%s.tscn"%Crypto.new().generate_random_bytes(8).hex_encode())
 		var handle := FileAccess.open(ui_path,FileAccess.WRITE)
@@ -371,7 +391,7 @@ func _stored(folder: String, files: Dictionary) -> Array:
 	var names := {"Book.json": true, Paths.UI_FILE: true, UiFile.PATH: true, VariableFile.PATH: true}
 	names.merge(files)
 	var manifest: Variant=_manifest(folder)
-	for section in manifest.get("sections",[]) if manifest.get("sections") is Array else []:
+	for section in (manifest.get("sections") if manifest.get("sections") is Array else []) + (manifest.get("functional") if manifest.get("functional") is Array else []):
 		if section is Dictionary and section.get("scenario") is String and Manifest.safe_relative(section.scenario): names[section.scenario]=true
 	for name in DirAccess.get_files_at(folder.path_join(Translations.FOLDER)) if DirAccess.dir_exists_absolute(folder.path_join(Translations.FOLDER)) else PackedStringArray():
 		var path := Translations.FOLDER.path_join(name)
@@ -424,7 +444,7 @@ func save_book(book: Node, folder: String) -> bool:
 	if not _belongs(book,folder):
 		fail("Another Book is in %s. Choose another Book Name." % folder); return false
 	var stored := _stored(folder,files)
-	var obsolete := stored.filter(func(file): return not files.has(file) and (file==VariableFile.PATH or (file.ends_with(".txt") and (not file.contains("/") or file.begins_with("Scenario/"))) or not Translations.language_of(file).is_empty()))
+	var obsolete := stored.filter(func(file): return not files.has(file) and (file==VariableFile.PATH or (file.ends_with(".txt") and (not file.contains("/") or file.begins_with("Scenario/") or file.begins_with(Manifest.FUNCTIONAL+"/"))) or not Translations.language_of(file).is_empty()))
 	if not obsolete.is_empty() or stored.any(func(file): return files.has(file) and FileAccess.get_file_as_string(Paths.file_path(folder,file))!=files[file]): _keep_previous(folder,stored)
 	if not write_transaction(folder,files,obsolete): return false
 	# The style of the Book is edited by itself, but goes with it to another folder.

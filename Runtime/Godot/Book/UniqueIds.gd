@@ -13,6 +13,7 @@ static func separate(root: Node, used := {}) -> bool:
 			root.set(key, create(used))
 			changed = true
 		used[root.get(key)] = true
+	if "on_start" in root: changed = _calls(root, used) or changed
 	# What is below a Block is a preview of it.
 	if "block_id" in root: return changed
 	# Routes lead to Sections, so these keep their IDs before what is in them.
@@ -34,6 +35,22 @@ static func separate(root: Node, used := {}) -> bool:
 		changed = _part(child, used) or changed
 		if not old.is_empty(): block_ids.get_or_add(old, child.block_id)
 	if "audio_controls" in root: sync_audio(root, block_ids)
+	return changed
+
+# A copied Call Segment keeps its arguments, but is another call.
+static func _calls(segment: Node, used: Dictionary) -> bool:
+	var changed := false
+	for key in ["on_start", "on_end"]:
+		var steps: Array = segment.get(key).duplicate(true)
+		var given := false
+		for step in steps:
+			if not step is Dictionary or step.get("action") != "Call Segment": continue
+			if step.get("call_id", "").is_empty() or used.has(step.call_id):
+				step.call_id = create(used)
+				given = true
+			used[step.call_id] = true
+		if given: segment.set(key, steps)
+		changed = given or changed
 	return changed
 
 # Sync Block Head stays in the copied Segment. A single Block pasted in

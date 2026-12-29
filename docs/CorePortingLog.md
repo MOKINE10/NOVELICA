@@ -61,6 +61,8 @@
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
 | [UIの復元](#uiの復元) | 復元中の変数更新を防ぎ、停止の理由とEventsの連鎖を追う。複製した音声の同期先は同じSegment内に保つ |
 | [操作の単位をSegmentにする](#操作の単位をsegmentにする) | クリックで待つのはSegmentの最後だけにし、履歴、再開、続きの文もSegmentを単位にする。`[click]` は廃止 |
+| [Functional SegmentとFade](#functional-segmentとfade) | 引数を渡して呼び出すSegmentを `Functional` に持ち、画面を絵や色で覆うFunctionを加える。使わない作品のファイルは変わらない |
+| [回答を保存する設定](#回答を保存する設定) | Wait Inputの `ask_again` を、意味が逆の `save_answer` に改める。前の書き方も読む |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -121,7 +123,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 入力部品と再入力
 
-- **保存**　schema 1の `on_start`、`on_end` に `{"action":"Wait Input","input":"Choice","variable":"answer","ask_again":false,"time_limit":0.0,"timeout_value":""}` を追加しました。`input` はUILayerのRootからのパスです。後ろの三つは省略でき、上の値になります。部品の内容と配置はUI.tscnの[各ノード](../Runtime/Godot/UI/Kit/)が持ちます。既存作品に追加記述は不要で、再生も変わりません。Wait Inputを使った作品は対応版で開いてください。
+- **保存**　schema 1の `on_start`、`on_end` に `{"action":"Wait Input","input":"Choice","variable":"answer","save_answer":true,"time_limit":0.0,"timeout_value":""}` を追加しました。`input` はUILayerのRootからのパスです。後ろの三つは省略でき、上の値になります。部品の内容と配置はUI.tscnの[各ノード](../Runtime/Godot/UI/Kit/)が持ちます。既存作品に追加記述は不要で、再生も変わりません。Wait Inputを使った作品は対応版で開いてください。
 - **サンプル**　「放課後スキップ」の `decided` による待機と手書きの選択ボタンをWait Inputに置き換えました。台本と分岐条件は同じです。巻き戻すと選び直せるようになりました。
 - **Core**　[Functions](../Core/Interaction/Functions.gd)が入力待ち、制限時間、回答の記録と再利用を決めます。記録の鍵はSegment ID、On Start／On End、順番です。回答が変わると `reroute` を返し、[Routes](../Core/Interaction/Routes.gd)がそのSegmentより後ろのGroupを未確定に戻します。[InputRules](../Core/Interaction/InputRules.gd)が書式、値の型、全角数字の変換、複数トグルの変数名を、[Press](../Core/Interaction/Press.gd)が長押しと連打の進み具合を扱います。
 - **移植**　別のRuntimeでは、入力待ちの間だけ部品を表示し、値を `submit` に渡します。受け付けるのは真偽値、数値、文字列と、それらを名前付きでまとめた辞書です。毎フレームの更新前に途中の値を `draft` に入れ、`time_left()` で残り時間を描画します。回答の辞書はBookの再生ごとに一つ用意し、最初から再生するときに空にします。`reroute` を受けたら経路、シーク区間、音声の計画を更新し、ほかのSectionの選択も初期化してから処理を続けます。Godotでは[InputControl](../Runtime/Godot/UI/Kit/InputControl.gd)を継承すると、独自の部品もWait Inputから選べます。
@@ -511,6 +513,21 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **残した例外**　Blockの `wait_for_click` は、Segmentの途中で待つ唯一の設定です。アイキャッチの置き場所ができたら廃止する予定です。
 - **移植**　履歴は、Segmentの最初のBlockを始めるときに全文を記録します。続きの文は、通ってきた道筋の前のSegmentからさかのぼり、画面を初期化する所で止めます。
 - **確認**　[Core](../tests/test_core_reading.gd)、[再生](../tests/test_click_reading.gd)、[履歴](../tests/test_log.gd)、[エディタ](../tests/editor_click_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-segment-unit.md)にあります。
+
+## Functional SegmentとFade
+
+- **変更**　`on_start` と `on_end` に2つのFunctionを加えました。`{"action":"Fade","to":"Color","picture":"","color":"#000000","duration":0.5}` の `to` は `Picture`、`Color`、`Current Background` です。`{"action":"Call Segment","call_id":"…","segment":"…","arguments":{"引数のID":値}}` は、`segment` のSegmentを呼びます。`arguments` にない引数は初期値です。
+- **保存**　`Book.json` に任意の項目 `functional`（`name`、`segment_id`、`scenario`、`properties` の列）、`Functional/<名前>.txt` に1つのSegmentを持ちます。引数は `properties.arguments` の `{"id","name","type","value"}` で、`type` は `Picture`、`Sound`、`Text`、`Number` です。絵と音は `Bg/genkan.png` のように `Assets` から見た場所で書きます。つなぎは `Direction/Blocks.json` のBlockとオブジェクトの `argument_links`（項目名と引数のID）、音声操作の `argument` に入ります。どれも使わなければ書きません。`Functional` はSectionの名前に使えなくなります。
+- **翻訳**　文字の引数は `argument:<call_id>/<引数のID>`、初期値は `argument:<segment_id>/<引数のID>` を鍵にします。中の台詞は、呼び出しがいくつあっても1つの訳です。
+- **Core**　[Functions](../Core/Interaction/Functions.gd)がFadeの進み具合と呼び出しの待ちを、[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が `fade` と `call` の指示と、余った時間の受け渡しを扱います。引数は `locals` として式に見せ、書き換えを拒みます。[BookModel](../Core/Book/BookModel.gd)はシークのUI Controlsに、呼び出したBlockの分を順に挟みます。[AudioPlan](../Core/Audio/AudioPlan.gd)は、引数につないだ空の音を長さ0の `unset` にします。
+- **移植**　呼び出しは、元のSegmentの写しに引数を入れて再生します。写しのSegmentとBlockのIDは、元のIDに `@<call_id>` を付け、回答と履歴を呼び出しごとに分けます。訳は元のIDで引きます。Segmentが終わった後の背景は、最後のBlockの背景に、On EndのFadeと呼び出しを順に当てた結果です。通して再生したときと、シークしたときで、同じ規則を使います。Fadeは、次のBlockが始まるまで残します。Godotでは[Calls](../Runtime/Godot/Book/Calls.gd)が写しを、[Cover](../Runtime/Godot/Book/Cover.gd)が覆いを、[Functional](../Runtime/Godot/Book/Functional.gd)が置き場所を受け持ちます。
+- **既存作品**　再生も、保存されるファイルも変わりません。使った作品は、対応版で開いてください。
+- **確認**　[再生と保存](../tests/test_functional.gd)、[エディタ](../tests/editor_functional_review.gd)、[ブックマーク](../tests/test_bookmark.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-functional-segment.md)にあります。
+
+## 回答を保存する設定
+
+- **変更**　Wait Inputの `ask_again` を `save_answer` に改めました。意味は逆で、初期値は `true` です。`ask_again: false` と `save_answer: true` は同じです。どちらも省いたときの再生は変わりません。
+- **移植**　前の `ask_again` も読みます。Godotでは、Segmentに入れるときに `save_answer` へ置き換え、次の保存から新しい名前で書きます。両方あれば `save_answer` を使います。
 
 ## 右クリックの働き
 

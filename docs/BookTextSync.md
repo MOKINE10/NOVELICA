@@ -42,6 +42,7 @@ F5とF6の実行では、Godotが先にシーンを保存します（Editor Sett
 ```text
 Book.json                   Book設定、Section名・経路、Section/Segment設定、音声操作
 <Section名>.txt             Segment、Block、本文、話者、Bg、基本演出
+Functional/<名前>.txt        Functional Segment（使う作品だけ。ほかの設定はBook.jsonの functional）
 Variables.yaml              変数の一覧（変数がある作品だけ）
 Translations/<言語>.json    取り込んだ訳（翻訳がある作品だけ）
 Direction/Blocks.json        Block詳細、obj詳細、UI Controls、Inspector表示順

@@ -35,6 +35,12 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		offset = float(maxi(0, roundi(value * 10.0))) / 10.0 if is_finite(value) else 0.0
 		emit_changed()
 
+# {property: ID of the argument which gives it}, in a Functional Segment.
+@export_storage var argument_links := {}:
+	set(value):
+		argument_links = value.duplicate()
+		emit_changed()
+
 @export_group("Content")
 @export var scene: PackedScene:
 	set(value):

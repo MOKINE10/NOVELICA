@@ -5,8 +5,9 @@ const TRACKS := ["BGM", "Ambient", "Voice", "SE"]
 const ACTIONS := ["Play", "Stop", "Volume"]
 const FadeCurve = preload("res://Core/Audio/FadeCurve.gd")
 # Properties which came later. They are only written with another value.
+# argument names the one of a Functional Segment which gives the asset.
 # play_from and play_to are seconds in the file, and a play_to of 0 is its end.
-const ADDED := {"fade_curve": FadeCurve.LINEAR, "play_from": 0.0, "play_to": 0.0}
+const ADDED := {"fade_curve": FadeCurve.LINEAR, "play_from": 0.0, "play_to": 0.0, "argument": ""}
 
 static func persistent(track: String) -> bool:
 	return track in ["BGM", "Ambient"]
@@ -56,7 +57,7 @@ static func validate(op: Variant, ids: Dictionary) -> String:
 		if item.action != "Play": return "Play From and Play To belong to Play."
 		if persistent(item.track) and item.play_to != 0.0: return "Use Loop End to end BGM or Ambient early."
 		if item.play_from < 0 or item.play_to < 0 or (item.play_to > 0 and item.play_to <= item.play_from): return "Play To must be after Play From."
-	if item.action == "Play" and item.asset.is_empty(): return "Choose an audio file."
+	if item.action == "Play" and item.asset.is_empty() and item.argument.is_empty(): return "Choose an audio file."
 	return ""
 
 # The file may have been replaced by a shorter one after the points were set.
@@ -97,7 +98,10 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 		event.offset = snappedf(event.offset, 0.1)
 		event.at = event.offset
 		event.span = event.fade_duration
-		if event.action == "Play":
+		if event.action == "Play" and event.asset.is_empty():
+			# An argument which is not given yet. It takes no time and is not heard.
+			event.span = 0.0
+		elif event.action == "Play":
 			event.length = lengths.get(event.asset, 0.0)
 			if not _number(event.length) or event.length <= 0:
 				errors.append("Audio #%d: Missing or empty audio file: %s" % [i + 1, event.asset])
@@ -139,6 +143,8 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 	# A relative 0.1 + 0.2 and an absolute 0.3 share the same list ordering.
 	for event in events: event.at = snappedf(event.at, 1e-9)
 	events.sort_custom(func(a, b): return a.index < b.index if a.at == b.at else a.at < b.at)
+	var unset := events.filter(func(event): return event.get("asset", "-").is_empty())
+	events = events.filter(func(event): return not event.get("asset", "-").is_empty())
 	# Resolve actual lifetimes after replacement or Stop, even across Block heads.
 	var active := {}
 	for event in events:
@@ -161,5 +167,7 @@ static func build(blocks: Array, operations: Array, lengths: Dictionary, initial
 		if event.has("end") and event.end > cursor + 1e-9:
 			event.cut_at_end = true
 			event.end = maxf(event.at, cursor)
-	return {"blocks": bars, "events": events, "duration": cursor,
+	var plan := {"blocks": bars, "events": events, "duration": cursor,
 		"initial": initial.duplicate(true), "serial": serial, "errors": errors}
+	if not unset.is_empty(): plan.unset = unset
+	return plan

@@ -37,7 +37,7 @@ func make_book() -> Node:
 		segment.add_child(block)
 	return book
 
-func ask(input: String) -> Dictionary: return {"action": "Wait Input", "input": input, "variable": "answer", "ask_again": true, "time_limit": 0.0, "timeout_value": ""}
+func ask(input: String) -> Dictionary: return {"action": "Wait Input", "input": input, "variable": "answer", "save_answer": false, "time_limit": 0.0, "timeout_value": ""}
 
 func check_alone() -> void:
 	# A note which is always there, without any story.

@@ -1,0 +1,462 @@
+{
+	"book": {
+		"anchor_bottom": 1.0,
+		"anchor_left": 0.0,
+		"anchor_right": 1.0,
+		"anchor_top": 0.0,
+		"anchors_preset": 15,
+		"autoplay": false,
+		"book_id": "7fd8486f85b6b9d5",
+		"clip_contents": true,
+		"first_section_id": "0a392840b7356591",
+		"grow_horizontal": 1,
+		"grow_vertical": 1,
+		"layout_mode": 3,
+		"memo": "Claude Code作。クリックで進む。場面の間の「Card」はFunctionalの中のSegmentで、Call Segmentが絵と声と題を渡して呼ぶ。声の代わりに、自作の合成音を使っています。",
+		"mouse_filter": 2,
+		"offset_bottom": 0.0,
+		"offset_left": 0.0,
+		"offset_right": 0.0,
+		"offset_top": 0.0,
+		"pivot_offset": {
+			"$type": "Vector2",
+			"value": [
+				0.0,
+				0.0
+			]
+		},
+		"rotation": 0.0,
+		"scale": {
+			"$type": "Vector2",
+			"value": [
+				1.0,
+				1.0
+			]
+		},
+		"title": "定型の演出を使い回すサンプル"
+	},
+	"functional": [
+		{
+			"name": "Card",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"arguments": [
+					{
+						"id": "picture",
+						"name": "Picture",
+						"type": "Picture",
+						"value": "Bg/genkan.png"
+					},
+					{
+						"id": "voice",
+						"name": "Voice",
+						"type": "Sound",
+						"value": "Audio/PlaceholderVoice1.wav"
+					},
+					{
+						"id": "title",
+						"name": "title",
+						"type": "Text",
+						"value": "題"
+					}
+				],
+				"audio_controls": [
+					{
+						"$type": "Dictionary",
+						"value": [
+							[
+								"track",
+								"Voice"
+							],
+							[
+								"action",
+								"Play"
+							],
+							[
+								"offset",
+								0.3
+							],
+							[
+								"block_id",
+								"4c5c0b0ec38f69b1"
+							],
+							[
+								"wait_for_completion",
+								true
+							],
+							[
+								"fade_duration",
+								0.0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "channel"
+								},
+								0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "volume"
+								},
+								1.0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "asset"
+								},
+								"Audio/PlaceholderVoice1.wav"
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "pitch"
+								},
+								1.0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "pan"
+								},
+								0.0
+							],
+							[
+								"argument",
+								"voice"
+							]
+						]
+					},
+					{
+						"$type": "Dictionary",
+						"value": [
+							[
+								"track",
+								"SE"
+							],
+							[
+								"action",
+								"Play"
+							],
+							[
+								"offset",
+								0.0
+							],
+							[
+								"block_id",
+								""
+							],
+							[
+								"wait_for_completion",
+								false
+							],
+							[
+								"fade_duration",
+								0.0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "channel"
+								},
+								0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "volume"
+								},
+								0.4
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "asset"
+								},
+								"Audio/Chime.wav"
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "pitch"
+								},
+								1.0
+							],
+							[
+								{
+									"$type": "StringName",
+									"value": "pan"
+								},
+								0.0
+							]
+						]
+					}
+				],
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"mouse_filter": 2,
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"on_end": [
+					{
+						"action": "Wait Click"
+					}
+				],
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				}
+			},
+			"scenario": "Functional/Card.txt",
+			"segment_id": "326bd74c1edc2635"
+		}
+	],
+	"schema_version": 1,
+	"sections": [
+		{
+			"name": "定型の演出",
+			"properties": {
+				"anchor_bottom": 1.0,
+				"anchor_left": 0.0,
+				"anchor_right": 1.0,
+				"anchor_top": 0.0,
+				"anchors_preset": 0,
+				"autoplay": false,
+				"clip_contents": false,
+				"grow_horizontal": 1,
+				"grow_vertical": 1,
+				"layout_mode": 0,
+				"memo": "",
+				"mouse_filter": 2,
+				"next_section_id": "",
+				"offset_bottom": 0.0,
+				"offset_left": 0.0,
+				"offset_right": 0.0,
+				"offset_top": 0.0,
+				"pivot_offset": {
+					"$type": "Vector2",
+					"value": [
+						0.0,
+						0.0
+					]
+				},
+				"rotation": 0.0,
+				"scale": {
+					"$type": "Vector2",
+					"value": [
+						1.0,
+						1.0
+					]
+				},
+				"section_id": "0a392840b7356591",
+				"title": "定型の演出"
+			},
+			"scenario": "定型の演出.txt",
+			"segments": {
+				"53681799ec0b3d23": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Fade",
+							"color": "#000000",
+							"duration": 0.2,
+							"picture": "",
+							"to": "Current Background"
+						},
+						{
+							"action": "Call Segment",
+							"arguments": {
+								"title": "玄関"
+							},
+							"call_id": "acddbdfe6a884c12",
+							"segment": "326bd74c1edc2635"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "53681799ec0b3d23"
+				},
+				"7d49fb9a41c1f0d0": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Fade",
+							"color": "#ffffff",
+							"duration": 0.6,
+							"picture": "",
+							"to": "Color"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "7d49fb9a41c1f0d0"
+				},
+				"93236eb68d59c4b0": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"on_end": [
+						{
+							"action": "Fade",
+							"color": "#000000",
+							"duration": 0.2,
+							"picture": "",
+							"to": "Current Background"
+						},
+						{
+							"action": "Call Segment",
+							"arguments": {
+								"picture": "Bg/classroom3.png",
+								"title": "教室",
+								"voice": "Audio/PlaceholderVoice2.wav"
+							},
+							"call_id": "ef038ae8d70d0f3e",
+							"segment": "326bd74c1edc2635"
+						}
+					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "93236eb68d59c4b0"
+				},
+				"b372175c755ba9b7": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "b372175c755ba9b7"
+				}
+			}
+		}
+	]
+}

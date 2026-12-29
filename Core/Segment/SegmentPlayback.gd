@@ -6,6 +6,8 @@ var functions := Functions.new()
 var variables := {}
 var variable_types := {}
 var system_variables := {}
+# The arguments of a called Segment.
+var locals := {}
 var answers := {}
 var wait_elapsed := 0.0
 var _gate := ""
@@ -78,6 +80,7 @@ func _begin_gate(key: String) -> void:
 	functions.answers = answers
 	functions.types = variable_types
 	functions.system = system_variables
+	functions.locals = locals
 	functions.start(_data[key], _data.segment_id + "/" + key)
 	_gate = key
 
@@ -131,7 +134,7 @@ func next_command() -> Dictionary:
 				"wait":
 					_phase = "idle"
 					return {}
-				"message", "reroute", "screen", "toast":
+				"message", "reroute", "screen", "toast", "fade", "call":
 					event.token = _token
 					_pending = event
 					return event.duplicate(true)
@@ -185,6 +188,18 @@ func next_command() -> Dictionary:
 			"delta": until_end if reaches_end else available, "reaches_end": reaches_end}
 	return _pending.duplicate()
 
+# A called Segment uses the time of the Function which has called it.
+func take_time() -> float:
+	var rest := _remaining
+	_remaining = 0.0
+	return rest
+
+func return_time(rest: float) -> void:
+	_remaining = rest
+
+func spend(seconds: float) -> void:
+	wait_elapsed += seconds
+
 # A click of the reader. False when it changes nothing. On the way it leads to the
 # end of the Segment, where the next one leaves.
 func click() -> bool:
@@ -207,7 +222,7 @@ func reads_by_click() -> bool:
 func can_skip() -> bool:
 	return playing and not _leaving and _gate.is_empty() and current_index >= 0 and not reading.active() \
 		and _block_elapsed + 1e-9 >= SKIP_DELAY and not _skips.is_empty() \
-		and _skips.all(func(condition): return condition.matches(variables))
+		and _skips.all(func(condition): return condition.matches(variables if locals.is_empty() else variables.merged(locals, true)))
 
 # Leaves the Block at the next frame, as if it had been watched to its end.
 func skip() -> bool:
@@ -229,7 +244,7 @@ func _at_hold() -> bool:
 # when its effects are over, if that is before its sounds are.
 func acknowledge(token: int, duration: float = 0.0, texts: Array = [], settled := INF) -> bool:
 	if _pending.is_empty() or _pending.token != token: return false
-	if _pending.kind in ["message", "reroute", "screen", "toast"]:
+	if _pending.kind in ["message", "reroute", "screen", "toast", "fade", "call"]:
 		_phase = "start"
 	elif _pending.kind == "start_block":
 		if not is_finite(duration) or duration < 0.0: return false

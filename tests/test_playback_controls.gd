@@ -148,7 +148,7 @@ func check_pause() -> void:
 	entry.display_name = "Spinner"
 	section.get_child(0).get_child(0).objects = [entry] as Array[Entry]
 	section.get_child(1).on_start = [{"action": "Wait Click"}]
-	section.get_child(2).on_start = [{"action": "Wait Input", "input": "Slider", "variable": "answer", "ask_again": false, "time_limit": 5.0, "timeout_value": ""}]
+	section.get_child(2).on_start = [{"action": "Wait Input", "input": "Slider", "variable": "answer", "save_answer": true, "time_limit": 5.0, "timeout_value": ""}]
 	await add(book)
 	var slider := NovelicaSlider.new()
 	slider.name = "Slider"
