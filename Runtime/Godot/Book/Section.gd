@@ -111,6 +111,20 @@ func _preview_path(segment: Node) -> Dictionary:
 func preview_sequence(segment: Node) -> Array:
 	return _preview_path(segment).segments
 
+# What came before a Segment and is still on the screen: on the way which the story
+# took, or in the editor on the usual one.
+func segments_before(segment: Node) -> Array:
+	if not (playing or _driving): return preview_sequence(segment).slice(0, -1)
+	var index := _segments.find(segment)
+	var first := index
+	while first > 0 and not routes.resets.has(first): first -= 1
+	return _segments.slice(first, index) if index > 0 else []
+
+# Null at the end, and where a choice is still open.
+func segment_after(segment: Node) -> Node:
+	var index := _segments.find(segment)
+	return _segments[index + 1] if index >= 0 and index + 1 < _segments.size() and not routes.resets.has(index + 1) else null
+
 # The parent chooses what is shown on load. Saving that selection only adds noise.
 func _validate_property(property: Dictionary) -> void:
 	if property.name in ["visible", "process_mode"] and get_parent() != null and get_parent().has_method("get_current_section"):

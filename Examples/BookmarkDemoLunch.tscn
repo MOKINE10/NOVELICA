@@ -298,17 +298,6 @@ shared:
 "
 text_data_directory = "res://Assets/Books/BookmarkDemoLunch"
 text_subdirectory = "BookmarkDemoLunch"
-text_sync_hashes = {
-"Book.json": "95ced6cd95c82b219b959ad2320630af787d5bd7debab79c035f79df21da2279",
-"Database/Characters.json": "dd3c148d0c7197acf83a37e144f688af62856025c31071538ffa6aa2c83016f3",
-"Database/Windows.json": "446a53cf6993f09b4703976d54d7ab565def23b7c5060059b74411548f7d5c5e",
-"Direction/Blocks.json": "cc6c90dd629b6efc4a5b55ee4ac1f5415d1bda796cb4202cbdc54f1ca20e878e",
-"UI.json": "3370dcba12cff02aba56010f991ac5b52becde52636c40f09b497c504aaf4941",
-"UI.tscn": "7e1814e21b9084da63f59cf0444ec8f8303dc8d63b9b379866b9f9121f1f23fc",
-"Variables.yaml": "093d10abd2b7c1b8943ef1fb5cdc35f655da44b1cc3424c9e6d795e286ed51ce",
-"昼休み.txt": "ff20c09530a6a2636b39d0c40255fd846247ce6f2fe8b43f014f5afda85626fc",
-"種明かし.txt": "66f192aca0abcb4968ac6b43204834114541a49b517ca5b8e3922d7d431fc5db"
-}
 text_window_defaults = {
 "Main": {
 "flip_h": false,
@@ -435,16 +424,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("3_fxp3i")
-on_end = [{
-"action": "Update Variable",
-"expression": "true",
-"operation": "Set",
-"run_again": false,
-"variable": "demo_cleared"
-}, {
-"action": "Open Screen",
-"screen": "Encyclopedia"
-}]
 segment_id = "8d7202b36d3c2cac"
 advance_mode = "Click"
 chapter = "種明かし"
@@ -462,7 +441,16 @@ bg_image = ExtResource("8_jcigr")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block2" type="Control" parent="種明かし/Segment1" unique_id=456762259]
+[node name="Segment2" type="Control" parent="種明かし" unique_id=2062560148]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_fxp3i")
+segment_id = "869c812f11bcc105"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="種明かし/Segment2" unique_id=456762259]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -475,7 +463,26 @@ bg_image = ExtResource("8_jcigr")
 bg_duration = 0.3
 wait = 1.6
 
-[node name="Block3" type="Control" parent="種明かし/Segment1" unique_id=463427728]
+[node name="Segment3" type="Control" parent="種明かし" unique_id=1229882002]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_fxp3i")
+on_end = [{
+"action": "Update Variable",
+"expression": "true",
+"operation": "Set",
+"run_again": false,
+"variable": "demo_cleared"
+}, {
+"action": "Open Screen",
+"screen": "Encyclopedia"
+}]
+segment_id = "88b902af2b36f629"
+advance_mode = "Click"
+
+[node name="Block1" type="Control" parent="種明かし/Segment3" unique_id=463427728]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0

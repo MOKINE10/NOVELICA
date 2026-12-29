@@ -145,6 +145,7 @@ var _transitions := {}
 var _plans := {}
 # While the Segment is read by clicks, it decides how much of a text is shown.
 var _read_by_clicks: Array = []
+var _changes := {}
 # Shown in timelines as the place where a Block waits for the click.
 const CLICK_WAIT := 0.1
 
@@ -392,6 +393,8 @@ static func _joint(entry: Entry) -> String:
 func continues_text() -> bool:
 	return objects.any(func(entry): return _readable(entry) and not _continued(entry).is_empty())
 
+func has_text() -> bool: return objects.any(_readable)
+
 # The end of the last readable text on the screen, in the middle of its line, as
 # {"at", "scale"}. Empty without such a text.
 func text_end() -> Dictionary:
@@ -421,18 +424,22 @@ func _by_click() -> bool:
 static func _readable(entry: Entry) -> bool:
 	return entry != null and entry.kind == "main_text" and not entry.text.strip_edges().is_empty()
 
-# Blocks without a text go on by themselves, so that no empty screen waits.
+# A Segment which is read by clicks waits at its end, with its last Block.
+func _ends_by_click() -> bool:
+	return _by_click() and get_parent().get_blocks().back() == self
+
+# Whether the texts of this Block are typed at the speed of the player.
 func reads_by_click() -> bool:
-	return _by_click() and objects.any(_readable)
+	return _ends_by_click() and has_text()
 
 func waits_for_click() -> bool:
-	return wait_for_click or reads_by_click()
+	return wait_for_click or _ends_by_click()
 
 func _types(entry: Entry) -> bool:
 	return _readable(entry) and (entry.typewriter == "On" or (entry.typewriter == "Default" and _by_click()))
 
 func playback_wait() -> float:
-	return CLICK_WAIT if reads_by_click() else wait
+	return CLICK_WAIT if _ends_by_click() else wait
 
 static func _typing_start(entry: Entry) -> float:
 	return entry.window_fade_duration if entry.window_fade_enabled and entry.window_fade_in else 0.0
@@ -456,6 +463,11 @@ func _show_typed(index: int, share: float) -> void:
 	if not _plans.has(index): _plans[index] = _schedule(_snapshots[index], _localized_text(_snapshots[index]), _variables(), Settings.authored_text_speed())
 	var plan: Dictionary = _plans[index]
 	_instances[index]._obj_child.body.reveal(Typing.shown(plan, share * Typing.duration(plan)) if share < 1.0 else -1)
+
+# When the effects of the running Block are over, without the time to type.
+func settled_time() -> float:
+	if not _ends_by_click(): return INF
+	return Timing.new(_snapshots, _timing.bg_duration, ui_controls if _ui_layer != null else [], 0.0, _changes).duration
 
 # Hands the texts over to the reader. See Core/Text/Reading.gd.
 func begin_reading() -> Array:
@@ -637,6 +649,7 @@ func play(previous_bg: Texture2D = null, previous_entries: Variant = null) -> vo
 	_core_playback = CorePlayback.new()
 	_core_playback.start(CoreData.block_data(block_id, _snapshots, _bg.get_duration(), commands, playback_wait(), changes, _typing(_snapshots), _looks))
 	_timing = Timing.new(_snapshots, _bg.get_duration(), commands, playback_wait(), changes, _core_playback)
+	_changes = changes
 	_begin_transitions(changes, previous_entries)
 	for obj in _instances:
 		if obj != null:

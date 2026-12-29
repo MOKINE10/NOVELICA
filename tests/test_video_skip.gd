@@ -143,7 +143,7 @@ func check_reading() -> void:
 	text.display_name = "Main"
 	text.layer = 20
 	text.text = "あいう"
-	var book := await fixture([[movie("On"), null]])
+	var book := await fixture([[movie("On")], [null]])
 	var segment: Segment = book.get_sections()[0].get_segments()[0]
 	segment.advance_mode = "Click"
 	segment.get_blocks()[0].objects.append(text)
@@ -152,7 +152,7 @@ func check_reading() -> void:
 	check(segment.waiting_for_click() and not book.can_skip_video(), "The text takes the clicks")
 	await click()
 	book.advance(0.01)
-	check(segment.current_index == 1, "And goes on")
+	check(segment.completed, "And goes on")
 	book.free()
 	finished += 1
 

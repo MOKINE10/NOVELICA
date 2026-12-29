@@ -591,14 +591,15 @@ func can_skip_video() -> bool:
 func skip_video() -> bool:
 	return can_skip_video() and _playing_segment().skip_video()
 
-# Remembers the values before anything of this Segment, or Block, has run.
+# Remembers the values before anything of this Segment has run. Bookmarks of older
+# versions may begin at a later Block.
 func checkpoint(segment: Node, block: int) -> void:
 	if Engine.is_editor_hint(): return
 	_checkpoint = {"segment": segment, "block": block, "variables": _store.capture_part(false), "answers": answers.duplicate(true)}
 	checkpoint_reached.emit.call_deferred()
 
-# Plain data to continue from here later: the head of this Segment, or of the
-# Block when the Segment is read by clicks. Empty when no story is running.
+# Plain data to continue from here later, at the head of this Segment. Empty when
+# no story is running.
 func capture_bookmark() -> Dictionary:
 	var section := get_current_section()
 	if not playing or section == null or _checkpoint.is_empty(): return {}
@@ -689,10 +690,15 @@ func _plain_text(block: Node, entry: Resource) -> Dictionary:
 	return {"speaker": Inline.plain(block._localized_speaker(entry), variables, text_names()),
 		"text": Inline.plain(block._localized_text(entry), variables, text_names()).replace("\n", " ").strip_edges()}
 
-# A Block has begun. first: with it, its Segment has.
-func prepare_log(segment: Node, block: Node, first: bool) -> void:
+# The story has entered a Segment: all of its texts are told, however the reader
+# goes on. from: its first Block, unless an older bookmark led into the middle.
+func record_texts(segment: Node, from: int) -> void:
 	if reading_log.limit <= 0 or Engine.is_editor_hint() or not (playing or _driving): return
-	if first: reading_log.begin(segment.segment_id, segment.get_blocks().slice(0, segment.current_index).map(func(item): return item.block_id))
+	var blocks: Array = segment.get_blocks().slice(from)
+	reading_log.begin(blocks.map(func(block): return block.block_id))
+	for block in blocks: reading_log.show(segment.segment_id, block.block_id, _told_texts(block))
+
+func _told_texts(block: Node) -> Array:
 	var texts := []
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text": continue
@@ -700,9 +706,10 @@ func prepare_log(segment: Node, block: Node, first: bool) -> void:
 		for source in [entry.text, entry.speaker, block._localized_text(entry), block._localized_speaker(entry)]:
 			for name in Inline.names(source):
 				if variables.has(name): values[name] = variables[name]
+		var continued: Array = block._continued(entry)
 		texts.append({"window": entry.display_name, "speaker": block._speaker(entry), "text": Inline.plain(entry.text, variables, text_names()),
-			"continues": not block._continued(entry).is_empty(), "logged": entry.show_in_log, "values": values})
-	reading_log.prepare(segment.segment_id, block.block_id, texts)
+			"after": continued.back().block.block_id if not continued.is_empty() else "", "logged": entry.show_in_log, "values": values})
+	return texts
 
 # The log in the language of the player, the latest last: [{"speaker", "text"}],
 # each as [[what joins it to the one before, text, values]]. Texts which the

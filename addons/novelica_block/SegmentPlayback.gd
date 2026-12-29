@@ -28,9 +28,8 @@ func _current() -> Control:
 func _accept() -> void:
 	var node = _current()
 	if node == null: return
-	if node.reads_by_click(): node.click()
-	elif node.can_skip_video(): node.skip_video()
-	else: node.accept_input(node.waiting.get("button", ""))
+	if node.click() or node.skip_video(): return
+	node.accept_input(node.waiting.get("button", ""))
 
 func _answer(index: int) -> void:
 	var node = _current()

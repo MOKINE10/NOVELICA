@@ -115,7 +115,6 @@ func _all_runs() -> Array:
 		var runs := Inline.parse(atr(part[1]), part[2] if part.size() > 2 else _variables, _names)
 		if not part[0].is_empty() and count > 0: runs.push_front({"sup": false, "text": part[0]})
 		for run in runs:
-			if run.has("click"): continue
 			if run.has("ruby_id"):
 				run.ruby_id += first_ruby
 				ruby = maxi(ruby, run.ruby_id + 1)

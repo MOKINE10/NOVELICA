@@ -303,18 +303,24 @@ func shown_variables() -> Dictionary:
 
 func initial_variables() -> Dictionary: return Variables.initial(_definitions())
 
-# The texts which an entry continues, the earliest first.
+# The texts which an entry continues, the earliest first. They may have begun in a
+# Segment before, as every click has its own.
 func continued_texts(block: Block, entry: Resource) -> Array:
 	var result := []
 	var blocks := get_blocks()
-	var index := blocks.find(block) - 1
-	while index >= 0 and entry.append != "Off":
-		for item in blocks[index].objects:
+	blocks.resize(maxi(0, blocks.find(block)))
+	var section := TreeData.section_of(self)
+	var earlier: Variant = null if section != null and section.has_method("segments_before") else []
+	while entry.append != "Off":
+		if blocks.is_empty() and earlier == null: earlier = section.segments_before(self)
+		while blocks.is_empty() and not earlier.is_empty(): blocks = earlier.pop_back().get_blocks()
+		if blocks.is_empty(): break
+		var before: Block = blocks.pop_back()
+		for item in before.objects:
 			if item == null or item.kind != "main_text" or item.display_name != entry.display_name: continue
-			result.push_front({"block": blocks[index], "entry": item})
+			result.push_front({"block": before, "entry": item})
 			entry = item
 			break
-		index -= 1
 	return result
 
 func owning_book() -> Node: return _book()
@@ -389,7 +395,6 @@ func _drain_core() -> void:
 				var entries := previous.playback_entries() if previous != null else _initial_entries
 				# A bookmark starts here without the Block before.
 				if previous != null and entries.is_empty(): entries = previous.objects
-				if command.index > 0 and advance_mode == "Click" and book != null and (book.playing or book._driving): book.checkpoint(self, command.index)
 				var textures: Array = previous.character_textures() if previous != null else []
 				if previous != null: previous.hide()
 				var block := get_current_block()
@@ -405,10 +410,11 @@ func _drain_core() -> void:
 				_updating = false
 				if generation != _core_playback.generation: return
 				var texts := block.begin_reading() if block.reads_by_click() else []
-				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts):
+				if not _core_playback.acknowledge(command.token, block.get_playback_duration(), texts, block.settled_time()):
 					stop()
 					return
-				if book != null and book.has_method("prepare_log"): book.prepare_log(self, block, _recorded != generation)
+				# On Start has set its variables by now, and nothing changes them before the end.
+				if book != null and book.has_method("record_texts") and _recorded != generation: book.record_texts(self, command.index)
 				_recorded = generation
 				_show_reading()
 				block_started.emit(command.index, command.block_id)
@@ -421,13 +427,11 @@ func _drain_core() -> void:
 					return
 				block.advance(command.delta)
 				if generation != _core_playback.generation: return
-				if command.reaches_end and book != null and book.has_method("prepare_log"):
-					book.reading_log.complete(segment_id, block.block_id)
 				_core_playback.acknowledge(command.token)
 				_sync_playback_state()
 				_show_reading()
 				if audio_session != null and _audio_started:
-					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0))
+					if command.get("skipped", false): audio_session.skip_to(elapsed, command.get("cut_from", -1.0), command.get("hurried", false))
 					else: audio_session.advance_to(elapsed)
 					if command.get("held", 0.0) > 0.0: audio_session.hold(command.held)
 
@@ -436,7 +440,7 @@ func close_screen() -> void: _core_playback.functions.hold_screen(false)
 func accept_input(button := "") -> bool:
 	return playing and not _halted() and _core_playback.functions.accept(button)
 
-# Shows the rest of the text, or goes on when everything has been read.
+# Goes to the end of the Segment, or on to the next one when it is there.
 func click() -> bool:
 	if _halted() or not _core_playback.click(): return false
 	_show_reading()
@@ -455,22 +459,28 @@ func waiting_for_click() -> bool:
 # Whether the next click leaves the window of the text as it is, because more of
 # the text follows in it.
 func text_goes_on() -> bool:
-	if reads_by_click() and not _core_playback.reading.last_part(): return true
-	var next: Block = _blocks[current_index + 1] if current_index >= 0 and current_index + 1 < _blocks.size() else null
-	return next != null and next.continues_text()
+	if current_index < 0: return false
+	var rest := _blocks.slice(current_index + 1)
+	var section := TreeData.section_of(self)
+	if rest.is_empty() and section != null and section.has_method("segment_after"):
+		var next: Node = section.segment_after(self)
+		if next != null: rest = next.get_blocks()
+	for block in rest:
+		if block.has_text(): return block.continues_text()
+	return false
 
-# Whether the current Block goes on by clicks.
+# Whether this Segment is being read by clicks.
 func reads_by_click() -> bool:
-	return playing and _core_playback.reading.active()
+	return _core_playback.reads_by_click()
 
 func _show_reading() -> void:
 	var block := get_current_block()
-	if block == null or not reads_by_click(): return
+	if block == null or not _core_playback.reading.active(): return
 	for i in _core_playback.reading.count(): block.show_reading(i, _core_playback.reading.shown(i))
 
 # The current text changed its language.
 func update_reading() -> void:
-	if not reads_by_click(): return
+	if not _core_playback.reading.active(): return
 	_core_playback.reading.replace(get_current_block().reading_texts())
 	_show_reading()
 
@@ -494,12 +504,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (_is_click(event) or HeldKey.begins(event) or turned): return
 	if turned and not HeldKey.step(): return
 	HeldKey.clicked()
-	if _read_on(): get_viewport().set_input_as_handled()
+	if read_on(): get_viewport().set_input_as_handled()
 
 # What a click does now. False when it does nothing.
-func _read_on() -> bool:
-	if reads_by_click() or waiting_for_click(): return click()
-	return skip_video() or waiting.get("action") == "Wait Click" and accept_input()
+func read_on() -> bool:
+	return click() or skip_video() or waiting.get("action") == "Wait Click" and accept_input()
 
 # Touches also arrive as mouse events unless the project turns that off.
 func _is_click(event: InputEvent) -> bool:
@@ -578,7 +587,7 @@ func _bind_button() -> void:
 
 func advance(delta: float) -> void:
 	if playing and not Engine.is_editor_hint():
-		if HeldKey.due(): _read_on()
+		if HeldKey.due(): read_on()
 		_core_playback.reading.hurried = HeldKey.hurries()
 	if is_instance_valid(_input_control): _core_playback.functions.draft = _input_control.value
 	if _core_playback.begin_frame(delta):

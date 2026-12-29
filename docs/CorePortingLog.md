@@ -23,7 +23,7 @@
 | [変数と本文の記法](#変数と本文の記法) | 変数の型と初期値を保存し、本文の `{名前}` と `^{ }` を表示時に解釈する |
 | [シークバーのプレビュー](#シークバーのプレビュー) | 行き先の画像、番号、章名を表示する。総数は表示しない |
 | [文字の装飾](#文字の装飾) | 本文のタグとInspectorの設定で文字を装飾し、使った行だけ高さを広げる |
-| [クリックで読み進めるモード](#クリックで読み進めるモード) | 文字送りとクリック待ちを扱い、続きの文を同じウィンドウに書き足す |
+| [クリックで読み進めるモード](#クリックで読み進めるモード) | Segmentの最後でクリックを待ち、続きの文を同じウィンドウに書き足す。[待つ場所をSegmentの最後だけにした](#操作の単位をsegmentにする)のはv3.0.0-alpha.10より後 |
 | [動画のスキップ](#動画のスキップ) | 動画ごとの設定か条件に従い、Blockを途中で終えて次へ進む |
 | [読者の設定](#読者の設定) | 言語、再生速度、文字速度をBookの外で持つ。Auto Advanceは廃止 |
 | [音量と演出の上書き](#音量と演出の上書き) | 種類ごとの音量と、演出の一時的な差し替えを設定に持つ。作品と時間は変えない |
@@ -59,7 +59,8 @@
 | [部品だけの見た目](#部品だけの見た目) | 部品に `changes` と、スタイルなしの `design: 0` を加える。使ったファイルの `ui_version` は3。`area` は読むときに置き換える |
 | [見た目のInspector](#見た目のinspector) | スタイルの見た目をInspectorのLookで編集する。`Style.json` の形と再生は変わらない |
 | [画像のつまみの大きさ](#画像のつまみの大きさ) | 画像のつまみの大きさを `Style.json` の `knob_image_size` で決める。省けばこれまでと同じ |
-| [UIの復元とBlockの完了](#uiの復元とblockの完了) | 復元中の変数更新を防ぎ、停止の理由とEventsの連鎖を追う。履歴はBlock完了時に追加し、複製した音声の同期先は同じSegment内に保つ |
+| [UIの復元](#uiの復元) | 復元中の変数更新を防ぎ、停止の理由とEventsの連鎖を追う。複製した音声の同期先は同じSegment内に保つ |
+| [操作の単位をSegmentにする](#操作の単位をsegmentにする) | クリックで待つのはSegmentの最後だけにし、履歴、再開、続きの文もSegmentを単位にする。`[click]` は廃止 |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
@@ -184,8 +185,8 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 ## クリックで読み進めるモード
 
 - **保存**　Segmentの `advance_mode` は、`Click` のときだけBook.jsonに入ります。Main Textの `typewriter` と `text_speed` は、初期値と違うときだけBlocks.jsonまたはWindows.jsonに、`append` はTXTの `[Append]` に入ります。これらを使った作品は、v3.0.0-alpha.3以前では未知の項目として読み込みに失敗します。
-- **既存作品**　使わない作品の再生と表示は変わりません。例外は、本文に `[speed=50%]…[/speed]`、`[nowait]…[/nowait]`、`[click]` と同じ文字列がある場合です。タグとして扱うため表示されなくなります。
-- **Core**　[Typing](../Core/Text/Typing.gd)が各文字の出る時刻を、[Reading](../Core/Text/Reading.gd)がクリックで進む段階を決めます。[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が待ち時間を、[AudioState](../Core/Audio/AudioState.gd)が待つ間と進んだ後の音を扱います。詳細は[Segmentの時間配分](core/CoreSegment.md#クリックで読み進める)を参照してください。
+- **既存作品**　使わない作品の再生と表示は変わりません。例外は、本文に `[speed=50%]…[/speed]`、`[nowait]…[/nowait]` と同じ文字列がある場合です。タグとして扱うため表示されなくなります。
+- **Core**　[Typing](../Core/Text/Typing.gd)が各文字の出る時刻を、[Reading](../Core/Text/Reading.gd)が出した文字数を決めます。[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)が待ち時間を、[AudioState](../Core/Audio/AudioState.gd)が待つ間と進んだ後の音を扱います。詳細は[Segmentの時間配分](core/CoreSegment.md#クリックで読み進める)を参照してください。
 - **移植**　別のRuntimeでは、全文を先に組版し、出ていない文字を描かずに場所だけ空けてください。文字数は、画像と改行を1つと数えます。続きの文は、前の文と合わせて一つの文として組みます。尺は、元の文、変数の初期値、作者の文字速度から計算し、訳文は同じ時間に収めます。Godotでは[DialogueText](../Runtime/Godot/Display/DialogueText.gd)が描画を担います。タッチがマウスの操作としても届く環境では、1回のタップを二重に数えないでください。
 - **確認**　Godot 4.6.1のコピー上で[計算](../tests/test_core_reading.gd)、[再生と保存](../tests/test_click_reading.gd)、[エディタ](../tests/editor_click_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と、台詞の画面121枚の画素が一致しました。実際のゲーム画面で、装飾のある文の文字送り、クリック待ち、追記を、実際のエディタでTimelineとClickボタンを確認しました。声を付けた作品での聴感、タッチ端末の実機、macOS以外の環境、右から左に書く文字は未確認です。
 
@@ -218,7 +219,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存**　変数の一覧の `reset` を `save_in`（`Bookmark` か `System`）に変え、`Variables.yaml` の見出しを `bookmark:` と `system:` にしました。以前の `reset` と `reset:`、`keep:` も読み込み、一覧を編集するまで `Variables.yaml` を書き換えません。ブックマークは作品とは別のファイルで、`format` は `novelica-bookmark`、`version` は1です。
 - **既存作品**　再生結果は変わりません。以前のResetがオフの変数はSystemになり、巻き戻して同じ計算をもう一度通ったときに、前の結果へ戻さず今の値を保ちます。
 - **Core**　[Bookmark](../Core/Book/Bookmark.gd)が形式、検査、場面の検索を担います。詳細は[ブックマーク](core/CoreBookmark.md)を参照してください。
-- **移植**　別のRuntimeでは、Segmentと、クリックで読み進めるBlockの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Player.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
+- **移植**　別のRuntimeでは、Segmentの開始直前に、変数と回答を控えます。再開時はSectionの入口の状態から既存のシークと同じ計算をするため、途中の絵や音は保存しません。画面、ファイル、画像は環境ごとに実装します。Godotでは[Game](../Runtime/Godot/Game/Player.gd)と[Bookmarks](../Runtime/Godot/Game/Bookmarks.gd)が担います。
 - **確認**　Godot 4.6.1のコピー上で[形式と場面の検索](../tests/test_core_bookmark.gd)、[Bookの保存と再開](../tests/test_bookmark.gd)、[起動から終わりまでのゲーム](../tests/test_game.gd)、[エディタ](../tests/editor_game_review.gd)を確認しました。変更前の版とは、4作品の再生の記録と保存内容が一致しました。シークを繰り返した記録も一致しました（鳴り終わる瞬間のSEの再生中フラグだけは、同じ版でも実行ごとに変わります）。実際のゲーム画面で各画面を確認し、起動し直して続きから再開しました。書き出したpckでも、別々に起動した2回で保存と再開を確認しました。長い作品での読み込み時間、ゲームパッドの実機、macOS以外の環境は未確認です。
 
 ## Bookをまたぐ変数
@@ -439,7 +440,7 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 
 ## 台詞の履歴
 
-- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点は[Segment](../Runtime/Godot/Book/Segment.gd)、文の準備と取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `prepare_log` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
+- **対象**　記録の規則は[ReadingLog](../Core/Text/ReadingLog.gd)、記録する時点は[Segment](../Runtime/Godot/Book/Segment.gd)、文の準備と取り出しは[Book](../Runtime/Godot/Book/Book.gd)の `record_texts` と `read_texts`、表示は[Log](../Runtime/Godot/UI/Kit/Log.gd)にあります。
 - **保存**　`UI.json` に部品 `Log`、`Style.json` にフレーム `Log1` と `Log2` が加わりました。`show_in_log` は、`typewriter` と同じく初期値と違うときだけ書きます。ブックマークの `log` は任意で、記録があるときだけ入ります。どの形式の版の番号も変わりません。前の版は `Log` のある `UI.json` を読めません。
 - **既存作品**　再生は変わりません。前に作ったブックマークは、履歴が空のまま読めます。壊れた `log` は、読める項目だけを使います。`Style.json` に `Log` がなければ `Toast` の見た目を借ります。
 - **移植**　[記録の規則](UiSpec.md#log)を備えてください。項目は `{"segment", "window", "parts": [{"block", "values"}]}` です。文は持たないので、見せるときに台本と訳から探します。
@@ -494,12 +495,22 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **移植**　エディタだけの機能なので、ほかの環境での対応は要りません。
 - **確認**　[Look](../tests/editor_look_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-27-look-inspector.md)にあります。
 
-## UIの復元とBlockの完了
+## UIの復元
 
-- **対象**　CoreのReadingLogとAudioPlan、GodotのBook・Segment・Player、UIのLinks・UILayer・入力部品・StoryPanel、TXTのScenarioとシーンのUniqueIdsです。エディタの遅延処理では生存中のノードだけを参照し、別タブの保存ではツリー外のCanvasを参照しません。
-- **保存と既存作品**　作品、翻訳、ブックマークのファイル形式は変わりません。保存済みの履歴を引き続き読みます。新しく残す履歴には未完了のBlockを含めません。Segmentを複製すると、音声の `block_id` はそのSegment内で振り直したIDを指します。移動先や翻訳の参照先は従来どおりです。
-- **再生と移植**　[UIの復元](UI.md#uiの状態をどう決めるか)で生じる通知には、次のフレームまで復元中の印を渡し、Bookの `SetVariable` を実行しません。値・変数・一時停止の変更に由来する連鎖は32段で止めます。読者が開いた各窓と手動停止を区別し、最後の理由がなくなるまで再開しません。Block開始時の文と変数値を控え、SegmentPlaybackの `advance_block` が `reaches_end` に達したときだけ履歴へ追加します。中断時は控えを破棄します。
-- **確認**　[Events](../tests/test_events.gd)、[音声](../tests/test_audio.gd)、[履歴](../tests/test_log.gd)に回帰テストを追加しました。エディタのUndo／Redoは実際のショートカットから検証します。確認結果と未確認の範囲は[作業記録](worklog/2026-12-29-ui-restoration.md)にあります。
+- **対象**　CoreのAudioPlan、GodotのBook・Segment・Player、UIのLinks・UILayer・入力部品・StoryPanel、TXTのScenarioとシーンのUniqueIdsです。エディタの遅延処理では生存中のノードだけを参照し、別タブの保存ではツリー外のCanvasを参照しません。
+- **保存と既存作品**　作品、翻訳、ブックマークのファイル形式は変わりません。Segmentを複製すると、音声の `block_id` はそのSegment内で振り直したIDを指します。移動先や翻訳の参照先は従来どおりです。
+- **再生と移植**　[UIの復元](UI.md#uiの状態をどう決めるか)で生じる通知には、次のフレームまで復元中の印を渡し、Bookの `SetVariable` を実行しません。値・変数・一時停止の変更に由来する連鎖は32段で止めます。読者が開いた各窓と手動停止を区別し、最後の理由がなくなるまで再開しません。
+- **確認**　[Events](../tests/test_events.gd)、[音声](../tests/test_audio.gd)に回帰テストを追加しました。エディタのUndo／Redoは実際のショートカットから検証します。確認結果と未確認の範囲は[作業記録](worklog/2026-12-29-ui-restoration.md)にあります。
+
+## 操作の単位をSegmentにする
+
+- **変更**　Segmentの中は、Blockがいくつあっても時間で進みます。`advance_mode` の `Click` は、BlockごとではなくSegmentの最後でクリックを待ちます。途中のクリックはSegmentの最後まで進みます。本文のタグ `[click]` は廃止しました。`append` は、同じSectionの前のSegmentの文にも続けられます。
+- **対象**　Coreの[SegmentPlayback](../Core/Segment/SegmentPlayback.gd)、[Reading](../Core/Text/Reading.gd)、[Typing](../Core/Text/Typing.gd)、[InlineText](../Core/Text/InlineText.gd)、[ReadingLog](../Core/Text/ReadingLog.gd)、[AudioState](../Core/Audio/AudioState.gd)。Godotの[Segment](../Runtime/Godot/Book/Segment.gd)、[Section](../Runtime/Godot/Book/Section.gd)、[Block](../Runtime/Godot/Block/Block.gd)、[Book](../Runtime/Godot/Book/Book.gd)です。
+- **保存**　ファイルの形は変わりません。ブックマークの `block_id` は空、`block_index` は0になります。以前の、途中のBlockを指すブックマークも読めます。
+- **既存作品**　`Click` のSegmentに本文のBlockが2つ以上ある作品は、**再生が変わります**。途中の文は時間で流れます。文ごとにSegmentを分けてください。本文の `[click]` は、書いたとおりの文字として表示されます。`Auto` の作品と、文が1つだけの `Click` のSegmentの尺は変わりません。
+- **残した例外**　Blockの `wait_for_click` は、Segmentの途中で待つ唯一の設定です。アイキャッチの置き場所ができたら廃止する予定です。
+- **移植**　履歴は、Segmentの最初のBlockを始めるときに全文を記録します。続きの文は、通ってきた道筋の前のSegmentからさかのぼり、画面を初期化する所で止めます。
+- **確認**　[Core](../tests/test_core_reading.gd)、[再生](../tests/test_click_reading.gd)、[履歴](../tests/test_log.gd)、[エディタ](../tests/editor_click_review.gd)のテストがあります。結果と未確認事項は[作業記録](worklog/2026-12-29-segment-unit.md)にあります。
 
 ## 右クリックの働き
 

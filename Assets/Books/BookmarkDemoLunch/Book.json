@@ -219,7 +219,7 @@
 			},
 			"scenario": "種明かし.txt",
 			"segments": {
-				"8d7202b36d3c2cac": {
+				"869c812f11bcc105": {
 					"advance_mode": "Click",
 					"anchor_bottom": 1.0,
 					"anchor_left": 0.0,
@@ -227,7 +227,40 @@
 					"anchor_top": 0.0,
 					"anchors_preset": 0,
 					"autoplay": false,
-					"chapter": "種明かし",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "869c812f11bcc105"
+				},
+				"88b902af2b36f629": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
 					"clip_contents": false,
 					"grow_horizontal": 1,
 					"grow_vertical": 1,
@@ -250,6 +283,41 @@
 							"screen": "Encyclopedia"
 						}
 					],
+					"pivot_offset": {
+						"$type": "Vector2",
+						"value": [
+							0.0,
+							0.0
+						]
+					},
+					"rotation": 0.0,
+					"scale": {
+						"$type": "Vector2",
+						"value": [
+							1.0,
+							1.0
+						]
+					},
+					"segment_id": "88b902af2b36f629"
+				},
+				"8d7202b36d3c2cac": {
+					"advance_mode": "Click",
+					"anchor_bottom": 1.0,
+					"anchor_left": 0.0,
+					"anchor_right": 1.0,
+					"anchor_top": 0.0,
+					"anchors_preset": 0,
+					"autoplay": false,
+					"chapter": "種明かし",
+					"clip_contents": false,
+					"grow_horizontal": 1,
+					"grow_vertical": 1,
+					"layout_mode": 0,
+					"mouse_filter": 2,
+					"offset_bottom": 0.0,
+					"offset_left": 0.0,
+					"offset_right": 0.0,
+					"offset_top": 0.0,
 					"pivot_offset": {
 						"$type": "Vector2",
 						"value": [

@@ -96,8 +96,8 @@ func hold(delta: float) -> void:
 	clock.hold(delta)
 	_sync()
 
-func skip_to(t: float, cut_from := -1.0) -> void:
-	clock.skip_to(t, cut_from)
+func skip_to(t: float, cut_from := -1.0, keep_voices := false) -> void:
+	clock.skip_to(t, cut_from, keep_voices)
 	_sync()
 
 # Stops the sounds of the moment. The music goes on unless it is asked to stop.
