@@ -12,13 +12,14 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
+| 2026-12-29 | [エディタの操作盤（Controller）の仕様](2026-12-29-editor-controller-design.md) | 承認済み・未実装 |
 | 2026-12-29 | [Wait For Clickの廃止と、A01のアイキャッチの移し替え](2026-12-29-remove-wait-for-click.md) | 完了 |
 | 2026-12-29 | [Functional SegmentとFade、Save Answer](2026-12-29-functional-segment.md) | 完了 |
 | 2026-12-29 | [Functional Segmentの設計案](2026-12-29-functional-segment-design.md) | 承認済み |
 | 2026-12-29 | [操作の単位をSegmentにする](2026-12-29-segment-unit.md) | 完了 |
-| 2026-12-29 | [右クリックの働き](2026-12-29-right-click.md) | 利用者の確認待ち |
+| 2026-12-29 | [右クリックの働き](2026-12-29-right-click.md) | 完了 |
 | 2026-12-29 | [UIの復元、音声の同期、台詞の確定と保存の確認](2026-12-29-ui-restoration.md) | コピーで回帰確認済み |
-| 2026-12-29 | [台詞の履歴と、キーとホイールの読み進め](2026-12-29-reading-log.md) | A01で確認中 |
+| 2026-12-29 | [台詞の履歴と、キーとホイールの読み進め](2026-12-29-reading-log.md) | 完了 |
 | 2026-12-29 | [Inspectorの整理](2026-12-29-inspector-order.md) | 利用者の確認待ち |
 | 2026-12-28 | [保存の確認の廃止と、重なったID](2026-12-28-save-without-hashes.md) | 完了 |
 | 2026-12-28 | [部品だけの見た目と、スタイルなし](2026-12-28-element-style.md) | 利用者の確認待ち |
