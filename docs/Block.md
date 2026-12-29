@@ -4,6 +4,8 @@ Blockは背景、オブジェクト、UIの演出を同じ時間軸で再生す�
 
 ## オブジェクトを配置する
 
+Inspectorでは、横線でオブジェクト同士や設定のまとまりを区切ります。オブジェクト内の細い区切りは、Transform、Fade、Slide、Quakeなどの境目です。
+
 Inspectorの **Objects** で種類を選び、**+ Add Object** を押します。画面の奥から順に、Bg、Layerの小さいオブジェクト、大きいオブジェクト、[BookのUI](UI.md) が重なります。
 
 | Type | 用途 | 主な設定 |

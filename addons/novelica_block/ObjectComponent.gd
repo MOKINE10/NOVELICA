@@ -1,6 +1,8 @@
 @tool
 extends PanelContainer
 
+const Divider = preload("res://addons/novelica_block/InspectorDivider.gd")
+
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
 const AssetPicker = preload("res://addons/novelica_block/AssetPicker.gd")
 const CharacterPicker = preload("res://addons/novelica_block/CharacterPicker.gd")
@@ -54,6 +56,7 @@ var _skip := ""
 func _ready() -> void:
 	var box := VBoxContainer.new()
 	add_child(box)
+	box.add_child(Divider.new())
 	var row := HBoxContainer.new()
 	box.add_child(row)
 	_header = Button.new()
@@ -238,6 +241,7 @@ func _make_group(group: String) -> VBoxContainer:
 	toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toggle.toggle_mode = true
 	toggle.set_pressed_no_signal(groups.get(group, group not in ["Transform", "Fade", "Slide", "Quake"]))
+	if _body.get_child_count() > 0: _body.add_child(Divider.new(true))
 	_body.add_child(toggle)
 	var content := VBoxContainer.new()
 	content.visible = toggle.button_pressed
