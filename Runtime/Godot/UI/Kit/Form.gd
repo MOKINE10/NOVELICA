@@ -117,7 +117,7 @@ func _build() -> void:
 	_fields.clear()
 	_views.clear()
 	_first = null
-	if Engine.is_editor_hint(): page = clampi(preview_page - 1, 0, maxi(0, _data.size() - 1))
+	if Engine.is_editor_hint() and not Links.preview(self): page = clampi(preview_page - 1, 0, maxi(0, _data.size() - 1))
 	page = clampi(page, 0, maxi(0, _data.size() - 1))
 	var panel := PanelContainer.new()
 	_part(panel, "form")
@@ -352,6 +352,7 @@ func _turn(offset: int) -> void:
 func turn_page(by: int) -> void: _turn(by)
 
 func _submit() -> void:
+	if Engine.is_editor_hint(): return # No game dialogs in the editor.
 	var answer: Variant = current_value()
 	if await _agreed(confirm_text, yes_text, no_text):
 		if not sent_text.is_empty():

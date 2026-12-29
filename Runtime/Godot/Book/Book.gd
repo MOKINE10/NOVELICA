@@ -156,9 +156,11 @@ var _core_playback := CorePlayback.new()
 var _bg: Texture2D
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_instance_valid(_ui_layer) and _ui_layer.has_node("Root"):
+	if what == NOTIFICATION_EDITOR_PRE_SAVE and has_node("UI/Root"):
+		# Playback may be using a disposable editor UI.
+		var authored := get_node("UI")
 		# Elements which were placed by hand get the nearest side or corner.
-		Places.choose(_ui_layer.get_node("Root"), screen_size, _ui_layer._text_window())
+		Places.choose(authored.get_node("Root"), screen_size, authored._text_window())
 	if what == NOTIFICATION_EDITOR_PRE_SAVE: UniqueIds.separate(self)
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and Engine.is_editor_hint() and sync_text_on_save:
 		var sync = load("res://Runtime/Godot/Text/BookText.gd").new()
@@ -517,7 +519,8 @@ func _refresh_pause() -> void:
 # Leaves only the picture: hides the Main Texts and the UILayer. The story waits
 # until the next click or key, which brings them back and does nothing else.
 func hide_interface() -> bool:
-	if not playing or interface_hidden or Engine.is_editor_hint(): return false
+	if not playing or interface_hidden: return false
+	if Engine.is_editor_hint() and (not is_instance_valid(_ui_layer) or not _ui_layer.in_controller()): return false
 	interface_hidden = true
 	_refresh_pause()
 	_hidden = [_ui_layer] if is_instance_valid(_ui_layer) else []
@@ -537,7 +540,7 @@ func show_interface() -> void:
 	interface_hidden_changed.emit(false)
 
 func _input(event: InputEvent) -> void:
-	if not interface_hidden or not _brings_back(event): return
+	if Engine.is_editor_hint() or not interface_hidden or not _brings_back(event): return
 	get_viewport().set_input_as_handled()
 	show_interface()
 

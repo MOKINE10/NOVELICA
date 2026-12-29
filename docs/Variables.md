@@ -35,7 +35,7 @@
 
 On Startの計算はBlockが現れる前に終わるので、同じSegmentの本文にも計算後の値が出ます。
 
-再生パネルの **Variables** を開くと今の値を確かめられ、書き換えて試すこともできます。
+再生パネルから[Controller](Interaction.md#controller)を開くと **Variables** に今の値が並びます。**Name** と **Value** を入力して **Set** を押すと、その変数だけを変更できます。文字列を数や真偽値と区別するには `"123"` のように引用符で囲みます。再生中はそのBook、Section、Segmentの再生にだけ反映され、作品には保存されません。Functional Segmentの引数は読み取り専用です。
 
 ## 変数の一覧
 
@@ -129,7 +129,7 @@ ConditionとExpressionでは次のものを使えます。
 - 最初から再生すると、Bookmarkの変数は初期値に戻ります。Systemの変数と、一覧にない変数は、Bookがある間ずっと残ります。[NovelicaPlayer](Game.md)で作品を最初から始めたときは、一覧にない変数も消えます。
 - 再生の前にゲームから値を入れる変数は、Systemにします。Bookmarkのままだと再生の開始時に初期値へ戻ります。
 - Systemの変数は、巻き戻しやブックマークから同じUpdate VariableやWait Inputをもう一度通っても、値を変えません。Run Againがオンの計算は毎回行います。
-- `restore_variables()` で戻した値と、停止中に再生パネルの **Variables** で入れた値は、次の再生に一度だけそのまま使います。
+- `restore_variables()` で戻した値と、停止中にControllerの **Variables** で入れた値は、次の再生に一度だけそのまま使います。
 - シークバーで飛ばしたSegmentのUpdate Variableは実行しません。
 - Shared以外の変数はBookごとに別です。複数のBookをまとめたゲームでも、同じ名前の値はほかのBookに引き継ぎません。Sharedの値は、巻き戻しや最初からの再生ではSystemと同じ扱いです。
 - [NovelicaPlayer](Game.md)を使うと、SystemとSharedの変数はゲームを閉じても残り、Bookmarkの変数はブックマークに入ります。Bookだけのゲームでは、閉じると消えます。残すには下の窓口の結果をゲーム側で保存します。

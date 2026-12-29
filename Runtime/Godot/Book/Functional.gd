@@ -37,6 +37,7 @@ func validate() -> String:
 
 # None of these has a meaning here.
 func _validate_property(property: Dictionary) -> void:
+	super(property) # Keep the Section rule for transient visibility and process mode.
 	if property.name in ["next_section_id", "title", "autoplay", "play_trigger", "reset_trigger"]: property.usage &= ~PROPERTY_USAGE_EDITOR
 
 # Preview With. Plays a copy with the values of a call, and leaves the original

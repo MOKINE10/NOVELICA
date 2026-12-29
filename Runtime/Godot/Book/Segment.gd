@@ -720,6 +720,9 @@ func current_rate() -> float:
 	return _core_playback.rate if playing else 1.0
 
 func _halted() -> bool:
+	if Engine.is_editor_hint():
+		var ui := _ui_layer()
+		if ui != null and ui.preview_paused: return true
 	var book := _book()
 	return book != null and book.paused
 
@@ -781,7 +784,8 @@ func _release_input() -> void:
 
 # Also stops hold buttons and fades of the input while the Book is paused.
 func halt_input(value: bool) -> void:
-	if value == _input_halted: return
+	# Editor controls do not process game input. process_mode would be saved.
+	if Engine.is_editor_hint() or value == _input_halted: return
 	_input_halted = value
 	if not is_instance_valid(_input_control): return
 	if value: _input_mode = _input_control.process_mode

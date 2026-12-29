@@ -65,6 +65,7 @@
 | [回答を保存する設定](#回答を保存する設定) | Wait Inputの `ask_again` を、意味が逆の `save_answer` に改める。前の書き方も読む |
 | [Wait For Clickの廃止](#wait-for-clickの廃止) | Blockの `wait_for_click` と、TXTの `[Wait]… [Click]true` をなくす。古いTXTはエラーで知らせる |
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
+| [エディタの操作盤](#エディタの操作盤) | 再生時のUI操作と設定を作品から分離し、単独再生でもSection内を移動できるようにする |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
 
 ## ファイルの配置
@@ -551,6 +552,14 @@ BlockDemoのGeneralオブジェクトは [GeneralSample.tscn](../Examples/Genera
 - **保存と再生**　schema 1の[Groupヘッダー](BookTextSync.md#分岐とfunctionの保存)に任意の `BGMFadeOut`、`AmbientFadeOut` を秒で記録します。既存のGroupで指定がなければ各2秒になり、音が鳴っている場合だけ終了時の尺が延びます。0は即停止です。Groupのない作品の尺と書式は変わりません。
 - **Coreと移植**　Routesで最も内側の終了境界を特定し、AudioStateで各トラックにStopを適用します。SectionPlaybackは両方の停止を待ち、余った時間を次の通常再生に渡します。Runtimeは読者を再利用して音量を反映し、最後の画面とシーク位置を保ちます。別環境でも[音声の規則](Audio.md#group終了時のフェードアウト)に従い、作者のジャンプと利用者のシークを区別します。
 - **確認**　[Core](../tests/test_core_audio.gd)、[再生](../tests/test_interaction.gd)、[エディタ](../tests/editor_interaction_review.gd)で音量、並行処理、即停止、合流、Section末尾、ジャンプ、シーク、InspectorとTXTの往復を確認しました。実音の聴感と他環境への書き出しは未確認です。
+
+## エディタの操作盤
+
+- **対象**　[Controller](Interaction.md#controller)はGodotのエディタ拡張です。Runtime/GodotのBook、Segment、Functional、UIと部品に、エディタ再生用の処理を追加しました。Coreの進行規則は従来どおりです。
+- **移植**　再生する範囲を一つ決め、UIの写しで入力とEventsを処理します。保存は編集元から行います。写しから外への操作や任意のスクリプト実行を禁止し、終了時に写しを破棄して速度、文字の速さ、言語を戻します。操作盤の位置は利用者別に保持します。
+- **単独再生**　Sectionは既存のシーク処理を使い、Segmentは親Sectionの経路を再生用に組み立てます。前後移動とシークは同じ経路の区間番号を使い、未確定のGroupを除外します。移動先のUIはBookと共通の `BookModel.seek_commands` で復元します。一時停止中は進行、回答、動画、声と効果音を止め、音楽は設定に従います。再生速度の変更はBook専用です。
+- **互換性**　Book、UI、ブックマークの形式に変更はなく、既存作品の変換は不要です。ゲームの操作は従来どおりです。GodotのシーンではFunctionalにもSectionの保存規則を適用するため、過去に記録された一時的な `visible` と `process_mode` が通常保存で外れることがあります。
+- **検証**　Godot 4.6.1で作品のコピーを使用。入力待ち、一時停止、UI変更中、Preview With、終了・停止後の保存を再生前の通常保存と比較しました。4作品を最後まで進め、実画面で単独再生中の移動、一時停止・再開と2D選択を確認しました。OSからの直接入力、他OS、個別作品の独自処理は未確認です。[検証の詳細](worklog/2026-12-30-editor-controller.md)
 
 ## 再生結果
 

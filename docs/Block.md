@@ -60,7 +60,7 @@ MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生�
 
 **2回目から飛ばせるようにする**には、Conditionに `song_seen` と入れ、同じSegmentの **+ Add Function · On End → Update Variable** で `song_seen` を `true` にします。[変数の一覧](Variables.md#変数の一覧)に登録する場合は **Reset** をオフにします。オンのままだと、最初から再生するたびに飛ばせない状態に戻ります。ゲームを閉じても残すには、[ゲーム側で変数を保存](Variables.md#値が残る範囲)します。
 
-ゲームからは `book.can_skip_video()` で飛ばせるかを調べ、`book.skip_video()` で飛ばします。エディタでは、飛ばせる間だけ再生パネルに **Skip** が出ます。**Block Timeline** の単独再生では飛ばせません。
+ゲームからは `book.can_skip_video()` で飛ばせるかを調べ、`book.skip_video()` で飛ばします。エディタでは、飛ばせる間だけ[Controller](Interaction.md#controller)に **Skip** が出ます。**Block Timeline** の単独再生では飛ばせません。
 
 ## 開始時刻と演出
 

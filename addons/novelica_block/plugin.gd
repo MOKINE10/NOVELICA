@@ -18,6 +18,7 @@ const FreeMap = preload("res://Runtime/Godot/UI/Kit/FreeMap.gd")
 var _map: FreeMap
 var _spot := -1
 var _spot_was := Vector2.ZERO
+var controller: SegmentPlayback.Controller
 var book_panel: VBoxContainer
 var _editing_book := false
 var panel: VBoxContainer
@@ -55,15 +56,20 @@ func _enter_tree() -> void:
 	panel.history = get_undo_redo()
 	panel.inspect_entry.connect(_inspect_entry)
 	add_control_to_bottom_panel(panel, "Block Timeline")
+	controller = SegmentPlayback.Controller.new()
+	EditorInterface.get_base_control().add_child(controller)
 	segment_panel = SegmentPlayback.new()
+	segment_panel.controller = controller
 	segment_panel.history = get_undo_redo()
 	segment_panel.inspect_block.connect(func(block: Control): EditorInterface.inspect_object(block))
 	add_control_to_bottom_panel(segment_panel, "Segment Playback")
 	section_panel = SegmentPlayback.new()
+	section_panel.controller = controller
 	section_panel.section_mode = true
 	section_panel.inspect_block.connect(func(segment: Control): EditorInterface.inspect_object(segment))
 	add_control_to_bottom_panel(section_panel, "Section Playback")
 	book_panel = SegmentPlayback.new()
+	book_panel.controller = controller
 	book_panel.book_mode = true
 	book_panel.inspect_block.connect(func(section: Control): EditorInterface.inspect_object(section))
 	add_control_to_bottom_panel(book_panel,"Book Playback")
@@ -185,6 +191,7 @@ func _select_from_inspector(entry: Resource) -> void:
 		panel._refresh()
 
 func _scene_changed(_root: Node) -> void:
+	if is_instance_valid(controller): controller.finish()
 	_previewed = null
 	if is_instance_valid(panel):
 		panel.bind_block(null)
@@ -197,6 +204,7 @@ func _scene_changed(_root: Node) -> void:
 	if is_instance_valid(book_panel): book_panel.bind_segment(null)
 
 func _exit_tree() -> void:
+	if is_instance_valid(controller): controller.free()
 	var filesystem := EditorInterface.get_resource_filesystem()
 	if filesystem.filesystem_changed.is_connected(UiStyles.refresh): filesystem.filesystem_changed.disconnect(UiStyles.refresh)
 	if is_instance_valid(_shape):

@@ -68,9 +68,9 @@ func _run() -> void:
 		if segment.can_skip_video(): break
 		await settle(1)
 	await settle(2)
-	check(panel._input_button.visible and panel._input_button.text == "Skip", "Skip button " + panel._input_button.text)
+	check(panel.controller.click.visible and panel.controller.click.text == "Skip", "Skip button " + panel.controller.click.text)
 	await picture("skip_segment")
-	panel._input_button.pressed.emit()
+	panel.controller.click.pressed.emit()
 	await settle(3)
 	check(segment.current_index == 1 or segment.completed, "Goes on %d" % segment.current_index)
 	segment.stop()

@@ -9,16 +9,16 @@
 3. 左上の総区間数は仮の8から、「押す」で5、「押さない」で4に変わります。「押す」では効果音が鳴り終わってから教室が暗くなります。どちらも最後の画面を保ったままBGMと時計の音が2秒で消え、翌朝に合流します。
 4. シークバーで選択の前に戻ると、もう一度選べます。違う方を選ぶとルートと総区間数が切り替わります。右上の「最初から」で全体をやり直せます。
 
-[台本](../Assets/Books/InteractionDemo/放課後スキップ.txt)のGroup `Bell` に分岐条件があります。直前のSegmentの **Wait Input** が選択を `skip` に記録します。[スクリプト](../Examples/InteractionDemo.gd)は案内文と区間数の表示、「最初から」だけを担当します。エディタの **Book Playback** では **Click** で最初の待ちを解除し、次の待ちで **Answer** から選びます。
+[台本](../Assets/Books/InteractionDemo/放課後スキップ.txt)のGroup `Bell` に分岐条件があります。直前のSegmentの **Wait Input** が選択を `skip` に記録します。[スクリプト](../Examples/InteractionDemo.gd)は案内文と区間数の表示、「最初から」だけを担当します。**Book Playback → Play Book** で[Controller](#controller)が開きます。**Click** で最初の待ちを解除し、次の待ちで選択肢のボタンを押します。
 
 ## 自分のBookに二つのルートを作る
 
 1. ツリーで分岐の直前にあるSegmentを選び、Inspectorの **Add Group** を押します。SectionやRouteのInspectorでも、一覧から挿入位置の直前のSegmentを選んで **Add Group** を押せます。
 2. 最初のGroupは `Group1` と表示されます。配下の `RouteA` と `RouteB` の各 `Segment1 → Block1` に別の台詞を入れ、**Wait** を2秒にします。RouteAの **Condition** は `choice`、RouteBは空欄です。
 3. 分岐直前のSegmentを選び、**+ Add Function · On End → Wait Click** を追加します。
-4. 保存し、**Book Playback → Play Book** で再生します。入力待ちで **Variables** に `{"choice": true}` を入れて **Apply**、**Click** を押すとRouteAへ進みます。もう一度Play Bookで開始し、`{"choice": false}` にするとRouteBへ進みます。
+4. 保存し、**Book Playback → Play Book** で再生します。入力待ちでControllerの **Variables** にある **Name** に `choice`、**Value** に `true` を入れて **Set**、**Click** を押すとRouteAへ進みます。もう一度Play Bookで開始し、値を `false` にするとRouteBへ進みます。
 
-新しいBlockの演出時間もWaitも0なら即座に次へ進みます。シークバーの操作はゲーム実行画面で試せます。
+新しいBlockの演出時間もWaitも0なら即座に次へ進みます。シークバーの操作はBook再生のControllerやゲーム実行画面で試せます。
 
 ## 選択肢で入力を受け取る
 
@@ -28,7 +28,7 @@
 2. **New** から部品の種類を選ぶと、`UI/Root` に作られて入力先に設定されます。**Edit** で内容、位置、大きさを編集します。
 3. **Variable** に変数名を入れ、Routeの **Condition** で使います。点数の計算や本文への表示は[変数の使い方](Variables.md)を参照してください。
 
-隠れている部品はWait Inputで待つ間だけ現れ、答えると消えて、入力も空に戻ります。[Is Shown](UI.md#表示と非表示を切り替える)を入れた部品は、待つ前から使え、答えた後も残ります。待つ前に押したボタンは、答えになりません。エディタの再生パネルでは **Answer** から代表的な回答を選ぶか、**Custom…** で値を入力します。
+隠れている部品はWait Inputで待つ間だけ現れ、答えると消えて、入力も空に戻ります。[Is Shown](UI.md#表示と非表示を切り替える)を入れた部品は、待つ前から使え、答えた後も残ります。待つ前に押したボタンは、答えになりません。エディタでは[Controller](#controller)で回答します。
 
 | 種類 | 操作 | 変数に入る値 | 条件の例 |
 | --- | --- | --- | --- |
@@ -124,7 +124,22 @@ Wait Inputの **Save Answer** で選びます。回答は一回の再生の間�
 | Call Segment | [Functional Segment](#functional-segment)を、値を渡して呼び出す |
 | Set Next Segment | このSegmentの完了後の移動先を予約する。複数ある場合は最後の指定を使う |
 
-再生パネルの **Click** または **Press …** で入力を代行できます。**Variables** は再生スコープの変数をJSONで置き換えます。SceneやTXTに保存されません。Segment単独再生はそのSegmentまで、Section単独再生は同じSection内のジャンプまでを確認できます。別SectionへのジャンプはBook再生で確認します。
+### Controller
+
+**Play Segment**、**Play Section**、**Play Book** で、エディタ内に操作盤が開きます。タイトルをドラッグすると移動し、位置は個人のエディタ設定に残ります。**×** で閉じても再生は続きます。再生パネルの **Controller** でもう一度開けます。**Stop** か再生終了で閉じます。Block TimelineのPlayは対象外です。
+
+- 上部で現在のSection、Segment、Block、経過秒数と待ちの内容を確認します。Functional Segmentの呼び出し中は呼び出し先を、**Preview With** では指定した引数で再生中の写しを操作します。
+- **Click** で読み進め、**Press …** でWait Buttonに応じます。飛ばせる動画では **Skip** が出ます。Wait Inputの選択肢はボタンを押し、文字とスライダーは入力して **Answer** を押します。そのほかの部品には回答例と **Custom…** があります。
+- **Pause / Resume** で一時停止・再開します。**Previous**、**Restart**、**Next** とシークバーは、どの再生パネルから始めても、同じSection内の確定した経路をSegment単位で移動します。一時停止中に移動した場合も移動先から再生します。
+- **Speed** はBook再生専用です。**Text** は文字の速さ、言語欄の **Original** は原文です。速度、文字の速さ、言語は停止時に戻ります。
+- **Screen Controls** には表示中の部品が名前で並びます。部品の表示や条件に応じて押せる項目が変わります。画面を開く、スイッチを切り替える、ページを送るなどのEventsは再生用のUIで試せます。2D画面のクリックは引き続きノード選択に使えます。
+- **Variables** で[変数](Variables.md)を1つずつ変更できます。呼び出しの引数は読み取り専用です。
+
+再生中の操作はシーンやBookに保存されません。作者のスクリプトやEventsの **Call**、外部リンク、ゲームの終了、NovelicaPlayer専用の機能は実行しません。独自処理や実際の押し心地はゲームで確認してください。
+
+手動で移動しても自動再生の範囲は変わりません。**Play Segment** では移動先の1本が終わると停止し、**Play Section** ではそのSectionの中で再生が続きます。Inspectorの選択は移動せず、もう一度Playすると選択した箇所から始まります。別SectionへのジャンプはBook再生で確認します。
+
+Route内のSegmentから始めると、そのRouteを開いた状態で移動できます。未確定のGroupはシークできません。**Preview With** は物語の経路から独立しているため、渡した引数で一時停止・再開・やり直しを試せます。前後移動とシークは使えません。
 
 ### 画面を絵や色で覆う
 

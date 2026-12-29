@@ -12,7 +12,8 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
-| 2026-12-29 | [エディタの操作盤（Controller）の仕様](2026-12-29-editor-controller-design.md) | 承認済み・未実装 |
+| 2026-12-30 | [エディタの操作盤（Controller）の実装と単独再生の操作](2026-12-30-editor-controller.md) | コピーで回帰確認済み |
+| 2026-12-29 | [エディタの操作盤（Controller）の仕様](2026-12-29-editor-controller-design.md) | 実装済み |
 | 2026-12-29 | [Wait For Clickの廃止と、A01のアイキャッチの移し替え](2026-12-29-remove-wait-for-click.md) | 完了 |
 | 2026-12-29 | [Functional SegmentとFade、Save Answer](2026-12-29-functional-segment.md) | 完了 |
 | 2026-12-29 | [Functional Segmentの設計案](2026-12-29-functional-segment-design.md) | 承認済み |

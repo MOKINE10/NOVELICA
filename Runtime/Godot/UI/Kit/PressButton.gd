@@ -66,14 +66,16 @@ func _reset() -> void:
 	_update()
 
 func _down() -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() and not Links.preview(self): return
 	_press.press()
 	_update()
 
 func _up() -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() and not Links.preview(self): return
 	_press.release()
 	_update()
+
+func _preview_tick(delta: float) -> void: _tick(delta)
 
 func _tick(delta: float) -> void:
 	_press.advance(delta)

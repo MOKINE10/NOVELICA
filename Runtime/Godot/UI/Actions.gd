@@ -17,7 +17,8 @@ static func values(from: Node) -> Dictionary:
 	var book := book_of(from)
 	if book != null:
 		var panel: Node = from if from.has_method("page_values") else _around(from, "page_values")
-		return {"story_paused": book.paused}.merged(book.variables, true).merged(panel.page_values() if panel != null else {}, true)
+		var variables: Dictionary = layer_of(from).story_variables() if Engine.is_editor_hint() else book.variables
+		return {"story_paused": layer_of(from).story_paused() if Engine.is_editor_hint() else book.paused}.merged(variables, true).merged(panel.page_values() if panel != null else {}, true)
 	var game := game_of(from)
 	return game.shared if game != null else {}
 

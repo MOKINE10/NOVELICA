@@ -162,7 +162,7 @@ func _leave(seconds: float) -> void:
 	_stop_motion()
 	_open = false
 	if get_viewport().gui_get_focus_owner() != null and is_ancestor_of(get_viewport().gui_get_focus_owner()): get_viewport().gui_release_focus()
-	if motion == "None" or seconds <= 0.0: hide()
+	if Engine.is_editor_hint() or motion == "None" or seconds <= 0.0: hide()
 	else:
 		_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		_tween.tween_property(self, "position", _home + _away(), seconds)
@@ -200,10 +200,10 @@ func leave_player() -> void:
 
 # Restoring a story must notify links in the same scope, before the next frame.
 func sync_shown() -> void:
-	if _tween == null and not Engine.is_editor_hint(): _open = visible
+	if _tween == null and (not Engine.is_editor_hint() or Links.preview(self)): _open = visible
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() and not Links.preview(self): return
 	sync_shown()
 	if close_after > 0.0 and _open and _by_player:
 		_idle = 0.0 if _held else _idle + _delta
