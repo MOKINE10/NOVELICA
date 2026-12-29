@@ -57,7 +57,7 @@ func clear() -> void:
 	for item in _shown.duplicate(): _remove(item)
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() and not Links.preview(self): return
 	for item in _shown.duplicate():
 		item.age += delta
 		var left: float = seconds + 2.0 * fade - item.age

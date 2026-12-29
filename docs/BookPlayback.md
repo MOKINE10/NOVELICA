@@ -54,7 +54,7 @@ BookのInspectorではSectionを追加、複製、移動、削除できます。
 | 移動 | `book.previous_segment()`、`book.restart_segment()`、`book.next_segment()` |
 | 移動できるか | `book.can_move(-1)`、`book.can_move(0)`、`book.can_move(1)` |
 
-移動できるのは現在のSectionの中で、通る経路が決まっている範囲だけです。Section単体やSegment単体の再生は、速度変更と一時停止の対象外です。
+移動できるのは現在のSectionの中で、通る経路が決まっている範囲だけです。エディタの[Controller](Interaction.md#controller)ではSectionやSegmentの単独再生でも一時停止・再開、前後移動、やり直し、シークができます。再生速度の変更はBook再生専用です。
 
 ## 実行画面で確認する
 

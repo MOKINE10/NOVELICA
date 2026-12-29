@@ -131,13 +131,17 @@ func _tick(_delta: float) -> void: pass
 func _focus_target() -> Control: return null
 
 func _send(answer: Variant) -> void:
-	if answer != null and not is_held() and not Engine.is_editor_hint(): Links.tell(self, "submitted", answer)
+	if answer != null and not is_held(): Links.tell(self, "submitted", answer)
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint(): return
-	if is_visible_in_tree(): _tick(delta)
+	if Engine.is_editor_hint():
+		if not Links.preview(self): return
+		if is_visible_in_tree() and not Links.Actions.layer_of(self).story_paused(): _preview_tick(delta)
+	elif is_visible_in_tree(): _tick(delta)
 	if value_link.depth > 0: Links.report(value_link, current_value(), _notice_value)
 	else: _notice_value()
+
+func _preview_tick(_delta: float) -> void: pass
 
 # Once in a frame, whoever has changed it. So links which lead to each other
 # come to rest as soon as nothing changes any more.

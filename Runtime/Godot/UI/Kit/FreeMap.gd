@@ -54,7 +54,7 @@ func data() -> Array: return _localized("spots", NovelicaMapSpot.plain_list(spot
 func shown_spots() -> Array: return spots.filter(func(item): return item != null)
 
 func _states() -> Array:
-	return _data.map(func(spot): return Engine.is_editor_hint() or Actions.allowed(spot, self))
+	return _data.map(func(spot): return Engine.is_editor_hint() and not Links.preview(self) or Actions.allowed(spot, self))
 
 func _build() -> void:
 	_data = data()
@@ -120,7 +120,7 @@ func _arrange() -> void:
 
 func press(i: int) -> void:
 	var spot: Dictionary = _data[i]
-	if Engine.is_editor_hint() or not _shown[i]: return
+	if Engine.is_editor_hint() and not Links.preview(self) or not _shown[i]: return
 	Links.tell(self, "spot_pressed", _answer(i))
 	if spot.answers and is_inside_tree(): _send(_answer(i))
 
@@ -131,11 +131,18 @@ static func answer_of(spot: Dictionary) -> Variant:
 	return Rules.literal(spot.value) if not spot.value.strip_edges().is_empty() else spot.label
 
 func suggestions() -> Array:
-	return range(_data.size()).filter(func(i): return _data[i].answers).map(func(i): return {"text": _data[i].label, "value": _answer(i)})
+	var options := []
+	var preview := Links.preview(self)
+	for i in _data.size():
+		if not _data[i].answers or preview and not _shown[i]: continue
+		var option := {"text": _data[i].label, "value": _answer(i)}
+		if preview: option.spot = i
+		options.append(option)
+	return options
 
 func _process(delta: float) -> void:
 	super(delta)
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() and not Links.preview(self):
 		var now := hash(data())
 		if now != _seen:
 			_seen = now

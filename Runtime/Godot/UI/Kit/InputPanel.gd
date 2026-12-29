@@ -68,7 +68,7 @@ func begin_again() -> void:
 	reset()
 
 func submit(answer: Variant) -> void:
-	if is_open() and not Engine.is_editor_hint(): Links.tell(self, "submitted", answer)
+	if is_open(): Links.tell(self, "submitted", answer)
 
 func show_time(ratio: float) -> void:
 	_timer.visible = ratio >= 0.0
@@ -113,7 +113,7 @@ func current_value() -> Variant: return collected() if not _inputs(self).is_empt
 
 func _tell_missing(value: bool) -> void:
 	var element: Node = get_node_or_null(NodePath(missing_element)) if not missing_element.is_empty() else null
-	if element is Control: element.visible = value
+	if element is Control and (not Engine.is_editor_hint() or is_ancestor_of(element)): element.visible = value
 
 # --- Pages
 

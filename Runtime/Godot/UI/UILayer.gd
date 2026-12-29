@@ -53,6 +53,22 @@ signal variables_changed
 # What happens when the UI tells something, as Links.gd describes.
 @export_storage var events := {}
 var book: Control
+# Only the disposable layer made by the editor Controller has a scope.
+# The original layer stays in the scene for BookText and scene saves.
+var preview_scope: Node
+var preview_paused := false
+# Segment-only playback selects by authored index, outside Section playback.
+var preview_routes: RefCounted
+
+func story_paused() -> bool:
+	return preview_paused or book.paused
+
+func in_controller() -> bool:
+	return Engine.is_editor_hint() and is_instance_valid(preview_scope) and preview_scope.playing
+
+func story_variables() -> Dictionary:
+	return preview_scope.variables if in_controller() else book.variables
+
 var _dragging := false
 var _requested := -1
 # Seconds since the player has moved, negative when it is long ago.
@@ -96,7 +112,7 @@ func _ready() -> void:
 		_request_seek(seek_bar.value))
 	Styles.store().changed.connect(func(): if Styles.concerns("SeekBar%d" % seek_bar_design): _update_style())
 	_update_style()
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() and preview_scope == null:
 		Shown.watch(ui_root)
 		get_tree().node_added.connect(_added)
 	if not Engine.is_editor_hint():
@@ -281,7 +297,7 @@ func _plays() -> bool:
 	return book.playing or section != null and section.playing or segment != null and segment.playing or block != null and block.playing
 
 func _begin_preview() -> void:
-	if not Engine.is_editor_hint() or not _eyes.is_empty() or not _plays(): return
+	if preview_scope != null or not Engine.is_editor_hint() or not _eyes.is_empty() or not _plays(): return
 	_eyes = Shown.eyes(ui_root)
 	Shown.show_authored(ui_root)
 
@@ -383,7 +399,7 @@ func capture_state() -> Dictionary:
 # A short message, at the Toast with this path or at the first one. Without one
 # it appears at the upper right.
 func show_toast(text: String, path := "") -> void:
-	if Engine.is_editor_hint() or text.strip_edges().is_empty(): return
+	if (Engine.is_editor_hint() and not in_controller()) or text.strip_edges().is_empty(): return
 	var place: Node = ui_root.get_node_or_null(NodePath(path)) if not path.is_empty() else null
 	if place == null or not place.has_method("show_toast"):
 		var found := ui_root.find_children("*", "Control", true, false).filter(func(node): return node.has_method("show_toast"))
@@ -412,14 +428,14 @@ func notice_pause(value: bool) -> void:
 	Links.remember(_pause_link, value)
 
 func _tell_events() -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() and not in_controller(): return
 	var new_place := _paused == null
 	if new_place: Links.tell(self, "started", null, true)
-	if new_place or _paused != book.paused:
-		_paused = book.paused
+	if new_place or _paused != story_paused():
+		_paused = story_paused()
 		Links.report(_pause_link, _paused, Links.tell.bind(self, "pause_changed", _paused, new_place))
-	if new_place or _variables != book.variables:
-		_variables = book.variables.duplicate(true)
+	if new_place or _variables != story_variables():
+		_variables = story_variables().duplicate(true)
 		Links.report(variable_link, _variables, Links.tell.bind(self, "variables_changed", null, new_place))
 	if new_place: Links.settle(ui_root)
 
@@ -453,6 +469,7 @@ func rewind_section() -> void:
 	_apply_state(_state.capture())
 
 func _notification(what: int) -> void:
+	if preview_scope != null: return
 	if is_node_ready() and _save_depth == 0:
 		if what == NOTIFICATION_EDITOR_PRE_SAVE: _clear_style()
 		elif what == NOTIFICATION_EDITOR_POST_SAVE: _update_style()
@@ -502,7 +519,8 @@ func _clear_style() -> void:
 func _sync_bar() -> void:
 	if not is_instance_valid(book): return
 	var section = book.get_current_section()
-	var count: int = section.seek_count() if section != null else 0
+	var routes = preview_routes if preview_routes != null else (section.routes if section != null else null)
+	var count: int = routes.length if routes != null else 0
 	seek_bar.editable = count>0
 	if not _dragging:
 		seek_bar.set_block_signals(true)
@@ -510,8 +528,9 @@ func _sync_bar() -> void:
 		seek_bar.set_block_signals(false)
 		var current = section.get_current_segment() if section != null else null
 		var position_index: int = maxi(0, section.current_index) if section != null else 0
-		if section != null and section.routes.can_seek(position_index):
-			position_index = section.routes.positions[position_index]
+		if preview_routes != null: position_index = routes.prefix.find(position_index)
+		if routes != null and routes.can_seek(position_index):
+			position_index = routes.positions[position_index]
 		if current != null and current.completed and not section.fading_out() and position_index == count - 1:
 			position_index = count
 		seek_bar.set_value_no_signal(position_index)
@@ -521,6 +540,7 @@ func _sync_bar() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(book): return
 	if Engine.is_editor_hint():
+		if book.get_ui_layer() != self: return
 		_begin_preview()
 		_end_preview()
 	_sync_bar()

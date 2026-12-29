@@ -47,19 +47,19 @@ func _run() -> void:
 	var panel = find_panel(EditorInterface.get_base_control(), "res://addons/novelica_block/SegmentPlayback.gd")
 	panel._play_segment()
 	await settle(10)
-	check(intro.waiting.get("action") == "Wait Input" and panel._answers.visible and choice.is_open(), "Preview waits for the input")
-	panel._fill_answers()
-	check(panel._answers.get_popup().item_count == 3, "List options in the toolbar")
+	check(intro.waiting.get("action") == "Wait Input" and panel.controller.answers.visible and intro.input_control().is_open(), "Preview waits for the input")
+	panel.controller.refresh()
+	check(panel.controller._choices.get_child_count() == 3, "List options in the Controller")
 	if DisplayServer.get_name() != "headless":
 		EditorInterface.get_base_control().get_viewport().get_texture().get_image().save_png("res://.godot/choice-preview.png")
-	panel._answer(0)
+	panel.controller._choices.get_child(0).pressed.emit()
 	await settle(6)
-	check(intro.variables.choice == true and intro.current_index >= 0, "Answer from the toolbar")
-	check(not choice.visible, "Hidden during playback")
+	check(intro.variables.choice == true and intro.current_index >= 0, "Answer from the Controller")
+	check(not book.get_ui_layer().ui_root.get_node("Choice").visible, "Hidden during playback")
 	panel._stop_segment()
 	await settle()
 	check(choice.visible and choice.modulate.a == 1.0, "The eye is as before after Stop")
-	# Every other kind can be created, linked, saved and answered from the toolbar.
+	# Every other kind can be created, linked, saved and answered from the Controller.
 	for kind in ["PressButton", "Slider", "Toggle", "TextInput"]:
 		EditorInterface.edit_node(intro)
 		await settle(8)
@@ -74,10 +74,16 @@ func _run() -> void:
 		await settle(12)
 		panel._play_segment()
 		await settle(6)
-		panel._fill_answers()
-		check(control.is_open() and panel._answers.get_popup().item_count == control.suggestions().size() + 1, "Preview " + kind)
-		if kind == "TextInput": intro.submit_input("藍")
-		else: panel._answer(0)
+		panel.controller.refresh()
+		var controller = panel.controller
+		check(intro.input_control().is_open() and controller.answers.visible, "Preview " + kind)
+		if kind in ["TextInput", "Slider"]:
+			check(controller.field.is_visible_in_tree(), "Field for " + kind)
+			controller.field.text = "藍" if kind == "TextInput" else "23"
+			controller.submit.pressed.emit()
+		else:
+			check(controller._choices.get_child_count() == control.suggestions().size() + 1, "Suggestions " + kind)
+			controller._choices.get_child(0).pressed.emit()
 		await settle(6)
 		check(intro.current_index >= 0 and intro.variables.has("choice"), "Answer " + kind)
 		panel._stop_segment()

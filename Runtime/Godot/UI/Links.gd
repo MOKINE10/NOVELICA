@@ -54,10 +54,17 @@ static func _scoped(depth: int, instant: bool, work: Callable) -> void:
 static func has(source: Node, event: String) -> bool:
 	return not source.events.get(event, []).is_empty() or not source.get_signal_connection_list(event).is_empty()
 
+# Editor Events only run on the unowned copy. No author Call or path
+# escaping the copy can write back to the scene, even through nested links.
+static func preview(source: Node) -> bool:
+	if not Engine.is_editor_hint(): return false
+	var layer := Actions.layer_of(source)
+	return layer != null and layer.has_method("in_controller") and layer.in_controller()
+
 # at_once: puts things where they belong, without any motion. fits: leaves out
 # the links for which it is not true.
 static func tell(source: Node, event: String, value: Variant = null, at_once := false, fits := Callable()) -> void:
-	if Engine.is_editor_hint() or not source.is_inside_tree(): return
+	if not source.is_inside_tree() or Engine.is_editor_hint() and not preview(source): return
 	if not has(source, event): return
 	if _depth >= DEEPEST:
 		push_warning("%s: the links of %s lead in a circle." % [source.name, event])
@@ -89,6 +96,7 @@ static func values(source: Node, value: Variant) -> Dictionary:
 
 # False stops those which come after it.
 static func _run(link: Dictionary, source: Node, value: Variant, at_once: bool) -> bool:
+	if Engine.is_editor_hint() and link.do in [CALL, "ToggleDeleting"]: return true
 	if link.do != CALL and Core.unfinished(link): return true
 	var known := values(source, value)
 	if not link.get("when", "").strip_edges().is_empty() and not is_same(evaluate(link.when, known), true): return true
@@ -97,6 +105,7 @@ static func _run(link: Dictionary, source: Node, value: Variant, at_once: bool) 
 		if not at_once or Actions.book_of(source) == null: _set_variable(link, source, known)
 		return true
 	var target: Node = source.get_node_or_null(link.target) if link.has("target") and not str(link.target).is_empty() else null
+	if Engine.is_editor_hint() and target != null and not Actions.root_of(source).is_ancestor_of(target): return true
 	if link.do == "ShowToast":
 		_toast(link, source, target, known)
 		return true
@@ -155,6 +164,13 @@ static func _set_variable(link: Dictionary, source: Node, known: Dictionary) -> 
 	var next: Variant = evaluate(link.expression, known)
 	if next != null: next = Variables.combine(link.get("operation", "Set"), Actions.values(source).get(link.variable), next)
 	if next == null: push_warning("Cannot set %s: %s cannot be worked out." % [link.variable, link.expression])
+	elif Engine.is_editor_hint() and Actions.layer_of(source).preview_scope != owner:
+		var error := Variables.problem(Variables.types(owner.variable_definitions), link.variable, next)
+		if error.is_empty():
+			var layer := Actions.layer_of(source)
+			layer.preview_scope.variables[link.variable] = next
+			remember(layer.variable_link, layer.story_variables().duplicate(true))
+		else: push_warning(error)
 	elif not owner.set_variable(link.variable, next): push_warning("Cannot set %s: %s" % [link.variable, owner.last_error])
 	else:
 		var layer := Actions.layer_of(source)

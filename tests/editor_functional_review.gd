@@ -106,6 +106,7 @@ func _run() -> void:
 	panel._play_segment()
 	await settle(6)
 	var copy = panel._copy
+	check(panel.controller.current() == copy and not panel.controller.pause.disabled and not panel.controller.restart.disabled and panel.controller.next.disabled and not panel.controller.seek.editable, "Preview With controls the copy only")
 	check(copy != null and copy.last_error.is_empty() and copy.is_visible_in_tree() and not card.visible, "Play the values of the call: %s, original visible %s" % [copy.last_error if copy != null else "-", card.visible])
 	if copy != null: check(copy.get_blocks()[0].bg_image.resource_path.ends_with("classroom2.png") and copy.shown_variables().title == "Called" and block.bg_image.resource_path.ends_with("genkan.png"), "The original stays as it is: %s %s %s" % [copy.get_blocks()[0].bg_image, copy.shown_variables(), block.bg_image])
 	await picture("functional-preview")
