@@ -23,6 +23,9 @@ const Localization = preload("res://Core/Text/Localization.gd")
 const Speed = preload("res://Core/Book/PlaybackSpeed.gd")
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var audio_session: AudioSession
+signal data_block_started(segment: Node)
+signal data_input_submitted(input_path: String, variable: String, value: Variant)
+signal data_seek(segment_id: String)
 signal game_message(message: String, payload: Dictionary)
 const Variables = preload("res://Core/Interaction/Variables.gd")
 const Bookmark = preload("res://Core/Book/Bookmark.gd")
@@ -1096,6 +1099,7 @@ func seek_segment(index: int) -> bool:
 	Steps.repeat_results(answers, false)
 	_store.begin()
 	if not _prepare_seek(current_index, index): return false
+	if data_seek.has_connections(): data_seek.emit(section.get_segments()[index].segment_id)
 	_drain_core()
 	return playing
 

@@ -13,6 +13,8 @@ NovelicaPlayer
 
 BookをF6で単独再生することもできます。
 
+外部サービスと連携する場合は[ゲームデータをSDKに渡す](GameData.md)を参照してください。
+
 ## 画面を作る
 
 見本の[GameDemo](../Examples/GameDemo.tscn)を開いて試せます。F6で再生すると、保存と再開まで一通り動きます。
@@ -237,7 +239,7 @@ Godotの **Project → Open User Data Folder** で開けます。フォルダを
 ## 書き出す
 
 1. Project SettingsのMain Sceneに、ゲームのシーンを指定します。
-2. **Project → Export** で環境を選びます。初めてのときは、案内に従ってExport Templatesを入れます。macOSの設定は `export_presets.cfg` に入っているので、配布する前に **Bundle Identifier** を自分の作品の名前に変えてください。ほかの環境は **Add…** で追加します。
+2. **Project → Export** で環境を選びます。初めてのときは、案内に従ってExport Templatesを入れます。macOS、Android、iOSの設定は `export_presets.cfg` にあります。配布前にアプリの識別子を自分の作品のものに変えてください。[モバイルの手順](Mobile.md)も参照してください。
 3. **Resources** は初期値の `Export all resources` のままで動きます。
 4. **Export Project…** を押します。macOSでは `build/NOVELICA.app` にできます。`build/` はGitの対象外です。
 5. 書き出したゲームで、起動、保存と再開、動画を確かめます。

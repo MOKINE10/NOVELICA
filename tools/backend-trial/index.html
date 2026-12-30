@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVELICA · Backend Trial</title>
+<style>
+*{box-sizing:border-box}body{background:#10141d;color:#edf2ff;font:15px/1.65 system-ui;margin:6vh auto;width:min(92%,960px)}
+header{letter-spacing:.18em;color:#b0bfff;font-weight:bold}h1,h2,p{margin:.4em 0}h1{font-size:clamp(24px,4vw,36px)}p,small{color:#bec8db}
+section,form{border-radius:14px;background:#1b2230;border:1px solid #344054;padding:20px;margin-top:18px;min-width:0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+form{display:flex;flex-direction:column;--accent:#6ce5b1}form+form{--accent:#ffcb78}
+h2{color:var(--accent);margin-top:0}label{display:block;margin:4px 0}
+textarea,input{width:100%;border:1px solid #485977;background:#10141d;border-radius:6px;color:inherit;font:14px/1.6 monospace;padding:9px}
+textarea{resize:vertical}button{background:var(--accent,#bdcaff);color:#10141d;border:none;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}form button{margin:18px 0 0}output{margin-top:10px;overflow-wrap:anywhere;color:#c6d0e7}output[data-state=error]{color:#ffaaaa}output[data-state=ok]{color:#80ebbe}
+section div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+</style>
+<header>NOVELICA　/　GAME DATA</header>
+<h1>バックエンド接続テスト</h1>
+<p>テスト専用プロジェクトを使ってください。各ボタンで選んだサービスに匿名ログインし、4項目だけを送ります。</p>
+<section>
+<div><strong>共通の試験データ</strong><button id="sample">新しいサンプル</button></div>
+<textarea id="record" rows="6" spellcheck="false" aria-label="送信データ"></textarea>
+<small>BookDemo の JSON も貼り付けられます。両方の受信結果を比較するまで run_id は変えずにお使いください。</small>
+</section>
+<main>
+<form id="supabase" autocomplete="off">
+<h2>Supabase</h2>
+<label>Project URL<input name="url" required placeholder="https://….supabase.co"></label>
+<label>Publishable key<input name="key" required placeholder="sb_publishable_…"></label>
+<p>Table Editor → novelica_trial</p>
+<div style="flex:1"></div>
+<button disabled>Supabase に1件送信</button><output>未送信</output>
+</form>
+<form id="firebase" autocomplete="off">
+<h2>Firebase</h2>
+<label>Project ID<input name="project" required placeholder="my-test-project"></label>
+<label>Web API key<input name="key" required placeholder="AIza…"></label>
+<label>Web App ID<input name="app" required placeholder="1:…:web:…"></label>
+<p>Firestore Database → Data</p>
+<button disabled>Firebase に1件送信</button><output>未送信</output>
+</form>
+</main>
+<p>管理者キーは使いません。送信後は管理画面で run_id と各 ID を照合してください。再読み込みすると匿名セッションを破棄します。</p>
+<script type="module">
+const field = document.querySelector("#record");
+function sample() {
+  field.value = JSON.stringify({run_id:"test-"+Date.now(), event:"block_started", segment_id:"demo01", block_id:"demo02"}, null, 2);
+}
+sample();
+document.querySelector("#sample").onclick = sample;
+
+function parseRecord(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw Error("JSONの形式を確認してください"); }
+  if (!data || data.event !== "block_started" || Object.keys(data).length !== 4 ||
+      ![data.run_id,data.segment_id,data.block_id].every(v => typeof v === "string" && /^[a-zA-Z0-9_-]{1,96}$/.test(v)))
+    throw Error("試験用の4項目だけを入力してください");
+  return data;
+}
+
+const clients = new Map();
+async function supabase({url,key}, record) {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) || !/^sb_publishable_[\w-]+$/.test(key))
+    throw Error("Project URL と Publishable key を確認してください");
+  const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const id = url + key;
+  if (!clients.has(id)) clients.set(id,createClient(url,key,{auth:{persistSession:false,detectSessionInUrl:false}}));
+  const db = clients.get(id);
+  const session = await db.auth.getSession();
+  if (session.error) throw session.error;
+  if (!session.data.session) {
+    const login = await db.auth.signInAnonymously();
+    if (login.error) throw login.error;
+  }
+  const result = await db.from("novelica_trial").insert(record);
+  if (result.error) throw result.error;
+  return "novelica_trial";
+}
+
+async function firebase({project,key,app}, record) {
+  if (!/^[a-z][a-z0-9-]+$/.test(project) || !/^AIza[\w-]+$/.test(key) || !/^1:\d+:web:[\w-]+$/.test(app))
+    throw Error("Webアプリの3項目を確認してください");
+  const base = "https://www.gstatic.com/firebasejs/11.10.0/";
+  const {initializeApp} = await import(base+"firebase-app.js");
+  const {initializeAuth,inMemoryPersistence,signInAnonymously} = await import(base+"firebase-auth.js");
+  const {getFirestore,doc,setDoc} = await import(base+"firebase-firestore.js");
+  const id = JSON.stringify([project,key,app]);
+  if (!clients.has(id)) {
+    const instance = initializeApp({projectId:project,apiKey:key,appId:app},"trial"+clients.size);
+    clients.set(id,{auth:initializeAuth(instance,{persistence:inMemoryPersistence}),db:getFirestore(instance)});
+  }
+  const {auth,db} = clients.get(id);
+  const user = auth.currentUser || (await signInAnonymously(auth)).user;
+  const ref = doc(db,"trial_users",user.uid,"novelica_trial",record.run_id);
+  await setDoc(ref,record);
+  return ref.path;
+}
+
+for (const send of [supabase,firebase]) {
+  const form = document.getElementById(send.name);
+  const status = form.querySelector("output");
+  const button = form.querySelector("button");
+  button.disabled = false;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    button.disabled = true;
+    status.dataset.state = "";
+    status.textContent = "送信準備中…";
+    try {
+      const record = parseRecord(field.value);
+      const config = Object.fromEntries([...new FormData(form)].map(([k,v]) => [k,v.trim()]));
+      status.textContent = "送信中　"+record.run_id;
+      const path = await send(config,record);
+      status.dataset.state = "ok";
+      status.textContent = "受付成功　"+record.run_id+" / "+path;
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = "失敗　"+(error.code || "")+" "+(error.message || "接続設定を確認してください");
+    } finally { button.disabled = false; }
+  };
+}
+</script>
+</html>

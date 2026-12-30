@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /trial_users/{uid}/novelica_trial/{run} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['run_id','event','segment_id','block_id'])
+        && request.resource.data.run_id == run
+        && request.resource.data.event == 'block_started'
+        && request.resource.data.segment_id is string
+        && request.resource.data.block_id is string;
+    }
+  }
+}

@@ -12,6 +12,11 @@ CodexやClaude Codeなどのエージェントと開発者が、前の作業の�
 
 | 日付 | 作業 | 状態 |
 | --- | --- | --- |
+| 2026-12-31 | [モバイル書き出し](2026-12-31-mobile.md) | Android仮想端末とiPhoneで再生、Playbackの実機確認待ち |
+| 2026-12-30 | [BackendDemo](2026-12-30-backend-demo.md) | 両サービスで保存確認 |
+| 2026-12-30 | [SupabaseとFirebaseの比較ページ](2026-12-30-backend-page.md) | SDK読込まで確認 |
+| 2026-12-30 | [バックエンド3社の試験手順](2026-12-30-backend-trial.md) | ローカル確認まで |
+| 2026-12-30 | [ゲームデータの取得](2026-12-30-game-data.md) | SDK接続前の取得と通知を確認 |
 | 2026-12-30 | [v3.0.0-alpha.13](2026-12-30-alpha13.md) | バージョン更新 |
 | 2026-12-30 | [Inspectorの区切り線](2026-12-30-inspector-dividers.md) | 表示を調整 |
 | 2026-12-30 | [Controllerの入力パネルと数値演出](2026-12-30-controller-survey.md) | コピーで確認済み |

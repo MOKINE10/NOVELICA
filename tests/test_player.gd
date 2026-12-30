@@ -154,10 +154,18 @@ func check_game() -> void:
 	data.screens.erase("Startup")
 	data.transition = 0.0
 	var player := make(data)
+	var bridge := preload("res://Runtime/Godot/Game/GameData.gd").new()
+	bridge.enabled = true
+	bridge.player_variables = PackedStringArray(["count"])
+	player.add_child(bridge)
+	var records := []
+	bridge.event_ready.connect(func(record): records.append(record))
 	root.size = Vector2i(540, 960)
 	root.add_child(player)
 	await wait_frames(20)
 	check(player.current_screen() == "Title" and player.get_node("Title").get_child(0).size == Vector2(1080, 1920), "The screens have the size of the game: %s" % player.get_node("Title").get_child(0).size)
+	player.shared.merge({"count": 3, "email": "private"})
+	check(bridge.snapshot().player_variables == {"count": 3}, "Selected Player data only")
 	player.new_game()
 	for i in 200:
 		if player.in_story() and not player._busy: break
@@ -166,6 +174,8 @@ func check_game() -> void:
 	if player.in_story():
 		await wait_frames()
 		check(player.book.size.is_equal_approx(Vector2(1920, 1080)) and is_equal_approx(player._story.scale.x, 1080.0 / 1920.0) and absf(player._story.position.y - (1920.0 - 607.5) / 2.0) < 1.0, "The Book is fitted: %s %s %s" % [player.book.size, player._story.scale, player._story.position])
+		check(records.any(func(record): return record.event == "block_started"), "Attached before the first Block")
+		check(bridge.snapshot().book_id == player.book.book_id, "Follow the Player's active Book")
 		var bar: Control = player.book.get_ui_layer().seek_bar
 		var shown := bar.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, bar.size)
 		check(absf(shown.position.x - 240.0 * 0.5625) < 1.0 and shown.position.y > 656.0 and shown.end.y < 1264.0, "And its buttons with it: %s" % shown)

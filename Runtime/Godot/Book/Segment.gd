@@ -664,6 +664,9 @@ func _drain_core() -> void:
 				if book != null and book.has_method("record_texts") and _recorded != generation: book.record_texts(self, command.index)
 				_recorded = generation
 				_show_reading()
+				if book != null and book.has_signal("data_block_started"):
+					book.data_block_started.emit(self)
+					if generation != _core_playback.generation: return
 				block_started.emit(command.index, command.block_id)
 				if generation != _core_playback.generation: return
 				playback_changed.emit()
@@ -787,7 +790,12 @@ func input_control() -> Control:
 
 func submit_input(value: Variant) -> bool:
 	if not playing or _halted() or not _core_playback.functions.submit(value): return false
+	var book := _book()
+	var input_path: String = waiting.input
+	var variable: String = waiting.variable
 	_release_input()
+	if book != null and book.has_signal("data_input_submitted") and book.data_input_submitted.has_connections():
+		book.data_input_submitted.emit(input_path, variable, value.duplicate(true) if value is Dictionary else value)
 	return true
 
 # The input goes back to how it was before this Segment used it.
