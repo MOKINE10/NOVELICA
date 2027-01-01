@@ -25,19 +25,24 @@ Inspectorの **Objects** で種類を選び、**+ Add Object** を押します�
 ## Video
 
 1. **Objects → Video → + Add Object** で追加します。**Block Timeline** の **Add Object** からも選べます。
-2. **Content → Video → Choose…** で `Assets/Video/` 内のMP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
+2. **Content → Video → Choose…** で `Assets/Video/` 内のWebM、MP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
 3. **Block Timeline → Play** で確認します。編集時と **Reset** 後は先頭フレームを表示します。
 
 | 形式 | 映像 | 動画内の音声 | 確認用の2秒動画 |
 | --- | --- | --- | --- |
+| `.webm` | VP9（8 bit、4:2:0） | Opus推奨 | [Motion.webm](../Assets/Video/Motion.webm)（Motion.ogvを変換、無音） |
 | `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
 | `.ogv` | Theora | Vorbis | [Motion.ogv](../Assets/Video/Motion.ogv)（無音） |
+
+WebMは同梱の[WebM GDExtension v1.7](https://github.com/Joy-less/WebmGdextension/releases/tag/v1.7)で再生します。CPUでデコードするため、まず720p・30fps以下、キーフレーム間隔1秒程度で試し、対象端末でシークや音ずれを確認してください。AV1は対象外です。
 
 MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。書き出したゲームでは、初めて使うときに[動画を取り出して](Game.md#書き出す)から再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
 
 このプロジェクトではGodot 4.6.1のForward+を使います。macOSではMetal、WindowsではMedia Foundation、LinuxではGStreamerなど、環境ごとに必要な機能が異なります。OpenGLのCompatibilityレンダラーは拡張の対象外です。[対応環境と制約](../addons/native_video/README.md#known-limitations)も参照してください。
 
-初期配置ではBlockの幅と高さに合わせて映像を伸縮します。縦横比が異なる場合は画面と同じ比率の動画を用意すると、元の形を保てます。Layerをキャラクターや本文より小さくすると、背後に動画を流せます。Transform、Fade、Slide、Quake、Editor Visibleも他のオブジェクトと同じように使えます。
+**Video Fit** は動画ごとに選びます。**Stretch**（既定）はBlockの幅と高さに合わせて伸縮します。**Cover** は比率を保ち、中央からはみ出す部分を切ります。**Contain** は全体を収め、**Bars** で余白を **Transparent**（透過）または **Color** にできます。**Bars Color** の初期値は黒です。
+
+Layerをキャラクターや本文より小さくすると、背後に動画を流せます。Transform、Fade、Slide、Quake、Editor Visibleも他のオブジェクトと同じように使えます。
 
 **Duration** は動画の再生時間を秒で表示する読み取り専用の欄です。素材を選ぶと自動で決まります。たとえばStart Offsetが0.3秒で動画が2秒なら、映像はBlock開始から2.3秒後に終わります。並行する演出が長ければTimelineのバーはその終了まで伸びます。動画が先に終わった場合やWait中は最終フレームを保ち、次のBlockに移ると動画を解放します。
 

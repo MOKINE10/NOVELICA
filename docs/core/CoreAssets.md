@@ -38,7 +38,7 @@ if registered:
 
 | タグ | 短い名前の基準 | 種別 |
 | --- | --- | --- |
-| Video | `Video/` | video（OGV、MP4） |
+| Video | `Video/` | video（OGV、MP4、WebM） |
 | Img | `Img/` | texture |
 | Bg | `Bg/` | texture |
 | BM（内部名 bg_mask） | `Assets` の直下 | texture |

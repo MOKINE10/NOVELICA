@@ -258,7 +258,8 @@ func _parse_begin(object: Object) -> void:
 		_put(actions)
 
 func _label_of(object: Object, name: String) -> String:
-	if object is NovelicaSlide and name == "design": return "Style"
+	if object is NovelicaSlide:
+		return {"design": "Style", "se": "SE", "se_volume": "SE Volume", "se_offset": "SE Offset"}.get(name, "")
 	if object is Game and name == "dialog_design": return "Dialog Style"
 	return LABELS.get(Elements.type_of(object), {}).get(name, "") if object is Control else ""
 

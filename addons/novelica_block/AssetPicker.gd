@@ -5,7 +5,7 @@ const CoreData = preload("res://Runtime/Godot/Block/CoreData.gd")
 const ASSETS := "res://Assets"
 const BG := ASSETS + "/Bg"
 const FG := ASSETS + "/Fg"
-const VIDEO_FORMATS := ["ogv", "mp4"]
+const VIDEO_FORMATS := ["ogv", "mp4", "webm"]
 const VIDEOS := ASSETS + "/Video"
 const IMAGES := ASSETS + "/Img"
 
@@ -147,14 +147,14 @@ func _select_path(path: String) -> bool:
 		_commit(path.trim_suffix("/") + "/")
 		return true
 	if resource_type == "VideoStream" and path.get_extension().to_lower() not in VIDEO_FORMATS:
-		return _reject("Choose an OGV or MP4 video.")
+		return _reject("Choose an OGV, MP4 or WebM video.")
 	if not ResourceLoader.exists(path):
 		return _reject("Resource not found")
 	var resource = load(path)
 	if resource == null or not resource.is_class(resource_type):
 		return _reject("Choose a " + resource_type + " resource")
 	if resource_type == "VideoStream" and CoreData.video_length(resource) <= 0.0:
-		return _reject("Cannot decode video. Use Ogg Theora or MP4 (H.264 + AAC).")
+		return _reject("Cannot decode video. Use WebM (VP9 + Opus), Ogg Theora or MP4 (H.264 + AAC).")
 	_commit(resource)
 	return true
 

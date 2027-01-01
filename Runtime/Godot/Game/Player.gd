@@ -49,6 +49,9 @@ const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 @export var widest := Vector2(12, 5)
 @export_color_no_alpha var bars := Color.BLACK
 @export var bars_image: Texture2D
+## Cover fills the window. Tile repeats at native size from its top left.
+@export_enum("Cover", "Tile") var bars_image_mode := "Cover"
+@export var bars_image_tint := Color.WHITE
 @export var min_window := Vector2(640, 360)
 @export_group("Playing")
 ## The screen which opens when the story has ended. Empty is the title.
@@ -324,7 +327,7 @@ func save_file() -> String:
 	return ""
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name in ["narrowest", "widest"] and fit != "Responsive" or property.name in ["bars", "bars_image"] and fit not in ["Contain", "Responsive"]: property.usage &= ~PROPERTY_USAGE_EDITOR
+	if property.name in ["narrowest", "widest"] and fit != "Responsive" or property.name in ["bars", "bars_image", "bars_image_mode", "bars_image_tint"] and fit not in ["Contain", "Responsive"]: property.usage &= ~PROPERTY_USAGE_EDITOR
 	elif property.name == "ending_screen":
 		property.hint = PROPERTY_HINT_ENUM_SUGGESTION
 		property.hint_string = ",".join(_screens().filter(func(screen): return screen.role == "Screen").map(func(screen): return str(screen.name)))
@@ -347,6 +350,10 @@ func _exit_tree() -> void:
 
 # The last moment at which the picture of the story can still be taken.
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		if not Engine.is_editor_hint() and is_node_ready() and is_inside_tree():
+			ScreenView.shared().refresh_after_resume()
+		return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and _is_edited():
 		# Only while editing are the other screens hidden.
 		ShownAlone.restore(self)

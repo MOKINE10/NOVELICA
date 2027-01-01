@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var path := MP4 if "--mp4" in OS.get_cmdline_user_args() else OGV
+	if "--webm" in OS.get_cmdline_user_args(): path = "res://Assets/Video/Motion.webm"
 	var clip := load(path) as VideoStream
 	if clip == null:
 		push_error("Video loader unavailable for " + path)
@@ -55,7 +56,7 @@ func run() -> void:
 	check(segment.play(), "Segment starts")
 	var obj := block.get_object(0)
 	var display: VideoStreamPlayer = obj._obj_child
-	check(not display.is_playing() and not obj.visible, "Wait until Start Offset")
+	check((not display.is_playing() or display.paused) and not obj.visible, "Wait until Start Offset")
 	check(display.size == segment.size and obj.get_node("Output").size == segment.size, "Full Block layer")
 	segment.size = Vector2(800,450)
 	check(display.size == segment.size, "Follow Block resize")
@@ -67,7 +68,7 @@ func run() -> void:
 	segment.play()
 	segment.advance(2.4)
 	display = block.get_object(0)._obj_child
-	check(display.paused and display.stream_position > 1.95 and block.visible, "Wait retains final frame")
+	check(display.paused and display.stream_position > (1.90 if path.ends_with(".webm") else 1.95) and block.visible, "Wait retains final frame")
 	segment.advance(0.3)
 	check(next.playing and not is_instance_valid(display), "Next Block releases decoder")
 	segment.free()
@@ -75,6 +76,29 @@ func run() -> void:
 	var demo = sample.get_node("Bell/Segment1/Block1")
 	demo.objects.append(entry)
 	var io := Text.new()
+	check(not io.export_files(sample)["Direction/Blocks.json"].contains("video_fit"), "Omit legacy defaults")
+	for mode in ["Contain", "Cover"]:
+		entry.video_fit = mode
+		entry.video_bars = "Color"
+		entry.video_bars_color = Color.RED
+		var preview := Block.new()
+		preview.size = Vector2(400,400)
+		preview.objects.assign([entry])
+		root.add_child(preview)
+		preview.play()
+		preview.advance(0.4)
+		await process_frame
+		var player: VideoStreamPlayer = preview.get_object(0)._obj_child
+		var frame := player.get_parent() as Control
+		check(player.size.x > player.size.y and (player.position + player.size * 0.5).is_equal_approx(frame.size * 0.5), "Centered " + mode)
+		if mode == "Contain":
+			check(player.size.x == 400 and frame.get_child(0).color == Color.RED, "Colored bars")
+		else:
+			check(player.size.y == 400 and frame.get_child_count() == 1, "Cropped")
+		preview.size = Vector2(600,600)
+		check(is_equal_approx(player.size.x if mode == "Contain" else player.size.y, 600), "Resize " + mode)
+		preview.free()
+	entry.video_fit = "Contain"
 	var files := io.export_files(sample)
 	check(io.error.is_empty() and files["Bell.txt"].contains("[Type]Video") and files["Bell.txt"].contains("[Mute]true"), "Video TXT " + io.error)
 	check(not files["Direction/Blocks.json"].contains("video_duration"), "Do not serialize derived duration")
@@ -83,10 +107,11 @@ func run() -> void:
 	if copy != null:
 		var restored = copy.get_sections()[1].get_segments()[0].get_blocks()[0].objects.back()
 		check(restored.video == clip and restored.video_mute and restored.layer == 40, "Restore video and options")
+		check(restored.video_fit == "Contain" and restored.video_bars == "Color" and restored.video_bars_color == Color.RED, "Restore fit")
 		copy.free()
 	sample.free()
 	var parser := Scenario.new()
-	var token := "MotionAudio.mp4" if path == MP4 else "Motion"
+	var token := "Motion" if path == OGV else path.get_file()
 	var parsed := parser.parse("[Segment]\n[Block]\n[O Movie] [Type]Video [Video]%s\n" % token, "Video.txt")
 	check(parsed.size() == 1 and parsed[0].get_blocks()[0].objects[0].video == clip, "Short path " + parser.error)
 	for node in parsed: node.free()

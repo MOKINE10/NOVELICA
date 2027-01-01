@@ -453,7 +453,7 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 
 | 部品 | 主な設定 |
 | --- | --- |
-| `Slides` | `slides`（`text`、`picture`、`design`）、一枚の秒数 `seconds`、現れて消える `fade`、終わった後の `next_screen` |
+| `Slides` | `slides`（`text`、`picture`、`picture_fit`、`se`、`se_volume`、`se_offset`、`design`）、一枚の秒数 `seconds`、現れて消える `fade`、終わった後の `next_screen` |
 | `Gallery` | `pictures`（`label`、`picture`、`condition`、`on_press`、`image`、`screen`、`link`）、`while_locked`、`unknown` |
 | `Encyclopedia` | `items`（`name`、`title`、`category`、`picture`、`text`、`condition`）、`while_locked`、`unknown` |
 | `PageText` | `text`、`parts`（`picture`、`text`。両方書けば絵が上） |
@@ -528,6 +528,8 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 | `ui_scale` | 100 | 物語に重ねる本文のウィンドウ、UI、`role` が `Story` の画面の倍率（%）。50〜200 |
 | `narrowest` `widest` | 横長なら `[4, 3]` `[12, 5]`。基準がその外なら、基準まで広げる | `Responsive` で合わせる縦横比の範囲 |
 | `bars` `bars_image` | `#000000`、なし | 帯の色と画像 |
+| `bars_image_mode` | `Cover` | Coverは中央基準で全面を覆う。Tileは画面左上から原寸で反復し、帯ごとに起点を変えない |
+| `bars_image_tint` | `#ffffffff` | 画像に乗算するRGBA。単色の帯に重ねる |
 | `min_window` | `[640, 360]` | 窓の最小の大きさ |
 
 計算は[ScreenFit](../Core/Layout/ScreenFit.gd)にあります。窓の大きさから、ゲームの単位での広さ、窓の中の位置、倍率を返します。ゲームの広さが基準の大きさを下回ることはありません。

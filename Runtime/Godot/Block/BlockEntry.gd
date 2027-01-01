@@ -70,6 +70,23 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		video_mute = value
 		emit_changed()
 
+@export_enum("Cover", "Contain", "Stretch") var video_fit := "Stretch":
+	set(value):
+		video_fit = value
+		notify_property_list_changed()
+		emit_changed()
+
+@export_enum("Transparent", "Color") var video_bars := "Transparent":
+	set(value):
+		video_bars = value
+		notify_property_list_changed()
+		emit_changed()
+
+@export var video_bars_color := Color.BLACK:
+	set(value):
+		video_bars_color = value
+		emit_changed()
+
 ## Whether the reader may leave the Block before the video ends, by a click.
 ## Condition allows it while the expression below is true.
 @export_enum("Off", "On", "Condition") var skip: String = "Off":
@@ -511,6 +528,10 @@ func _validate_property(property: Dictionary) -> void:
 	var show := true
 	if key in ["scene", "capture_size"]:
 		show = kind == "general"
+	elif key == "video_fit":
+		show = kind == "video"
+	elif key in ["video_bars", "video_bars_color"]:
+		show = kind == "video" and video_fit == "Contain" and (key == "video_bars" or video_bars == "Color")
 	elif key in ["video", "video_mute", "video_duration", "skip", "skip_condition"]:
 		show = kind == "video" and (key != "skip_condition" or skip == "Condition")
 		if key == "video_duration":

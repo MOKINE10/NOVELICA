@@ -19,6 +19,9 @@ const SlidePage = preload("res://Runtime/Godot/UI/Kit/SlidePage.gd")
 		preview_slide = value
 		if is_node_ready() and Engine.is_editor_hint(): _show(value - 1)
 
+var _se_player: AudioStreamPlayer
+var _se_started := false
+var _items: Array[NovelicaSlide] = []
 var _pages := []
 var _index := -1
 var _time := 0.0
@@ -38,30 +41,60 @@ func _ready() -> void:
 func _build() -> void:
 	_seen = _state()
 	_pages.clear()
+	_items.clear()
 	var area := Control.new()
 	area.set_meta(PartBox.RULES, {"grow": 1})
 	area.mouse_filter = MOUSE_FILTER_IGNORE
 	_body.add_child(area)
 	for slide in slides:
 		if slide == null: continue
+		_items.append(slide)
 		var page := SlidePage.new()
 		page.text = slide.text
 		page.picture = slide.picture
+		page.picture_fit = slide.picture_fit
 		page.design = slide.design
 		area.add_child(page)
 		page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_pages.append(page)
-	_show(clampi(preview_slide - 1, 0, maxi(0, _pages.size() - 1)) if Engine.is_editor_hint() else maxi(0, _index))
+	# A layout rebuild must not restart the page or its sound.
+	var elapsed := _time
+	_show(clampi(preview_slide - 1, 0, maxi(0, _pages.size() - 1)) if Engine.is_editor_hint() else maxi(0, _index), false)
+	_time = elapsed
 
 # The slides are resources, which do not tell that they have changed.
-func _state() -> int: return hash(slides.map(func(item): return [item.text, item.picture, item.design] if item != null else null))
+func _state() -> int: return hash(slides.map(func(item): return [item.text, item.picture, item.picture_fit, item.design] if item != null else null))
 
-func _show(index: int) -> void:
+func _show(index: int, restart := true) -> void:
+	if restart:
+		_se_started = false
+		if _se_player != null: _se_player.stop()
 	_index = index
 	_time = 0.0
 	for i in _pages.size():
 		_pages[i].visible = i == index
 		_pages[i].modulate.a = 0.0 if fade > 0.0 and not Engine.is_editor_hint() else 1.0
+
+func _play_due_se() -> void:
+	if _se_started or _index < 0 or _index >= _items.size(): return
+	var slide := _items[_index]
+	if slide.se == null or slide.se_offset > _time or slide.se_offset >= seconds: return
+	_se_started = true
+	if _se_player == null:
+		_se_player = AudioStreamPlayer.new()
+		_se_player.bus = UiSound.Mixer.bus("SE")
+		add_child(_se_player, false, INTERNAL_MODE_BACK)
+	# Disable imported loops without changing other users of this clip.
+	var clip := slide.se
+	if clip is AudioStreamWAV and clip.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+		clip = clip.duplicate()
+		clip.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	elif (clip is AudioStreamMP3 or clip is AudioStreamOggVorbis) and clip.loop:
+		clip = clip.duplicate()
+		clip.loop = false
+	_se_player.stream = clip
+	_se_player.volume_linear = slide.se_volume / 100.0
+	_se_player.play()
 
 # When the screen opens another time.
 func begin_again() -> void: _show(0)
@@ -70,6 +103,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		if _state() != _seen: _changed()
 		return
+	if _index < 0 or not is_visible_in_tree(): return
 	if _index >= _pages.size():
 		if _index > _pages.size(): return
 		_index += 1
@@ -77,6 +111,7 @@ func _process(delta: float) -> void:
 		if game != null: game.go_to(next_screen)
 		return
 	_time += delta
+	_play_due_se()
 	if fade > 0.0: _pages[_index].modulate.a = clampf(minf(_time, seconds - _time) / fade, 0.0, 1.0)
 	if _time >= seconds: _show(_index + 1)
 

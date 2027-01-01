@@ -52,7 +52,7 @@ func start_alone(book: Node) -> void:
 	var settings := standard_display()
 	# It has nothing around it which could have another size.
 	if [book.screen_size.x, book.screen_size.y] != [int(settings.size[0]), int(settings.size[1])]:
-		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image}, true)
+		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image, "bars_image_mode": settings.bars_image_mode, "bars_image_tint": settings.bars_image_tint}, true)
 	start(book.get_tree().root, settings)
 
 # What Screens.json says, also where no game has read it.
@@ -83,16 +83,51 @@ func ui_scale() -> float:
 # The same as far as the elements of the running Book leave room for it.
 func story_scale() -> float: return elements if elements > 0.0 and active else ui_scale()
 
+var _resume_pending := false
+var _resume_until := 0
+var _layout_size := Vector2i.ZERO
+var _layout_area := Vector2i.ZERO
+var _layout_aspect := Window.CONTENT_SCALE_ASPECT_IGNORE
+
+# UIKit can finish restoring the view after focus and resume notifications.
+# Check only during restoration, and avoid rebuilding unchanged layouts.
+func refresh_after_resume() -> void:
+	if not active or not is_instance_valid(_window) or not _window.is_inside_tree(): return
+	_resume_until = Time.get_ticks_msec() + 2000
+	if _resume_pending: return
+	_resume_pending = true
+	var tree := _window.get_tree()
+	var first := true
+	var previous := Vector2i.ZERO
+	await tree.process_frame
+	while true:
+		await tree.process_frame
+		if not active or not is_instance_valid(_window) or not _window.is_inside_tree(): break
+		if OS.get_name() == "iOS":
+			var native := DisplayServer.window_get_size(_window.get_window_id())
+			if native == previous and native.x > 0 and native.y > 0 and native != _window.size:
+				_window.size = native
+			previous = native
+		if (first or _layout_size != _window.size
+				or _window.content_scale_aspect != _layout_aspect
+				or _window.content_scale_size != _layout_area):
+			_update()
+		first = false
+		if Time.get_ticks_msec() >= _resume_until: break
+	_resume_pending = false
+
 func _update() -> void:
-	if _busy or not is_instance_valid(_window): return
+	if _busy or not is_instance_valid(_window) or _window.size.x <= 0 or _window.size.y <= 0: return
 	_busy = true
-	shown = Fit.layout([_window.size.x, _window.size.y], display)
-	var area := Vector2i(int(shown.area[0]), int(shown.area[1]))
+	_layout_size = _window.size
+	shown = Fit.layout([_layout_size.x, _layout_size.y], display)
+	_layout_area = Vector2i(int(shown.area[0]), int(shown.area[1]))
 	var whole: bool = shown.rect[2] == _window.size.x and shown.rect[3] == _window.size.y
 	_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	# Without bars both are the same but for a fraction of a pixel.
-	_window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE if whole else Window.CONTENT_SCALE_ASPECT_KEEP
-	_window.content_scale_size = area
+	_layout_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE if whole else Window.CONTENT_SCALE_ASPECT_KEEP
+	_window.content_scale_aspect = _layout_aspect
+	_window.content_scale_size = _layout_area
 	# Letters of larger texts are drawn at their full size, not enlarged.
 	var larger := ui_scale()
 	_window.oversampling_override = maxf(shown.scale[0], shown.scale[1]) * larger if larger > 1.0 else 0.0
@@ -132,6 +167,7 @@ func _draw_bars() -> void:
 	_clear_bars()
 	var color := Color.html(display.bars)
 	if DisplayServer.get_name() == "headless" or color == Color.BLACK and _bars_image == null: return
+	var tint := Color.html(display.bars_image_tint)
 	var all := Vector2(_window.size)
 	var game := Rect2(shown.rect[0], shown.rect[1], shown.rect[2], shown.rect[3])
 	for bar in [Rect2(0, 0, all.x, game.position.y), Rect2(0, game.end.y, all.x, all.y - game.end.y), Rect2(0, 0, game.position.x, all.y), Rect2(game.end.x, 0, all.x - game.end.x, all.y)]:
@@ -144,11 +180,15 @@ func _draw_bars() -> void:
 		RenderingServer.viewport_attach_canvas(view, canvas)
 		RenderingServer.canvas_item_set_parent(item, canvas)
 		RenderingServer.canvas_item_add_rect(item, Rect2(Vector2.ZERO, bar.size), color)
-		if _bars_image != null:
+		if _bars_image != null and display.bars_image_mode == "Tile":
+			# Each viewport clips the same window-sized pattern to its own bar.
+			RenderingServer.canvas_item_set_default_texture_repeat(item, RenderingServer.CANVAS_ITEM_TEXTURE_REPEAT_ENABLED)
+			RenderingServer.canvas_item_add_texture_rect(item, Rect2(-bar.position, all), _bars_image.get_rid(), true, tint)
+		elif _bars_image != null:
 			# One picture behind the whole window, of which the bars show their part.
 			var size := _bars_image.get_size()
 			size *= maxf(all.x / size.x, all.y / size.y)
-			RenderingServer.canvas_item_add_texture_rect(item, Rect2((all - size) * 0.5 - bar.position, size), _bars_image.get_rid())
+			RenderingServer.canvas_item_add_texture_rect(item, Rect2((all - size) * 0.5 - bar.position, size), _bars_image.get_rid(), false, tint)
 		RenderingServer.viewport_set_update_mode(view, RenderingServer.VIEWPORT_UPDATE_ALWAYS)
 		RenderingServer.viewport_set_active(view, true)
 		RenderingServer.viewport_attach_to_screen(view, bar, _window.get_window_id())
