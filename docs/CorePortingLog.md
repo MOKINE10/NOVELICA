@@ -91,6 +91,8 @@
 
 CoreのScreenFitでScreens.jsonのdisplayにbars_image_modeとbars_image_tintを追加。既定のCoverと不透明な白は保存時に省略する。旧版は新しいキーを受け付けない。GodotのPlayerとScreenFileで編集・復元し、ScreenViewで帯に描く。移植時は画面全体で共通の原点を使い、Tileなら画像を原寸で繰り返し、RGBA乗算後に単色の帯へ合成する。作品の進行や本文の表示域は変えない。保存と左右の描画を確認。iOSは未確認。
 
+alpha.15まで、GodotのCompatibility描画（Androidとブラウザ）では、帯に色や画像を付けた作品で帯が出ると、ゲームの画面が消えていた。この描画方式は、画面全体を覆わないビューポートを映すたびに全体を消すため。Compatibilityでは、帯とゲームの絵を一つのビューポートにまとめて映す。保存形式とほかの描画方式は変更なし。[確認結果](worklog/2027-01-02-android-bars.md)
+
 ## ファイルの配置
 
 `Scenario/<Section名>.txt` やIDを使ったファイル名もBook.jsonから参照できます。保存するとSection名のTXTがBook.jsonの隣に作られます。管理対象で内容に変更のない移行元だけを取り除きます。外部編集や未管理の同名ファイルを検出すると保存を中止します。

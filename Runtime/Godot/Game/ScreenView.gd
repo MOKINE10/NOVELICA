@@ -34,6 +34,8 @@ var _window: Window
 var _busy := false
 var _bars := []
 var _bars_image: Texture2D
+# The viewport of the bars holds the game as well.
+var _around := false
 
 static func shared() -> RefCounted:
 	# Kept by the running game, as the settings of the player are.
@@ -160,6 +162,9 @@ func _place_story() -> void:
 # --- The bars, which lie outside of everything the game itself can draw on
 
 func _clear_bars() -> void:
+	if _around:
+		_around = false
+		if is_instance_valid(_window): RenderingServer.viewport_set_parent_viewport(_window.get_viewport_rid(), RID())
 	for item in _bars: RenderingServer.free_rid(item)
 	_bars.clear()
 
@@ -170,8 +175,13 @@ func _draw_bars() -> void:
 	var tint := Color.html(display.bars_image_tint)
 	var all := Vector2(_window.size)
 	var game := Rect2(shown.rect[0], shown.rect[1], shown.rect[2], shown.rect[3])
-	for bar in [Rect2(0, 0, all.x, game.position.y), Rect2(0, game.end.y, all.x, all.y - game.end.y), Rect2(0, 0, game.position.x, all.y), Rect2(game.end.x, 0, all.x - game.end.x, all.y)]:
-		if bar.size.x < 1.0 or bar.size.y < 1.0: continue
+	var places := [Rect2(0, 0, all.x, game.position.y), Rect2(0, game.end.y, all.x, all.y - game.end.y), Rect2(0, 0, game.position.x, all.y), Rect2(game.end.x, 0, all.x - game.end.x, all.y)]
+	places = places.filter(func(bar): return bar.size.x >= 1.0 and bar.size.y >= 1.0)
+	# Compatibility (Android and browsers) clears the whole window for each viewport
+	# which does not fill it. There one viewport shows the bars and the game on them.
+	var together := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	if together and not places.is_empty(): places = [Rect2(Vector2.ZERO, all)]
+	for bar in places:
 		var view := RenderingServer.viewport_create()
 		var canvas := RenderingServer.canvas_create()
 		var item := RenderingServer.canvas_item_create()
@@ -189,6 +199,16 @@ func _draw_bars() -> void:
 			var size := _bars_image.get_size()
 			size *= maxf(all.x / size.x, all.y / size.y)
 			RenderingServer.canvas_item_add_texture_rect(item, Rect2((all - size) * 0.5 - bar.position, size), _bars_image.get_rid(), false, tint)
+		if together:
+			# Viewports are drawn before their parent, so the game comes first.
+			var root := _window.get_viewport_rid()
+			RenderingServer.viewport_set_parent_viewport(root, view)
+			var picture := RenderingServer.canvas_item_create()
+			RenderingServer.canvas_item_set_parent(picture, item)
+			RenderingServer.canvas_item_set_default_texture_repeat(picture, RenderingServer.CANVAS_ITEM_TEXTURE_REPEAT_DISABLED)
+			RenderingServer.canvas_item_add_texture_rect(picture, game, RenderingServer.viewport_get_texture(root))
+			_bars.append(picture)
+			_around = true
 		RenderingServer.viewport_set_update_mode(view, RenderingServer.VIEWPORT_UPDATE_ALWAYS)
 		RenderingServer.viewport_set_active(view, true)
 		RenderingServer.viewport_attach_to_screen(view, bar, _window.get_window_id())
