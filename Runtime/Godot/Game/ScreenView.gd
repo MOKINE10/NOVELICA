@@ -52,7 +52,7 @@ func start_alone(book: Node) -> void:
 	var settings := standard_display()
 	# It has nothing around it which could have another size.
 	if [book.screen_size.x, book.screen_size.y] != [int(settings.size[0]), int(settings.size[1])]:
-		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image}, true)
+		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image, "bars_image_mode": settings.bars_image_mode, "bars_image_tint": settings.bars_image_tint}, true)
 	start(book.get_tree().root, settings)
 
 # What Screens.json says, also where no game has read it.
@@ -132,6 +132,7 @@ func _draw_bars() -> void:
 	_clear_bars()
 	var color := Color.html(display.bars)
 	if DisplayServer.get_name() == "headless" or color == Color.BLACK and _bars_image == null: return
+	var tint := Color.html(display.bars_image_tint)
 	var all := Vector2(_window.size)
 	var game := Rect2(shown.rect[0], shown.rect[1], shown.rect[2], shown.rect[3])
 	for bar in [Rect2(0, 0, all.x, game.position.y), Rect2(0, game.end.y, all.x, all.y - game.end.y), Rect2(0, 0, game.position.x, all.y), Rect2(game.end.x, 0, all.x - game.end.x, all.y)]:
@@ -144,11 +145,15 @@ func _draw_bars() -> void:
 		RenderingServer.viewport_attach_canvas(view, canvas)
 		RenderingServer.canvas_item_set_parent(item, canvas)
 		RenderingServer.canvas_item_add_rect(item, Rect2(Vector2.ZERO, bar.size), color)
-		if _bars_image != null:
+		if _bars_image != null and display.bars_image_mode == "Tile":
+			# Each viewport clips the same window-sized pattern to its own bar.
+			RenderingServer.canvas_item_set_default_texture_repeat(item, RenderingServer.CANVAS_ITEM_TEXTURE_REPEAT_ENABLED)
+			RenderingServer.canvas_item_add_texture_rect(item, Rect2(-bar.position, all), _bars_image.get_rid(), true, tint)
+		elif _bars_image != null:
 			# One picture behind the whole window, of which the bars show their part.
 			var size := _bars_image.get_size()
 			size *= maxf(all.x / size.x, all.y / size.y)
-			RenderingServer.canvas_item_add_texture_rect(item, Rect2((all - size) * 0.5 - bar.position, size), _bars_image.get_rid())
+			RenderingServer.canvas_item_add_texture_rect(item, Rect2((all - size) * 0.5 - bar.position, size), _bars_image.get_rid(), false, tint)
 		RenderingServer.viewport_set_update_mode(view, RenderingServer.VIEWPORT_UPDATE_ALWAYS)
 		RenderingServer.viewport_set_active(view, true)
 		RenderingServer.viewport_attach_to_screen(view, bar, _window.get_window_id())

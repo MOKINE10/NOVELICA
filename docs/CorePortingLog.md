@@ -6,6 +6,8 @@
 
 | 対象 | 読込・再生の扱い |
 | --- | --- |
+| [動画と起動画像の比率](#動画と起動画像の比率) | 動画はStretch、起動画像はContainを既定に維持 |
+| [帯の画像](#帯の画像) | Coverと白を既定とし、TileとRGBA乗算を追加 |
 | [モバイル書き出し](#モバイル書き出し) | Androidの描画設定、iOSのPlayback、2種の書き出し設定を追加 |
 | [BackendDemo](#backenddemo) | 任意実行のGodotサンプル。接続情報は保存しない |
 | [ゲームデータの取得](#ゲームデータの取得) | 任意のRuntimeノード。既存作品では無効 |
@@ -73,6 +75,16 @@
 | [Groupの終了音声](#groupの終了音声) | BGMとAmbientのフェード完了まで最後の画面を保持する |
 | [エディタの操作盤](#エディタの操作盤) | 再生時のUI操作と設定を作品から分離し、単独再生でもSection内を移動できるようにする |
 | [再生結果](#再生結果) | 経路、順序、演出値、待ち時間、シーク後の状態を比較する |
+
+## 動画と起動画像の比率
+
+- Coreの保存処理、Godotの描画とInspectorが対象。schema 1の動画配置は[保存仕様](BookTextSync.md)、Screens.jsonの各slides要素は `picture_fit`（Contain省略、Cover指定）。旧作は従来の比率で再生する。
+- 移植時はCoverを中央切抜き、Containを全体表示とする。動画の余白は透明か指定色で、演出前に合成する。起動画像は文字の領域を除く。再生時間は変えない。
+- [検証記録](worklog/2027-01-01-media-fit.md)。Macで描画・保存読込を確認。iOSは未確認。
+
+## 帯の画像
+
+CoreのScreenFitでScreens.jsonのdisplayにbars_image_modeとbars_image_tintを追加。既定のCoverと不透明な白は保存時に省略する。旧版は新しいキーを受け付けない。GodotのPlayerとScreenFileで編集・復元し、ScreenViewで帯に描く。移植時は画面全体で共通の原点を使い、Tileなら画像を原寸で繰り返し、RGBA乗算後に単色の帯へ合成する。作品の進行や本文の表示域は変えない。保存と左右の描画を確認。iOSは未確認。
 
 ## ファイルの配置
 

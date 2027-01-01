@@ -16,7 +16,7 @@ const STRETCH := "Stretch"
 const RESPONSIVE := "Responsive"
 const FITS := [CONTAIN, COVER, STRETCH, RESPONSIVE]
 # ui_scale is in percent. The ratios limit Responsive, with bars outside.
-const DISPLAY := {"size": [1920, 1080], "fit": CONTAIN, "ui_scale": 100, "narrowest": [4, 3], "widest": [12, 5], "bars": "#000000", "bars_image": "", "min_window": [640, 360]}
+const DISPLAY := {"size": [1920, 1080], "fit": CONTAIN, "ui_scale": 100, "narrowest": [4, 3], "widest": [12, 5], "bars": "#000000", "bars_image": "", "bars_image_mode": COVER, "bars_image_tint": "#ffffffff", "min_window": [640, 360]}
 # The usual limits, compared with the shape of the base. They give the numbers of
 # DISPLAY for 1920 x 1080.
 const NARROWEST := [3, 4]
@@ -187,6 +187,8 @@ static func problem(display: Dictionary) -> String:
 		if not display[key] is Array or display[key].size() != 2 or not display[key].all(func(value): return _number(value) and value > 0): return key + " needs 2 numbers above 0"
 	if display.narrowest[0] * display.widest[1] > display.widest[0] * display.narrowest[1]: return "narrowest must not be wider than widest"
 	if not display.bars is String or not display.bars.is_valid_html_color(): return "bars must be a color such as #000000"
+	if not display.bars_image_tint is String or not display.bars_image_tint.is_valid_html_color(): return "bars_image_tint must be a color such as #ffffffff"
+	if display.bars_image_mode not in [COVER, "Tile"]: return "bars_image_mode must be Cover or Tile"
 	return "" if display.bars_image is String else "bars_image must be a text"
 
 static func size_problem(size: Variant) -> String:

@@ -8,6 +8,39 @@ const DRIFT_LIMIT := 0.12
 var _started := false
 var _ended := false
 
+const PictureFit = preload("res://Core/Layout/PictureFit.gd")
+var _fit := PictureFit.STRETCH
+
+func apply_fit(fit: String, bars: String, color: Color) -> void:
+	set_process(false)
+	_fit = fit
+	if fit == PictureFit.STRETCH or stream == null: return
+	var frame := get_parent() as Control
+	if fit == PictureFit.CONTAIN and bars == "Color":
+		var background := ColorRect.new()
+		background.color = color
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(background)
+		frame.move_child(background, 0)
+		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.resized.connect(_layout_video)
+	_layout_video()
+
+func _layout_video() -> void:
+	var frame := get_parent() as Control
+	if frame == null: return
+	var texture := get_video_texture()
+	var source := texture.get_size() if texture != null else Vector2.ZERO
+	set_process(source.x <= 0 or source.y <= 0)
+	var area := frame.size
+	var shown := PictureFit.shown([source.x, source.y], [area.x, area.y], _fit)
+	size = area / Vector2(shown[0], shown[1])
+	position = (area - size) * 0.5
+
+# Some decoders only know their dimensions after the first frame.
+func _process(_delta: float) -> void:
+	_layout_video()
+
 func configure(source: VideoStream, muted: bool) -> void:
 	expand = true
 	bus = Mixer.bus("Video")

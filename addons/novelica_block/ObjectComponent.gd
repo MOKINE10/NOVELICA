@@ -19,6 +19,7 @@ const PROPERTY_LABELS := {
 	"display_name": "Name", "kind": "Type", "layer": "Layer", "offset": "Start Offset",
 	"editor_visible": "Editor Visible",
 	"scene": "Scene", "capture_size": "Capture Size", "image": "Image",
+	"video_fit": "Video Fit", "video_bars": "Bars", "video_bars_color": "Bars Color",
 	"video": "Video", "video_duration": "Duration", "video_mute": "Mute", "skip": "Skip", "skip_condition": "Condition",
 	"text": "Text", "speaker": "Speaker", "font": "Font", "font_size": "Font Size", "font_color": "Font Color",
 	"bold": "Bold", "italic": "Italic", "edge": "Edge", "shadow": "Shadow", "line_spacing": "Line Spacing", "letter_spacing": "Letter Spacing", "ruby_size": "Ruby Size",
@@ -52,6 +53,8 @@ var _editing_property := ""
 var _rebuild_queued := false
 var _overflow: Label
 var _skip := ""
+var _video_fit := ""
+var _video_bars := ""
 
 func _ready() -> void:
 	var box := VBoxContainer.new()
@@ -91,6 +94,8 @@ func _ready() -> void:
 		_kind = entry.kind
 		_decay_enabled = entry.q_decay_enabled
 		_skip = entry.skip
+		_video_fit = entry.video_fit
+		_video_bars = entry.video_bars
 		_build_fields()
 	_header.set_pressed_no_signal(state.get("expanded", false))
 	_body.visible = _header.button_pressed
@@ -280,8 +285,10 @@ func _show_details() -> void:
 func _entry_changed() -> void:
 	_update_title()
 	_show_details()
-	if entry.kind != _kind or entry.q_decay_enabled != _decay_enabled or entry.skip != _skip:
+	if entry.kind != _kind or entry.q_decay_enabled != _decay_enabled or entry.skip != _skip or entry.video_fit != _video_fit or entry.video_bars != _video_bars:
 		_skip = entry.skip
+		_video_fit = entry.video_fit
+		_video_bars = entry.video_bars
 		_kind = entry.kind
 		_decay_enabled = entry.q_decay_enabled
 		if not _rebuild_queued:

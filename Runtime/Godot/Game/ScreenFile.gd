@@ -60,6 +60,8 @@ static func _apply_settings(player: Node, plan: Dictionary) -> void:
 	player.ui_scale = display.ui_scale
 	for key in ["narrowest", "widest", "min_window"]: player.set(key, Vector2(display[key][0], display[key][1]))
 	player.bars = Color.html(display.bars)
+	player.bars_image_tint = Color.html(display.bars_image_tint)
+	player.bars_image_mode = display.bars_image_mode
 	player.bars_image = Builder.asset(display.bars_image) as Texture2D
 	player.autosave = plan.autosave
 	player.variable_definitions = plan.variables
@@ -107,7 +109,7 @@ func export(player: Node) -> Dictionary:
 	return result
 
 static func _display(player: Node) -> Dictionary:
-	var now := {"size": [player.screen_size.x, player.screen_size.y], "fit": player.fit, "ui_scale": player.ui_scale, "bars": "#" + player.bars.to_html(false), "bars_image": place_of(player.bars_image)}
+	var now := {"size": [player.screen_size.x, player.screen_size.y], "fit": player.fit, "ui_scale": player.ui_scale, "bars": "#" + player.bars.to_html(false), "bars_image": place_of(player.bars_image), "bars_image_mode": player.bars_image_mode, "bars_image_tint": "#" + player.bars_image_tint.to_html()}
 	for key in ["narrowest", "widest", "min_window"]: now[key] = [player.get(key).x, player.get(key).y]
 	var result := _changed(now, ScreenFit.usual(now.size))
 	if now.size != ScreenFit.DISPLAY.size: result = {"size": now.size}.merged(result)

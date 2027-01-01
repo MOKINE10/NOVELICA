@@ -3,6 +3,7 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 # One page of the startup screen of Screens.json: a picture, a text or both.
 var text := ""
 var picture: Texture2D
+var picture_fit := "Contain"
 
 func _init() -> void: sizing = DESIGN
 func _element() -> String: return "Slides"
@@ -16,7 +17,7 @@ func _build() -> void:
 		var image := TextureRect.new()
 		image.texture = picture
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if picture_fit == "Cover" else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = MOUSE_FILTER_IGNORE
 		image.set_meta(PartBox.RULES, {"grow": 1})
 		# The picture takes all the room which the text leaves.
