@@ -453,7 +453,7 @@ Startup → Title ⇄ ボタンで開く画面（Books、Load、Gallery、Config
 
 | 部品 | 主な設定 |
 | --- | --- |
-| `Slides` | `slides`（`text`、`picture`、`design`）、一枚の秒数 `seconds`、現れて消える `fade`、終わった後の `next_screen` |
+| `Slides` | `slides`（`text`、`picture`、`picture_fit`、`se`、`se_volume`、`se_offset`、`design`）、一枚の秒数 `seconds`、現れて消える `fade`、終わった後の `next_screen` |
 | `Gallery` | `pictures`（`label`、`picture`、`condition`、`on_press`、`image`、`screen`、`link`）、`while_locked`、`unknown` |
 | `Encyclopedia` | `items`（`name`、`title`、`category`、`picture`、`text`、`condition`）、`while_locked`、`unknown` |
 | `PageText` | `text`、`parts`（`picture`、`text`。両方書けば絵が上） |

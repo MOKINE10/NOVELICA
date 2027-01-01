@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var path := MP4 if "--mp4" in OS.get_cmdline_user_args() else OGV
+	if "--webm" in OS.get_cmdline_user_args(): path = "res://Assets/Video/Motion.webm"
 	var clip := load(path) as VideoStream
 	if clip == null:
 		push_error("Video loader unavailable for " + path)
@@ -55,7 +56,7 @@ func run() -> void:
 	check(segment.play(), "Segment starts")
 	var obj := block.get_object(0)
 	var display: VideoStreamPlayer = obj._obj_child
-	check(not display.is_playing() and not obj.visible, "Wait until Start Offset")
+	check((not display.is_playing() or display.paused) and not obj.visible, "Wait until Start Offset")
 	check(display.size == segment.size and obj.get_node("Output").size == segment.size, "Full Block layer")
 	segment.size = Vector2(800,450)
 	check(display.size == segment.size, "Follow Block resize")
@@ -67,7 +68,7 @@ func run() -> void:
 	segment.play()
 	segment.advance(2.4)
 	display = block.get_object(0)._obj_child
-	check(display.paused and display.stream_position > 1.95 and block.visible, "Wait retains final frame")
+	check(display.paused and display.stream_position > (1.90 if path.ends_with(".webm") else 1.95) and block.visible, "Wait retains final frame")
 	segment.advance(0.3)
 	check(next.playing and not is_instance_valid(display), "Next Block releases decoder")
 	segment.free()
@@ -110,7 +111,7 @@ func run() -> void:
 		copy.free()
 	sample.free()
 	var parser := Scenario.new()
-	var token := "MotionAudio.mp4" if path == MP4 else "Motion"
+	var token := "Motion" if path == OGV else path.get_file()
 	var parsed := parser.parse("[Segment]\n[Block]\n[O Movie] [Type]Video [Video]%s\n" % token, "Video.txt")
 	check(parsed.size() == 1 and parsed[0].get_blocks()[0].objects[0].video == clip, "Short path " + parser.error)
 	for node in parsed: node.free()

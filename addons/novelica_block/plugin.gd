@@ -38,9 +38,11 @@ var desk: ScreenDesk
 var inspector: EditorInspectorPlugin
 # The shape of the screen in which the Blocks are shown.
 var _shape: OptionButton
+var _runtime_files := preload("res://addons/novelica_block/RuntimeFiles.gd").new()
 
 func _enter_tree() -> void:
 	TextPaths.register()
+	add_export_plugin(_runtime_files)
 	PlayerSettings.register()
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(UiStyles.refresh)
 	desk = ScreenDesk.new()
@@ -204,6 +206,7 @@ func _scene_changed(_root: Node) -> void:
 	if is_instance_valid(book_panel): book_panel.bind_segment(null)
 
 func _exit_tree() -> void:
+	remove_export_plugin(_runtime_files)
 	if is_instance_valid(controller): controller.free()
 	var filesystem := EditorInterface.get_resource_filesystem()
 	if filesystem.filesystem_changed.is_connected(UiStyles.refresh): filesystem.filesystem_changed.disconnect(UiStyles.refresh)

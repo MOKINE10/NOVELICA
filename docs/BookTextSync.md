@@ -198,7 +198,7 @@ FT／ST／WTは`Linear`、`EaseIn`、`EaseOut`、`EaseInOut`。Boolは`true`／`
 
 動画の配置は `Direction/Blocks.json` の各Videoに `video_fit`、`video_bars`、`video_bars_color` として保存します。既定のStretch、Transparent、黒は省略します。
 
-`[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
+`[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。WebMとMP4は `[Video]Motion.webm`、`[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
 
 条件で飛ばせる動画は `[Skip]song_seen` や `[Skip]"count > 0"` と書きます。
 

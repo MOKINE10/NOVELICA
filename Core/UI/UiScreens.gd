@@ -35,7 +35,7 @@ const BOOK := {"book": "", "title": "", "description": "", "picture": "", "condi
 # Texts which name a file in Assets.
 const FILES := ["background", "music", "picture", "select_sound", "icons", "bars_image"]
 # The same within the elements of a screen.
-const ELEMENT_FILES := ["image", "font", "press_sound", "sound", "arrow", "mark_images"]
+const ELEMENT_FILES := ["image", "font", "se", "press_sound", "sound", "arrow", "mark_images"]
 const DESIGNS := 2
 # The variables of the player, which every Book can share.
 const VARIABLE := {"name": "", "type": "Number", "initial": 0}

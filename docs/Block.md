@@ -25,13 +25,16 @@ Inspectorの **Objects** で種類を選び、**+ Add Object** を押します�
 ## Video
 
 1. **Objects → Video → + Add Object** で追加します。**Block Timeline** の **Add Object** からも選べます。
-2. **Content → Video → Choose…** で `Assets/Video/` 内のMP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
+2. **Content → Video → Choose…** で `Assets/Video/` 内のWebM、MP4またはOGVを選びます。ファイルを素材欄へドラッグしても設定できます。
 3. **Block Timeline → Play** で確認します。編集時と **Reset** 後は先頭フレームを表示します。
 
 | 形式 | 映像 | 動画内の音声 | 確認用の2秒動画 |
 | --- | --- | --- | --- |
+| `.webm` | VP9（8 bit、4:2:0） | Opus推奨 | [Motion.webm](../Assets/Video/Motion.webm)（Motion.ogvを変換、無音） |
 | `.mp4` | H.264推奨。HEVCは環境依存 | AAC | [MotionAudio.mp4](../Assets/Video/MotionAudio.mp4)（H.264とチャイム音） |
 | `.ogv` | Theora | Vorbis | [Motion.ogv](../Assets/Video/Motion.ogv)（無音） |
+
+WebMは同梱の[WebM GDExtension v1.7](https://github.com/Joy-less/WebmGdextension/releases/tag/v1.7)で再生します。CPUでデコードするため、まず720p・30fps以下、キーフレーム間隔1秒程度で試し、対象端末でシークや音ずれを確認してください。AV1は対象外です。
 
 MP4は同梱の[Native Video](../addons/native_video/README.md)が直接再生します。書き出したゲームでは、初めて使うときに[動画を取り出して](Game.md#書き出す)から再生します。拡張の追加時にGodotを開いていた場合は、作業を保存してプロジェクトを開き直してください。MP4が選択肢に出ないときは、Godotの出力で `native_video.gdextension` の読み込みエラーを確認します。
 

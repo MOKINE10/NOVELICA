@@ -216,6 +216,21 @@ func check_game() -> void:
 	check(settings.ui_scale == 110.0, "The player chooses in the settings")
 	settings.reset()
 	list.free()
+	# Simulate a saved aspect with no further window resize from the OS.
+	var expected := root.content_scale_size
+	root.size_changed.disconnect(view._update)
+	root.content_scale_size = expected + Vector2i(0, 80)
+	root.size_changed.connect(view._update)
+	view.refresh_after_resume()
+	view.refresh_after_resume()
+	await wait_frames()
+	check(root.content_scale_size == expected, "Restore layout after resume without a resize")
+	# A late change can arrive after the first two frames, without a signal.
+	root.size_changed.disconnect(view._update)
+	root.content_scale_size = expected + Vector2i(0, 90)
+	root.size_changed.connect(view._update)
+	await wait_frames(6)
+	check(root.content_scale_size == expected, "Repair a late change during resume")
 	styles.data.designs.PlaybackButtons1 = parts_was
 	book.free()
 	finished += 1

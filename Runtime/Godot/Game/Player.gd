@@ -350,6 +350,10 @@ func _exit_tree() -> void:
 
 # The last moment at which the picture of the story can still be taken.
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		if not Engine.is_editor_hint() and is_node_ready() and is_inside_tree():
+			ScreenView.shared().refresh_after_resume()
+		return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and _is_edited():
 		# Only while editing are the other screens hidden.
 		ShownAlone.restore(self)

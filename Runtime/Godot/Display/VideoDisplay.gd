@@ -48,9 +48,10 @@ func configure(source: VideoStream, muted: bool) -> void:
 	volume = 0.0 if muted else 1.0
 	stream = VideoFile.playable(source)
 	if stream == null or get_stream_length() <= 0.0: return
-	if stream.is_class("NativeVideoStream"):
-		_present_native_frame(0.0)
-		stop()
+	if stream.is_class("NativeVideoStream") or stream.is_class("VideoStreamWebm"):
+		_present_frame(0.0)
+		# WebM clears its texture on stop. Leave the muted preview paused.
+		if stream.is_class("NativeVideoStream"): stop()
 		return
 	# Seek with playback paused to draw the first frame without starting audio.
 	paused = true
@@ -58,9 +59,10 @@ func configure(source: VideoStream, muted: bool) -> void:
 	stream_position = 0.0
 	stop()
 
+# WebM also needs an unpaused tick to display a seek.
 # Native Video queues a rewind on seek(0). A positive seek decodes the
 # requested frame, but the texture is only presented by the next player tick.
-func _present_native_frame(seconds: float) -> void:
+func _present_frame(seconds: float) -> void:
 	var gain := volume
 	volume = 0.0
 	paused = false
@@ -73,8 +75,21 @@ func _present_native_frame(seconds: float) -> void:
 func present(seconds: float, ended: bool) -> void:
 	if stream == null or _ended or get_stream_length() <= 0.0: return
 	if ended:
+		if stream.is_class("VideoStreamWebm"):
+			# The decoder rewinds on EOF, including when a seek plus one tick
+			# crosses the audio tail. Keep the decoded frame on normal playback.
+			if _started and is_playing() and stream_position >= get_stream_length() - 0.05:
+				paused = true
+			else:
+				var margin := 0.04
+				while true:
+					_present_frame(maxf(0.0, get_stream_length() - margin))
+					if is_playing() or margin >= get_stream_length(): break
+					margin *= 2.0
+			_ended = true
+			return
 		if stream.is_class("NativeVideoStream"):
-			_present_native_frame(maxf(0.0, get_stream_length() - 0.001))
+			_present_frame(maxf(0.0, get_stream_length() - 0.001))
 			_ended = true
 			return
 		# Theora rewinds on stop. Keep the final frame for Wait and longer layers.
@@ -86,7 +101,7 @@ func present(seconds: float, ended: bool) -> void:
 	if not _started:
 		_started = true
 		paused = false
-		play()
+		if not is_playing(): play()
 		if seconds > 0.0: stream_position = seconds
 	elif is_playing() and absf(stream_position - seconds) > DRIFT_LIMIT:
 		stream_position = seconds
