@@ -107,7 +107,13 @@ func check_file() -> void:
 	# A mistake in the file changes nothing.
 	check(not file.apply(player, '{"ui_version": 1, "screens": {"Title": {"elements": [{"name": "A", "type": "Button", "settings": {"color": 1}}]}}}') and player.has_node("Title/Start") and player.has_node("Staff"), "Nothing is lost: " + file.error)
 	player.screen_size = Vector2i(1080, 1920)
+	var slide = player.get_node("Startup/Slides").slides[0]
+	check(slide.picture_fit == "Contain", "Legacy picture fit")
+	slide.picture_fit = "Cover"
 	var now := file.export(player)
+	var restored := make(now)
+	check(restored.get_node("Startup/Slides").slides[0].picture_fit == "Cover", "Restore startup Cover")
+	restored.free()
 	check(now.display.size == [1080, 1920], "The size is written: %s" % now.display)
 	player.get_node("Load").only_godot = PackedStringArray(["a"])
 	check(not player.get_node("Load")._get_configuration_warnings().is_empty(), "Told on the screen")

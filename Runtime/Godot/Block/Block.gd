@@ -506,8 +506,9 @@ func _configure_content(obj: Control, entry: Entry) -> void:
 			obj.replace_content(content, entry.capture_size, true, true)
 		"video":
 			var content := VideoDisplay.new()
-			obj.replace_content(content, LayoutData.block_capture(size))
+			obj.replace_content(content, LayoutData.block_capture(size), entry.video_fit != "Stretch")
 			content.configure(_localized_asset(entry.video), entry.video_mute)
+			content.apply_fit(entry.video_fit, entry.video_bars, entry.video_bars_color)
 		"image":
 			var content = TextureScene.instantiate()
 			content.texture = _localized_asset(entry.image)
@@ -584,7 +585,9 @@ func _place(obj: Control, entry: Entry) -> void:
 	if entry.kind == "main_text": view.place_text(obj, size, Rect2(entry.window_position, entry.window_size))
 	else: view.place_pictures(obj, size)
 	if entry.kind in ["main_text", "video"]:
-		obj.notify_texture_size(LayoutData.block_capture(obj.size))
+		var capture := LayoutData.block_capture(obj.size)
+		if entry.kind == "video": obj.obj_texture_size = capture
+		obj.notify_texture_size(capture)
 
 # In the editor, covers what lies outside of a previewed screen.
 func _show_edge() -> void:

@@ -196,6 +196,8 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 
 FT／ST／WTは`Linear`、`EaseIn`、`EaseOut`、`EaseInOut`。Boolは`true`／`false`。FCはHTML色または引用したRGBA配列。書き出しでは色精度を保持するためRGBA配列を使用する。
 
+動画の配置は `Direction/Blocks.json` の各Videoに `video_fit`、`video_bars`、`video_bars_color` として保存します。既定のStretch、Transparent、黒は省略します。
+
 `[O Intro] [Type]Video [L]0 [T]0.3 [Video]Motion [Mute]true` は、`Assets/Video/Motion.ogv` を0.3秒後から消音で再生します。MP4は `[Video]MotionAudio.mp4` のように拡張子まで書きます。Videoの短い名前は拡張子を省略すると `.ogv` を補います。再生時間は素材から読み取ります。
 
 条件で飛ばせる動画は `[Skip]song_seen` や `[Skip]"count > 0"` と書きます。

@@ -114,6 +114,8 @@ F5を押したときと、書き出したアプリを起動したときは、[No
 | UI Scale | 物語に重ねる本文のウィンドウ、UI、メニューボタンの表示倍率。50〜200%。絵と、メニューやコンフィグなどの画面の大きさは変わらない |
 | Narrowest、Widest | Responsiveで合わせる縦横比の範囲。初期値は4:3から12:5。外側は帯になる。縦長の作品では、縦長の比率に変えて使う |
 | Bars、Bars Image | 帯の色と画像。ContainとResponsiveで使う |
+| Bars Image Mode | Coverは画像を中央に置き、縦横比を保って画面を覆う。Tileは画面左上から画像を原寸で繰り返す。どちらも余白だけに表示 |
+| Bars Image Tint | 画像のRGBAに乗算する色。既定は不透明な白。透けた部分にはBarsの色が見える |
 | Min Window | 窓をこれより小さくできない大きさ |
 
 - 倍率を上げると部品どうしが重なる場合は、重ならない大きさまで自動で抑えます。
@@ -300,7 +302,7 @@ func _ready() -> void:
 | `NovelicaGallery` | 絵の一覧。**Pictures** に並べる |
 | `NovelicaEncyclopedia` | 図鑑。**Items** に並べる |
 | `NovelicaPageText` | スクロールする長い文章。**Text** の後に、絵と文章を **Parts** で並べられる |
-| `NovelicaSlides` | 絵と文字を順に見せる。**Slides** に並べ、終わると **Next Screen** を開く。編集中に見る一枚は **Preview Slide** で選ぶ |
+| `NovelicaSlides` | 絵と文字を順に見せる。各ページの **Picture Fit** は画像全体を収める Contain（既定）か、比率を保って中央を切り抜く Cover。**Slides** に並べ、終わると **Next Screen** を開く。編集中に見る一枚は **Preview Slide** で選ぶ |
 
 [文字速度と再生速度のスライダー](UI.md#再生の操作部品)も使えます。見た目と並べ方は[入力部品](UI.md#入力部品uiキット)と同じく[編集用のシーン](UI.md#スタイルを編集する)で変えます。確認の窓のスタイルは **Dialog Style** で選びます。Themeを使うなら、一覧の枠には `BookmarkCard`、Bookの題名には `BookTitle`、削除モードの枠には `BookmarkDeleteCard`、枠の文字には `BookmarkLabel`、確認の窓には `GameDialog` を使います。キーボードとゲームパッドでは、矢印で最初の項目を選びます。
 

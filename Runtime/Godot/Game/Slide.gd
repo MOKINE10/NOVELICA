@@ -5,4 +5,5 @@ extends Resource
 
 @export_multiline var text := ""
 @export var picture: Texture2D
+@export_enum("Contain", "Cover") var picture_fit := "Contain"
 @export_range(1, 2) var design := 1

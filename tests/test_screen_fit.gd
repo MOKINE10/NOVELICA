@@ -72,7 +72,16 @@ func check_words() -> void:
 	var read := func(value: Dictionary) -> Dictionary: return reader.resolve({"ui_version": 1, "display": value, "books": [{"book": "A"}], "screens": {"Config": {}}})
 	check(read.call({}).display == Fit.DISPLAY, "The usual display: " + reader.error)
 	check(read.call({"fit": "Responsive", "ui_scale": 120}).display.ui_scale == 120, reader.error)
-	for bad in [{"fit": "Zoom"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}, {"size": [0, 1080]}, {"size": [1920]}]:
+	var player := NovelicaPlayer.new()
+	var file := NovelicaPlayer.ScreenFile.new()
+	check(file.apply(player, '{"ui_version":1,"display":{"bars_image_mode":"Tile","bars_image_tint":"#ffaabb80"}}'), file.error)
+	check(NovelicaPlayer.ScreenFile._display(player).get("bars_image_tint") == "#ffaabb80", "RGBA tint round trip")
+	check(player.bars_image_mode == "Tile" and NovelicaPlayer.ScreenFile._display(player).get("bars_image_mode") == "Tile", "Tile round trip")
+	check(file.apply(player, '{"ui_version":1}'), file.error)
+	check(player.bars_image_tint == Color.WHITE and not NovelicaPlayer.ScreenFile._display(player).has("bars_image_tint"), "White stays implicit")
+	check(player.bars_image_mode == "Cover" and not NovelicaPlayer.ScreenFile._display(player).has("bars_image_mode"), "Legacy Cover stays implicit")
+	player.free()
+	for bad in [{"bars_image_tint": "wrong"}, {"bars_image_mode": "Stretch"}, {"fit": "Zoom"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}, {"size": [0, 1080]}, {"size": [1920]}]:
 		read.call(bad)
 		check(reader.error.begins_with("display/"), "Reject %s: %s" % [bad, reader.error])
 	var style := UiStyle.new()

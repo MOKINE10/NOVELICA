@@ -47,6 +47,7 @@ func _build() -> void:
 		var page := SlidePage.new()
 		page.text = slide.text
 		page.picture = slide.picture
+		page.picture_fit = slide.picture_fit
 		page.design = slide.design
 		area.add_child(page)
 		page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -54,7 +55,7 @@ func _build() -> void:
 	_show(clampi(preview_slide - 1, 0, maxi(0, _pages.size() - 1)) if Engine.is_editor_hint() else maxi(0, _index))
 
 # The slides are resources, which do not tell that they have changed.
-func _state() -> int: return hash(slides.map(func(item): return [item.text, item.picture, item.design] if item != null else null))
+func _state() -> int: return hash(slides.map(func(item): return [item.text, item.picture, item.picture_fit, item.design] if item != null else null))
 
 func _show(index: int) -> void:
 	_index = index

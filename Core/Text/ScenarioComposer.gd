@@ -16,6 +16,8 @@ static func export_detail(data: Dictionary, windows: Dictionary, initial := {}) 
 		data = data.duplicate()
 		data.erase("video")
 		data.erase("video_mute")
+	for key in ["video_fit", "video_bars", "video_bars_color"]:
+		if data.kind != "video" or data.get(key) == initial.get(key): data.erase(key)
 	if data.kind != "main_text":
 		if not initial.is_empty():
 			data = data.duplicate()

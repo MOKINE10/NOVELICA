@@ -126,6 +126,8 @@ func export_files(book: Node) -> Dictionary:
 	var sections := []
 	var nodes: Array = book.get_sections()
 	var initial := Scenario.text_style()
+	var defaults := Scenario.Entry.new()
+	for key in ["video_fit", "video_bars", "video_bars_color"]: initial[key] = codec.encode(defaults.get(key))
 	for section in nodes:
 		var segments := []
 		for segment in section.get_segments(): segments.append(_record(segment, windows, initial))

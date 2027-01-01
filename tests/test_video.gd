@@ -75,6 +75,29 @@ func run() -> void:
 	var demo = sample.get_node("Bell/Segment1/Block1")
 	demo.objects.append(entry)
 	var io := Text.new()
+	check(not io.export_files(sample)["Direction/Blocks.json"].contains("video_fit"), "Omit legacy defaults")
+	for mode in ["Contain", "Cover"]:
+		entry.video_fit = mode
+		entry.video_bars = "Color"
+		entry.video_bars_color = Color.RED
+		var preview := Block.new()
+		preview.size = Vector2(400,400)
+		preview.objects.assign([entry])
+		root.add_child(preview)
+		preview.play()
+		preview.advance(0.4)
+		await process_frame
+		var player: VideoStreamPlayer = preview.get_object(0)._obj_child
+		var frame := player.get_parent() as Control
+		check(player.size.x > player.size.y and (player.position + player.size * 0.5).is_equal_approx(frame.size * 0.5), "Centered " + mode)
+		if mode == "Contain":
+			check(player.size.x == 400 and frame.get_child(0).color == Color.RED, "Colored bars")
+		else:
+			check(player.size.y == 400 and frame.get_child_count() == 1, "Cropped")
+		preview.size = Vector2(600,600)
+		check(is_equal_approx(player.size.x if mode == "Contain" else player.size.y, 600), "Resize " + mode)
+		preview.free()
+	entry.video_fit = "Contain"
 	var files := io.export_files(sample)
 	check(io.error.is_empty() and files["Bell.txt"].contains("[Type]Video") and files["Bell.txt"].contains("[Mute]true"), "Video TXT " + io.error)
 	check(not files["Direction/Blocks.json"].contains("video_duration"), "Do not serialize derived duration")
@@ -83,6 +106,7 @@ func run() -> void:
 	if copy != null:
 		var restored = copy.get_sections()[1].get_segments()[0].get_blocks()[0].objects.back()
 		check(restored.video == clip and restored.video_mute and restored.layer == 40, "Restore video and options")
+		check(restored.video_fit == "Contain" and restored.video_bars == "Color" and restored.video_bars_color == Color.RED, "Restore fit")
 		copy.free()
 	sample.free()
 	var parser := Scenario.new()
