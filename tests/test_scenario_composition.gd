@@ -36,6 +36,7 @@ func scenario() -> RefCounted:
 
 func snapshot(body: String) -> Dictionary:
 	var initial := Scenario.text_style()
+	var usual: Dictionary = Values.new().properties(Scenario.Entry.new())
 	var s = scenario()
 	var section := Section.new()
 	var segments: Array = s.parse("[Segment seg]\n[Block block]\n" + body, "compose.txt")
@@ -56,6 +57,8 @@ func snapshot(body: String) -> Dictionary:
 			# The same holds for the text settings which came later.
 			for key in Scenario.CoreParser.TEXT_STYLE:
 				if properties[key] == initial[key]: properties.erase(key)
+			for key in ["video_fit", "video_bars", "video_bars_color"]:
+				if properties[key] == usual[key]: properties.erase(key)
 			if properties.append == "Off": properties.erase("append")
 			if properties.argument_links.is_empty(): properties.erase("argument_links")
 			if properties.skip == "Off" and properties.skip_condition == "":

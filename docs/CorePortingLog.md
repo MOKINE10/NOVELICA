@@ -14,6 +14,7 @@
 | [WebM動画](#webm動画) | VP9の読込、開始待ちと終了時の画像保持。拡張子省略はOGVのまま |
 | [モバイル書き出し](#モバイル書き出し) | Androidの描画設定、iOSのPlayback、2種の書き出し設定を追加 |
 | [BackendDemo](#backenddemo) | 任意実行のGodotサンプル。接続情報は保存しない |
+| [Androidの戻る操作](#androidの戻る操作) | Escと同じ働き。戻る先がないときだけ終了 |
 | [ゲームデータの取得](#ゲームデータの取得) | 任意のRuntimeノード。既存作品では無効 |
 | [Inspectorの区切り線](#inspectorの区切り線) | エディタの表示のみ。保存・再生への影響なし |
 | [ファイルの配置](#ファイルの配置) | Book.jsonが指定する相対パスから読み、保存時にSection名のTXTへ揃える |
@@ -612,6 +613,8 @@ Godot Runtimeの任意ノード [NovelicaGameData](GameData.md) が現在値と�
 
 コピーで入力、シーク、変数選択、通知、Player連携を確認。実SDK、実機、Inspectorの操作は未確認。
 
+alpha.15まで、分岐で飛ばしたSegmentがあると、`seek` の `details.segment_id` が実際の移動先と異なっていた。シークの位置は通った道の上の番号で、作品に並ぶ全Segmentの番号ではない。移植時も道の上の番号からIDを求める。[確認結果](worklog/2027-01-02-review-fixes.md)
+
 ## BackendDemo
 
 [送信例](BackendTrial.md)はExamples内だけで動く。移植時はGameDataのBlock開始通知から4項目を選び、送信先ごとの匿名認証と書き込みに変換する。既存作品・再生・保存形式の変更なし。模擬通信に加え、利用者がSupabaseとFirestoreで保存結果を確認した。
@@ -619,6 +622,10 @@ Godot Runtimeの任意ノード [NovelicaGameData](GameData.md) が現在値と�
 ## モバイル書き出し
 
 [モバイル設定](Mobile.md)はGodotプロジェクトと書き出しプリセットに適用。Core、台本とセーブの形式、再生規則は変更なし。移植時はUI用JSONを同梱し、対象端末に対応する描画方式と動画デコーダーを選ぶ。Android仮想端末で作品選択・本文・立ち絵を確認。iOSは署名なしビルドまで。iPhoneで旧設定の消音解除時に音が出ることを確認。iOSの音声セッションはPlaybackを標準に変更。他環境でも同等の動作にはメディア再生用の設定を使う。変更後の実機とMP4は未検証。
+
+## Androidの戻る操作
+
+GodotのPlayerが対象。[「戻る」をEscと同じ規則](Game.md#androidの戻る操作)で扱い、戻る先がない画面でだけ終了する。Core、保存形式、既存作品の再生は変更なし。移植時は、OSの戻る通知を画面を閉じる処理につなぐ。通知を送るテストで確認。実機は未確認。[確認結果](worklog/2027-01-02-review-fixes.md)
 
 ## WebM動画
 

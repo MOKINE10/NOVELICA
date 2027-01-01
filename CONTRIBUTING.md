@@ -25,7 +25,7 @@ CoreとGodotの境界については[アーキテクチャ](docs/ARCHITECTURE.md
 
 1. 作業ブランチ（`codex/…`、`claude/…` など）にコミットし、`git merge --no-ff` で `main` に統合します。
 2. `main` をプッシュする前に、バージョンを上げるかメンテナーに確認します。機能や操作性の変更、保存形式の変更を含むときは、上げることを提案します。作品の編集や文書だけの変更なら、通常は上げません。
-3. 上げる場合は、`project.godot`、`README.md`、`docs/README.md` のバージョンを揃え、「NOVELICAのバージョンをvX.Y.Zに更新」という単独のコミットを `main` に作ります。アルファ版の間は `alpha.N` のNを一つ増やします。
+3. 上げる場合は、`project.godot`、`README.md`、`docs/README.md`、`export_presets.cfg` のバージョンを揃え（AndroidのVersion CodeとiOSのVersionは `alpha.N` のN。`tests/test_project_layout.gd` で確かめられます）、「NOVELICAのバージョンをvX.Y.Zに更新」という単独のコミットを `main` に作ります。アルファ版の間は `alpha.N` のNを一つ増やします。
 4. そのコミットに説明付きのタグを付けます。1行目は名前、空行の後に前のタグからの変更概要を書きます。
 5. `main` とタグを同時にプッシュし、GitHubと一致したことを確認します。
 

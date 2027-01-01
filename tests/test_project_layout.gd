@@ -76,7 +76,27 @@ func check_scripts(folder: String) -> void:
 				check(line.substr(maxi(0, found.get_start() - 2), 2) == "&\"", "Use Engine.get_singleton() for %s in %s:%d" % [found.get_string(), folder.path_join(file), number])
 	for child in DirAccess.get_directories_at(folder): check_scripts(folder.path_join(child))
 
+# The phones have the version of the engine in their own settings.
+func check_versions() -> void:
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	for file in ["res://README.md", "res://docs/README.md"]:
+		check(FileAccess.get_file_as_string(file).contains("`v%s`" % version), "%s names v%s" % [file, version])
+	var presets := ConfigFile.new()
+	check(presets.load("res://export_presets.cfg") == OK, "Export presets")
+	var short := version.get_slice("-", 0)
+	var number := version.get_slice("alpha.", 1) if version.contains("alpha.") else ""
+	for section in presets.get_sections():
+		if not section.ends_with(".options"): continue
+		var platform: String = presets.get_value(section.trim_suffix(".options"), "platform", "")
+		if platform == "Android":
+			check(presets.get_value(section, "version/name", "") == version, "Android has v" + version)
+			if not number.is_empty(): check(presets.get_value(section, "version/code", 0) == int(number), "Android Version Code " + number)
+		elif platform == "iOS":
+			check(presets.get_value(section, "application/short_version", "") == short, "iOS has v" + short)
+			if not number.is_empty(): check(presets.get_value(section, "application/version", "") == number, "iOS Version " + number)
+
 func _initialize() -> void:
+	check_versions()
 	check_scripts("res://Core")
 	check_scripts("res://Runtime")
 	check_book("res://Examples/BookDemo.tscn", "res://Assets/Books/BookDemo")

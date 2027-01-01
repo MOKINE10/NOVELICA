@@ -153,6 +153,8 @@ var warnings := []:
 		update_configuration_warnings()
 # The screen for which the story waits.
 var _wanted := ""
+# What the Back button of a phone did before this player took it over.
+var _quits_on_back := true
 
 # The lists of Books are ready before the player is.
 func _enter_tree() -> void:
@@ -166,6 +168,8 @@ func _ready() -> void:
 		Shown.watch(self)
 		get_tree().node_added.connect(func(node): if node is Control and is_inside_tree() and is_ancestor_of(node): Shown.watch_new.call_deferred(get_instance_id(), node.get_instance_id()))
 		return
+	_quits_on_back = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
 	settings.keep(save_folder.path_join("settings.json"))
 	bookmarks = Bookmarks.new(save_folder.path_join("bookmarks"))
 	var file := DataFile.read(save_folder.path_join("system.json"))
@@ -342,6 +346,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _exit_tree() -> void:
 	if bookmarks == null: return
+	get_tree().quit_on_go_back = _quits_on_back
 	_forget_translation()
 	_save_picture()
 	_save_system()
@@ -353,6 +358,9 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		if not Engine.is_editor_hint() and is_node_ready() and is_inside_tree():
 			ScreenView.shared().refresh_after_resume()
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if not Engine.is_editor_hint() and is_node_ready() and is_inside_tree(): _go_back()
 		return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and _is_edited():
 		# Only while editing are the other screens hidden.
@@ -745,6 +753,21 @@ func _take_picture() -> void:
 
 func _save_picture() -> void:
 	if autosave and _picture != null and in_story() and book.playing and bookmarks.has(Bookmarks.AUTO) and not _new_story: bookmarks.set_picture(Bookmarks.AUTO, _picture)
+
+# The Back button of Android does what Esc does. Only where nothing is left to go
+# back to, such as the title, does it end the game.
+func _go_back() -> void:
+	if _busy: return
+	if in_story() and book.interface_hidden:
+		book.show_interface()
+		return
+	var event := InputEventAction.new()
+	event.action = "ui_cancel"
+	event.pressed = true
+	# The screen can change on the way, and the window stays.
+	var window := get_viewport()
+	window.push_input(event)
+	if not window.is_input_handled() and not in_story(): quit()
 
 func quit() -> void:
 	_save_picture()

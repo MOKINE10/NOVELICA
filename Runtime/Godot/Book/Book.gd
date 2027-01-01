@@ -1098,8 +1098,10 @@ func seek_segment(index: int) -> bool:
 		return false
 	Steps.repeat_results(answers, false)
 	_store.begin()
+	# A place on the way which the story took, not in the order of the scene.
+	var destination: String = section.path_segments()[index].segment_id
 	if not _prepare_seek(current_index, index): return false
-	if data_seek.has_connections(): data_seek.emit(section.get_segments()[index].segment_id)
+	if data_seek.has_connections(): data_seek.emit(destination)
 	_drain_core()
 	return playing
 
