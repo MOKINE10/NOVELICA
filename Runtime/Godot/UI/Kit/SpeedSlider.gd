@@ -37,6 +37,12 @@ const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 	set(value):
 		name_place = value
 		_changed()
+## The height which takes presses, around the middle of the slider. It can be more
+## than one sees, for fingers on small screens. 0 is only what one sees.
+@export_range(0.0, 200.0, 1.0, "or_greater", "suffix:px") var grab_height := GrabSlider.USUAL:
+	set(value):
+		grab_height = value
+		_changed()
 
 # Between the knob and the name below it.
 const NAME_GAP := 4.0
@@ -71,7 +77,7 @@ func _build() -> void:
 			_body.add_child(_icon)
 		_readout = _label()
 		if name_place == "Beside": _body.add_child(_readout)
-	_slider = HSlider.new()
+	_slider = GrabSlider.make(grab_height)
 	_slider.min_value = -Speed.LIMIT
 	_slider.max_value = Speed.LIMIT
 	_slider.step = 1.0

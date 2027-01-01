@@ -28,6 +28,12 @@ extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 	set(value):
 		submit_text = value
 		_changed()
+## The height which takes presses, around the middle of the slider. It can be more
+## than one sees, for fingers on small screens. 0 is only what one sees.
+@export_range(0.0, 200.0, 1.0, "or_greater", "suffix:px") var grab_height := GrabSlider.USUAL:
+	set(value):
+		grab_height = value
+		_changed()
 
 signal reached(value: float)
 signal dropped(value: float)
@@ -42,7 +48,7 @@ func _build() -> void:
 	_body.add_child(column)
 	_readout = _label()
 	column.add_child(_readout)
-	_slider = HSlider.new()
+	_slider = GrabSlider.make(grab_height)
 	_slider.min_value = min_value
 	_slider.max_value = maxf(min_value, max_value)
 	_slider.step = step

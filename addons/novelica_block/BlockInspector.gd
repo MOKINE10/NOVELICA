@@ -62,7 +62,7 @@ var _creating_duration_editor := false
 var _done := false
 # The settings of the seek bar, which the UI around it keeps.
 const SEEK_BAR := [["follow_text_window", "Follow Text Window"], ["text_window_label", "Text Window Label"], ["seek_bar_height", "Line Above Window", SeekLine.new],
-	["seek_preview", "Seek Preview"], ["seek_number_place", "Number Place"], ["seek_picture_place", "Picture Place"]]
+	["seek_preview", "Seek Preview"], ["seek_number_place", "Number Place"], ["seek_picture_place", "Picture Place"], ["seek_grab_height", "Grab Height"]]
 # {type: {property: label}} Where the author reads another name than the scene keeps.
 const LABELS := {"Toast": {"fade": "Fade Duration"}, "Slides": {"fade": "Fade Duration"}, "Panel": {"duration": "Motion Duration"}, "StoryPanel": {"duration": "Motion Duration"}, "InputPanel": {"duration": "Motion Duration"}}
 

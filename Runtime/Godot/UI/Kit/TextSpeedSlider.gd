@@ -26,6 +26,12 @@ const STEP := 5.0
 	set(value):
 		at_once_text = value
 		_changed()
+## The height which takes presses, around the middle of the slider. It can be more
+## than one sees, for fingers on small screens. 0 is only what one sees.
+@export_range(0.0, 200.0, 1.0, "or_greater", "suffix:px") var grab_height := GrabSlider.USUAL:
+	set(value):
+		grab_height = value
+		_changed()
 
 var _slider: HSlider
 var _readout: Label
@@ -38,7 +44,7 @@ func _body_part() -> String: return "control"
 func _build() -> void:
 	_readout = _label()
 	_body.add_child(_readout)
-	_slider = HSlider.new()
+	_slider = GrabSlider.make(grab_height)
 	_slider.min_value = slowest
 	_slider.max_value = maxf(slowest, fastest) + STEP
 	_slider.step = STEP

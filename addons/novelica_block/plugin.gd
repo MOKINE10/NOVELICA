@@ -30,6 +30,8 @@ var segment_panel: VBoxContainer
 var _editing_segment := false
 var character_settings: VBoxContainer
 const UiStyles = preload("res://Runtime/Godot/UI/UiStyles.gd")
+const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
+const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const ScreenDesk = preload("res://addons/novelica_block/ScreenDesk.gd")
 const NewPlayer = preload("res://addons/novelica_block/NewPlayer.gd")
@@ -85,6 +87,8 @@ func _enter_tree() -> void:
 	_shape.item_selected.connect(_show_shape)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 	scene_changed.connect(_scene_changed)
+	set_force_draw_over_forwarding_enabled()
+	get_undo_redo().version_changed.connect(func(): update_overlays())
 
 # Nothing in the scene changes.
 func _show_shape(index: int) -> void:
@@ -98,6 +102,26 @@ func _show_shape(index: int) -> void:
 
 func _handles(object: Object) -> bool:
 	return object is FreeMap or object is BlockScript or object is Entry or object is Segment or object is Section or object is Book
+
+# Shows where a selected slider takes presses, when that is more than one sees.
+func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
+	for node in EditorInterface.get_selection().get_selected_nodes():
+		if not node is Control or not node.is_visible_in_tree(): continue
+		var slider: Control = null
+		var height := 0.0
+		if Elements.type_of(node) == "SeekBar":
+			var layer: Node = node.get_parent().get_parent() if node.get_parent() != null else null
+			if layer is NovelicaUI:
+				slider = node
+				height = layer.seek_grab_height
+		elif node.get("grab_height") != null:
+			slider = node.get("_slider")
+			height = node.grab_height
+		if not is_instance_valid(slider) or not slider.is_visible_in_tree() or height <= 0.0: continue
+		var view: Transform2D = EditorInterface.get_editor_viewport_2d().get_global_canvas_transform() * slider.get_global_transform_with_canvas()
+		var place := GrabSlider.place(slider, height)
+		var corners := PackedVector2Array([place.position, Vector2(place.end.x, place.position.y), place.end, Vector2(place.position.x, place.end.y), place.position])
+		overlay.draw_polyline(view * corners, Color(1.0, 0.75, 0.2, 0.9), 1.0)
 
 # The places of a free map are moved in the 2D view.
 func _forward_canvas_gui_input(event: InputEvent) -> bool:

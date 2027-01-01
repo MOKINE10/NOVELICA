@@ -18,6 +18,7 @@ const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const Command = preload("res://Core/UI/UiCommand.gd")
 const Links = preload("res://Runtime/Godot/UI/Links.gd")
 const Legacy = preload("res://Runtime/Godot/UI/Legacy.gd")
+const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 
 ## The story begins, or goes on from another place.
 signal started
@@ -50,6 +51,12 @@ signal variables_changed
 @export_range(80,960,1,"suffix:px") var seek_preview_width := 320.0
 ## How large the knob grows while the seek bar is dragged. 1 keeps its size.
 @export_range(1.0,4.0,0.1,"suffix:x") var seek_knob_zoom := 1.0
+## The height which takes presses, around the middle of the seek bar. It can be more
+## than one sees, for fingers on small screens. 0 is only what one sees.
+@export_range(0.0,200.0,1.0,"or_greater","suffix:px") var seek_grab_height := 96.0:
+	set(value):
+		seek_grab_height = value
+		_update_grab()
 # What happens when the UI tells something, as Links.gd describes.
 @export_storage var events := {}
 var book: Control
@@ -104,6 +111,8 @@ func _enter_tree() -> void: Legacy.upgrade(get_node_or_null("Root"), self, false
 func _ready() -> void:
 	layer = 128
 	# One discrete interval per Segment; the right edge represents completion.
+	if not Engine.is_editor_hint() and seek_bar.get_script() == null: seek_bar.set_script(GrabSlider)
+	_update_grab()
 	seek_bar.min_value = 0.0
 	seek_bar.step = 1.0
 	seek_bar.drag_started.connect(func(): _dragging=true)
@@ -120,6 +129,9 @@ func _ready() -> void:
 		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
 	seek_bar.value_changed.connect(func(value: float):
 		if not _dragging: _request_seek(value))
+
+func _update_grab() -> void:
+	if seek_bar != null and seek_bar.get_script() == GrabSlider: seek_bar.grab = seek_grab_height
 
 # Only a game which fits into its window moves anything here. The places in the
 # scene stay those of the author.

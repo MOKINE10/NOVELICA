@@ -18,7 +18,8 @@ const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderI
 	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides", "Log": "Log"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
-const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0,
+const ADDED := {"Gauge.reveal": "None", "Gauge.reveal_seconds": 3.0, "TextInput.lines": 1, "SeekBar.number_place": "Knob", "SeekBar.picture_place": "Knob", "SeekBar.knob_zoom": 1.0, "SeekBar.grab_height": 96.0,
+	"Slider.grab_height": 48.0, "SpeedSlider.grab_height": 48.0, "TextSpeedSlider.grab_height": 48.0, "VolumeSlider.grab_height": 48.0, "UiScaleSlider.grab_height": 48.0,
 	"Gauge.reveal_sound": null, "SpeedSlider.icons": [], "SpeedSlider.hide_after": 0.0, "Form.confirm_text": "", "Form.yes_text": "はい", "Form.no_text": "修正する", "Form.sent_text": "", "Form.close_text": "OK",
 	"Log.keep_speaker_space": false, "Log.hide_others": "Never", "Form.cancel_text": "", "Form.cancel_question": "", "Panel.close_after": 0.0, "ScenePicker.shown_text": "First", "ScenePicker.lines": 3, "InputPanel.paged": false, "InputPanel.missing_element": "",
 	"SpeedSlider.knob_icon": false, "SpeedSlider.name_place": "Beside", "ClickMark.image_last": null, "ClickMark.place_at": "Node", "ClickMark.gap": 8.0, "ClickMark.pulse_from": 1.0, "ClickMark.pulse_to": 1.0,
@@ -29,13 +30,14 @@ const ADDED_TO_ALL := {"press_sound": null, "answer_name": "", "required": true,
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel", "List", "Effect"]
 const UiItem = preload("res://Runtime/Godot/UI/Data/UiItem.gd")
 const Links = preload("res://Runtime/Godot/UI/Links.gd")
+const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 # Written in another place, or only for scenes of ui_version 1.
 const APART := ["area", "changes", "events", "condition", "pauses_story"]
 # The entries of a list in the settings.
 const LISTS := {"pages": preload("res://Runtime/Godot/UI/Data/FormPage.gd"), "questions": preload("res://Runtime/Godot/UI/Data/FormQuestion.gd"), "spots": preload("res://Runtime/Godot/UI/Data/MapSpot.gd"),
 	"pictures": preload("res://Runtime/Godot/Game/GalleryItem.gd"), "items": preload("res://Runtime/Godot/Game/EncyclopediaEntry.gd"), "parts": preload("res://Runtime/Godot/Game/PagePart.gd"), "slides": preload("res://Runtime/Godot/Game/Slide.gd")}
 const CLASSES := {"Group": "Control", "Row": "HBoxContainer", "Column": "VBoxContainer", "Grid": "GridContainer", "Text": "Label", "Image": "TextureRect", "Box": "ColorRect"}
-const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window_label": "text_window_label", "height": "seek_bar_height", "design": "seek_bar_design", "preview": "seek_preview", "preview_width": "seek_preview_width", "number_place": "seek_number_place", "picture_place": "seek_picture_place", "knob_zoom": "seek_knob_zoom"}
+const SEEK_SETTINGS := {"follow_text_window": "follow_text_window", "text_window_label": "text_window_label", "height": "seek_bar_height", "design": "seek_bar_design", "preview": "seek_preview", "preview_width": "seek_preview_width", "number_place": "seek_number_place", "picture_place": "seek_picture_place", "knob_zoom": "seek_knob_zoom", "grab_height": "seek_grab_height"}
 # The words which such a setting of the seek bar may have.
 const SEEK_WORDS := {"number_place": ["Knob", "Center"], "picture_place": ["Knob", "Top Left"]}
 # Numbers of an enum, written as words.
@@ -58,7 +60,8 @@ var only_godot := PackedStringArray()
 static func type_of(node: Node) -> String:
 	if node.has_meta(CUSTOM): return "Custom"
 	var script: Script = node.get_script()
-	if script == null:
+	# The running game gives the seek bar a larger place for presses.
+	if script == null or script == GrabSlider:
 		if node.name == UiFile.SEEK_BAR and node is HSlider: return "SeekBar"
 		var found: Variant = CLASSES.find_key(node.get_class())
 		return found if found != null else "Custom"

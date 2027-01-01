@@ -59,7 +59,7 @@ func _build() -> void:
 	_body.add_child(control)
 	_view.number = _label("", "value")
 	control.add_child(_view.number)
-	_view.slider = HSlider.new()
+	_view.slider = GrabSlider.make()
 	_view.slider.min_value = 1
 	_view.slider.max_value = maxi(2, _view.scenes.size())
 	_view.slider.editable = _view.scenes.size() > 1

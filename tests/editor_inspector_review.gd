@@ -70,7 +70,7 @@ func check_list(ui: Node, root: Node) -> void:
 
 func check_seek_bar(ui: Node, root: Node) -> void:
 	await select(root.get_node("SeekBar"))
-	for property in ["follow_text_window", "text_window_label", "seek_bar_height", "seek_preview", "seek_number_place", "seek_picture_place", "seek_preview_width", "seek_knob_zoom"]:
+	for property in ["follow_text_window", "text_window_label", "seek_bar_height", "seek_preview", "seek_number_place", "seek_picture_place", "seek_preview_width", "seek_knob_zoom", "seek_grab_height"]:
 		check(row_in("PropertyRows", property) != null, "At the seek bar: " + property)
 	var zoom := row_in("PropertyRows", "seek_knob_zoom")
 	if zoom == null: return

@@ -190,7 +190,7 @@ func _question(q: Dictionary) -> Control:
 		"Slider":
 			control = _box("control")
 			var shown := _label("", "value")
-			var slider := HSlider.new()
+			var slider := GrabSlider.make()
 			slider.min_value = q.min_value
 			slider.max_value = maxf(q.min_value, q.max_value)
 			slider.step = q.step
@@ -224,7 +224,7 @@ func _scene(q: Dictionary) -> Control:
 	box.add_child(row)
 	view.number = _label("", "value")
 	row.add_child(view.number)
-	view.slider = HSlider.new()
+	view.slider = GrabSlider.make()
 	view.slider.min_value = 1
 	view.slider.max_value = maxi(2, view.scenes.size())
 	view.slider.editable = view.scenes.size() > 1

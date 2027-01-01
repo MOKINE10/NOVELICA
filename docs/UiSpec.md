@@ -582,7 +582,7 @@ Godotでは、画面に[Godotだけの部品](Game.md#完全カスタマイズ)�
 
 | 種類 | 役割 | 今の実装 |
 | --- | --- | --- |
-| `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。読者がボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる | `UILayer/Root/SeekBar` |
+| `SeekBar` | 区間の表示と移動、プレビュー。`number_place` を `Center` にすると、ドラッグ中だけ番号を画面の中央に大きく出す。`picture_place` を `Top Left` にすると、画像と章名を左上に固定する。どちらも省くと `Knob` で、つまみと一緒に動く。読者がボタンかシークバーで移動すると、移動先の番号だけを `number_place` の位置に0.2秒出し、0.1秒で薄れさせる。`knob_zoom` に1より大きい倍率を書くと、つまんでいる間、つまみが0.083秒で増える分の62.5%まで、0.5秒でその倍率まで大きくなる。`grab_height` は[つかめる範囲の高さ](UI.md#つかめる範囲を広げる)で、初期値は96。`Slider`、`SpeedSlider`、`TextSpeedSlider`、`VolumeSlider`、`UiScaleSlider` にもあり、初期値は48。初期値のときは書き出さない | `UILayer/Root/SeekBar` |
 | `PlaybackButtons` | 前、やり直し、一時停止、次。並び順はスタイルの `order` で決める | `NovelicaPlaybackButtons` |
 | `SpeedSlider` `TextSpeedSlider` | 再生と文字の速さ。`SpeedSlider` の `icons` は7段階それぞれの絵。`hide_after` に秒数を書くと、ボタンだけを見せ、押すとスライダーが出て、使わないまま時間がたつと消える。`knob_icon` を `true` にすると絵がつまみになり、`name_place` を `Knob` にすると、名前がつまみの下に付いて動く | 同名の部品 |
 | `ClickMark` | クリック待ちの印。`place_at` を `Text End` にすると、最後の文字の右に `gap` だけ離して出す。`image_last` は、次のクリックで本文の窓が替わるときの絵で、省くと `image` のまま。`pulse_from` と `pulse_to` で、`period` ごとに濃さを往復させる | `NovelicaClickMark` |

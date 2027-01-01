@@ -3,6 +3,7 @@ extends Control
 # Shared layout and styling of the UI kit. Everything it builds is an internal
 # child, which is neither saved nor offered as a UI Control target.
 
+const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
