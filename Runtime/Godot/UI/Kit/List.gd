@@ -23,12 +23,15 @@ signal shown_changed(value: bool)
 ## End begins with the last element, like messages on a phone, and follows new ones.
 @export_enum("Start", "End") var begins_at := "Start"
 
+const FingerScroll = preload("res://Runtime/Godot/UI/Kit/FingerScroll.gd")
 const SPEED := 80.0
 const BAR := 12.0
 var _bar: ScrollBar
 var _length := 0.0
 var _at_end := true
 var _touched := false
+# How far the finger has moved since it came down.
+var _finger := 0.0
 
 # Always so, and never a setting of the work.
 func _validate_property(property: Dictionary) -> void:
@@ -113,7 +116,12 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		scroll_by(SPEED * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0))
 		accept_event()
+	elif event is InputEventScreenTouch and event.pressed: _finger = 0.0
 	elif event is InputEventScreenDrag:
+		# From here on it scrolls, and the button below the finger is not pressed.
+		var before := _finger
+		_finger += absf(event.relative[_axis()])
+		if before <= FingerScroll.SLACK and _finger > FingerScroll.SLACK: propagate_notification(NOTIFICATION_SCROLL_BEGIN)
 		scroll_by(-event.relative[_axis()])
 		accept_event()
 	elif event is InputEventPanGesture:

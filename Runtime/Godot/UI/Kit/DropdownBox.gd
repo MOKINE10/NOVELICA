@@ -3,6 +3,7 @@ extends Button
 # A button which offers a list and keeps what has been chosen. Drawn by one of
 # the designs Dropdown1 to 4. The list lies over everything else of its layer.
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
+const FingerScroll = preload("res://Runtime/Godot/UI/Kit/FingerScroll.gd")
 const PartBox = preload("res://Runtime/Godot/UI/Kit/PartBox.gd")
 const ArrowMark = preload("res://Runtime/Godot/UI/Kit/ArrowMark.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
@@ -40,6 +41,7 @@ func _init() -> void:
 	clip_text = true
 	icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	pressed.connect(open)
+	FingerScroll.hand_on(self)
 
 func _ready() -> void:
 	_arrow = ArrowMark.new()
@@ -73,7 +75,7 @@ func open() -> void:
 	_shade.z_index = 100
 	_shade.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed:
-			_shade.accept_event()
+			accept_event()
 			close())
 	add_child(_shade, false, INTERNAL_MODE_BACK)
 	var parent := get_parent()
@@ -98,6 +100,7 @@ func open() -> void:
 	var now: Button
 	for i in texts.size():
 		var item := Button.new()
+		FingerScroll.hand_on(item)
 		item.toggle_mode = true
 		item.set_pressed_no_signal(i == selected)
 		item.text = frame.item.marks[1 if i == selected else 0] + str(texts[i])

@@ -4,6 +4,7 @@ extends Control
 # child, which is neither saved nor offered as a UI Control target.
 
 const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
+const FingerScroll = preload("res://Runtime/Godot/UI/Kit/FingerScroll.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -298,6 +299,7 @@ func _button(text: String, part := "button") -> Button:
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _unseen(): button.focus_mode = FOCUS_NONE
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	FingerScroll.hand_on(button)
 	_part(button, part)
 	return button
 

@@ -19,6 +19,7 @@ signal page_changed(value: int)
 @export var missing_element := ""
 
 var page := 0
+var _misses := false
 var _timer: ProgressBar
 ## The answers so far, or null while one is missing.
 var value: Variant:
@@ -47,6 +48,12 @@ func _ready() -> void:
 	if not Engine.is_editor_hint(): reset()
 
 func _closes() -> bool: return false
+
+# What is missing is no longer said once it has been entered.
+func _process(delta: float) -> void:
+	super(delta)
+	if Engine.is_editor_hint() and not Links.preview(self): return
+	if _misses and _complete(pages()[page] if paged and not pages().is_empty() else self): _tell_missing(false)
 
 func _dress() -> void:
 	super()
@@ -112,6 +119,7 @@ func ready_to_submit() -> bool:
 func current_value() -> Variant: return collected() if not _inputs(self).is_empty() and _complete(self) else null
 
 func _tell_missing(value: bool) -> void:
+	_misses = value
 	var element: Node = get_node_or_null(NodePath(missing_element)) if not missing_element.is_empty() else null
 	if element is Control and (not Engine.is_editor_hint() or is_ancestor_of(element)): element.visible = value
 
