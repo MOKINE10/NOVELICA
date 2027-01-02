@@ -1,5 +1,6 @@
 extends SceneTree
 # The pictures of the characters who come next are loaded before they are shown.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Prefetch = preload("res://Runtime/Godot/Character/Prefetch.gd")
 var failures := 0
 
@@ -21,7 +22,7 @@ func pictures(block: Node) -> Array:
 func rest(book: Node) -> void:
 	for i in 600:
 		await process_frame
-		book._prefetch.update(book, book._shown_block())
+		book._prefetch.update(book, Inside.block(book))
 		if book._prefetch._loading.is_empty(): return
 	check(false, "The pictures are never loaded")
 
@@ -43,7 +44,7 @@ func run() -> void:
 	for index in [0, 5]:
 		if index > 0: check(book.seek_segment(index), "Seek")
 		await rest(book)
-		var shown: Node = book._shown_block()
+		var shown: Node = Inside.block(book)
 		var wanted: Array = prefetch._wanted
 		var following: Array = segments[index].get_blocks().slice(1)
 		following.append_array(segments[index + 1].get_blocks())
@@ -66,7 +67,7 @@ func run() -> void:
 	prefetch.update(book, null)
 	check(prefetch._held.is_empty(), "Nothing is held once the story has stopped")
 	book.play()
-	prefetch.update(book, book._shown_block())
+	prefetch.update(book, Inside.block(book))
 	root.remove_child(book)
 	check(prefetch._loading.is_empty() and prefetch._held.is_empty(), "Nothing is left in the loader")
 	book.free()

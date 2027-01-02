@@ -88,18 +88,18 @@ func check_inputs() -> void:
 		item.sizing = "Design"
 		root.add_child(item)
 	await process_frame
-	dropdown._box_node.selected = 0
-	check(dropdown._box_node.text == "とても長い項目の名前がここに入ります" and dropdown._box_node.icon.get_width() > 20 and dropdown._box_node._arrow.measure().y == 20, "The arrow is not a part of the text")
+	Inside.dropdown(dropdown).selected = 0
+	check(Inside.dropdown(dropdown).text == "とても長い項目の名前がここに入ります" and Inside.dropdown(dropdown).icon.get_width() > 20 and Inside.dropdown(dropdown)._arrow.measure().y == 20, "The arrow is not a part of the text")
 	check(toggle._items[0].text.ends_with("かわいいから\n始めた") and toggle._items[0].text.count("\n") == 1, "A line break in a toggle: " + toggle._items[0].text)
 	check(toggle.current_value() == {"cute": false}, "Its key stays")
 	# Fields are drawn only in a window, so that the drawing is asked for here.
-	field._field.draw.emit()
+	Inside.field(field).draw.emit()
 	await process_frame
-	check(field._field.has_theme_font_override("font") and field._field.get_theme_font("font") is FontVariation, "Slanted placeholder")
-	field._field.text = "字"
-	field._field.draw.emit()
+	check(Inside.field(field).has_theme_font_override("font") and Inside.field(field).get_theme_font("font") is FontVariation, "Slanted placeholder")
+	Inside.field(field).text = "字"
+	Inside.field(field).draw.emit()
 	await process_frame
-	check(not field._field.has_theme_font_override("font"), "The text itself is upright")
+	check(not Inside.field(field).has_theme_font_override("font"), "The text itself is upright")
 	designs.TextInput1.field.erase("placeholder_italic")
 	designs.Dropdown1.button.erase("arrow_size")
 	for item in [dropdown, toggle, field]: item.queue_free()
@@ -116,7 +116,7 @@ func check_knob() -> void:
 	check(Styles.knob({"size": 20}, 30).get_size() == Vector2(20, 20), "A round one has its own size")
 	var usual := NovelicaSlider.new()
 	root.add_child(usual)
-	check(not usual._slider.has_node("Knob"), "Nothing is added without a zoom")
+	check(not Inside.slider(usual).has_node("Knob"), "Nothing is added without a zoom")
 	designs.Slider1.slider.knob_zoom = 2.5
 	var slider := NovelicaSlider.new()
 	slider.initial_value = 100
@@ -126,15 +126,15 @@ func check_knob() -> void:
 	await process_frame
 	await process_frame
 	# The editor searches the Theme of what is in the Inspector for every node of a scene.
-	var types: PackedStringArray = slider._slider.theme.get_type_list()
-	check(types == PackedStringArray([slider._slider.theme_type_variation]) and slider._slider.theme.is_type_variation(types[0], "HSlider"), "Only the look of its own: %s" % [types])
-	var knob: Control = slider._slider.get_node("Knob")
+	var types: PackedStringArray = Inside.slider(slider).theme.get_type_list()
+	check(types == PackedStringArray([Inside.slider(slider).theme_type_variation]) and Inside.slider(slider).theme.is_type_variation(types[0], "HSlider"), "Only the look of its own: %s" % [types])
+	var knob: Control = Inside.slider(slider).get_node("Knob")
 	check(not knob.visible, "As usual at first")
 	# An input is hidden until something shows it.
 	slider.is_shown = true
-	slider._slider.drag_started.emit()
+	Inside.slider(slider).drag_started.emit()
 	knob._process(1.0)
-	var bar: HSlider = slider._slider
+	var bar: HSlider = Inside.slider(slider)
 	check(knob.visible and is_equal_approx(knob.current(), 2.5) and is_equal_approx(knob.position.x + knob.size.x * 0.5, bar.size.x - bar.get_theme_icon("grabber").get_width() * 0.5), "Grown at its place: %s" % [[knob.visible, knob.current(), knob.position, knob.size, bar.size, bar.value, bar.get_theme_icon("grabber").get_width()]])
 	check(shown_pixels(bar) == 0 and knob.texture.get_image().get_used_rect().has_area(), "The usual knob does not show through")
 	bar.drag_ended.emit(true)

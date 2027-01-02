@@ -1,4 +1,5 @@
 extends "res://tests/test_variables.gd"
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const STAR := "res://Assets/Bg/genkan.png"
 const NEW := ["bold", "italic", "edge", "edge_color", "edge_size", "shadow", "shadow_color", "shadow_offset", "line_spacing", "letter_spacing", "ruby_size"]
@@ -34,7 +35,7 @@ func check_layout() -> void:
 	spaced.free()
 	# Four characters fit. A pair with a reading is not divided.
 	var pair := label("ああ[ruby=かんじ]漢字[/ruby]", {}, 130)
-	check(pair._paragraphs[0].get_line_range(0) == Vector2i(0, 2) and pair.text == "ああ漢字", "Keep a word together")
+	check(Inside.paragraphs(pair)[0].get_line_range(0) == Vector2i(0, 2) and pair.text == "ああ漢字", "Keep a word together")
 	pair.free()
 	var long := label("[ruby=うけたまわ]承[/ruby]る")
 	check(long.first_line_width() == 140.0, "Spread below a long reading %s" % long.first_line_width())
@@ -42,7 +43,7 @@ func check_layout() -> void:
 	# Also at the end of the text, or of a line, the reading fits its characters.
 	for source in ["[ruby=うけたまわ]承[/ruby]", "ああ[ruby=うけたまわ]承[/ruby]", "[ruby=うけたまわ]承[/ruby][ruby=うけたまわ]承[/ruby]"]:
 		var last := label(source, {}, 210 if source.begins_with("ああ") else 120)
-		for i in last.get_line_count(): check(last._paragraphs[0].get_line_width(i) in [80.0, 100.0, 180.0], "%s line %d is %s wide" % [source, i, last._paragraphs[0].get_line_width(i)])
+		for i in last.get_line_count(): check(Inside.paragraphs(last)[0].get_line_width(i) in [80.0, 100.0, 180.0], "%s line %d is %s wide" % [source, i, Inside.paragraphs(last)[0].get_line_width(i)])
 		last.free()
 	var image := label("あ[img=star]い", {}, 600, {"images": {"star": load(STAR)}})
 	var texture: Texture2D = load(STAR)
@@ -104,7 +105,7 @@ func check_book() -> void:
 	await process_frame
 	check(book.play(), "Play " + book.last_error)
 	block = book.get_current_section().get_current_segment().get_current_block()
-	var main = block._instances[0]._obj_child
+	var main = Inside.content(Inside.objects(block)[0])
 	check(main.speaker.text == "ス" and main.speaker._look(main.speaker._spans[0][0]).color == Color(0, 1, 0), "Palette")
 	book.text_colors = {"theme": Color(0, 0, 1)}
 	check(main.speaker._look(main.speaker._spans[0][0]).color == Color(0, 0, 1) and book.playing, "Another palette while playing")

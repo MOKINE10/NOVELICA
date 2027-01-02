@@ -31,7 +31,7 @@ func _run() -> void:
 	var clip := MP4 if "--mp4" in OS.get_cmdline_user_args() else CLIP
 	check(picker.dialog.filters[0].contains("*." + clip.get_extension()), "Video file dialog includes clip type")
 	check(picker._can_drop_data(Vector2.ZERO, {"type":"files", "files":[clip]}), "Video file drop")
-	check(picker._select_path(clip), "Choose video")
+	check(Inside.select_path(picker, clip), "Choose video")
 	EditorInterface.get_inspector().ensure_control_visible(card.editors.video_mute)
 	await settle(8)
 	var entry = block.objects[index]
@@ -64,7 +64,7 @@ func _run() -> void:
 		AudioServer.add_bus_effect(0, capture_audio)
 	timeline._play()
 	await get_tree().create_timer(0.82).timeout
-	check(block.playing and block.get_object(index)._obj_child.stream_position > 0.5, "Editor advances movie")
+	check(block.playing and Inside.content(block.get_object(index)).stream_position > 0.5, "Editor advances movie")
 	if clip == MP4:
 		AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
 		var peak := 0.0

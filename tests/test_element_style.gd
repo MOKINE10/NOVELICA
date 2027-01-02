@@ -1,5 +1,6 @@
 extends SceneTree
 # Elements without a style, and with values of their own over their style.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
 const Screens = preload("res://Core/UI/UiScreens.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -93,18 +94,18 @@ func check_presses() -> void:
 		await process_frame
 		await process_frame
 		var pressed := [0]
-		button._button_node.pressed.connect(func(): pressed[0] += 1)
+		Inside.button(button).pressed.connect(func(): pressed[0] += 1)
 		for at in [Vector2(105, 105), Vector2(250, 200), Vector2(395, 295)]: await click(at)
-		check(pressed[0] == 3, "%s takes %d of 3 presses, in %s" % [way, pressed[0], button._button_node.get_global_rect()])
+		check(pressed[0] == 3, "%s takes %d of 3 presses, in %s" % [way, pressed[0], Inside.button(button).get_global_rect()])
 		await click(Vector2(405, 305))
 		check(pressed[0] == 3, way + " ends at its edge")
 		if way == "None":
-			check(button.size == Vector2(300, 200) and button.get_combined_minimum_size().y < 5.0 and button._button_node.text.is_empty(), "None needs no room: %s" % button.get_combined_minimum_size())
-			check(button._button_node.focus_mode == Control.FOCUS_NONE and button._unseen(), "And no key")
+			check(button.size == Vector2(300, 200) and button.get_combined_minimum_size().y < 5.0 and Inside.button(button).text.is_empty(), "None needs no room: %s" % button.get_combined_minimum_size())
+			check(Inside.button(button).focus_mode == Control.FOCUS_NONE and button._unseen(), "And no key")
 			button.changes = {"button": {"look": {"text_color": "#ff0000"}}}
-			check(button._button_node.text == "見えない" and not button._unseen() and button._button_node.get_theme_color("font_color") == Color.RED, "With a color its text is seen")
+			check(Inside.button(button).text == "見えない" and not button._unseen() and Inside.button(button).get_theme_color("font_color") == Color.RED, "With a color its text is seen")
 			button.changes = {"button": {"look": {"normal": {"color": "#00ff00"}}}}
-			check(button._button_node.text.is_empty() and not button._unseen() and button._button_node.get_theme_stylebox("hover").bg_color == Color.GREEN, "Or its box")
+			check(Inside.button(button).text.is_empty() and not button._unseen() and Inside.button(button).get_theme_stylebox("hover").bg_color == Color.GREEN, "Or its box")
 		button.free()
 
 func check_elements() -> void:
@@ -124,7 +125,7 @@ func check_elements() -> void:
 	check(elements.apply(ui, UiFile.write(more)), "Applied: " + elements.error)
 	await process_frame
 	var at := func(name: String) -> Node: return ui.get_node("Root/" + name)
-	check(at.call("One")._button_node.get_theme_font_size("font_size") == 61 and at.call("Two")._button_node.get_theme_font_size("font_size") != 61, "Only one element changes")
+	check(Inside.button(at.call("One")).get_theme_font_size("font_size") == 61 and Inside.button(at.call("Two")).get_theme_font_size("font_size") != 61, "Only one element changes")
 	check(at.call("Window")._back.get_theme_stylebox("panel").bg_color == Color("#445566") and at.call("Window")._timer.get_theme_stylebox("fill").bg_color == Color("#778899"), "A Panel and its time")
 	check(ui.seek_bar.get_theme_stylebox("slider").bg_color == Color("#112233"), "The seek bar")
 	check(at.call("Nothing").design == 0 and at.call("Nothing")._unseen(), "Without a style")
@@ -136,17 +137,17 @@ func check_elements() -> void:
 	check(text.contains('"ui_version": 3') and elements.apply(ui, text) and Elements.plain(elements.export_elements(ui)) == written, "The same again")
 	# Another look alone does not make the parts anew, another size does.
 	var painted: Control = at.call("One")
-	var part: Button = painted._button_node
+	var part: Button = Inside.button(painted)
 	painted.changes = {"button": {"look": {"font_size": 44, "normal": {"color": "#010203"}}}}
-	check(painted._button_node == part and part.get_theme_font_size("font_size") == 44 and part.get_theme_stylebox("normal").bg_color == Color("#010203"), "Only painted")
+	check(Inside.button(painted) == part and part.get_theme_font_size("font_size") == 44 and part.get_theme_stylebox("normal").bg_color == Color("#010203"), "Only painted")
 	painted.changes = {}
-	check(painted._button_node == part and part.get_theme_font_size("font_size") == at.call("Two")._button_node.get_theme_font_size("font_size"), "And back to its style")
+	check(Inside.button(painted) == part and part.get_theme_font_size("font_size") == Inside.button(at.call("Two")).get_theme_font_size("font_size"), "And back to its style")
 	painted.changes = {"button": {"size": [500, 90]}}
-	check(painted._button_node != part, "Made anew")
+	check(Inside.button(painted) != part, "Made anew")
 	painted.changes = changes
 	# Another style keeps them, and without them it is the style alone.
 	at.call("One").design = 2
-	check(at.call("One")._button_node.get_theme_font_size("font_size") == 61, "They stay with another style")
+	check(Inside.button(at.call("One")).get_theme_font_size("font_size") == 61, "They stay with another style")
 	check(elements.apply(ui, UiFile.write(plain)) and Elements.plain(elements.export_elements(ui)) == plain and ui.seek_bar_changes.is_empty(), "And back")
 	# A scene from before, and a panel cannot be without a style.
 	var old := NovelicaButton.new()

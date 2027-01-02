@@ -100,7 +100,7 @@ func local_playback(view: Viewport) -> void:
 		EditorInterface.edit_node(scope)
 		await settle(10)
 		var local = plugin.section_panel if scope == section else plugin.segment_panel
-		local._play_segment()
+		Inside.play_segment(local)
 		await settle(8)
 		check(pad.current() == segments[0] and not pad.next.disabled and pad.speed.disabled, "Local controls")
 		await press(view, pad.pause.get_global_rect().get_center())

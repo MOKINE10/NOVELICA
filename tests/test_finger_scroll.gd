@@ -1,5 +1,6 @@
 extends SceneTree
 # A finger scrolls lists by their entries, and still chooses with a small movement.
+const Inside = preload("res://tests/helpers/Inside.gd")
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -38,7 +39,7 @@ func check_dropdown(area: Control) -> void:
 	area.add_child(dropdown)
 	dropdown.size = Vector2(700, 90)
 	for i in 4: await process_frame
-	var box: Button = dropdown._box_node
+	var box: Button = Inside.dropdown(dropdown)
 	await tap(middle(box), Vector2(0, 6))
 	check(box.is_open(), "Opens")
 	if not box.is_open(): return

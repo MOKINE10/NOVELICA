@@ -1,6 +1,7 @@
 extends SceneTree
 # Windows of any size and shape: the area, the pictures, the text window, the
 # elements of the UI and the order which a design gives them.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Fit = preload("res://Core/Layout/ScreenFit.gd")
 const View = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const UiStyle = preload("res://Core/UI/UiStyle.gd")
@@ -154,12 +155,12 @@ func check_game() -> void:
 	named.design = 2
 	UiPlaces.put(own, [0.5, 0.0, 0.5, 0.0], Rect2(910, 200, 100, 50), Vector2(1920, 1080))
 	await wait_frames()
-	check(row._body._parts() == [row._next, row._pause, row._previous, row._restart], "The design orders its parts")
-	check(row._next.position.x < row._pause.position.x and row._pause.position.x < row._previous.position.x, "And they are placed so")
+	check(row._body._parts() == [Inside.next(row), Inside.pause(row), Inside.previous(row), row._restart], "The design orders its parts")
+	check(Inside.next(row).position.x < Inside.pause(row).position.x and Inside.pause(row).position.x < Inside.previous(row).position.x, "And they are placed so")
 	check(book.play(), book.last_error)
 	var block: Block = book.get_current_section().get_current_segment().get_current_block()
 	var main: Control = block.get_object(1)
-	check(not view.active and near(on_screen(main._obj_child.window), [240, 780, 1440, 260]), "Without a game nothing moves")
+	check(not view.active and near(on_screen(Inside.content(main).window), [240, 780, 1440, 260]), "Without a game nothing moves")
 	var bar: Control = book.get_ui_layer().seek_bar
 	for shape in [["Contain", Vector2i(1440, 1080)], ["Cover", Vector2i(1440, 1080)], ["Responsive", Vector2i(1440, 1080)], ["Responsive", Vector2i(2560, 1080)], ["Stretch", Vector2i(1440, 1080)], ["Contain", Vector2i(1920, 1080)]]:
 		root.size = shape[1]
@@ -170,7 +171,7 @@ func check_game() -> void:
 		var shown: Array = Fit.layout([shape[1].x, shape[1].y], display(shape[0])).area
 		check(near([area.x, area.y], shown) and book.size == area, "%s %s: area %s, Book %s" % [shape[0], shape[1], area, book.size])
 		var room := area - Vector2(1920, 1080)
-		check(near([main._obj_child.window.position.x, main._obj_child.window.position.y], [240 + room.x / 2, 780 + room.y]), "%s: text window %s" % [shape, main._obj_child.window.position])
+		check(near([Inside.content(main).window.position.x, Inside.content(main).window.position.y], [240 + room.x / 2, 780 + room.y]), "%s: text window %s" % [shape, Inside.content(main).window.position])
 		check(near(on_screen(corner), [1660 + room.x, 30, 220, 80]), "%s: upper right %s" % [shape, on_screen(corner)])
 		check(near(on_screen(mark), [1600 + room.x / 2, 990 + room.y, 30, 20]), "%s: mark in the text window %s" % [shape, on_screen(mark)])
 		check(near(on_screen(bar), [240 + room.x / 2, 756 + room.y, 1440, 24]), "%s: seek bar %s" % [shape, on_screen(bar)])

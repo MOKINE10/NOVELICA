@@ -1,4 +1,5 @@
 extends "res://tests/test_interaction.gd"
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Choice = preload("res://Runtime/Godot/UI/Kit/Choice.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
@@ -78,7 +79,7 @@ func check_playback(ask_again: bool) -> void:
 	press(choice, 0)
 	check(not book.variables.has("chosen"), "Ignore input while closed")
 	book.advance(0.6)
-	check(choice.is_shown and choice._outer.is_visible_in_tree(), "Shown while waiting")
+	check(choice.is_shown and Inside.frame(choice).is_visible_in_tree(), "Shown while waiting")
 	check(not book.seek_segment(1), "Cannot seek past an unopened Group")
 	press(choice, 0)
 	check(not choice.is_open(), "Hidden after the answer")

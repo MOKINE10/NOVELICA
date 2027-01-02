@@ -1,5 +1,6 @@
 extends SceneTree
 # The size of a work, the words for a place, and a player whose screens are nodes.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Fit = preload("res://Core/Layout/ScreenFit.gd")
 const Place = preload("res://Core/Layout/ScreenPlace.gd")
 const UiScreens = preload("res://Core/UI/UiScreens.gd")
@@ -180,7 +181,7 @@ func check_game() -> void:
 	check(bridge.snapshot().player_variables == {"count": 3}, "Selected Player data only")
 	player.new_game()
 	for i in 200:
-		if player.in_story() and not player._busy: break
+		if player.in_story() and not Inside.busy(player): break
 		await process_frame
 	check(player.in_story(), "The story begins")
 	if player.in_story():

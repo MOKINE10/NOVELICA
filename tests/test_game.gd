@@ -1,6 +1,7 @@
 extends SceneTree
 # Goes through a whole game: start, save, leave, continue, load and finish. Its
 # screens are nodes, so it also covers games with screens of their own.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 const DataFile = preload("res://Runtime/Godot/Settings/DataFile.gd")
 const DEMO := "res://tests/fixtures/CustomGame.tscn"
@@ -24,19 +25,19 @@ func open() -> Node:
 func settle(game: Node) -> void:
 	for i in 600:
 		await process_frame
-		if not game._busy: break
+		if not Inside.busy(game): break
 	for i in 3: await process_frame
 	if game.in_story(): game.book.set_process(false)
 
 func segment(game: Node) -> Node: return game.book.get_current_section().get_current_segment()
 
-func button(game: Node, path: String) -> void: game.get_node(path)._button_node.pressed.emit()
+func button(game: Node, path: String) -> void: Inside.button(game.get_node(path)).pressed.emit()
 
 func answer(game: Node, text: String) -> void:
-	if game._dialog == null:
+	if Inside.dialog(game) == null:
 		check(false, "No question for " + text)
 		return
-	for item in game._dialog.find_children("*", "Button", true, false):
+	for item in Inside.dialog(game).find_children("*", "Button", true, false):
 		if item.text == text:
 			item.pressed.emit()
 			return
@@ -74,23 +75,23 @@ func run() -> void:
 	check(slides._pages[1].visible and not slides._pages[0].visible, "Next page")
 	slides.skip()
 	await settle(game)
-	check(game.current_screen() == "Title" and game._music.playing and not game.can_continue(), "Title with music")
-	check(game.get_node("Title/Buttons/Continue")._button_node.disabled, "Nothing to continue")
+	check(game.current_screen() == "Title" and Inside.music(game).playing and not game.can_continue(), "Title with music")
+	check(Inside.button(game.get_node("Title/Buttons/Continue")).disabled, "Nothing to continue")
 	button(game, "Title/Buttons/Config")
-	check(game.current_screen() == "Config" and not game.get_node("Title").visible and game._music.playing, "Config from the title")
+	check(game.current_screen() == "Config" and not game.get_node("Title").visible and Inside.music(game).playing, "Config from the title")
 	var quake = game.get_node("Config/Reading/Quake")
 	check(quake._toggle.button_pressed, "Quake as authored")
 	quake._toggle.button_pressed = false
 	check(game.settings.get_override("main_text", "quake_enabled") == false, "One button for all texts")
-	game.get_node("Config/Volumes/SE")._slider.value = 30.0
+	Inside.slider(game.get_node("Config/Volumes/SE")).value = 30.0
 	check(game.settings.get_volume("SE") == 30.0, "Volume")
 	button(game, "Config/Buttons/Back")
 	check(game.current_screen() == "Title" and not game.can_go_back(), "Back to the title")
 
 	button(game, "Title/Buttons/Books")
 	var choice = game.get_node("Books/List")
-	check(game.current_screen() == "Books" and choice._cards.size() == 2, "Choose a Book")
-	choice._cards[0].pressed.emit()
+	check(game.current_screen() == "Books" and Inside.cards(choice).size() == 2, "Choose a Book")
+	Inside.cards(choice)[0].pressed.emit()
 	await settle(game)
 	check(game.in_story() and game.book.playing and game.current_screen() == "" and game.get_node("StoryButtons").visible, "The story runs")
 	check(not game.bookmarks.has("auto"), "The first scene does not replace the last place")
@@ -101,7 +102,7 @@ func run() -> void:
 	check(not music.stream_paused, "But not its music")
 	game.get_node("Save").music = game.get_node("Title").music
 	button(game, "Menu/Buttons/Save")
-	check(music.stream_paused and game._music.playing, "A screen with its own music takes over")
+	check(music.stream_paused and Inside.music(game).playing, "A screen with its own music takes over")
 	button(game, "Save/Back")
 	check(not music.stream_paused, "The music of the story comes back")
 	game.get_node("Save").music = null
@@ -123,11 +124,11 @@ func run() -> void:
 	var place: String = segment(game).segment_id
 	game.open_screen("Save")
 	var list = game.get_node("Save/List")
-	check(not list._cards.has("auto") and not list.can_delete(), "Only saving")
-	list._cards["2"].button.pressed.emit()
+	check(not Inside.cards(list).has("auto") and not list.can_delete(), "Only saving")
+	Inside.cards(list)["2"].button.pressed.emit()
 	check(game.bookmarks.has("2") and game.bookmarks.info("2").chapter == "図書室" and game.bookmarks.info("2").speaker == "エーコ", "Save %s" % game.bookmarks.info("2"))
-	check(list._cards["2"].text.text.contains("途中で保存") and not list._cards["3"].button.disabled, "Shown in the list")
-	list._cards["2"].button.pressed.emit()
+	check(Inside.cards(list)["2"].text.text.contains("途中で保存") and not Inside.cards(list)["3"].button.disabled, "Shown in the list")
+	Inside.cards(list)["2"].button.pressed.emit()
 	answer(game, "いいえ")
 	game.back()
 	game.open_screen("Load")
@@ -135,7 +136,7 @@ func run() -> void:
 	list.deleting = true
 	await process_frame
 	check(not list.deleting and not game.get_node("Load/Delete").visible, "No deletion during the story")
-	check(not list._cards["2"].button.disabled and list._cards["3"].button.disabled and not list._cards["auto"].button.disabled, "What can be loaded")
+	check(not Inside.cards(list)["2"].button.disabled and Inside.cards(list)["3"].button.disabled and not Inside.cards(list)["auto"].button.disabled, "What can be loaded")
 	game.back()
 
 	await until(game, func(): return game.book.get_variable("clears") == 1)
@@ -161,13 +162,13 @@ func run() -> void:
 	await until(game, func(): return game.book.get_variable("clears") == 2)
 	game.open_screen("Load")
 	list = game.get_node("Load/List")
-	list._cards["2"].button.pressed.emit()
+	Inside.cards(list)["2"].button.pressed.emit()
 	answer(game, "はい")
 	await settle(game)
 	check(game.book.audio_session.players.has("BGM"), "The song of the loaded scene")
 	music = game.book.audio_session.players.BGM.node
 	game.open_screen("Load")
-	list._cards["2"].button.pressed.emit()
+	Inside.cards(list)["2"].button.pressed.emit()
 	answer(game, "はい")
 	await settle(game)
 	check(is_instance_valid(music) and game.book.audio_session.players.BGM.node == music and not music.stream_paused, "Loading does not interrupt the same song")
@@ -179,7 +180,7 @@ func run() -> void:
 	file.close()
 	game.open_screen("Load")
 	game.load_bookmark("2")
-	check(game._dialog != null and game.in_story() and game.current_screen() == "Load", "Tell that it is damaged")
+	check(Inside.dialog(game) != null and game.in_story() and game.current_screen() == "Load", "Tell that it is damaged")
 	answer(game, "閉じる")
 	game.back()
 	game.open_screen("Menu")
@@ -196,14 +197,14 @@ func run() -> void:
 	button(game, "Title/Buttons/Continue")
 	var remove = game.get_node("Load/Delete")
 	await process_frame
-	check(game.current_screen() == "Load" and remove._button_node.visible and not remove._button_node.disabled, "Offered from the title")
+	check(game.current_screen() == "Load" and Inside.button(remove).visible and not Inside.button(remove).disabled, "Offered from the title")
 	button(game, "Load/Delete")
 	await process_frame
-	check(list.deleting and remove._button_node.text == "削除をやめる" and list._guide.text == list.delete_guide and list._cards["2"].button.theme_type_variation == &"LookBookmarkList1DeleteCard", "Delete mode")
-	list._cards["2"].button.pressed.emit()
+	check(list.deleting and Inside.button(remove).text == "削除をやめる" and list._guide.text == list.delete_guide and Inside.cards(list)["2"].button.theme_type_variation == &"LookBookmarkList1DeleteCard", "Delete mode")
+	Inside.cards(list)["2"].button.pressed.emit()
 	answer(game, "いいえ")
 	check(game.bookmarks.has("2") and list.deleting, "Keep it")
-	list._cards["2"].button.pressed.emit()
+	Inside.cards(list)["2"].button.pressed.emit()
 	answer(game, "はい")
 	check(not game.bookmarks.has("2") and not FileAccess.file_exists(folder + "/bookmarks/2.json") and list.deleting and not game.in_story(), "Delete, and stay in the mode")
 	root.push_input(cancel)
@@ -213,11 +214,11 @@ func run() -> void:
 	check(not list.deleting and game.current_screen() == "Title", "Leaving ends the mode")
 	button(game, "Title/Buttons/Continue")
 	button(game, "Load/Delete")
-	list._cards["auto"].button.pressed.emit()
+	Inside.cards(list)["auto"].button.pressed.emit()
 	answer(game, "はい")
 	button(game, "Load/Back")
 	await process_frame
-	check(not list.deleting and game.get_node("Title/Buttons/Continue")._button_node.disabled, "Nothing is left")
+	check(not list.deleting and Inside.button(game.get_node("Title/Buttons/Continue")).disabled, "Nothing is left")
 	game.new_game()
 	await settle(game)
 	check(game.book.get_variable("score") == 0 and game.book.get_variable("clears") == 2, "A new story starts from the initial values")
@@ -250,7 +251,7 @@ func run() -> void:
 	DataFile.write(folder + "/bookmarks/4.json", moved)
 	game.load_bookmark("4")
 	await settle(game)
-	check(not game.in_story() and game.current_screen() == "Title" and game._dialog != null, "The Book is not in the game any more")
+	check(not game.in_story() and game.current_screen() == "Title" and Inside.dialog(game) != null, "The Book is not in the game any more")
 	answer(game, "閉じる")
 	game.new_game()
 	await settle(game)
@@ -260,7 +261,7 @@ func run() -> void:
 	game.settings.reset()
 	check(TranslationServer.get_locale() == game._locale, "And back")
 	# Only the picture, until the next click.
-	var texts: Array = game.book._shown_block().main_texts()
+	var texts: Array = Inside.block(game.book).main_texts()
 	check(not texts.is_empty(), "A text to hide")
 	button(game, "StoryButtons/Hide")
 	check(game.book.interface_hidden and game.book.paused and not game.book.get_ui_layer().visible and not game.get_node("StoryButtons").visible and not texts[0].visible, "Only the picture is left")
@@ -298,11 +299,11 @@ func run() -> void:
 	game.open_screen("Books")
 	var offer = game.get_node("Books/List")
 	offer._process(0.0)
-	check(offer._cards.size() == 2 and offer._cards[1].disabled and not offer._cards[0].disabled, "Locked")
-	check(offer._cards[1].find_children("*", "Label", true, false).any(func(label): return label.text == entry.locked_description), "What to do for it")
+	check(Inside.cards(offer).size() == 2 and Inside.cards(offer)[1].disabled and not Inside.cards(offer)[0].disabled, "Locked")
+	check(Inside.cards(offer)[1].find_children("*", "Label", true, false).any(func(label): return label.text == entry.locked_description), "What to do for it")
 	entry.while_locked = "Hidden"
 	offer._process(0.0)
-	check(offer._cards.size() == 1, "Hidden")
+	check(Inside.cards(offer).size() == 1, "Hidden")
 	game.back()
 	game.book.variable_definitions = game.book.variable_definitions + [{"name":"cleared_first","type":"Bool","initial":false,"save_in":"Shared"}]
 	game.book.set_variable("cleared_first", true)
@@ -310,7 +311,7 @@ func run() -> void:
 	await settle(game)
 	game.open_screen("Books")
 	offer._process(0.0)
-	check(game.shared.get("cleared_first") == true and offer._cards.size() == 2 and not offer._cards[1].disabled, "Open %s" % game.shared)
+	check(game.shared.get("cleared_first") == true and Inside.cards(offer).size() == 2 and not Inside.cards(offer)[1].disabled, "Open %s" % game.shared)
 	check(not game._system.values().any(func(values): return values.has("cleared_first")), "Kept in one place")
 	game.queue_free()
 	await process_frame

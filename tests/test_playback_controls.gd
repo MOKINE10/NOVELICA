@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -47,7 +48,7 @@ func add(book: Book) -> void:
 
 func voices_ready(book: Book) -> void:
 	for i in 600:
-		if book._voices.find(VOICE, book.playback_rate()) != null: return
+		if Inside.voices(book).find(VOICE, book.playback_rate()) != null: return
 		await create_timer(0.02).timeout
 	check(false, "Voice preparation timed out")
 
@@ -73,7 +74,7 @@ func check_speed() -> void:
 	var section := book.get_current_section()
 	var first := section.get_current_segment()
 	var player: AudioStreamPlayer = book.audio_session.players["Voice 0"].node
-	check(player.pitch_scale == 1.0 and AudioServer.bus_count == buses + 1 and book._voices._jobs.is_empty(), "Nothing changes at the authored speed")
+	check(player.pitch_scale == 1.0 and AudioServer.bus_count == buses + 1 and Inside.voices(book)._jobs.is_empty(), "Nothing changes at the authored speed")
 	book.settings.speed_level = 9
 	check(book.settings.speed_level == 3 and levels == [3], "Limit and report the speed")
 	book.advance(0.5)
@@ -82,7 +83,7 @@ func check_speed() -> void:
 	# The first Segment has the same voice, so ask for one which cannot be ready.
 	var second := section.get_current_segment()
 	await voices_ready(book)
-	book._voices.clear()
+	Inside.voices(book).clear()
 	check(book.restart_segment() and not book.audio_session.players.has("Voice 0") and book.audio_session.players.has("BGM"), "A missing voice is not replaced by another sound")
 	book.advance(0.5)
 	check(second.elapsed == 0.0 and book.playing, "The story waits for its voice")
@@ -111,11 +112,11 @@ func check_speed() -> void:
 	book.advance(0.1)
 	var current: AudioStreamPlayer = book.audio_session.players["Voice 0"].node
 	book.settings.speed_level = 0
-	check(book._voices._jobs.size() == 1, "Keep the voice of the Block which is still fast")
+	check(Inside.voices(book)._jobs.size() == 1, "Keep the voice of the Block which is still fast")
 	book.advance(0.1)
 	check(book.audio_session.players["Voice 0"].node == current, "And let it finish")
 	book.advance(1.2)
-	check(book.playback_rate() == 1.0 and section.current_index == 2 and book._voices._jobs.is_empty(), "Release voices which are no longer needed")
+	check(book.playback_rate() == 1.0 and section.current_index == 2 and Inside.voices(book)._jobs.is_empty(), "Release voices which are no longer needed")
 	book.settings.speed_level = 2
 	book.stop()
 	check(section.play() and section.get_current_segment().current_rate() == 1.0 and section.audio_session.players.has("Voice 0"), "Playing only a Section keeps the authored speed")
@@ -173,10 +174,10 @@ func check_pause() -> void:
 	book.set_process(true)
 	for i in 5: await process_frame
 	check(spin != null and spin.is_playing() and spin.current_animation_position > 0.0, "The General scene moves")
-	await click(buttons._pause.get_global_rect().get_center())
+	await click(Inside.pause(buttons).get_global_rect().get_center())
 	check(book.paused and book.playing and changes == [true], "The button pauses")
 	await process_frame
-	check(buttons._pause.text == "再開" and buttons._previous.disabled and not buttons._next.disabled, "Show what is possible")
+	check(Inside.pause(buttons).text == "再開" and Inside.previous(buttons).disabled and not Inside.next(buttons).disabled, "Show what is possible")
 	var at := section.get_child(0).elapsed as float
 	var spun := spin.current_animation_position
 	var player: AudioStreamPlayer = book.audio_session.players["Voice 0"].node
@@ -193,7 +194,7 @@ func check_pause() -> void:
 	check(not music.stream_paused and player.stream_paused, "Only the music starts again")
 	book.advance(1.0)
 	check(section.get_child(0).elapsed == at and spin.current_animation_position == spun, "Time and animations stand still")
-	await click(buttons._pause.get_global_rect().get_center())
+	await click(Inside.pause(buttons).get_global_rect().get_center())
 	check(not book.paused and changes == [true, false] and not player.stream_paused, "Continue")
 	for i in 3: await process_frame
 	check(section.get_child(0).elapsed > at and section.get_child(0).elapsed < at + 1.0 and spin.current_animation_position > spun, "From the same place")
@@ -211,7 +212,7 @@ func check_pause() -> void:
 
 	book.pause()
 	await process_frame
-	await click(buttons._next.get_global_rect().get_center())
+	await click(Inside.next(buttons).get_global_rect().get_center())
 	check(not book.paused and section.current_index == 1 and not book.audio_session.is_paused(), "Moving continues playback")
 	check(not section.get_child(1).waiting.is_empty(), "Wait for a click")
 	book.pause()
@@ -235,7 +236,7 @@ func check_pause() -> void:
 	for i in 10: await process_frame
 	check(sent.is_empty(), "Inputs do not react while paused")
 	check(slider.is_open() and book.variables.is_empty() and section.get_child(2)._core_playback.functions.time_left() == left, "No answer and no time limit while paused")
-	check(buttons._next.disabled and not book.next_segment() and book.paused, "Stay in this Section")
+	check(Inside.next(buttons).disabled and not book.next_segment() and book.paused, "Stay in this Section")
 	book.resume()
 	await click(submit.get_global_rect().get_center())
 	await process_frame
@@ -243,12 +244,12 @@ func check_pause() -> void:
 	check(book.variables.get("answer") == 50 and not slider.is_open(), "Answer after the pause")
 	check(slider.process_mode == Node.PROCESS_MODE_INHERIT, "Restore the input")
 
-	speeds._slider.value = -2
-	check(book.settings.speed_level == -2 and speeds._readout.text == "おそい", "Choose a speed")
+	Inside.slider(speeds).value = -2
+	check(book.settings.speed_level == -2 and Inside.readout(speeds).text == "おそい", "Choose a speed")
 	book.settings.speed_level = 1
 	await process_frame
-	check(speeds._slider.value == 1 and speeds._readout.text == "はやめ", "Follow the Book")
-	check(buttons._pause.focus_mode == Control.FOCUS_NONE and speeds._slider.focus_mode == Control.FOCUS_NONE, "Leave the confirm key to the story")
+	check(Inside.slider(speeds).value == 1 and Inside.readout(speeds).text == "はやめ", "Follow the Book")
+	check(Inside.pause(buttons).focus_mode == Control.FOCUS_NONE and Inside.slider(speeds).focus_mode == Control.FOCUS_NONE, "Leave the confirm key to the story")
 	book.pause()
 	book.stop()
 	check(not book.paused and changes.back() == false, "Stop ends the pause")

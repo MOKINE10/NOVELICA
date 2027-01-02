@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 var failures := 0
 
@@ -76,24 +77,24 @@ func _run() -> void:
 	obj.quake_trigger = true
 	obj._process(0.0)
 	obj.advance_effects(0.3)
-	check(is_zero_approx(obj._quake_offset.x), "Each quake axis must stop at its own duration")
-	check(output.position.is_equal_approx(obj._quake_initial_position + obj._quake_offset), "Slide and quake must compose their positions")
+	check(is_zero_approx(Inside.quake_offset(obj).x), "Each quake axis must stop at its own duration")
+	check(output.position.is_equal_approx(Inside.quake_rest(obj) + Inside.quake_offset(obj)), "Slide and quake must compose their positions")
 	obj.advance_effects(2.0)
 	check(output.position.is_equal_approx(Vector2(-593.792, -557.192)), "Concurrent effects must settle at the slide destination")
-	check(not obj._is_sliding and not obj._is_quaking and obj.position == node_position, "Effects must finish without moving the NodeObj container")
+	check(not Inside.sliding(obj) and not Inside.quaking(obj) and obj.position == node_position, "Effects must finish without moving the NodeObj container")
 	check(other_output.position == other_position and other_output.modulate.a == 1.0, "Other instances must remain unchanged")
 	obj.q_duration_x = 0.0
 	obj.q_duration_y = 0.0
 	obj._start_quake()
 	obj.advance_effects(0.0)
-	check(not obj._is_quaking and obj._quake_offset == Vector2.ZERO, "Zero-duration quake must finish without NaN")
+	check(not Inside.quaking(obj) and Inside.quake_offset(obj) == Vector2.ZERO, "Zero-duration quake must finish without NaN")
 	obj.q_jitter = true
 	obj.q_duration_y = 0.5
 	obj._start_quake()
 	obj.advance_effects(0.1)
 	obj._start_quake()
 	obj.advance_effects(0.6)
-	check(output.position.is_equal_approx(obj._quake_initial_position), "Repeated jitter must not accumulate drift")
+	check(output.position.is_equal_approx(Inside.quake_rest(obj)), "Repeated jitter must not accumulate drift")
 
 	# Size updates must traverse DrawRoot/VP, including expression-only characters.
 	fg.base_name = "[clear]"

@@ -1,5 +1,6 @@
 extends SceneTree
 # Panels, lists, maps, forms, messages and what buttons do in a story.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Core = preload("res://Core/UI/UiLinks.gd")
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const Rules = preload("res://Core/Interaction/InputRules.gd")
@@ -295,7 +296,7 @@ func check_game() -> void:
 	ui.get_node("Skip").press()
 	await frames()
 	check(game.has_dialog() and book.paused, "The game asks")
-	buttons(game._dialog)[0].pressed.emit()
+	buttons(Inside.dialog(game))[0].pressed.emit()
 	await frames(3)
 	check(book.get_current_section().current_index == 6 and not book.paused and not game.has_dialog(), "And goes on")
 	game.free()
@@ -354,7 +355,7 @@ func check_form_size() -> void:
 			for i in 3:
 				await frames()
 				var next: Button = buttons(form).back()
-				check(form._outer.size == Vector2(1600, 960) and form.size == Vector2(1600, 960) and form.get_global_rect().encloses(next.get_global_rect()), "Page %d with %d letters stays in the frame: %s %s" % [i + 1, text.length(), form._outer.size, next.get_global_rect()])
+				check(Inside.frame(form).size == Vector2(1600, 960) and form.size == Vector2(1600, 960) and form.get_global_rect().encloses(next.get_global_rect()), "Page %d with %d letters stays in the frame: %s %s" % [i + 1, text.length(), Inside.frame(form).size, next.get_global_rect()])
 				if i < 2: form._turn(1)
 			form._reset()
 		form.free()
@@ -418,28 +419,28 @@ func check_form() -> void:
 	form.is_shown = true
 	await frames(3)
 	drop = buttons(form).filter(func(b): return b.has_method("open"))[0]
-	form._scroll.ensure_control_visible(drop)
+	Inside.scroll(form).ensure_control_visible(drop)
 	await frames()
-	var before := form._scroll.scroll_vertical
+	var before := Inside.scroll(form).scroll_vertical
 	drop.open()
 	await frames(4)
-	check(form._scroll.scroll_vertical == before and before > 0, "The list does not move the form: %d %d" % [before, form._scroll.scroll_vertical])
+	check(Inside.scroll(form).scroll_vertical == before and before > 0, "The list does not move the form: %d %d" % [before, Inside.scroll(form).scroll_vertical])
 	drop.close()
-	check(form._scroll.follow_focus, "And focus moves it again")
+	check(Inside.scroll(form).follow_focus, "And focus moves it again")
 	form._set_value("free", "1")
 	form._fields.free.text = "1"
 	await frames(3)
-	form._scroll.scroll_vertical = 0
+	Inside.scroll(form).scroll_vertical = 0
 	form._turn(1)
 	await frames(3)
-	check(form._scroll.get_global_rect().encloses(buttons(form).filter(func(b): return b.has_method("open"))[0].get_global_rect()), "The open question comes into view: %s %s" % [form._scroll.get_global_rect(), buttons(form).filter(func(b): return b.has_method("open"))[0].get_global_rect()])
+	check(Inside.scroll(form).get_global_rect().encloses(buttons(form).filter(func(b): return b.has_method("open"))[0].get_global_rect()), "The open question comes into view: %s %s" % [Inside.scroll(form).get_global_rect(), buttons(form).filter(func(b): return b.has_method("open"))[0].get_global_rect()])
 	check(form._labels.land.get_theme_color("font_color") == form._missing.get_theme_color("font_color"), "And is marked")
 	var text := NovelicaTextInput.new()
 	root.add_child(text)
 	text.is_shown = true
-	text._field.insert_text_at_caret("スウ")
+	Inside.field(text).insert_text_at_caret("スウ")
 	await frames(3)
-	check(not text._submit.disabled and text.value == "スウ", "The same for a single field")
+	check(not Inside.submit(text).disabled and text.value == "スウ", "The same for a single field")
 	text.free()
 	form.free()
 
@@ -479,14 +480,14 @@ func check_scene_question() -> void:
 	var survey: Node = book.get_ui_layer().ui_root.get_node("Survey")
 	book.seek_segment(5)
 	await until(func():
-		if book._playing_segment() != null: book._playing_segment().accept_input()
+		if Inside.segment(book) != null: Inside.segment(book).accept_input()
 		return survey.is_open(), "Survey")
 	var before: int = book.variables.size()
 	survey.page = 2
 	survey._rebuild()
 	await frames(3)
 	var view: Dictionary = survey._views[0]
-	check(view.scenes.size() > 3 and view.slider.max_value == view.scenes.size() and not view.scenes.has(book._playing_segment()), "Scenes until now: %d" % view.scenes.size())
+	check(view.scenes.size() > 3 and view.slider.max_value == view.scenes.size() and not view.scenes.has(Inside.segment(book)), "Scenes until now: %d" % view.scenes.size())
 	check(not view.text.text.is_empty() and view.number.text == "1", "The first text: " + view.text.text)
 	var ranks: Array = buttons(survey).filter(func(b): return b.text.contains("位"))
 	view.slider.value = 3
@@ -527,7 +528,7 @@ func check_scene_question() -> void:
 	survey = book.get_ui_layer().ui_root.get_node("Survey")
 	book.seek_segment(5)
 	await until(func():
-		if book._playing_segment() != null: book._playing_segment().accept_input()
+		if Inside.segment(book) != null: Inside.segment(book).accept_input()
 		return survey.is_open(), "Survey again")
 	survey.cancel_question = "やめますか？"
 	survey._cancel()
@@ -551,11 +552,11 @@ func check_sounds() -> void:
 	var button := NovelicaButton.new()
 	root.add_child(button)
 	await frames()
-	button._button_node.pressed.emit()
+	Inside.button(button).pressed.emit()
 	check(heard().is_empty(), "Silent unless told otherwise")
 	button.press_sound = tap
 	await frames()
-	button._button_node.pressed.emit()
+	Inside.button(button).pressed.emit()
 	check(heard() == [tap] and root.get_children().filter(func(n): return n is AudioStreamPlayer)[0].bus == preload("res://Runtime/Godot/Audio/Mixer.gd").bus("SE"), "One sound for one press: %s" % [heard()])
 	for node in root.get_children(): if node is AudioStreamPlayer: node.free()
 	button.queue_free()
@@ -590,14 +591,14 @@ func check_options() -> void:
 	var speed := NovelicaSpeedSlider.new()
 	root.add_child(speed)
 	await frames()
-	check(speed._opener == null and speed._slider.modulate.a == 1.0, "Always there")
+	check(speed._opener == null and Inside.slider(speed).modulate.a == 1.0, "Always there")
 	speed.hide_after = 0.3
 	await frames()
-	check(speed._opener != null and speed._slider.modulate.a == 0.0 and speed._slider.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Only a button")
+	check(speed._opener != null and Inside.slider(speed).modulate.a == 0.0 and Inside.slider(speed).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Only a button")
 	speed._opener.pressed.emit()
-	check(speed._slider.modulate.a == 1.0 and speed._slider.editable, "A press opens the slider")
+	check(Inside.slider(speed).modulate.a == 1.0 and Inside.slider(speed).editable, "A press opens the slider")
 	speed._process(0.2)
-	speed._slider.value = 1
+	Inside.slider(speed).value = 1
 	speed._process(0.2)
 	check(speed._slider_open and speed._opener.text == "はやめ", "Used a moment ago")
 	speed._process(0.4)

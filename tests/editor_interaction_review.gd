@@ -104,7 +104,7 @@ func _run() -> void:
 		check(restored.bgm_fade_out == 1.2 and restored.ambient_fade_out == 0.0, "Saved group fades")
 		loaded.free()
 	var panel = find_panel(EditorInterface.get_base_control(), "res://addons/novelica_block/SegmentPlayback.gd")
-	panel._play_segment()
+	Inside.play_segment(panel)
 	await settle(15)
 	check(intro.playing and intro.waiting.action == "Wait Click" and panel.controller.click.visible, "Editor wait")
 	if DisplayServer.get_name() != "headless":
@@ -114,7 +114,7 @@ func _run() -> void:
 	panel.controller.click.pressed.emit()
 	await settle(6)
 	check(intro.playing and intro.current_index >= 0, "Resume from toolbar")
-	panel._stop_segment()
+	Inside.stop_segment(panel)
 	EditorInterface.edit_node(target)
 	await settle(8)
 	check(section.get_current_segment() == target and target.is_visible_in_tree(), "Preview nested Segment")

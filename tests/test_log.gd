@@ -106,7 +106,7 @@ func read_all(book: Book) -> Array:
 func forward(book: Book, clicks: int) -> void:
 	for i in clicks:
 		book.advance(9.0)
-		book._playing_segment().click()
+		Inside.segment(book).click()
 		book.advance(0.001)
 
 # A Segment tells its texts as soon as it begins, also those which appear later.
@@ -140,9 +140,9 @@ func check_book() -> void:
 	var lines: Array = log._list.find_children("*", "Label", true, false)
 	check(lines.size() == 4 and lines[1]._drawn.text == "はじめ3点 x2\nつづき", "What is drawn")
 	check(lines[1].size.y >= lines[1]._drawn.get_text_height() and lines[1]._drawn.get_line_count() == 2, "Room for every line")
-	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	var bar: VScrollBar = Inside.scroll(log).get_v_scroll_bar()
 	check(bar.max_value > bar.page and is_equal_approx(bar.value, bar.max_value - bar.page), "Begins with the latest %s" % [[bar.value, bar.max_value, bar.page]])
-	log._scroll.scroll_vertical = 0
+	Inside.scroll(log).scroll_vertical = 0
 	await process_frame
 	check(bar.value == 0.0, "Can be scrolled")
 	panel.close_by_player()
@@ -204,7 +204,7 @@ func hold(event: InputEvent, pressed: bool) -> void:
 	Input.flush_buffered_events()
 	await process_frame
 
-func at(book: Book) -> Array: return [book.get_sections()[0].current_index, book._playing_segment().current_index] if book.playing else ["end"]
+func at(book: Book) -> Array: return [book.get_sections()[0].current_index, Inside.segment(book).current_index] if book.playing else ["end"]
 
 func check_keys() -> void:
 	var key := InputEventKey.new()
@@ -219,7 +219,7 @@ func check_keys() -> void:
 		check(book.play(), "Play")
 		await hold(held, true)
 		book.advance(0.01)
-		check(at(book) == [0, 0] and book._playing_segment().waiting_for_click(), "The first press shows the text %s" % [at(book)])
+		check(at(book) == [0, 0] and Inside.segment(book).waiting_for_click(), "The first press shows the text %s" % [at(book)])
 		await create_timer(0.1).timeout
 		book.advance(0.01)
 		check(at(book) == [0, 0], "A usual press clicks once")
@@ -234,7 +234,7 @@ func check_keys() -> void:
 		check(book.play(), "Play again")
 		await create_timer(0.4).timeout
 		book.advance(0.01)
-		check(at(book) == [0, 0] and not book._playing_segment().waiting_for_click(), "Released, it clicks no more")
+		check(at(book) == [0, 0] and not Inside.segment(book).waiting_for_click(), "Released, it clicks no more")
 		book.free()
 	var book := await make()
 	var panel: NovelicaStoryPanel = book.get_ui_layer().ui_root.get_node("LogWindow")
@@ -242,7 +242,7 @@ func check_keys() -> void:
 	await create_timer(0.12).timeout
 	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	book.advance(0.0)
-	check(book._playing_segment().waiting_for_click(), "The wheel shows the text")
+	check(Inside.segment(book).waiting_for_click(), "The wheel shows the text")
 	await wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	book.advance(0.01)
 	check(at(book) == [0, 0], "Not faster than a held key")
@@ -301,19 +301,19 @@ func check_hurry() -> void:
 	check(at(book) == [0, 0] and segment.waiting_for_click(), "The first click completes the text")
 	tap()
 	book.advance(0.001)
-	check(at(book) == [1, 0] and not book._playing_segment().waiting_for_click(), "After two quick clicks the next text is typed")
+	check(at(book) == [1, 0] and not Inside.segment(book).waiting_for_click(), "After two quick clicks the next text is typed")
 	tap()
 	book.advance(0.001)
 	tap()
 	book.advance(0.001)
-	check(at(book) == [2, 0] and book._playing_segment().waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
+	check(at(book) == [2, 0] and Inside.segment(book).waiting_for_click(), "From the third on it is there at once %s" % [at(book)])
 	tap()
 	book.advance(0.001)
-	check(at(book) == [3, 0] and book._playing_segment().waiting_for_click(), "One click for every text")
+	check(at(book) == [3, 0] and Inside.segment(book).waiting_for_click(), "One click for every text")
 	await create_timer(0.35).timeout
 	tap()
 	book.advance(0.001)
-	check(at(book) == [4, 0] and not book._playing_segment().waiting_for_click(), "After a pause it is typed again")
+	check(at(book) == [4, 0] and not Inside.segment(book).waiting_for_click(), "After a pause it is typed again")
 	book.free()
 	# A held key
 	book = await make()
@@ -330,7 +330,7 @@ func check_hurry() -> void:
 		await process_frame
 		book.advance(0.001)
 		if not book.playing: break
-		if not seen.has(str(at(book))) and book._playing_segment().reads_by_click() and not book._playing_segment().waiting_for_click(): typed.append(at(book))
+		if not seen.has(str(at(book))) and Inside.segment(book).reads_by_click() and not Inside.segment(book).waiting_for_click(): typed.append(at(book))
 		seen[str(at(book))] = true
 	check(not book.playing and seen.size() == 6, "Held, it shows every text %s" % [seen.keys()])
 	check(typed.is_empty(), "And types none of them %s" % [typed])
@@ -338,7 +338,7 @@ func check_hurry() -> void:
 	calm()
 	book.play()
 	book.advance(0.001)
-	check(not book._playing_segment().waiting_for_click(), "Released, texts are typed")
+	check(not Inside.segment(book).waiting_for_click(), "Released, texts are typed")
 	book.free()
 
 # Opening three hundred of them.
@@ -354,7 +354,7 @@ func check_many() -> void:
 	var spent := (Time.get_ticks_usec() - began) / 1000.0
 	print("300 entries: %.0f ms" % spent)
 	var log: NovelicaLog = book.get_ui_layer().ui_root.get_node("LogWindow/Log")
-	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	var bar: VScrollBar = Inside.scroll(log).get_v_scroll_bar()
 	check(log._list.get_child_count() == 301 and is_equal_approx(bar.value, bar.max_value - bar.page), "Many entries end at the latest")
 	book.free()
 
@@ -395,7 +395,7 @@ func check_choices() -> void:
 	forward(book, 4)
 	panel.open_by_player()
 	for i in 6: await process_frame
-	var bar: VScrollBar = log._scroll.get_v_scroll_bar()
+	var bar: VScrollBar = Inside.scroll(log).get_v_scroll_bar()
 	var usual := VScrollBar.new()
 	root.add_child(usual)
 	check(bar.get_combined_minimum_size().x == usual.get_combined_minimum_size().x, "The bar is as wide as before")
@@ -404,7 +404,7 @@ func check_choices() -> void:
 		var was: StyleBoxFlat = usual.get_theme_stylebox(item)
 		check(absf(now.bg_color.r - was.bg_color.r) < 0.01 and absf(now.bg_color.a - was.bg_color.a) < 0.01 and now.corner_radius_top_left == was.corner_radius_top_left, "The bar looks as before: " + item)
 	var entries: Array = log._list.get_children()
-	check(entries[0].position.y == 0.0 and entries.back().get_rect().end.y < log._scroll.size.y, "A few texts begin at the top")
+	check(entries[0].position.y == 0.0 and entries.back().get_rect().end.y < Inside.scroll(log).size.y, "A few texts begin at the top")
 	var texts := func() -> Array: return log._list.get_children().map(func(entry): return entry.get_child(0).get_children().back())
 	check(texts.call()[1].position.y == 0.0, "Without a name the text moves up")
 	check(behind.visibility_layer == 1, "Nothing is hidden at first")
@@ -412,17 +412,17 @@ func check_choices() -> void:
 	log.keep_speaker_space = true
 	log.hide_others = "Always"
 	for i in 8: await process_frame
-	bar = log._scroll.get_v_scroll_bar()
+	bar = Inside.scroll(log).get_v_scroll_bar()
 	check(bar.get_combined_minimum_size().x == 30.0 and bar.get_theme_stylebox("scroll").bg_color == Color.RED and bar.get_theme_stylebox("grabber").bg_color == Color.GREEN, "Another scroll bar")
 	entries = log._list.get_children()
-	check(is_equal_approx(entries.back().get_rect().end.y, log._scroll.size.y - 40.0) and entries[0].position.y > 100.0, "A few texts lie at the bottom %s" % [[entries.back().get_rect(), log._scroll.size]])
+	check(is_equal_approx(entries.back().get_rect().end.y, Inside.scroll(log).size.y - 40.0) and entries[0].position.y > 100.0, "A few texts lie at the bottom %s" % [[entries.back().get_rect(), Inside.scroll(log).size]])
 	check(texts.call()[0].position.y > 10.0 and texts.call()[1].position.y == texts.call()[0].position.y, "All texts at the same height %s" % [texts.call().map(func(text): return text.position.y)])
 	var drawn: Control = texts.call()[1]._drawn
 	var plain: Control = load("res://Runtime/Godot/UI/Kit/LogLine.gd").DialogueText.new()
 	var style := Entry.new()
 	style.font = Styles.unspaced(texts.call()[1].get_theme_font("font"))
 	plain.configure("おわり", style, drawn.font_size)
-	check(drawn._entry.letter_spacing == 6 and drawn._entry.line_spacing == 20 and is_equal_approx(drawn._paragraphs[0].get_line_width(0) - plain._paragraphs[0].get_line_width(0), 12.0), "Letters and lines %s" % [[drawn._paragraphs[0].get_line_width(0), plain._paragraphs[0].get_line_width(0)]])
+	check(drawn._entry.letter_spacing == 6 and drawn._entry.line_spacing == 20 and is_equal_approx(Inside.paragraphs(drawn)[0].get_line_width(0) - Inside.paragraphs(plain)[0].get_line_width(0), 12.0), "Letters and lines %s" % [[Inside.paragraphs(drawn)[0].get_line_width(0), Inside.paragraphs(plain)[0].get_line_width(0)]])
 	plain.free()
 	var story: Array = book.shown_texts()
 	check(story.size() == 1 and story[0].visibility_layer == 0 and behind.visibility_layer == 0 and front.visibility_layer == 1 and panel.visibility_layer == 1, "Always hides what lies behind")

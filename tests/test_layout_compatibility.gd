@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
@@ -28,7 +29,7 @@ func sample(block: Control) -> Array:
 		pair(body.position), pair(body.size), body.get_line_count(), body.first_line_width(),
 		pair(speaker.position), pair(display.get_node("Window/SpeakerImage").position),
 		speaker.font_size, pair(text.pivot_offset), pair(text.position),
-		pair(text.scale), text.rotation, pair(obj._quake_initial_position)]
+		pair(text.scale), text.rotation, pair(Inside.quake_rest(obj))]
 
 func settle() -> void:
 	for i in 4: await process_frame

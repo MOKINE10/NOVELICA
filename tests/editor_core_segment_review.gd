@@ -42,7 +42,7 @@ func _run() -> void:
 	var starts: Array = []
 	segment.block_started.connect(func(_index: int, id: String): starts.append(id))
 	print("Segment editor: Play Segment")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	check(segment.playing and segment.is_processing() and segment.can_process(), "Play Segment enables the Core clock through its ancestors")
 	check(not book.playing and not segment.get_parent().playing, "Segment playback owns only the selected scope")
 	await get_tree().create_timer(0.8).timeout
@@ -53,7 +53,7 @@ func _run() -> void:
 	var body = blocks[1].get_object(0).get_node("VP/DrawRoot").get_child(0).text_root
 	check(is_equal_approx(body.modulate.a, 1.0), "Completed Main Text reaches its rendered alpha")
 	print("Segment editor: Play Segment")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	panel._stop.pressed.emit()
 	var frozen: float = segment.elapsed
 	await get_tree().create_timer(0.2).timeout
@@ -76,14 +76,14 @@ func _run() -> void:
 	await settle(8)
 	starts.clear()
 	print("Segment editor: Play Segment")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	await get_tree().create_timer(0.8).timeout
 	check(segment.completed and starts == [blocks[1].block_id, blocks[0].block_id], "Reorder changes the Core sequence without changing Block identity")
 	check(EditorInterface.save_scene() == OK, "Segment state remains saveable")
 	var saved := FileAccess.get_file_as_string(book.scene_file_path)
 	check(not saved.contains('name="Objects"') and not saved.contains("Core/Segment"), "Core runtime state and generated displays must not serialize")
 	print("Segment editor: Play Segment")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	blocks[1].objects[0].text = "Edited while playing"
 	await settle(5)
 	check(not segment.playing, "Authoring changes still cancel Segment playback")

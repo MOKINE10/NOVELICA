@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Obj = preload("res://Runtime/Godot/Obj/NodeObj.gd")
 const TextObj = preload("res://Runtime/Godot/Block/MainTextObj.gd")
@@ -14,8 +15,8 @@ func sample(obj: Control) -> Array:
 	var output: Control = obj.get_node("Output")
 	var content = obj.get_node("VP/DrawRoot").get_child(0)
 	var moved: Control = content.text_root if content is Display else output
-	return [obj.obj_pos_x, obj.obj_pos_y, obj.obj_scale, obj.obj_rotation, obj._is_sliding, obj._is_quaking,
-		obj._quake_offset.x, obj._quake_offset.y, moved.position.x, moved.position.y, moved.modulate.a, output.modulate.a]
+	return [obj.obj_pos_x, obj.obj_pos_y, obj.obj_scale, obj.obj_rotation, Inside.sliding(obj), Inside.quaking(obj),
+		Inside.quake_offset(obj).x, Inside.quake_offset(obj).y, moved.position.x, moved.position.y, moved.modulate.a, output.modulate.a]
 
 func capture(style: int, main: bool, mode: String) -> Array:
 	var obj: Control = TextObj.new() if main else Obj.new()

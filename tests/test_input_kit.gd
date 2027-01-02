@@ -110,9 +110,9 @@ func check_controls() -> void:
 	slider.format = "{value}度"
 	var opened: Array = await open_with(slider)
 	var book: Book = opened[0]
-	check(slider._readout.text == "4度", "Slider readout")
-	slider._slider.value = 7
-	check(slider._readout.text == "7度" and slider.current_value() == 7, "Slider value")
+	check(Inside.readout(slider).text == "4度", "Slider readout")
+	Inside.slider(slider).value = 7
+	check(Inside.readout(slider).text == "7度" and slider.current_value() == 7, "Slider value")
 	slider._body.get_child(1).pressed.emit()
 	book.advance(0.01)
 	check(is_same(book.variables.chosen, 7) and not slider.is_open(), "Slider answer")
@@ -136,12 +136,12 @@ func check_controls() -> void:
 	field.numeric = true
 	opened = await open_with(field)
 	book = opened[0]
-	check(field._submit.disabled and root.gui_get_focus_owner() == field._field, "Type at once, submit only a valid answer")
-	check(field._field.is_editing() and field._submit.focus_mode == Control.FOCUS_NONE, "Keep the keyboard in the field")
-	field._field.text_submitted.emit("")
+	check(Inside.submit(field).disabled and root.gui_get_focus_owner() == Inside.field(field), "Type at once, submit only a valid answer")
+	check(Inside.field(field).is_editing() and Inside.submit(field).focus_mode == Control.FOCUS_NONE, "Keep the keyboard in the field")
+	Inside.field(field).text_submitted.emit("")
 	check(field.is_open(), "Enter does not submit an empty answer")
-	field._field.text = "４２"
-	field._field.text_submitted.emit("４２")
+	Inside.field(field).text = "４２"
+	Inside.field(field).text_submitted.emit("４２")
 	book.advance(0.01)
 	check(is_same(book.variables.chosen, 42) and root.gui_get_focus_owner() == null, "Number answer")
 	book.free()

@@ -123,7 +123,7 @@ func _run() -> void:
 		EditorInterface.edit_node(scope)
 		await settle()
 		var local = plugin.segment_panel if scope == start else plugin.section_panel
-		local._play_segment()
+		Inside.play_segment(local)
 		await settle()
 		check(pad.current() == start and not pad.pause.disabled and not pad.next.disabled and pad.seek.editable and pad.speed.disabled, "Local scope " + scope.name)
 		pad.pause.pressed.emit()

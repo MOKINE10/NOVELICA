@@ -1,4 +1,5 @@
 extends "res://tests/test_variables.gd"
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Translations = preload("res://Runtime/Godot/Text/Translations.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const Csv = preload("res://Core/Text/CsvText.gd")
@@ -78,22 +79,22 @@ func check_display() -> void:
 	check(plain == ["スウ", "0点。x2", "0/100"] and shown(book) == ["スウ", "0 points. x2", "0/100"], "Change the text at once, keep the rest %s" % [shown(book)])
 	check(book.playing and duration(book) == seconds and heard == ["en"], "The same time")
 	var block = section.get_current_segment().get_current_block()
-	check(block._instances[2]._obj_child.texture.resource_path == image, "The picture stays until the next Block")
+	check(Inside.content(Inside.objects(block)[2]).texture.resource_path == image, "The picture stays until the next Block")
 	check(choice.options == "Press | \"押す\"\nやめる | false\nThree | 3" and Choice.Rules.options(choice.options).map(func(option): return option.value) == ["押す", false, 3], "Options keep their values " + choice.options)
 	check(toggle.toggles == "[x] Umbrella | umbrella\n本 | book" and toggle.submit_text == "OK" and label.text == "Title" and notice.text == "ゲームが書いた文", "Other elements")
 	next(book, 1)
 	block = section.get_current_segment().get_current_block()
-	check(shown(book)[0] == "Eiko" and block._instances[2]._obj_child.texture.resource_path == other and block.objects[2].image.resource_path == image, "Speaker and picture of the next Block")
+	check(shown(book)[0] == "Eiko" and Inside.content(Inside.objects(block)[2]).texture.resource_path == other and block.objects[2].image.resource_path == image, "Speaker and picture of the next Block")
 	book.settings.language = "fr"
 	check(shown(book)[0] == "エーコ" and label.text == "だいめい", "An unknown language shows the original")
 	book.settings.language = ""
 	check(choice.options == "押す\nやめる | false\n三つ | 3" and toggle.toggles == "[x] かさ | umbrella\n本 | book", "Back to the authored elements")
 	next(book, 2)
-	check(section.get_current_segment().get_current_block()._instances[2]._obj_child.texture.resource_path == image, "Original picture")
+	check(Inside.content(Inside.objects(section.get_current_segment().get_current_block())[2]).texture.resource_path == image, "Original picture")
 	book.stop()
 	book.translations.en["asset:" + place].text = "res://none.png"
 	book.settings.language = "en"
-	check(book.play() and section.get_current_segment().get_current_block()._instances[2]._obj_child.texture.resource_path == image, "A missing file shows the original")
+	check(book.play() and Inside.content(Inside.objects(section.get_current_segment().get_current_block())[2]).texture.resource_path == image, "A missing file shows the original")
 	var clip := Entry.new()
 	clip.kind = "video"
 	clip.display_name = "Clip"
@@ -102,7 +103,7 @@ func check_display() -> void:
 	var with_video: Array[Entry] = [clip]
 	section.get_child(0).get_child(0).objects = with_video + section.get_child(0).get_child(0).objects
 	book.translations.en["asset:" + clip.video.resource_path] = {"text": "res://Assets/Video/MotionAudio.mp4", "source": clip.video.resource_path}
-	check(book.play() and section.get_current_segment().get_current_block()._instances[0]._obj_child.stream.resource_path.ends_with("MotionAudio.mp4"), "Another video")
+	check(book.play() and Inside.content(Inside.objects(section.get_current_segment().get_current_block())[0]).stream.resource_path.ends_with("MotionAudio.mp4"), "Another video")
 	book.stop()
 	# Played in either language, everything happens at the same time.
 	var times := []

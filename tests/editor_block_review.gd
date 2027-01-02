@@ -1,6 +1,7 @@
 @tool
 extends EditorPlugin
 # Run only as a temporary plugin in an isolated project copy.
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 var failures := 0
 
@@ -78,10 +79,10 @@ func check_asset_pickers(block: Control, panel: Control) -> void:
 		picker.dialog.get_texture().get_image().save_png("/tmp/novelica-bg-picker.png")
 	picker.dialog.hide()
 	var original: Resource = block.bg_image
-	check(not picker._select_path("res://icon.svg") and block.bg_image == original, "Bg selection must reject files outside Bg")
-	check(not picker._select_path("res://Assets/Bg/../Fg/su/base/su.png"), "Path traversal must not escape the picker folder")
+	check(not Inside.select_path(picker, "res://icon.svg") and block.bg_image == original, "Bg selection must reject files outside Bg")
+	check(not Inside.select_path(picker, "res://Assets/Bg/../Fg/su/base/su.png"), "Path traversal must not escape the picker folder")
 	check(not picker.is_within("res://Assets/BgExtra/image.png", picker.BG), "Sibling folders must not match a root prefix")
-	check(picker._select_path("res://Assets/Bg/classroom1.png"), "Bg chooser must accept a Bg image")
+	check(Inside.select_path(picker, "res://Assets/Bg/classroom1.png"), "Bg chooser must accept a Bg image")
 	await settle()
 	check(block.bg_image.resource_path == "res://Assets/Bg/classroom1.png", "Bg selection must update Block")
 	var history: UndoRedo = panel.history.get_history_undo_redo(panel.history.get_object_history_id(block))
@@ -95,7 +96,7 @@ func check_asset_pickers(block: Control, panel: Control) -> void:
 	var original_image: Resource = block.objects[2].image
 	var image_path: String = picker.IMAGES.path_join("picker_%s.tres" % Crypto.new().generate_random_bytes(8).hex_encode())
 	check(ResourceSaver.save(GradientTexture2D.new(), image_path) == OK, "Create temporary picker texture")
-	check(image_picker._select_path(image_path), "Image picker must accept in-folder image files")
+	check(Inside.select_path(image_picker, image_path), "Image picker must accept in-folder image files")
 	await settle()
 	check(block.objects[2].image.resource_path == image_path, "Component picker must edit the Block entry")
 	history.undo()
@@ -105,8 +106,8 @@ func check_asset_pickers(block: Control, panel: Control) -> void:
 	check(not list.cards[1].editors.has("asset_root_path"), "Character material assignments must be edited in Character Settings")
 	check(list.cards[0].editors.font.root_path == picker.ASSETS and list.cards[3].editors.scene.root_path == "res://" and picker.is_within("res://Examples/GeneralSample.tscn", "res://"), "Other assets must be rooted in Resources")
 	var font_picker = list.cards[0].editors.font
-	check(not font_picker._select_path("res://Assets/Bg/classroom1.png"), "Picker must reject resources of the wrong type")
-	check(font_picker._select_path("res://Assets/Font/mplus-1c-regular.ttf"), "Font picker must accept a font of Assets")
+	check(not Inside.select_path(font_picker, "res://Assets/Bg/classroom1.png"), "Picker must reject resources of the wrong type")
+	check(Inside.select_path(font_picker, "res://Assets/Font/mplus-1c-regular.ttf"), "Font picker must accept a font of Assets")
 
 func choose_character_value(picker: EditorProperty, value: String) -> void:
 	for i in picker._choose.item_count:
@@ -283,7 +284,7 @@ func check_components(block: Control, panel: Control) -> void:
 	check(is_equal_approx(block.objects[0].offset, 1.2), "Component edits must support Redo")
 	card.editors.display_name.emit_changed("display_name", "Inspector test")
 	await settle()
-	check(card._header.text.contains("Inspector test"), "Component title must follow its object name")
+	check(Inside.header(card).text.contains("Inspector test"), "Component title must follow its object name")
 	var initial_count: int = block.objects.size()
 	list._kind.selected = 1
 	list._add()

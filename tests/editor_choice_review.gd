@@ -45,7 +45,7 @@ func _run() -> void:
 		check(loaded.get_node("UI/Root/Choice").options == choice.options, "Saved Choice")
 		loaded.free()
 	var panel = find_panel(EditorInterface.get_base_control(), "res://addons/novelica_block/SegmentPlayback.gd")
-	panel._play_segment()
+	Inside.play_segment(panel)
 	await settle(10)
 	check(intro.waiting.get("action") == "Wait Input" and panel.controller.answers.visible and intro.input_control().is_open(), "Preview waits for the input")
 	panel.controller.refresh()
@@ -56,7 +56,7 @@ func _run() -> void:
 	await settle(6)
 	check(intro.variables.choice == true and intro.current_index >= 0, "Answer from the Controller")
 	check(not book.get_ui_layer().ui_root.get_node("Choice").visible, "Hidden during playback")
-	panel._stop_segment()
+	Inside.stop_segment(panel)
 	await settle()
 	check(choice.visible and choice.modulate.a == 1.0, "The eye is as before after Stop")
 	# Every other kind can be created, linked, saved and answered from the Controller.
@@ -72,7 +72,7 @@ func _run() -> void:
 		# Unsaved changes would open the save prompt instead of playing.
 		EditorInterface.save_scene()
 		await settle(12)
-		panel._play_segment()
+		Inside.play_segment(panel)
 		await settle(6)
 		panel.controller.refresh()
 		var controller = panel.controller
@@ -86,7 +86,7 @@ func _run() -> void:
 			controller._choices.get_child(0).pressed.emit()
 		await settle(6)
 		check(intro.current_index >= 0 and intro.variables.has("choice"), "Answer " + kind)
-		panel._stop_segment()
+		Inside.stop_segment(panel)
 		await settle()
 	controls._edit(2.5, "on_start", 0, "time_limit")
 	await settle()

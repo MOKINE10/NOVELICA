@@ -85,7 +85,7 @@ func _run() -> void:
 	var capture := AudioEffectCapture.new()
 	capture.buffer_length = 5.0
 	AudioServer.add_bus_effect(0, capture)
-	panel._play_segment()
+	Inside.play_segment(panel)
 	check(segment.playing, "Play Segment from panel")
 	# The SE starts at 0.5 s. Wait on playback time because headless frames run faster than 60 fps.
 	while segment.playing and segment.elapsed < 0.7:
@@ -98,7 +98,7 @@ func _run() -> void:
 		check(peak > 0.001, "Mixer receives SE")
 		print("Audio editor peak ", peak)
 		EditorInterface.get_base_control().get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://audio-review.png"))
-	panel._stop_segment()
+	Inside.stop_segment(panel)
 	check(segment.audio_session == null, "Stop editor audio")
 	print("Audio editor ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)

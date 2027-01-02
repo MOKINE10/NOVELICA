@@ -106,7 +106,7 @@ func _run() -> void:
 	block.reset_preview()
 	check(not preview.button_pressed and pose(block.get_object(1)) == end, "Reset clears pin")
 	preview.button_pressed = true
-	card._header.button_pressed = false
+	Inside.header(card).button_pressed = false
 	check(pose(block.get_object(1)) == end and not preview.button_pressed, "Collapsing restores the layout")
 	var main_card = list.cards[4]
 	expand_slide(main_card)

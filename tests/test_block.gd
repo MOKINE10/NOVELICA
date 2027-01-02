@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
@@ -81,7 +82,7 @@ func _run() -> void:
 	check(starts.size() == 3, "Each entry must start only once within one playback")
 	check(block.playing and block.get_object(0).visible, "Effect duration must not finish the Block or auto-hide its objects")
 	check(is_equal_approx(block.get_object(0).obj_pos_x, 100.0), "Tween must reach its configured destination")
-	check(block.get_object(0)._quake_offset == Vector2.ZERO, "Shake must settle without moving the layout")
+	check(Inside.quake_offset(block.get_object(0)) == Vector2.ZERO, "Shake must settle without moving the layout")
 	block.play()
 	block.advance(0.8)
 	check(starts.size() == 6, "Calling the Block again must restart each entry once")
@@ -239,14 +240,14 @@ func check_main_text() -> void:
 	block.advance(0.55)
 	var fixed_transform: Transform2D = display.window.get_global_transform()
 	var moving_transform: Transform2D = display.text_root.get_global_transform()
-	check(obj._is_sliding and obj._is_quaking and obj._quake_offset != Vector2.ZERO, "Main text must run simultaneous Tween and Shake")
+	check(Inside.sliding(obj) and Inside.quaking(obj) and Inside.quake_offset(obj) != Vector2.ZERO, "Main text must run simultaneous Tween and Shake")
 	check(is_equal_approx(display.text_root.modulate.a, 0.25) and obj.get_node("Output").modulate.a == 1.0, "Body Fade must leave the window opacity unchanged")
 	check(is_equal_approx(speaker.modulate.a, 0.25), "Speaker fades with moving body")
 	check(speaker.get_global_transform() == speaker_transform, "Speaker must ignore simultaneous text Tween and Shake")
 	block.advance(0.1)
 	check(display.window.get_global_transform() == fixed_transform and display.text_root.get_global_transform() != moving_transform, "Only the text transform may change during playback")
 	block.advance(3.0)
-	check(obj._quake_offset == Vector2.ZERO and is_equal_approx(obj.obj_pos_x, 250.0), "Main text must settle at its Tween destination")
+	check(Inside.quake_offset(obj) == Vector2.ZERO and is_equal_approx(obj.obj_pos_x, 250.0), "Main text must settle at its Tween destination")
 	check(display.window.get_global_transform() == fixed_transform, "Window must stay fixed after effects finish")
 	check(speaker.get_global_transform() == speaker_transform, "Speaker must stay fixed after effects finish")
 	entry.obj_scale = 1.2
@@ -480,7 +481,7 @@ func check_demo() -> void:
 	demo.advance(1.25)
 	main = demo.get_object(4)
 	display = main.get_node("VP/DrawRoot").get_child(0)
-	check(display.window.position == demo.objects[4].window_position and main._is_sliding and main._is_quaking, "Main text must run Tween and Shake while its window stays fixed")
+	check(display.window.position == demo.objects[4].window_position and Inside.sliding(main) and Inside.quaking(main), "Main text must run Tween and Shake while its window stays fixed")
 	await settle()
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

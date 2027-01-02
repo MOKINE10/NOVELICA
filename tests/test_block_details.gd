@@ -1,6 +1,7 @@
 extends SceneTree
 # Parts of sounds, the padding of the
 # text window, and the details of the UI.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
@@ -60,7 +61,7 @@ func check_files() -> void:
 	entry.window_padding_left = 157.0
 	blocks[0].objects = [entry] as Array[Entry]
 	for i in 3: await process_frame
-	var display: Node = blocks[0].get_object(0)._obj_child
+	var display: Node = Inside.content(blocks[0].get_object(0))
 	check(near(display.body.position.x, 157.0), "Padding moves the text: %s" % display.body.position)
 	var io := Text.new()
 	var files := io.export_files(book)

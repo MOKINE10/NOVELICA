@@ -26,7 +26,7 @@ func _run() -> void:
 	obj.quake_trigger = true
 	await settle(4)
 	check(not obj.fade_trigger and not obj.slide_trigger and not obj.quake_trigger, "Inspector triggers consumed once")
-	check(obj._is_sliding and obj._is_quaking and obj.obj_pos_x > -100.0 and obj.obj_pos_x < 100.0, "Real frames advance slide and shake")
+	check(Inside.sliding(obj) and Inside.quaking(obj) and obj.obj_pos_x > -100.0 and obj.obj_pos_x < 100.0, "Real frames advance slide and shake")
 	check(is_equal_approx(output.modulate.a, (100.0 - obj.obj_pos_x) / 200.0), "Fade and slide share the same frame delta")
 	var before: float = obj.obj_pos_x
 	obj.fade_in = true
@@ -36,7 +36,7 @@ func _run() -> void:
 	check(obj.obj_pos_x > before and not obj.fade_trigger, "Independent fade restart during slide")
 	await get_tree().create_timer(2.1).timeout
 	check(output.modulate.a == 1.0 and obj.obj_pos_x == 100.0, "Standalone effects finish in the editor")
-	check(not obj._is_sliding and not obj._is_quaking and obj._quake_offset == Vector2.ZERO, "Editor settles without residual motion")
+	check(not Inside.sliding(obj) and not Inside.quaking(obj) and Inside.quake_offset(obj) == Vector2.ZERO, "Editor settles without residual motion")
 	obj.slide_trigger = true
 	await settle(3)
 	obj.stop_effects()

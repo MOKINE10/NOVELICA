@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
@@ -55,7 +56,7 @@ func run() -> void:
 	check(is_equal_approx(segment.audio_timeline().blocks[1].at, 2.7), "Audio sync includes video, offset and Wait")
 	check(segment.play(), "Segment starts")
 	var obj := block.get_object(0)
-	var display: VideoStreamPlayer = obj._obj_child
+	var display: VideoStreamPlayer = Inside.content(obj)
 	check((not display.is_playing() or display.paused) and not obj.visible, "Wait until Start Offset")
 	check(display.size == segment.size and obj.get_node("Output").size == segment.size, "Full Block layer")
 	segment.size = Vector2(800,450)
@@ -67,7 +68,7 @@ func run() -> void:
 	check(display.paused, "Stop freezes video")
 	segment.play()
 	segment.advance(2.4)
-	display = block.get_object(0)._obj_child
+	display = Inside.content(block.get_object(0))
 	check(display.paused and display.stream_position > (1.90 if path.ends_with(".webm") else 1.95) and block.visible, "Wait retains final frame")
 	segment.advance(0.3)
 	check(next.playing and not is_instance_valid(display), "Next Block releases decoder")
@@ -88,7 +89,7 @@ func run() -> void:
 		preview.play()
 		preview.advance(0.4)
 		await process_frame
-		var player: VideoStreamPlayer = preview.get_object(0)._obj_child
+		var player: VideoStreamPlayer = Inside.content(preview.get_object(0))
 		var frame := player.get_parent() as Control
 		check(player.size.x > player.size.y and (player.position + player.size * 0.5).is_equal_approx(frame.size * 0.5), "Centered " + mode)
 		if mode == "Contain":

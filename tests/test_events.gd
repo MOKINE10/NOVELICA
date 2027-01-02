@@ -1,6 +1,7 @@
 extends SceneTree
 # What elements tell, and what links do with it: on the UI of a Book and on a
 # screen of a NovelicaPlayer.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Core = preload("res://Core/UI/UiLinks.gd")
 const Upgrade = preload("res://Core/UI/UiUpgrade.gd")
 const UiFile = preload("res://Core/UI/UiFile.gd")
@@ -126,7 +127,7 @@ func check_book() -> void:
 	check(slider.value == 1.0 and number.text == "今は1" and add.enabled, "A button, a slider and a text: %s %s" % [slider.value, number.text])
 	plus.press()
 	await frames()
-	check(number.text == "今は2" and not add.enabled and add._button_node.disabled and own.calls.size() == 1 and own.calls[0] == 2.0, "Reaches 2: %s" % [own.calls])
+	check(number.text == "今は2" and not add.enabled and Inside.button(add).disabled and own.calls.size() == 1 and own.calls[0] == 2.0, "Reaches 2: %s" % [own.calls])
 	slider.value = 0
 	await frames()
 	check(add.enabled and number.text == "今は0", "Drops to 1 or less, from a script as well")
@@ -134,7 +135,7 @@ func check_book() -> void:
 	for i in 3: add.press()
 	await frames()
 	check(is_same(book.get_variable("count"), 3) and count.text == "3回" and own.calls == ["plain", "plain", "plain"], "A button, a variable and a text: %s %s" % [book.get_variable("count"), count.text])
-	add._button_node.button_up.emit()
+	Inside.button(add).button_up.emit()
 	check(own.calls.size() == 4, "Released")
 	toggle.set_value(true)
 	await frames()
@@ -143,7 +144,7 @@ func check_book() -> void:
 	await frames()
 	check(count.visible, "Turned off")
 	slider.enabled = false
-	check(slider._outer.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED, "Does not react")
+	check(Inside.frame(slider).mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED, "Does not react")
 	# What the links have changed goes back, what the player has entered stays.
 	slider.enabled = true
 	plus.press()

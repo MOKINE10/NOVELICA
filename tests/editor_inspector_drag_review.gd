@@ -29,14 +29,14 @@ func _run() -> void:
 	var panel = find_panel(EditorInterface.get_base_control())
 	block.inspector_order = PackedInt32Array()
 	for card in list.cards:
-		card._header.button_pressed = false
+		Inside.header(card).button_pressed = false
 	await settle()
-	EditorInterface.get_inspector().ensure_control_visible(list.cards[0]._header)
+	EditorInterface.get_inspector().ensure_control_visible(Inside.header(list.cards[0]))
 	await settle()
 	var viewport: Viewport = list.get_viewport()
 	var initial: PackedInt32Array = block.get_inspector_order()
-	var source: Control = list.cards[0]._header
-	var target: Control = list.cards[-1]._header
+	var source: Control = Inside.header(list.cards[0])
+	var target: Control = Inside.header(list.cards[-1])
 	var start := source.get_global_rect().get_center()
 	check(EditorInterface.save_scene() == OK, "Save isolated scene before preview")
 	block.play()
@@ -99,7 +99,7 @@ func _run() -> void:
 	# Native drag cancellation must leave order and fold state unchanged.
 	EditorInterface.get_inspector().ensure_control_visible(source)
 	await settle()
-	start = list.cards[0]._header.get_global_rect().get_center()
+	start = Inside.header(list.cards[0]).get_global_rect().get_center()
 	mouse_motion(viewport, start, Vector2.ZERO, false)
 	mouse_button(viewport, start, true)
 	mouse_motion(viewport, start + Vector2(0, 24), Vector2(0, 24), true)
@@ -115,9 +115,9 @@ func _run() -> void:
 	list.cards[0].expand()
 	await settle()
 	var inspector := EditorInterface.get_inspector()
-	inspector.ensure_control_visible(list.cards[0]._header)
+	inspector.ensure_control_visible(Inside.header(list.cards[0]))
 	await settle()
-	start = list.cards[0]._header.get_global_rect().get_center()
+	start = Inside.header(list.cards[0]).get_global_rect().get_center()
 	mouse_motion(viewport, start, Vector2.ZERO, false)
 	mouse_button(viewport, start, true)
 	mouse_motion(viewport, start + Vector2(0, 24), Vector2(0, 24), true)

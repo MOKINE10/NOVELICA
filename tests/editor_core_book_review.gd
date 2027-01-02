@@ -60,13 +60,13 @@ func _run() -> void:
 	var starts: Array = []
 	book.section_started.connect(func(_index: int, id: String): starts.append(id))
 	print("Book editor: automatic route")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	check(book.playing and book.is_processing() and book.can_process(), "Book owns an active editor clock")
 	await get_tree().create_timer(2.4).timeout
 	check(book.completed and not book.playing and is_equal_approx(book.elapsed, 1.8), "Actual frames complete all Sections without adding overshoot")
 	check(starts == expected, "Core follows First/Next IDs independently of tree order")
 	check(sections[0].visible and not sections[1].visible and not sections[2].visible, "Final Section display is retained")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	panel._stop.pressed.emit()
 	var frozen: float = book.elapsed
 	await get_tree().create_timer(0.2).timeout
@@ -74,7 +74,7 @@ func _run() -> void:
 	panel._reset.pressed.emit()
 	check(book.current_index == 1 and book.elapsed == 0.0, "Reset previews First Section")
 	print("Book editor: slider and scope switching")
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	var ui = book.get_ui_layer()
 	ui.seek_bar.drag_started.emit()
 	frozen = book.elapsed
@@ -89,7 +89,7 @@ func _run() -> void:
 	panel._list.item_selected.emit(2)
 	await settle(8)
 	check(section_panel.segment == sections[2], "Book selection opens the Section panel")
-	start_from_button(section_panel._play)
+	start_from_button(Inside.play(section_panel))
 	check(not book.playing and sections[2].playing, "Standalone Section claims playback")
 	await get_tree().create_timer(0.9).timeout
 	check(sections[2].completed, "Standalone Section clock remains active")
@@ -99,7 +99,7 @@ func _run() -> void:
 	EditorInterface.edit_node(book)
 	await settle(8)
 	starts.clear()
-	start_from_button(panel._play)
+	start_from_button(Inside.play(panel))
 	await get_tree().create_timer(2.4).timeout
 	check(book.completed and starts == expected, "Reordering Sections preserves routing")
 	check(sections.map(func(section): return str(section.name)) == names, "Section names remain unchanged")

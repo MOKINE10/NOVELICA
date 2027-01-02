@@ -93,7 +93,7 @@ func _run() -> void:
 	arguments.edit(1, "name", "title")
 	await settle()
 	check(card.arguments_problem().is_empty() and card.shown_variables().title == "Hello", "A text argument " + card.arguments_problem())
-	check(block.get_object(0)._obj_child.body.text == "Hello", "The text shows the initial value: " + block.get_object(0)._obj_child.body.text)
+	check(Inside.content(block.get_object(0)).body.text == "Hello", "The text shows the initial value: " + Inside.content(block.get_object(0)).body.text)
 	card.audio_controls = [Args.Segment.AudioSchedule.Plan.create("Voice", "Play").merged({"asset": "res://Assets/Audio/Chime.wav"}, true)]
 	Args.link_sound(history, card, 0, "")
 	await settle()
@@ -121,14 +121,14 @@ func _run() -> void:
 	check(panel._with.visible and panel._with.item_count == 2, "Preview With lists the call")
 	EditorInterface.save_scene()
 	await settle(12)
-	panel._play_segment()
+	Inside.play_segment(panel)
 	await settle(6)
 	var copy = panel._copy
 	check(panel.controller.current() == copy and not panel.controller.pause.disabled and not panel.controller.restart.disabled and panel.controller.next.disabled and not panel.controller.seek.editable, "Preview With controls the copy only")
 	check(copy != null and copy.last_error.is_empty() and copy.is_visible_in_tree() and not card.visible, "Play the values of the call: %s, original visible %s" % [copy.last_error if copy != null else "-", card.visible])
 	if copy != null: check(copy.get_blocks()[0].bg_image.resource_path.ends_with("classroom2.png") and copy.shown_variables().title == "Called" and block.bg_image.resource_path.ends_with("genkan.png"), "The original stays as it is: %s %s %s" % [copy.get_blocks()[0].bg_image, copy.shown_variables(), block.bg_image])
 	await picture("functional-preview")
-	panel._stop_segment()
+	Inside.stop_segment(panel)
 	await settle()
 	check(card.visible and panel._copy == null, "Stop shows the original again")
 	# Copies

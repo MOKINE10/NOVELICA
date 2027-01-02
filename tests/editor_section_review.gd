@@ -13,7 +13,7 @@ func _run() -> void:
 	for item in panels:
 		if item.section_mode: panel = item
 	check(panel != null and panel.segment == section and panel._list.item_count == 5, "Section selection binds its panel")
-	panel._play.pressed.emit()
+	Inside.play(panel).pressed.emit()
 	section.set_process(false)
 	section.advance(2.0)
 	await settle(10)
@@ -33,7 +33,7 @@ func _run() -> void:
 	check(not section.playing and section.current_index == 1, "Selecting Segment previews it independently")
 	EditorInterface.edit_node(section)
 	await settle()
-	panel._play.pressed.emit()
+	Inside.play(panel).pressed.emit()
 	section.set_process(false)
 	section.advance(100.0)
 	check(section.completed and section.current_index == 4, "Section automatically completes all five conversation Segments")

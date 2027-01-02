@@ -143,19 +143,19 @@ func check_screens() -> void:
 	var slider: Node = panel.get_node("S")
 	await process_frame
 	await process_frame
-	check(slider._knob != null and slider._knob.texture != null and slider._slider.get_theme_icon("grabber").get_width() == int(slider._knob.size.x), "The picture is the knob")
+	check(slider._knob != null and slider._knob.texture != null and Inside.slider(slider).get_theme_icon("grabber").get_width() == int(slider._knob.size.x), "The picture is the knob")
 	var place: float = slider._knob.position.x
-	slider._slider.value += 1
-	check(slider._knob.position.x > place and absf(slider._readout.position.x + slider._readout.size.x * 0.5 - slider._knob.position.x - slider._knob.size.x * 0.5) < 1.0, "The name goes with it")
-	slider._slider.value -= 1
+	Inside.slider(slider).value += 1
+	check(slider._knob.position.x > place and absf(Inside.readout(slider).position.x + Inside.readout(slider).size.x * 0.5 - slider._knob.position.x - slider._knob.size.x * 0.5) < 1.0, "The name goes with it")
+	Inside.slider(slider).value -= 1
 	await wait_until(func(): return not panel.is_open(), "Closes by itself")
 	# The music fades before the story begins.
-	check(game._music.playing, "Music of the title")
+	check(Inside.music(game).playing, "Music of the title")
 	press(game, "Title", "Go")
 	await process_frame
-	check(not game.in_story() and game._busy, "Waits for the music")
+	check(not game.in_story() and Inside.busy(game), "Waits for the music")
 	await settle(game)
-	check(game.in_story() and not game._music.playing, "Then the story")
+	check(game.in_story() and not Inside.music(game).playing, "Then the story")
 	game.open_screen("Menu")
 	await settle(game)
 	check(game.current_screen() == "Menu" and game.get_node("Menu").over, "The menu over the story")

@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -100,14 +101,14 @@ func check_play() -> void:
 	check(book.can_skip_video() and button._body.visible, "The second time it may be left")
 	check(book.audio_session.players.size() == 1, "The effect sounds")
 	await process_frame
-	await click(others._pause.get_global_rect().get_center())
+	await click(Inside.pause(others).get_global_rect().get_center())
 	check(book.paused, "Another button works")
 	await click()
 	button._process(0.0)
 	check(not book.can_skip_video() and not button._body.visible, "Not during a pause")
 	book.resume()
 	check(book.can_skip_video(), "Neither the button nor the pause skipped")
-	var display: VideoStreamPlayer = segments[0].get_blocks()[0].get_object(0)._obj_child
+	var display: VideoStreamPlayer = Inside.content(segments[0].get_blocks()[0].get_object(0))
 	await click()
 	book.advance(0.01)
 	await process_frame
@@ -120,7 +121,7 @@ func check_play() -> void:
 		await process_frame
 		match how:
 			"key": await key(KEY_ENTER)
-			"button": await click(button._button_node.get_global_rect().get_center())
+			"button": await click(Inside.button(button).get_global_rect().get_center())
 			"script": check(book.skip_video() and not book.skip_video(), "Once")
 		book.advance(0.01)
 		check(segments[0].current_index == 1, "Skip by " + how)

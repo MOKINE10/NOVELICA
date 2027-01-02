@@ -46,7 +46,7 @@ func compare_files(stage: String) -> void:
 	check(saved_settings() == settings_file, "Player settings " + stage)
 
 func play_book() -> void:
-	panel._play_segment()
+	Inside.play_segment(panel)
 	book.set_process(false)
 	await settle()
 	check(book.playing and pad.visible and pad.target == book, "Controller opens " + scene + book.last_error)
@@ -95,7 +95,7 @@ func _run() -> void:
 		elif demo == "InteractionDemo": check(inputs == [&"Choice"] and clicks > 0 and book.variables.get("skip") == true, "Choice and click")
 		else: check(calls.size() == 2, "Two calls")
 		await compare_files("Complete")
-		panel._stop_segment()
+		Inside.stop_segment(panel)
 		await compare_files("Stopped")
 	await preview_with()
 	await local_routes()
@@ -109,7 +109,7 @@ func preview_with() -> void:
 	await settle()
 	var local = find_panel(get_tree().root, "res://addons/novelica_block/plugin.gd").segment_panel
 	local._with.select(1)
-	local._play_segment()
+	Inside.play_segment(local)
 	await settle()
 	check(local._copy != null and pad.target == local._copy and pad.current() == local._copy, "Preview With")
 	var call = local._copy.call_step.duplicate(true)
@@ -118,7 +118,7 @@ func preview_with() -> void:
 	pad.restart.pressed.emit()
 	await settle()
 	check(is_instance_valid(local._copy) and pad.current() == local._copy and local._copy.call_step == call and pad.pause.text == "Pause", "Restart Preview With keeps arguments")
-	local._stop_segment()
+	Inside.stop_segment(local)
 	await settle()
 	await compare_files("Stopped Preview With")
 
@@ -177,7 +177,7 @@ func local_routes() -> void:
 	var local = find_panel(get_tree().root, "res://addons/novelica_block/plugin.gd").segment_panel
 	EditorInterface.edit_node(items[1])
 	await settle()
-	local._play_segment()
+	Inside.play_segment(local)
 	await settle()
 	check(pad.next.disabled and pad.seek.max_value == 8, "Unresolved Group stays locked")
 	pad.seek.value = 4
@@ -188,7 +188,7 @@ func local_routes() -> void:
 	var stay = items[4]
 	EditorInterface.edit_node(stay)
 	await settle()
-	local._play_segment()
+	Inside.play_segment(local)
 	await settle()
 	check(pad.seek.max_value == 4 and pad.seek.value == 2, "Selected Route excludes its sibling")
 	check(book.get_ui_layer().seek_bar.value == 2, "Preview UI has the same position")

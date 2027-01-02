@@ -1,6 +1,7 @@
 @tool
 extends EditorPlugin
 # A game with screens of its own and the parts of the screens in the editor.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Settings = preload("res://Runtime/Godot/Settings/PlayerSettings.gd")
 var failures := 0
 
@@ -27,7 +28,7 @@ func run() -> void:
 	await settle()
 	toggle._toggle.pressed.emit()
 	toggle._choose(false)
-	game.get_node("Config/Volumes/SE")._slider.value = 10.0
+	Inside.slider(game.get_node("Config/Volumes/SE")).value = 10.0
 	check(Settings.shared().overrides.is_empty() and Settings.shared().get_volume("SE") == 100.0 and AudioServer.bus_count == buses, "The editor keeps its own sound and settings")
 	check(toggle._get_configuration_warnings().is_empty(), "Valid override")
 	toggle.value = "x"
@@ -37,16 +38,16 @@ func run() -> void:
 	check(menu._get_configuration_warnings().is_empty() and menu.visible, "Button")
 	menu.screen = ""
 	check(not menu._get_configuration_warnings().is_empty(), "Warn about the screen")
-	check(game.get_node("Load/List")._cards.size() == 13 and game.get_node("Save/List")._cards.size() == 12, "Slots are shown")
+	check(Inside.cards(game.get_node("Load/List")).size() == 13 and Inside.cards(game.get_node("Save/List")).size() == 12, "Slots are shown")
 	game.get_node("Load/List").slots = 3
-	check(game.get_node("Load/List")._cards.size() == 4, "Change the slots")
+	check(Inside.cards(game.get_node("Load/List")).size() == 4, "Change the slots")
 	check(not FileAccess.file_exists("user://novelica/settings.json") or Settings.shared()._path.is_empty(), "Nothing is saved from the editor")
 	var entry := NovelicaBookEntry.new()
 	entry.title = "Second"
 	for item in game.books.slice(1): game.remove_child(item)
 	game.add_child(entry)
 	await settle(4)
-	check(game.get_node("Books/List")._cards.size() == 2, "The Books of the game are shown")
+	check(Inside.cards(game.get_node("Books/List")).size() == 2, "The Books of the game are shown")
 	entry.title = "Third"
 	await settle(4)
 	check(game.get_node("Books/List")._shown[1][0] == "Third", "Follow the title")

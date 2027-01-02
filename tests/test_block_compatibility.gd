@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 # Golden states captured with Godot 4.6.1 before the Core extraction.
 const Block = preload("res://Runtime/Godot/Block/Block.gd")
@@ -23,7 +24,7 @@ func record_object(obj: Control) -> Array:
 	var body: Control = obj.get_node("VP/DrawRoot").get_child(0).text_root if main else output
 	return [obj.visible, obj.obj_pos_x, obj.obj_pos_y, obj.obj_scale, obj.obj_rotation,
 		output.modulate.a, body.modulate.a, body.position.x, body.position.y,
-		obj._quake_offset.x, obj._quake_offset.y, obj._is_quaking, obj._is_sliding]
+		Inside.quake_offset(obj).x, Inside.quake_offset(obj).y, Inside.quaking(obj), Inside.sliding(obj)]
 
 func capture(style: int, jitter: bool, steps: Array, zero_duration := false) -> Array:
 	var host := Host.new()

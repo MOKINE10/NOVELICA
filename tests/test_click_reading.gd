@@ -1,4 +1,5 @@
 extends SceneTree
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -59,7 +60,7 @@ func fixture(mode: String, entries: Array, apart := false) -> Book:
 	return book
 
 func body(book: Book, block: int, segment := 0) -> Control:
-	return book.get_sections()[0].get_segments()[segment].get_blocks()[block].get_object(0)._obj_child.body
+	return Inside.content(book.get_sections()[0].get_segments()[segment].get_blocks()[block].get_object(0)).body
 
 func press(event: InputEvent) -> void:
 	root.push_input(event, true)
@@ -98,12 +99,12 @@ func check_click() -> void:
 	var segment: Segment = segments[0]
 	check(book.play(), "Play " + book.last_error)
 	var text := body(book, 0)
-	check(text._revealed == 0, "Nothing is typed yet")
+	check(Inside.revealed(text) == 0, "Nothing is typed yet")
 	book.advance(0.08)
-	check(text._revealed == 2, "25 characters per second %d" % text._revealed)
+	check(Inside.revealed(text) == 2, "25 characters per second %d" % Inside.revealed(text))
 	await click()
 	book.advance(0.0)
-	check(text._revealed == 10 and segment.waiting_for_click(), "A click shows the whole text")
+	check(Inside.revealed(text) == 10 and segment.waiting_for_click(), "A click shows the whole text")
 	mark._process(0.1)
 	check(mark._shown and not segment.text_goes_on(), "The mark is shown")
 	book.advance(9.0)
@@ -132,7 +133,7 @@ func check_click() -> void:
 	await click()
 	book.advance(0.1)
 	text = body(book, 0, 3)
-	check(segments[3].playing and text._kept == 11 and text._revealed == 1, "Only the added part is typed %d %d" % [text._kept, text._revealed])
+	check(segments[3].playing and text._kept == 11 and Inside.revealed(text) == 1, "Only the added part is typed %d %d" % [text._kept, Inside.revealed(text)])
 	check(book.seek_segment(1) and book.seek_segment(3) and body(book, 0, 3)._kept == 11, "The same after a seek")
 	book.advance(1.0)
 	await click()
@@ -148,7 +149,7 @@ func check_click() -> void:
 	segment = book.get_sections()[0].get_segments()[0]
 	check(book.play(), "Play " + book.last_error)
 	book.advance(0.2)
-	check(body(book, 0)._revealed == 5 and not segment.waiting_for_click(), "Typed by time %d" % body(book, 0)._revealed)
+	check(Inside.revealed(body(book, 0)) == 5 and not segment.waiting_for_click(), "Typed by time %d" % Inside.revealed(body(book, 0)))
 	book.advance(0.7)
 	check(segment.current_index == 0, "Its Wait")
 	book.advance(0.2)
@@ -162,7 +163,7 @@ func check_click() -> void:
 	book.advance(0.2)
 	await click()
 	book.advance(0.01)
-	check(segment.current_index == 2 and body(book, 2)._revealed == 5 and segment.waiting_for_click(), "A click on the way leads to its end")
+	check(segment.current_index == 2 and Inside.revealed(body(book, 2)) == 5 and segment.waiting_for_click(), "A click on the way leads to its end")
 	await click()
 	book.advance(0.01)
 	check(book.completed, "And one more to the next")
@@ -176,7 +177,7 @@ func check_click() -> void:
 	book.play()
 	book.advance(1.0)
 	await process_frame
-	await click(buttons._pause.get_global_rect().get_center())
+	await click(Inside.pause(buttons).get_global_rect().get_center())
 	check(book.paused and book.get_sections()[0].get_segments()[0].waiting_for_click(), "A button does not go on")
 	book.free()
 	finished += 1
@@ -189,7 +190,7 @@ func check_auto() -> void:
 	var block: Block = book.get_sections()[0].get_segments()[0].get_blocks()[0]
 	check(block.sequence_timing(null, []).duration == 0.0, "Without typing nothing changes")
 	book.play()
-	check(body(book, 1)._revealed == -1, "Shown at once")
+	check(Inside.revealed(body(book, 1)) == -1, "Shown at once")
 	book.stop()
 	entry.typewriter = "On"
 	check(near(block.sequence_timing(null, []).duration, 0.8) and near(block.timeline_timing().entry_durations[0], 0.8), "The time to type is the duration %f" % block.sequence_timing(null, []).duration)
@@ -197,7 +198,7 @@ func check_auto() -> void:
 	check(near(block.sequence_timing(null, []).duration, 0.8), "The player does not change the length")
 	book.play()
 	book.advance(0.4)
-	check(body(book, 0)._revealed == 5, "Half of the text %d" % body(book, 0)._revealed)
+	check(Inside.revealed(body(book, 0)) == 5, "Half of the text %d" % Inside.revealed(body(book, 0)))
 	# A longer translation takes the same time.
 	book.stop()
 	book.translations = {"en": {block.block_id + "/Main": {"text": "abcdefghijklmnopqrst", "source": entry.text}}}
@@ -205,7 +206,7 @@ func check_auto() -> void:
 	check(near(block.sequence_timing(null, []).duration, 0.8), "Same length in every language")
 	book.play()
 	book.advance(0.4)
-	check(body(book, 0)._revealed == 10, "Half of the translation %d" % body(book, 0)._revealed)
+	check(Inside.revealed(body(book, 0)) == 10, "Half of the translation %d" % Inside.revealed(body(book, 0)))
 	book.advance(0.4)
 	check(book.completed, "On time")
 	book.stop()
@@ -303,13 +304,13 @@ func check_settings() -> void:
 	var speed := SpeedSlider.new()
 	root.add_child(slider)
 	root.add_child(speed)
-	check(slider._slider.value == 25.0 and slider._readout.text == "25 文字/秒", "Show the setting")
-	slider._slider.value = slider._slider.max_value
-	check(Settings.shared().text_speed == 0.0 and slider._readout.text == "一度に表示", "The right end shows everything at once")
+	check(Inside.slider(slider).value == 25.0 and Inside.readout(slider).text == "25 文字/秒", "Show the setting")
+	Inside.slider(slider).value = Inside.slider(slider).max_value
+	check(Settings.shared().text_speed == 0.0 and Inside.readout(slider).text == "一度に表示", "The right end shows everything at once")
 	Settings.shared().text_speed = 40.0
-	speed._slider.value = 2
+	Inside.slider(speed).value = 2
 	slider._process(0.0)
-	check(slider._slider.value == 40.0 and Settings.shared().speed_level == 2, "Follow and set")
+	check(Inside.slider(slider).value == 40.0 and Settings.shared().speed_level == 2, "Follow and set")
 	slider.free()
 	speed.free()
 	Settings.shared().text_speed = NAN

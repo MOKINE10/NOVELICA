@@ -1,5 +1,6 @@
 extends SceneTree
 # Fade, and Segments which are called with arguments.
+const Inside = preload("res://tests/helpers/Inside.gd")
 
 const Book = preload("res://Runtime/Godot/Book/Book.gd")
 const Section = preload("res://Runtime/Godot/Book/Section.gd")
@@ -98,7 +99,7 @@ func fixture(before: Array = []) -> Book:
 
 func parts(book: Book) -> Array[Segment]: return book.get_sections()[0].get_segments()
 func shown(book: Book) -> Segment: return book.get_sections()[0].get_shown_segment()
-func words(book: Book) -> String: return shown(book).get_current_block().get_object(0)._obj_child.body.text
+func words(book: Book) -> String: return Inside.content(shown(book).get_current_block().get_object(0)).body.text
 
 func test_fade() -> void:
 	var book := await fixture()
@@ -146,7 +147,7 @@ func test_call() -> void:
 	var elapsed := book.elapsed
 	book.advance(0.6)
 	check(near(book.elapsed - elapsed, 0.6), "the time goes on in a call")
-	check(card.waiting.get("action") == "Wait Click" and book._playing_segment() == card, "its own Functions wait")
+	check(card.waiting.get("action") == "Wait Click" and Inside.segment(book) == card, "its own Functions wait")
 	check(book.reading_log.entries.size() >= 2 or book.reading_log.limit <= 0, "its text is in the log")
 	card.accept_input()
 	book.advance(0.0)

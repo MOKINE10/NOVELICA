@@ -63,8 +63,8 @@ func check_collecting() -> void:
 	panel.get_node("Send").press()
 	await process_frame
 	check(panel.is_open() and missing.visible and book.get_ui_layer().get_node_or_null("NovelicaActionHost") == null or not book.get_ui_layer().get_node("NovelicaActionHost").has_dialog(), "A missing answer is told")
-	panel.get_node("name")._field.text = "藍"
-	dropdown._box_node.selected = 1
+	Inside.field(panel.get_node("name")).text = "藍"
+	Inside.dropdown(dropdown).selected = 1
 	toggle._items[0].button_pressed = true
 	check(panel.collected() == {"name": "藍", "region": 2, "level": 4, "agree": true}, "Collected: %s" % [panel.collected()])
 	panel.submit(panel.collected())
@@ -96,7 +96,7 @@ func check_pages() -> void:
 	check(shown.call() == [true, false, false] and number.text == "1 / 3" and not panel.get_node("Send").visible, "The first page: %s %s" % [shown.call(), number.text])
 	panel.get_node("Next").press()
 	check(panel.page == 0, "An answer is needed")
-	panel.get_node("Page1/t1")._field.text = "a"
+	Inside.field(panel.get_node("Page1/t1")).text = "a"
 	panel.get_node("Next").press()
 	await process_frame
 	await process_frame
@@ -105,14 +105,14 @@ func check_pages() -> void:
 	panel.get_node("Back").press()
 	panel.get_node("Next").press()
 	panel.get_node("Next").press()
-	check(panel.page == 2 and panel.get_node("Send").visible and panel.get_node("Page1/t1")._field.text == "a", "Kept while turning")
+	check(panel.page == 2 and panel.get_node("Send").visible and Inside.field(panel.get_node("Page1/t1")).text == "a", "Kept while turning")
 	check(not book.paused, "Pages do not stop the story")
-	panel.get_node("Page3/t3")._field.text = "c"
-	panel.get_node("Page1/t1")._field.text = ""
+	Inside.field(panel.get_node("Page3/t3")).text = "c"
+	Inside.field(panel.get_node("Page1/t1")).text = ""
 	panel.get_node("Send").press()
 	await process_frame
 	check(panel.is_open() and panel.page == 0, "Back to the page with the missing answer")
-	panel.get_node("Page1/t1")._field.text = "a"
+	Inside.field(panel.get_node("Page1/t1")).text = "a"
 	panel.get_node("Send").press()
 	book.advance(0.01)
 	await process_frame
@@ -177,9 +177,9 @@ func check_mark() -> void:
 		await process_frame
 		if mark._shown: break
 	check(mark._shown and segment.playing, "Waits after the first Segment")
-	var body: Control = first._instances[0]._obj_child.body
+	var body: Control = Inside.content(Inside.objects(first)[0]).body
 	var end: Vector2 = body.end_point()
-	check(is_equal_approx(end.x, body._line_x(body._paragraphs[1].get_line_width(0) + 2.0 * body._margin) + body._margin + body._paragraphs[1].get_line_width(0)) and end.y > body.get_baseline(0) + body._margin, "Behind the last character of the last line: %s" % end)
+	check(is_equal_approx(end.x, body._line_x(Inside.paragraphs(body)[1].get_line_width(0) + 2.0 * body._margin) + body._margin + Inside.paragraphs(body)[1].get_line_width(0)) and end.y > body.get_baseline(0) + body._margin, "Behind the last character of the last line: %s" % end)
 	body.reveal(2)
 	check(body.end_point().x < end.x or body.end_point().y < end.y, "Only as far as the text is shown: %s" % body.end_point())
 	body.reveal(-1)

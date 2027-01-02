@@ -1,5 +1,6 @@
 extends SceneTree
 # Sliders and the seek bar take presses a little beside what one sees.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const File = preload("res://Core/UI/UiFile.gd")
@@ -135,12 +136,12 @@ func check_kit() -> void:
 	await process_frame
 	var bar: HSlider = ui.get_node("Root/SeekBar")
 	var number: Control = ui.get_node("Root/Number")
-	check(ui.seek_grab_height == 96.0 and bar.grab == 96.0 and number.grab_height == 48.0 and number._slider.grab == 48.0, "Usual heights")
+	check(ui.seek_grab_height == 96.0 and bar.grab == 96.0 and number.grab_height == 48.0 and Inside.slider(number).grab == 48.0, "Usual heights")
 	check(Elements.type_of(bar) == "SeekBar", "Still the seek bar")
 	check(not File.write(elements.export_elements(ui)).contains("grab_height"), "Older works stay as they are")
 	check(elements.apply(ui, source % [', "grab_height": 120', ', "grab_height": 70']), elements.error)
 	await process_frame
-	check(bar.grab == 120.0 and number._slider.grab == 70.0, "Own heights")
+	check(bar.grab == 120.0 and Inside.slider(number).grab == 70.0, "Own heights")
 	var written := File.write(elements.export_elements(ui))
 	check(written.contains('"grab_height": 120') and written.contains('"grab_height": 70'), "Written: " + written)
 	# The seek bar is moved while the story plays, so only the place is asked here.

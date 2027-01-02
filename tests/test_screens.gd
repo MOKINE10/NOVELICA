@@ -1,5 +1,6 @@
 extends SceneTree
 # The screens of a game which Screens.json describes.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Screens = preload("res://Core/UI/UiScreens.gd")
 const Builder = preload("res://Runtime/Godot/Game/ScreenBuilder.gd")
 const Templates = preload("res://Core/UI/ScreenTemplates.gd")
@@ -72,7 +73,7 @@ func open(file := "") -> Node:
 func settle(game: Node) -> void:
 	for i in 600:
 		await process_frame
-		if not game._busy: break
+		if not Inside.busy(game): break
 	for i in 3: await process_frame
 	if game.in_story(): game.book.set_process(false)
 
@@ -84,11 +85,11 @@ func press(game: Node, screen: String, name: String) -> void:
 	var button := find(game, screen, name)
 	# The title of the sample wants a second press.
 	var twice: bool = "allow" in button and button.allow.is_valid()
-	button._button_node.pressed.emit()
-	if twice: button._button_node.pressed.emit()
+	Inside.button(button).pressed.emit()
+	if twice: Inside.button(button).pressed.emit()
 
 func answer(game: Node, text: String) -> void:
-	for item in game._dialog.find_children("*", "Button", true, false):
+	for item in Inside.dialog(game).find_children("*", "Button", true, false):
 		if item.text == text: item.pressed.emit(); return
 	check(false, "No answer " + text)
 
@@ -164,8 +165,8 @@ func check_contents() -> void:
 	check(game.current_screen() == "Title", "A right click goes back")
 	press(game, "Title", "Gallery")
 	var gallery := find(game, "Gallery", "List")
-	check(gallery._cards.size() == 3 and gallery._cards[2].disabled and not gallery._cards[0].disabled, "Gallery")
-	gallery._cards[0].pressed.emit()
+	check(Inside.cards(gallery).size() == 3 and Inside.cards(gallery)[2].disabled and not Inside.cards(gallery)[0].disabled, "Gallery")
+	Inside.cards(gallery)[0].pressed.emit()
 	check(game.has_dialog() and game._viewing, "A large picture")
 	await click()
 	check(not game.has_dialog() and game.current_screen() == "Gallery", "A press closes only the picture")
@@ -189,7 +190,7 @@ func check_contents() -> void:
 	for i in 3000:
 		await process_frame
 		if game.current_screen() == "Encyclopedia": break
-		var segment = game.book._playing_segment() if game.in_story() else null
+		var segment = Inside.segment(game.book) if game.in_story() else null
 		if segment != null: segment.click()
 	Engine.time_scale = 1.0
 	check(game.current_screen() == "Encyclopedia" and game.book.paused and game.book.playing and game.shared.demo_cleared == true, "The story opens a screen")
@@ -198,7 +199,7 @@ func check_contents() -> void:
 	press(game, "Encyclopedia", "Back")
 	for i in 600:
 		await process_frame
-		if game.current_screen() == "Staff" and not game._busy: break
+		if game.current_screen() == "Staff" and not Inside.busy(game): break
 	check(game.current_screen() == "Staff" and not game.in_story() and game.can_go_back(), "Then the page after the story")
 	press(game, "Staff", "Back")
 	check(game.current_screen() == "Title", "Which leads to the title")
@@ -212,7 +213,7 @@ func check_contents() -> void:
 	book.book_finished.connect(func(_id): ended[0] = true)
 	for i in 400:
 		book.advance(0.2)
-		var segment = book._playing_segment()
+		var segment = Inside.segment(book)
 		if segment != null: segment.click()
 		if ended[0]: break
 	check(ended[0], "The Book alone goes on")
@@ -237,8 +238,8 @@ func check_opening() -> void:
 	check(game.current_screen() == "Books", "One press is enough")
 	var list := find(game, "Books", "List")
 	await process_frame
-	check(list._cards.all(func(card): return list.get_global_rect().encloses(card.get_global_rect())) and list.size.x <= 1800.0, "Three cards fit side by side")
-	find(game, "Books", "List")._cards[0].pressed.emit()
+	check(Inside.cards(list).all(func(card): return list.get_global_rect().encloses(card.get_global_rect())) and list.size.x <= 1800.0, "Three cards fit side by side")
+	Inside.cards(find(game, "Books", "List"))[0].pressed.emit()
 	await settle(game)
 	check(game.in_story() and game.book.name == "SuKawaii", "The first one")
 	var ui: Control = game.book.get_ui_layer().ui_root
@@ -261,23 +262,23 @@ func check_title() -> void:
 	var config := find(game, "Title", "Config")
 	var pictures := func(button): return button.get_children(true).filter(func(child): return child is TextureRect)
 	check(pictures.call(gallery).is_empty(), "No picture at first")
-	gallery._button_node.pressed.emit()
+	Inside.button(gallery).pressed.emit()
 	check(game.current_screen() == "Title" and pictures.call(gallery).size() == 1, "The first press selects")
-	config._button_node.pressed.emit()
+	Inside.button(config).pressed.emit()
 	await process_frame
 	check(game.current_screen() == "Title" and pictures.call(gallery).is_empty() and pictures.call(config).size() == 1, "Another one")
-	config._button_node.pressed.emit()
+	Inside.button(config).pressed.emit()
 	check(game.current_screen() == "Config", "The second press opens")
 	press(game, "Config", "Back")
 	await process_frame
 	check(pictures.call(config).is_empty(), "Nothing is selected after coming back")
-	config._button_node.pressed.emit()
+	Inside.button(config).pressed.emit()
 	check(game.current_screen() == "Title", "Two presses again")
 	game.queue_free()
 	await process_frame
 	game = open(small(["Title", "Config"]))
 	await settle(game)
-	find(game, "Title", "Config")._button_node.pressed.emit()
+	Inside.button(find(game, "Title", "Config")).pressed.emit()
 	check(game.current_screen() == "Config", "One press unless told otherwise")
 	game.queue_free()
 	await process_frame
@@ -328,7 +329,7 @@ func check_languages() -> void:
 	var game := open()
 	await settle(game)
 	await game.show_title()
-	var label := func(name): var button: Button = find(game, "Title", name)._button_node; return button.atr(button.text)
+	var label := func(name): var button: Button = Inside.button(find(game, "Title", name)); return button.atr(button.text)
 	check(label.call("Config") == "コンフィグ", "Original")
 	game.settings.language = "en"
 	await process_frame
@@ -362,10 +363,10 @@ func run() -> void:
 	slides.skip()
 	slides.skip()
 	await settle(game)
-	check(game.current_screen() == "Title" and game._music.playing and game._backdrop.visible, "Title with music")
-	check(find(game, "Title", "Load")._button_node.disabled, "Nothing to continue")
+	check(game.current_screen() == "Title" and Inside.music(game).playing and game._backdrop.visible, "Title with music")
+	check(Inside.button(find(game, "Title", "Load")).disabled, "Nothing to continue")
 	press(game, "Title", "Config")
-	find(game, "Config", "SE")._slider.value = 30.0
+	Inside.slider(find(game, "Config", "SE")).value = 30.0
 	find(game, "Config", "Quake")._toggle.button_pressed = false
 	check(game.settings.get_volume("SE") == 30.0 and game.settings.get_override("main_text", "quake_enabled") == false, "Config")
 	press(game, "Config", "Reset")
@@ -376,7 +377,7 @@ func run() -> void:
 	press(game, "Config", "Back")
 	press(game, "Title", "Start")
 	check(game.current_screen() == "Books", "Choose a Book")
-	find(game, "Books", "List")._cards[1].pressed.emit()
+	Inside.cards(find(game, "Books", "List"))[1].pressed.emit()
 	await settle(game)
 	check(game.in_story() and game.current_screen() == "" and game.get_node("StoryButtons").visible and not game._backdrop.visible and game._entry == game.books[1], "The chosen Book runs")
 	press(game, "StoryButtons", "Hide")
@@ -386,7 +387,7 @@ func run() -> void:
 	press(game, "StoryButtons", "Menu")
 	check(game.current_screen() == "Menu" and game.book.paused, "Menu")
 	press(game, "Menu", "Save")
-	find(game, "Save", "List")._cards["2"].button.pressed.emit()
+	Inside.cards(find(game, "Save", "List"))["2"].button.pressed.emit()
 	check(game.bookmarks.has("2"), "Save")
 	press(game, "Save", "Back")
 	press(game, "Menu", "Load")
@@ -405,7 +406,7 @@ func run() -> void:
 	check(find(game, "Load", "List").deleting, "Delete mode")
 	await click(MOUSE_BUTTON_RIGHT)
 	check(not find(game, "Load", "List").deleting and game.current_screen() == "Load", "A right click first ends the delete mode")
-	find(game, "Load", "List")._cards["2"].button.pressed.emit()
+	Inside.cards(find(game, "Load", "List"))["2"].button.pressed.emit()
 	await settle(game)
 	check(game.in_story() and game._entry == game.books[1], "Load")
 	game.queue_free()
@@ -449,7 +450,7 @@ func run() -> void:
 	await process_frame
 	game = open('{"ui_version": 1, "screens": {"Album": {"color": 1}}}')
 	await settle(game)
-	check(game._dialog != null and not game.in_story(), "A mistake is shown")
+	check(Inside.dialog(game) != null and not game.in_story(), "A mistake is shown")
 	game.queue_free()
 	await process_frame
 	NovelicaPlayer.Settings.shared().flush()

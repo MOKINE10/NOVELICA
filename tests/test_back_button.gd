@@ -1,6 +1,7 @@
 extends SceneTree
 # The Back button of Android. At the title it ends the game, so that this test
 # only succeeds when its last press closes it.
+const Inside = preload("res://tests/helpers/Inside.gd")
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -17,7 +18,7 @@ func press() -> void:
 func settle(game: Node) -> void:
 	for i in 600:
 		await process_frame
-		if not game._busy: break
+		if not Inside.busy(game): break
 	for i in 3: await process_frame
 
 func run() -> void:

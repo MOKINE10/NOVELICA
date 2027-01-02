@@ -58,16 +58,16 @@ func check_block() -> void:
 	var obj: Control = block.get_object(index)
 	check(obj != null, "A Block with a text is shown")
 	if obj == null: return
-	var usual: Vector2 = obj._obj_child.window.position
+	var usual: Vector2 = Inside.content(obj).window.position
 	View.shared().show_preview(Vector2(1920, 1440), {"fit": "Responsive"})
 	await settle()
 	obj = block.get_object(index)
-	check(obj._obj_child.window.position.is_equal_approx(usual + Vector2(0, 360)) and is_equal_approx(obj.scale.x, 0.75), "The text window on 4:3: %s %s" % [obj._obj_child.window.position, obj.scale])
+	check(Inside.content(obj).window.position.is_equal_approx(usual + Vector2(0, 360)) and is_equal_approx(obj.scale.x, 0.75), "The text window on 4:3: %s %s" % [Inside.content(obj).window.position, obj.scale])
 	check(is_instance_valid(block._edge) and is_equal_approx(block.get_node("Bg").position.x, 240.0), "The rest is covered: %s" % block.get_node("Bg").position)
 	View.shared().show_preview(Vector2.ZERO)
 	await settle()
 	obj = block.get_object(index)
-	check(obj._obj_child.window.position == usual and obj.scale == Vector2.ONE and not is_instance_valid(block._edge), "As edited again")
+	check(Inside.content(obj).window.position == usual and obj.scale == Vector2.ONE and not is_instance_valid(block._edge), "As edited again")
 	var packed := PackedScene.new()
 	packed.pack(root)
 	check(packed.can_instantiate(), "The scene can still be saved")

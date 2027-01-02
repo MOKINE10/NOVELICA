@@ -1,6 +1,7 @@
 extends SceneTree
 # Every element says with is_shown whether it is shown, and can be used on its
 # own. Functions of the story only use it and give it back.
+const Inside = preload("res://tests/helpers/Inside.gd")
 const Segment = preload("res://Runtime/Godot/Book/Segment.gd")
 const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
@@ -48,10 +49,10 @@ func check_alone() -> void:
 	root.add_child(note)
 	await frames()
 	check(note.is_shown and note.is_visible_in_tree(), "Shown from the start")
-	note._field.text = "買い物"
+	Inside.field(note).text = "買い物"
 	note._refresh()
 	check(note.value == "買い物", "Its value can be read at any time")
-	note._submit.pressed.emit()
+	Inside.submit(note).pressed.emit()
 	check(got == ["買い物"], "And it tells when it is decided")
 	var changes := []
 	note.shown_changed.connect(func(value): changes.append(value))
@@ -108,9 +109,9 @@ func check_story() -> void:
 	book.advance(1.0)
 	check(segments[1] == book.get_sections()[0].get_current_segment() and text.visible, "They stay in the next Segment")
 	book.advance(1.0)
-	check(choice.is_shown and choice._field.has_focus() and segments[1].input_control() == choice, "Wait Input shows it")
+	check(choice.is_shown and Inside.field(choice).has_focus() and segments[1].input_control() == choice, "Wait Input shows it")
 	check(not ui.capture_state().Ask.visible, "That is not a state of the story")
-	choice._field.text = "はい"
+	Inside.field(choice).text = "はい"
 	choice._refresh()
 	ui.set_shown("Ask", false)
 	check(not choice.visible and book.playing and segments[1].waiting.get("action") == "Wait Input", "Hidden by a script, the story still waits")
@@ -118,14 +119,14 @@ func check_story() -> void:
 	check(choice.value == "はい", "With what was entered")
 	var order := []
 	choice.shown_changed.connect(func(value): order.append([value, choice.value]))
-	choice._submit.pressed.emit()
+	Inside.submit(choice).pressed.emit()
 	check(order == [[false, "はい"]] and choice.value == null, "First out of sight, then empty: %s" % [order])
 	book.advance(0.1)
 	check(book.variables.get("answer") == "はい", "The answer is stored: %s" % [book.variables])
 	check(segments[2].input_control() == note and note.is_shown, "The next one was there already")
-	note._field.text = "メモ"
+	Inside.field(note).text = "メモ"
 	note._refresh()
-	note._submit.pressed.emit()
+	Inside.submit(note).pressed.emit()
 	book.advance(0.1)
 	check(book.variables.answer == "メモ" and note.is_shown and note.value == "メモ", "And stays as it is")
 	# Moving to another place takes back what scripts and functions did.
@@ -147,7 +148,7 @@ func check_story() -> void:
 	await frames()
 	ui.lend(window)
 	await create_timer(0.3).timeout
-	inside._field.text = "あ"
+	Inside.field(inside).text = "あ"
 	inside._refresh()
 	ui.take_back(window)
 	await frames()
@@ -179,7 +180,7 @@ func check_screen() -> void:
 	notes.is_shown = true
 	await frames(4)
 	check(notes.is_shown and player.current_screen() == "Notes" and note.is_visible_in_tree() and not closed.is_shown, "A script opens a screen")
-	note._field.text = "a"
+	Inside.field(note).text = "a"
 	check(note.value == "a", "And its input can be used")
 	closed.is_shown = true
 	check(closed.visible, "Like a panel on it")
