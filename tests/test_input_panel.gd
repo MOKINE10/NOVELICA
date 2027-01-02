@@ -5,6 +5,7 @@ func run() -> void:
 	await check_collecting()
 	await check_pages()
 	await check_picker()
+	await check_values()
 	check_sizing()
 	await check_mark()
 	print("Input panel ", "PASS" if failures == 0 else "FAIL")
@@ -148,6 +149,98 @@ func check_picker() -> void:
 	picker.changes = {}
 	await process_frame
 	check(picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_TOP, "As usual again")
+	book.free()
+
+func value_text(title: String, answer_name := "", required := true) -> NovelicaValueText:
+	var result := NovelicaValueText.new()
+	result.name = title; result.answer_name = answer_name; result.required = required
+	return result
+
+# A slider for the scenes, ordinary buttons and texts which keep the numbers.
+func check_values() -> void:
+	var panel := NovelicaInputPanel.new()
+	panel.paged = true
+	var page := NovelicaPanel.new()
+	page.name = "Page"; page.duration = 0.0; page.size = Vector2(1300, 700)
+	var other := NovelicaPanel.new()
+	other.name = "Other"; other.duration = 0.0; other.size = page.size
+	var picker := NovelicaScenePicker.new()
+	picker.name = "Scenes"; picker.buttons = ""; picker.start_open = true; picker.size = Vector2(1300, 600)
+	var first := value_text("First", "fun_1")
+	first.format = "{value}番"; first.empty_text = "なし"
+	var second := value_text("Second", "fun_2", false)
+	var mirror := value_text("Mirror")
+	var take := NovelicaButton.new()
+	take.name = "Take"
+	take.events = {"pressed": [{"target": ^"../First", "do": "SetValue", "from": ^"../Scenes", "value": "value"}]}
+	picker.events = {"value_changed": [{"target": ^"../Mirror", "do": "SetValue", "value": "value"}]}
+	for node in [picker, first, second, mirror, take]: page.add_child(node)
+	panel.add_child(page)
+	panel.add_child(other)
+	for node in [button("Send", "Submit"), button("Next", "NextPage"), button("Back", "PreviousPage")]: panel.add_child(node)
+	var opened: Array = await open_panel(panel)
+	var book: Node = opened[0]
+	for node in page.get_children(): node.owner = book
+	check(picker._ranks.is_empty() and picker.is_visible_in_tree() and picker.current_value() == null and not picker.is_held() and picker._problem().is_empty(), "Only the slider, and no scene yet")
+	check(panel._get_configuration_warnings().is_empty(), "Nothing to warn of: %s" % [panel._get_configuration_warnings()])
+	check(first.text == "なし" and mirror.text == "", "Empty at first: " + first.text)
+	take.press()
+	check(first.value == null, "No scene, so nothing is taken")
+	panel.get_node("Send").press()
+	check(panel.is_open() and panel._misses, "The first one is needed")
+	var segment: Node = book.get_sections()[0].get_segments()[0]
+	var seen := func():
+		picker._view.scenes = [segment, segment, segment]
+		picker._view.slider.max_value = 3
+		picker._view.slider.editable = true
+	seen.call()
+	picker._view.slider.value = 2
+	await process_frame
+	await process_frame
+	check(is_same(picker.current_value(), 2) and mirror.text == "2", "Tells its number: %s %s" % [picker.current_value(), mirror.text])
+	take.press()
+	check(is_same(first.value, 2) and first.text == "2番", "Taken from the slider: " + first.text)
+	picker.set_value(9)
+	check(picker.current_value() == 3 and first.value == 2, "Moved from outside, and no further than the last")
+	picker.set_value(-1)
+	check(picker.current_value() == 1, "Nor before the first")
+	picker.set_value(3.0)
+	picker._rebuild()
+	check(picker._number == 3, "Kept when it is built again")
+	check(panel.collected() == {"fun_1": 2}, "Without the ones which only show something: %s" % [panel.collected()])
+	second.set_value("")
+	check(panel.collected() == {"fun_1": 2, "fun_2": ""}, "An empty text is a value")
+	second.reset()
+	second.add_value(1.5)
+	second.add_value(0.5)
+	check(is_same(second.value, 2), "Counts from 0: %s" % [second.value])
+	second.set_value(true)
+	check(second.text == "true" and second.held_value() == true, "True and false")
+	second.reset()
+	panel.get_node("Next").press()
+	await process_frame
+	await process_frame
+	check(panel.page == 1, "Turned")
+	panel.get_node("Back").press()
+	await process_frame
+	check(panel.page == 0 and first.value == 2 and picker._number == 3, "Kept while turning")
+	book._ui_text.fill({"value": "x"})
+	check(first.text == "2番", "No variable of the story")
+	panel.get_node("Send").press()
+	book.advance(0.01)
+	await process_frame
+	await process_frame
+	check(is_same(book.variables.get("chosen_fun_1"), 2) and not book.variables.has("chosen_fun_2") and not panel.is_open(), "Stored: %s" % [book.variables])
+	check(first.value == null and mirror.value == null and picker._number == 1, "Empty again with the Panel")
+	picker.answer_name = "scene"
+	seen.call()
+	check(picker.is_held() and picker.held_value() == 1 and panel.collected() == {"scene": 1}, "The number itself is the answer: %s" % [panel.collected()])
+	check(panel.suggestions()[0].value.scene == 1, "A sample: %s" % [panel.suggestions()])
+	# In another language.
+	var texts := preload("res://Runtime/Godot/UI/UiText.gd").new()
+	var ui: Node = book.get_ui_layer().ui_root
+	var keys: Array = texts.items(ui).map(func(item): return item.key).filter(func(key): return key.contains("/First"))
+	check(keys == ["ui:Pick/Page/First:format", "ui:Pick/Page/First:empty_text"], "What is translated: %s" % [keys])
 	book.free()
 
 # Both sizes of an element come back from a saved scene, whichever it begins with.

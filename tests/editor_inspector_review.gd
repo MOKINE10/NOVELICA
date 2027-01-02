@@ -136,7 +136,7 @@ func check_kinds(root: Node) -> void:
 	for group in NewUi.GROUPS:
 		for kind in NewUi.GROUPS[group]: check(Names.ABOUT.has(kind), "Says what it is for: " + kind)
 		for kind in NewUi.kinds_in(group, root): made.append(NewUi.create(root, kind, "Made" + kind, manager))
-	check(not made.has(null) and made.size() == 46, "All kinds for a story: %d" % made.size())
+	check(not made.has(null) and made.size() == 47, "All kinds for a story: %d" % made.size())
 	var exporter := Elements.new()
 	var written: Array = exporter.export_elements(root.get_parent())
 	check(exporter.error.is_empty(), exporter.error)

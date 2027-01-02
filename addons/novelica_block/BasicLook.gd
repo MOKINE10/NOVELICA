@@ -5,10 +5,11 @@ extends VBoxContainer
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const FONT := "theme_override_fonts/font"
+const TEXT := [["Font", FONT, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "FontFile"], ["Font Size", "theme_override_font_sizes/font_size", TYPE_INT, PROPERTY_HINT_RANGE, "1,200,1,or_greater,suffix:px"],
+	["Text Color", "theme_override_colors/font_color", TYPE_COLOR, 0, ""], ["Align", "horizontal_alignment", TYPE_INT, PROPERTY_HINT_ENUM, "Left,Center,Right,Fill"], ["Vertical Align", "vertical_alignment", TYPE_INT, PROPERTY_HINT_ENUM, "Top,Center,Bottom,Fill"],
+	["Outline", "theme_override_constants/outline_size", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,20,0.25,or_greater,suffix:px"], ["Outline Color", "theme_override_colors/font_outline_color", TYPE_COLOR, 0, ""]]
 const ROWS := {
-	"Text": [["Font", FONT, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "FontFile"], ["Font Size", "theme_override_font_sizes/font_size", TYPE_INT, PROPERTY_HINT_RANGE, "1,200,1,or_greater,suffix:px"],
-		["Text Color", "theme_override_colors/font_color", TYPE_COLOR, 0, ""], ["Align", "horizontal_alignment", TYPE_INT, PROPERTY_HINT_ENUM, "Left,Center,Right,Fill"], ["Vertical Align", "vertical_alignment", TYPE_INT, PROPERTY_HINT_ENUM, "Top,Center,Bottom,Fill"],
-		["Outline", "theme_override_constants/outline_size", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,20,0.25,or_greater,suffix:px"], ["Outline Color", "theme_override_colors/font_outline_color", TYPE_COLOR, 0, ""]],
+	"Text": TEXT, "ValueText": TEXT,
 	"Image": [["Image", "texture", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Texture2D"], ["Fit", "stretch_mode", TYPE_INT, PROPERTY_HINT_ENUM, ""]],
 	"Box": [["Color", "color", TYPE_COLOR, 0, ""]]}
 

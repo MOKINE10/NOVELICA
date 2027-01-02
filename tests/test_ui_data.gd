@@ -217,15 +217,21 @@ func check_elements() -> void:
 			{"name": "Title", "type": "Text", "settings": {"text": "題", "align": ["center", "center"], "font": "Font/mplus-1c-regular.ttf", "font_size": 40, "color": "#ffcc00"}}]},
 		{"name": "Icon", "type": "Image", "settings": {"image": "UI/window1.png", "fit": "contain"}},
 		{"name": "Answers", "type": "Choice", "settings": {"options": "a", "vertical": true, "sizing": "Design"}},
-		{"name": "Charge", "type": "Press", "settings": {"mode": "Hold", "design": 2}}, {"name": "Own", "type": "Custom"}]}'''
+		{"name": "Charge", "type": "Press", "settings": {"mode": "Hold", "design": 2}},
+		{"name": "Scenes", "type": "ScenePicker", "settings": {"buttons": "", "start_open": true}},
+		{"name": "Rank", "type": "ValueText", "settings": {"answer_name": "fun_1", "required": false, "format": "{value}位", "empty_text": "-", "align": ["end", "center"], "wrap": false, "font_size": 30, "color": "#ffcc00", "outline": 2}},
+		{"name": "Own", "type": "Custom"}]}'''
 	var elements := Elements.new()
 	check(elements.apply(ui, source), "Builds the UI: " + elements.error)
 	var base := ui.get_node("Root")
-	check(base.get_children().map(func(n): return str(n.name)) == ["SeekBar", "Panel", "Icon", "Answers", "Charge", "Own"], "Elements in their order")
+	check(base.get_children().map(func(n): return str(n.name)) == ["SeekBar", "Panel", "Icon", "Answers", "Charge", "Scenes", "Rank", "Own"], "Elements in their order")
 	check(base.get_node("SeekBar").anchor_top == 1.0 and ui.seek_bar_height == 30.0 and not ui.follow_text_window, "Seek bar")
 	check(base.get_node("Panel/Row/Back").screen == "Load" and base.get_node("Panel/Row/Back").question == "?", "Action")
 	check(base.get_node("Answers").vertical and base.get_node("Answers").sizing == "Design" and base.get_node("Charge").mode == 1 and base.get_node("Charge").design == 2 and base.get_node("Icon").texture != null, "Settings")
+	var rank: Node = base.get_node("Rank")
+	check(rank is NovelicaValueText and rank.answer_name == "fun_1" and not rank.required and rank.text == "-" and rank.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT and rank.get_theme_font_size("font_size") == 30 and not base.get_node("Scenes").has_buttons(), "A value with the look of a text")
 	var written := File.write(elements.export_elements(ui))
+	check(written.contains('"format": "{value}位"') and not written.contains('"text": "-"'), "Its text is not written")
 	check(Array(elements.only_godot) == ["Own"], "Names what only Godot has: " + str(elements.only_godot))
 	var again: Node = load(Text.STANDARD_UI).instantiate()
 	root.add_child(again)

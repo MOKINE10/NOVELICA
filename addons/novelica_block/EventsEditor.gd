@@ -9,8 +9,10 @@ const Core = preload("res://Core/UI/UiLinks.gd")
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 const Variables = preload("res://Core/Interaction/Variables.gd")
-const HINTS := {"value": "true, 3, \"text\", a variable, or value for what the event brings. Also score + 1 or not value.", "expression": "true, 3, \"text\", a variable, or value for what the event brings. Also score + 1 or not value.",
-	"text": "{name} shows the value of a variable, and {value} what the event brings.", "when": "Leave it out while this is not true, for example score >= 3. Empty always does it.",
+const FROM := "Value From"
+const FROM_HINT := "Whose value is meant by value: what this event brings, or what another element has now. While that one has no value, nothing happens."
+const HINTS := {"value": "true, 3, \"text\", a variable, or value for the one of Value From. Also score + 1 or not value.", "expression": "true, 3, \"text\", a variable, or value for the one of Value From. Also score + 1 or not value.",
+	"text": "{name} shows the value of a variable, and {value} the one of Value From.", "when": "Leave it out while this is not true, for example score >= 3. Empty always does it.",
 	"variable": "Name of a variable of the Book, or of the NovelicaPlayer on a screen", "at": "The number which the value passes"}
 # What a new function begins with.
 const FIRST := {"SetShown": "true", "SetEnabled": "true", "SetValue": "0", "AddValue": "1"}
@@ -99,6 +101,7 @@ func _link(event: String, i: int) -> void:
 	if _has_target(link): box.add_child(_functions(event, i, link))
 	if link.do.is_empty(): return
 	if link.do != Links.CALL:
+		if Core.takes_value(link.do) or _has_path(link, "from"): _from(box, event, i, link)
 		for key in Core.FUNCTIONS[link.do]: _field(box, event, i, link, key)
 	if event in Core.CROSSING: _field(box, event, i, link, "at")
 	_field(box, event, i, link, "when")
@@ -110,11 +113,13 @@ func _link(event: String, i: int) -> void:
 	if not problem.is_empty(): note.add_theme_color_override("font_color", get_theme_color("warning_color", "Editor"))
 	box.add_child(note)
 
-static func _has_target(link: Dictionary) -> bool: return link.has("target") and not str(link.target).is_empty()
+static func _has_path(link: Dictionary, key: String) -> bool: return link.has(key) and not str(link[key]).is_empty()
+static func _has_target(link: Dictionary) -> bool: return _has_path(link, "target")
 
 func problem_of(event: String, link: Dictionary) -> String:
 	if _has_target(link) and node.get_node_or_null(link.target) == null: return "This element is not there any more."
 	if link.do == Links.CALL: return ""
+	if _has_path(link, "from") and node.get_node_or_null(link.from) == null: return "The element of Value From is not there any more."
 	if Core.unfinished(link): return "Not finished yet. It does nothing."
 	var plain: Dictionary = Links.plain({event: [link]}, Links.ABOVE if node is NovelicaUI else "" if node == root() else str(root().get_path_to(node)), func(_picture): return "x")
 	return Core.validate(plain, type_of(node), types())
@@ -161,6 +166,39 @@ func _targets(event: String, i: int, link: Dictionary) -> OptionButton:
 	options.item_selected.connect(func(index): choose_target(event, i, options.get_item_metadata(index)))
 	return options
 
+# Whose value goes with the function. Those which never have one are left out.
+func _from(box: Control, event: String, i: int, link: Dictionary) -> void:
+	var options := OptionButton.new()
+	options.fit_to_longest_item = false
+	options.tooltip_text = FROM_HINT
+	options.add_item("This Event")
+	options.set_item_metadata(0, NodePath())
+	for other in givers():
+		options.add_item(("This: " if other == node else "") + str(root().get_path_to(other)))
+		options.set_item_metadata(options.item_count - 1, node.get_path_to(other))
+		if _has_path(link, "from") and node.get_node_or_null(link.from) == other: options.select(options.item_count - 1)
+	if _has_path(link, "from") and options.selected == 0:
+		options.add_item("Missing · " + str(link.from))
+		options.select(options.item_count - 1)
+		options.set_item_disabled(options.item_count - 1, true)
+	options.item_selected.connect(func(index): set_field(event, i, "from", options.get_item_metadata(index)))
+	_row(box, FROM, options)
+
+func givers() -> Array:
+	return _elements().filter(func(other): return Elements.type_of(other) in Core.READABLE and not (other is NovelicaScenePicker and other.has_buttons()))
+
+# The name of a setting and the control for it.
+func _row(box: Control, text: String, input: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 80
+	row.add_child(label)
+	input.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(input)
+	box.add_child(row)
+	return row
+
 func _functions(event: String, i: int, link: Dictionary) -> OptionButton:
 	var options := OptionButton.new()
 	options.fit_to_longest_item = false
@@ -185,12 +223,6 @@ func _functions_of(target: Node) -> Array:
 	return Core.functions_of(Elements.type_of(target)).filter(func(name): return Actions.layer_of(node) != null or name not in Core.STORY)
 
 func _field(box: Control, event: String, i: int, link: Dictionary, key: String) -> void:
-	var row := HBoxContainer.new()
-	var label := Label.new()
-	label.text = key.capitalize()
-	label.custom_minimum_size.x = 80
-	row.add_child(label)
-	box.add_child(row)
 	var input: Control
 	if key == "image":
 		input = EditorResourcePicker.new()
@@ -217,8 +249,7 @@ func _field(box: Control, event: String, i: int, link: Dictionary, key: String) 
 		input.focus_exited.connect(func():
 			if input.is_inside_tree() and input.text != link.get(key, ""): set_field(event, i, key, input.text))
 	input.tooltip_text = HINTS.get(key, "")
-	input.size_flags_horizontal = SIZE_EXPAND_FILL
-	row.add_child(input)
+	var row := _row(box, key.capitalize(), input)
 	if key != "variable": return
 	var owner_of: Node = Actions.book_of(node) if Actions.layer_of(node) != null else Actions.game_of(node)
 	var names: Array = owner_of.variable_definitions.map(func(item): return item.name) if owner_of != null else []
@@ -261,7 +292,7 @@ func move_link(event: String, i: int, to: int) -> void:
 
 func set_field(event: String, i: int, key: String, value: Variant) -> void:
 	var events: Dictionary = node.events.duplicate(true)
-	if key == "when" and value.strip_edges().is_empty(): events[event][i].erase(key)
+	if key in ["when", "from"] and str(value).strip_edges().is_empty(): events[event][i].erase(key)
 	else: events[event][i][key] = value
 	_commit(events)
 
@@ -269,7 +300,7 @@ func set_field(event: String, i: int, key: String, value: Variant) -> void:
 func choose_target(event: String, i: int, target: Variant) -> void:
 	var before: Dictionary = node.events[event][i]
 	var next := {"do": ""}
-	for key in ["when", "at"]:
+	for key in ["when", "at", "from"]:
 		if before.has(key): next[key] = before[key]
 	if target is String:
 		next.merge({"do": "SetVariable", "variable": "", "expression": ""} if target == VARIABLE else {"do": "ShowToast", "text": ""}, true)
@@ -283,7 +314,7 @@ func choose_target(event: String, i: int, target: Variant) -> void:
 func choose_function(event: String, i: int, name: String, method := "") -> void:
 	var before: Dictionary = node.events[event][i]
 	var next := {"do": name, "target": before.target}
-	for key in ["when", "at"]:
+	for key in ["when", "at"] + (["from"] if Core.takes_value(name) else []):
 		if before.has(key): next[key] = before[key]
 	if name == Links.CALL: next.method = method
 	else:

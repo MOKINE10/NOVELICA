@@ -20,6 +20,7 @@
 | [ゲームデータの取得](#ゲームデータの取得) | 任意のRuntimeノード。既存作品では無効 |
 | [不透明度](#不透明度) | オブジェクトとUIの部品に追加。100%は書かず、既存作品の表示は変わらない |
 | [文字の縦の位置とSizingの保存](#文字の縦の位置とsizingの保存) | 縦の位置をスタイルに追加。既定は従来のまま。場面選びの `Fit Node` がシーンに残る |
+| [部品どうしの値の受け渡し](#部品どうしの値の受け渡し) | つなぎに `from`、部品に `ValueText`、ボタンのない場面選びを追加。使わない作品のファイルと表示は変わらない |
 | [縦に長い画面の絵](#縦に長い画面の絵) | Responsiveで、絵を拡大せず上下を広く見せる設定を追加。既定は従来の拡大 |
 | [画面比率のプレビュー](#画面比率のプレビュー) | 画面の外を塗らず、枠線と赤字で示す。UIの部品も選んだ比率で並べる。エディタの表示のみ |
 | [Inspectorの区切り線](#inspectorの区切り線) | エディタの表示のみ。保存・再生への影響なし |
@@ -671,6 +672,15 @@ alpha.15まで、分岐で飛ばしたSegmentがあると、`seek` の `details.
 - **移植**　文字を、`padding` を除いた場所の中で上、中央、下に置く。`auto` は部品ごとの普段の位置。`fits_node` はGodotのシーンだけの値で、対応は要らない。
 - **確認**　`test_input_panel`、`test_log`、`editor_look_review`。A01のコピーで、場面の文が1〜4行のどれでも絵に対して同じ高さに揃うこと、`Books/A01.tscn` を保存して開き直しても4つの場面選びが `Fit Node` のままなことを見た。
 - **未確認**　エディタの画面で、Inspectorの見た目と操作感。実機。
+
+## 部品どうしの値の受け渡し
+
+- **対象**　`Core/UI/UiLinks.gd`、`UiFile.gd`、`Core/Interaction/FormRules.gd`、`Runtime/Godot/UI/`（`Links`、`UiElements`、`UiText`、`InputPanel`、`ScenePicker`、新しい `ValueText`）、Eventsの欄、**+ New UI**、Controllerのプレビュー。
+- **変更**　つなぎの `from`（Inspectorでは **Value From**）で、ほかの部品の今の値を読む。`buttons` を空にした `ScenePicker` は、番号を値に持つスライダーになる。`ValueText` は渡された値を見せて覚え、`InputPanel` の答えになる。規則は[UIの仕様](UiSpec.md#イベントとつなぎ)。
+- **再生**　`from` のないつなぎと、ボタンのある `ScenePicker` の動きと答えは変わらない。ボタンのある `ScenePicker` への `SetValue` は、スライダーだけを動かす。
+- **保存**　`UI.json` に `from`、種類 `ValueText`、空の `buttons` が入る。使わなければファイルは変わらない。`ui_version` は変えないが、前の版は `from` と `ValueText` のあるファイルを読めない。Godotのシーンでは `from` を `NodePath` で持ち、名前の変更に付いていく。`ValueText` の今の文字はシーンに保存しない。
+- **移植**　つなぎを行う直前に `from` の部品の値を読み、値がなければ何もしない。`ValueText` は値がない状態と空の文字を区別し、`InputPanel` を空に戻すときに値をなくす。答えは `FormRules` の種類 `Value` として、値をそのまま渡す。この種類は `Form` の質問には使えない。
+- **確認**　[作業記録](worklog/2027-01-02-value-text-design.md#実装と確認)
 
 ## 画面比率のプレビュー
 

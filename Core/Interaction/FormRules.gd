@@ -10,6 +10,8 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 # Scene lets the player pick scenes of the story with a slider, and a button for
 # every line of options takes the number of the shown one.
 const TYPES := ["Choice", "Toggle", "Dropdown", "Text", "Slider", "Scene"]
+# A value as it is, from an element of an Input Panel. A form does not have it.
+const VALUE := "Value"
 # The answer beside the others which tells whether the form was left without answers.
 const CANCELLED := "cancelled"
 const PAGE := {"title": "", "text": "", "picture": null, "questions": []}
@@ -26,7 +28,7 @@ static func validate(pages: Array, can_cancel := false) -> String:
 			if can_cancel and q.name == CANCELLED: return "A question cannot have the name " + CANCELLED
 			if seen.has(q.name): return "Two questions have the name " + q.name
 			seen[q.name] = true
-			if q.type not in TYPES: return "%s: unknown type %s" % [q.name, q.type]
+			if q.type not in TYPES + [VALUE]: return "%s: unknown type %s" % [q.name, q.type]
 			var problem := ""
 			if q.type in ["Choice", "Dropdown"]: problem = Rules.validate_options(q.options, true)
 			elif q.type == "Toggle": problem = Rules.validate_toggles(q.options)
@@ -108,5 +110,6 @@ static func sample(pages: Array, can_cancel := false) -> Variant:
 			if q.type in ["Choice", "Dropdown"]: values[q.name] = Rules.options(q.options)[0].value
 			elif q.type == "Toggle": values[q.name][0] = true
 			elif q.type == "Scene": values[q.name] = range(1, values[q.name].size() + 1)
+			elif q.type == VALUE: values[q.name] = 1
 			elif q.type == "Text": values[q.name] = "1" if q.numeric else "回答"
 	return answer(pages, values, can_cancel)

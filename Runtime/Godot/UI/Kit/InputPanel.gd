@@ -61,7 +61,8 @@ func _dress() -> void:
 
 # Empty again and on the first page.
 func reset() -> void:
-	for input in _inputs(self): input.reset()
+	for node in find_children("*", "Control", true, false):
+		if node.has_method("is_held") and node.is_held() or node.has_method("empties_with_panel") and node.empties_with_panel(): node.reset()
 	_tell_missing(false)
 	if paged and is_inside_tree(): _show_page(0, true)
 

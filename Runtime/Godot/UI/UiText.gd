@@ -6,7 +6,7 @@ const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
 const PROPERTIES := ["text", "label", "title", "format", "placeholder", "placeholder_text", "previous_text", "restart_text",
 	"pause_text", "resume_text", "next_text", "submit_text", "back_text", "missing_text", "number_text", "unknown",
-	"confirm_text", "yes_text", "no_text", "sent_text", "close_text", "cancel_text", "cancel_question"]
+	"confirm_text", "yes_text", "no_text", "sent_text", "close_text", "cancel_text", "cancel_question", "empty_text"]
 # Lists with one choice per line. Values and keys stay as they are.
 const LISTS := {"options": "value", "toggles": "key", "buttons": "key"}
 # Lists of plain texts. The place in the list belongs to the key.
@@ -23,6 +23,10 @@ var _names := RegEx.create_from_string("\\{([^{}\\n]+)\\}")
 
 static func _readable(value: Variant) -> bool:
 	return value is String and RegEx.create_from_string("\\p{L}").search(value.replace("{value}", "")) != null
+
+# A text which the player or a link writes, not the author.
+static func _is_entered(node: Node, property: String) -> bool:
+	return property == "text" and (node is LineEdit or node is TextEdit or "empty_text" in node)
 
 static func _lines(property: String, source: String) -> Array:
 	return Rules.options(source) if property == "options" else FormRules.places(source) if property == "buttons" else Rules.toggles(source)
@@ -43,7 +47,7 @@ static func items(root: Node) -> Array:
 	var result := []
 	for node in _nodes(root):
 		for property in PROPERTIES:
-			if not property in node or (property == "text" and (node is LineEdit or node is TextEdit)): continue
+			if not property in node or _is_entered(node, property): continue
 			if node.has_method("hidden_texts") and property in node.hidden_texts(): continue
 			var key := "ui:%s:%s" % [root.get_path_to(node), property]
 			if _readable(node.get(property)): result.append({"key": key, "kind": "ui", "speaker": "", "source": node.get(property)})
@@ -99,7 +103,7 @@ func remember(root: Node) -> void:
 	_find_filled(root)
 
 func _find_filled(root: Node) -> void:
-	_filled = _nodes(root).filter(func(node): return node is Label and node.text.contains("{")).map(func(node): return {"node": node, "text": node.text, "now": node.text, "pages": _pages_around(node)})
+	_filled = _nodes(root).filter(func(node): return node is Label and node.text.contains("{") and not _is_entered(node, "text")).map(func(node): return {"node": node, "text": node.text, "now": node.text, "pages": _pages_around(node)})
 
 # The Input Panel whose page a text can name.
 static func _pages_around(node: Node) -> Node:
@@ -138,7 +142,7 @@ func apply(root: Node, entries: Dictionary) -> void:
 				if text != item[1]: texts[item[0]] = text
 			if "translated" in node and property in node and node.translated != texts: node.translated = texts
 		for property in PROPERTIES + LISTS.keys():
-			if not property in node or not node.get(property) is String or (property == "text" and (node is LineEdit or node is TextEdit)): continue
+			if not property in node or not node.get(property) is String or _is_entered(node, property): continue
 			var key := "ui:%s:%s" % [root.get_path_to(node), property]
 			var id := "%d:%s" % [node.get_instance_id(), property]
 			var value: String = node.get(property)

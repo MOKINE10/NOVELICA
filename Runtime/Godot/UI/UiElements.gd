@@ -15,7 +15,7 @@ const SCRIPTS := {"Choice": "Choice", "Press": "PressButton", "Slider": "SliderI
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "Button", "StartButton": "StartButton", "ContinueButton": "ContinueButton", "OpenScreenButton": "OpenScreenButton", "BackButton": "BackButton", "TitleButton": "TitleButton", "QuitButton": "QuitButton",
 	"SegmentButton": "SegmentButton", "LinkButton": "LinkButton", "ResetSettingsButton": "ResetSettingsButton", "ImageButton": "ImageButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "StoryPanel": "StoryPanel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker",
+	"Panel": "Panel", "StoryPanel": "StoryPanel", "InputPanel": "InputPanel", "List": "List", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "Effect": "Effect", "ScenePicker": "ScenePicker", "ValueText": "ValueText",
 	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides", "Log": "Log"}
 # Settings which came later. They are only written when they have another value,
 # so that the files of older works stay as they are.
@@ -54,6 +54,8 @@ const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anch
 	"rotation", "scale", "pivot_offset", "pivot_offset_ratio"]
 const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color",
 	"theme_override_constants/outline_size": "outline", "theme_override_colors/font_outline_color": "outline_color"}
+# Types whose look is that of a Label of Godot.
+const LABELS := ["Text", "ValueText"]
 
 var error := ""
 var only_godot := PackedStringArray()
@@ -127,10 +129,23 @@ func _export_kit(node: Control, type: String, result: Dictionary, path: String) 
 		if p.name in APART: continue
 		if is_added(type, p.name) and usual(type, p.name) == node.get(p.name): continue
 		settings[p.name] = _write(node.get(p.name), "%s.%s" % [type, p.name], path)
+	var known := _fields(node).map(func(p): return p.name)
+	if type in LABELS: known.append_array(_export_label(node, settings, path))
 	result.settings = settings
 	var events := export_events(node, path)
 	if not events.is_empty(): result.events = events
-	_extras(node, _fields(node).map(func(p): return p.name), path)
+	_extras(node, known, path)
+
+# Writes the look of a Label into settings, and returns the properties it stands for.
+func _export_label(node: Label, settings: Dictionary, path: String) -> Array:
+	settings.align = [ALIGNS[node.horizontal_alignment], ALIGNS[node.vertical_alignment]]
+	settings.wrap = node.autowrap_mode != TextServer.AUTOWRAP_OFF
+	for key in LABEL_OVERRIDES:
+		if node.get(key) == null: continue
+		settings[LABEL_OVERRIDES[key]] = node.get(key) / float(Styles.OUTLINE_UNIT) if LABEL_OVERRIDES[key] == "outline" else _write(node.get(key), "", path)
+	var known := ["text", "horizontal_alignment", "vertical_alignment"] + LABEL_OVERRIDES.keys()
+	if node.autowrap_mode in [TextServer.AUTOWRAP_OFF, TextServer.AUTOWRAP_WORD_SMART]: known.append("autowrap_mode")
+	return known
 
 # What a node tells, with paths from the root.
 func export_events(node: Node, path: String) -> Dictionary:
@@ -154,13 +169,7 @@ func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, pa
 			if ui._styled: known.append_array(["theme", "theme_type_variation"])
 		"Text":
 			settings.text = node.text
-			settings.align = [ALIGNS[node.horizontal_alignment], ALIGNS[node.vertical_alignment]]
-			settings.wrap = node.autowrap_mode != TextServer.AUTOWRAP_OFF
-			known = ["text", "horizontal_alignment", "vertical_alignment"] + LABEL_OVERRIDES.keys()
-			if node.autowrap_mode in [TextServer.AUTOWRAP_OFF, TextServer.AUTOWRAP_WORD_SMART]: known.append("autowrap_mode")
-			for key in LABEL_OVERRIDES:
-				if node.get(key) == null: continue
-				settings[LABEL_OVERRIDES[key]] = node.get(key) / float(Styles.OUTLINE_UNIT) if LABEL_OVERRIDES[key] == "outline" else _write(node.get(key), "", path)
+			known = _export_label(node, settings, path)
 		"Image":
 			settings.image = _write(node.texture, "", path)
 			settings.fit = FITS.find_key(node.stretch_mode)
@@ -293,9 +302,10 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 	var settings: Dictionary = item.get("settings", {})
 	var before: Dictionary = now.get("settings", {})
 	for key in settings:
-		if not before.has(key) and not is_added(item.type, key) and not (item.type == "Text" and key in LABEL_OVERRIDES.values()): _fail("%s: unknown setting %s" % [path, key]); return
+		if not before.has(key) and not is_added(item.type, key) and not (item.type in LABELS and key in LABEL_OVERRIDES.values()): _fail("%s: unknown setting %s" % [path, key]); return
 		if settings[key] == before.get(key): continue
-		if SCRIPTS.has(item.type): _set_kit(node, item.type, key, settings[key], path)
+		if item.type in LABELS and key in LABEL_OVERRIDES.values() + ["align", "wrap"]: _set_basic(node, ui, "Text", key, settings[key], path)
+		elif SCRIPTS.has(item.type): _set_kit(node, item.type, key, settings[key], path)
 		else: _set_basic(node, ui, item.type, key, settings[key], path)
 	if item.get("changes", {}) != now.get("changes", {}):
 		if item.type == "SeekBar": ui.seek_bar_changes = item.get("changes", {})

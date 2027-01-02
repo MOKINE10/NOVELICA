@@ -2,12 +2,14 @@
 class_name NovelicaScenePicker
 extends "res://Runtime/Godot/UI/Kit/InputControl.gd"
 ## Lets the player pick scenes of the story with a slider, and a button for each
-## place takes the number of the shown one. It belongs into an Input Panel.
+## place takes the number of the shown one. It belongs into an Input Panel. Without
+## buttons it is only the slider, whose value is the number of the shown scene.
 const FormRules = preload("res://Core/Interaction/FormRules.gd")
 const SceneShow = preload("res://Runtime/Godot/UI/Kit/SceneShow.gd")
 const Pictures = preload("res://Runtime/Godot/UI/SeekPictures.gd")
 
-## One button per line, as "Text" or "Text | key", such as "1st".
+## One button per line, as "Text" or "Text | key", such as "1st". Empty leaves only
+## the slider, and links take the number of the scene from it.
 @export_multiline var buttons := "1位\n2位\n3位":
 	set(value):
 		buttons = value
@@ -30,10 +32,13 @@ var _pictures: Pictures
 var _view := {}
 var _picked := []
 var _ranks := []
+# The scene of the slider without buttons, kept when it is built again.
+var _number := 1
 
 func _init() -> void: begin_designed()
 func _element() -> String: return "ScenePicker"
 func _can_be_held() -> bool: return true
+func has_buttons() -> bool: return not FormRules.places(buttons).is_empty()
 
 func _build() -> void:
 	var book := _find_book() if not Engine.is_editor_hint() or Links.preview(self) and is_visible_in_tree() else null
@@ -64,13 +69,16 @@ func _build() -> void:
 	_view.slider.max_value = maxi(2, _view.scenes.size())
 	_view.slider.editable = _view.scenes.size() > 1
 	_part(_view.slider, "slider")
-	_view.slider.value_changed.connect(func(_value): SceneShow.show(self, _view, lines, _least()))
+	if not has_buttons(): _view.slider.value = clampi(_number, 1, maxi(1, _view.scenes.size()))
+	_view.slider.value_changed.connect(func(value):
+		_number = int(value)
+		SceneShow.show(self, _view, lines, _least()))
 	control.add_child(_view.slider)
-	var places := _box("ranks")
-	_body.add_child(places)
 	_ranks.clear()
 	var found := FormRules.places(buttons)
 	if _picked.size() != found.size(): _picked = found.map(func(_item): return null)
+	var places: Control = _box("ranks") if not found.is_empty() else null
+	if places != null: _body.add_child(places)
 	for i in found.size():
 		var button := _button("", "rank")
 		button.disabled = _view.scenes.is_empty() and not Engine.is_editor_hint()
@@ -100,6 +108,7 @@ func _reset() -> void:
 	if _pictures != null: _pictures.queue_free()
 	_pictures = null
 	_picked = []
+	_number = 1
 	_rebuild()
 
 # The live panel can be built several Sections before its page opens.
@@ -116,9 +125,21 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree(): _preview_open = false
 
 func _tick(_delta: float) -> void: SceneShow.draw(self, _view, lines, _least())
-func held_question() -> Dictionary: return super().merged({"type": "Scene", "options": buttons}, true)
-func held_value() -> Variant: return _picked
+func held_question() -> Dictionary: return super().merged({"type": "Scene", "options": buttons} if has_buttons() else {"type": FormRules.VALUE}, true)
+func held_value() -> Variant: return _picked if has_buttons() else current_value()
+# Also when it only shows something.
+func empties_with_panel() -> bool: return not has_buttons()
+
+# The buttons have the answers, where there are some.
+func current_value() -> Variant:
+	return null if has_buttons() or _view.get("scenes", []).is_empty() else int(_view.slider.value)
+
+func set_value(next: Variant) -> void:
+	if not (next is float or next is int): push_warning("%s needs the number of a scene." % name)
+	elif not _view.get("scenes", []).is_empty(): _view.slider.value = clampi(roundi(next), 1, _view.scenes.size())
+
 func _focus_target() -> Control: return _view.get("slider")
 func _problem() -> String:
+	if not has_buttons(): return ""
 	var problem := FormRules.validate_places(buttons)
 	return problem if not problem.is_empty() else "" if is_held() else "Put it into an Input Panel and enter an Answer Name."

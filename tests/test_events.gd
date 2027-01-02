@@ -33,6 +33,7 @@ func run() -> void:
 	check_paths()
 	check_upgrade()
 	await check_book()
+	check_from()
 	await check_places()
 	await check_restore()
 	await check_circle()
@@ -143,6 +144,18 @@ func check_book() -> void:
 	toggle.toggle_value()
 	await frames()
 	check(count.visible, "Turned off")
+	# Condition, text and variable all mean the value of the other element.
+	slider.value = 7
+	plus.events = {"pressed": [link("../Number", "SetText", {"from": ^"../Level", "text": "値{value}", "when": "value > 5"}), {"do": "SetVariable", "variable": "count", "expression": "value * 2", "from": ^"../Level"}]}
+	plus.press()
+	check(number.text == "値7" and is_same(book.get_variable("count"), 14), "Value From: %s %s" % [number.text, book.get_variable("count")])
+	slider.value = 3
+	plus.press()
+	check(number.text == "値7" and is_same(book.get_variable("count"), 6), "Left out by its condition: %s %s" % [number.text, book.get_variable("count")])
+	plus.events = {"pressed": [link("../Level", "AddValue", {"value": "1"})]}
+	slider.value = 0
+	book.set_variable("count", 3)
+	await frames()
 	slider.enabled = false
 	check(Inside.frame(slider).mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED, "Does not react")
 	# What the links have changed goes back, what the player has entered stays.
@@ -165,6 +178,22 @@ func check_book() -> void:
 	check(elements.apply(layer, text) and slider.events == before, "Nothing changes: " + elements.error)
 	check(elements.apply(layer, text.replace('"今は{value}"', '"{value}"')) and slider.events.value_changed[0].text == "{value}" and slider.events.reached.size() == 2, "A change in the file keeps the calls of scripts")
 	book.free()
+
+# The value of another element instead of that of the event.
+func check_from() -> void:
+	var types := {"A": "Button", "P": "Panel", "P/S": "Slider", "P/T": "Text", "V": "ValueText"}
+	var made := {"target": "V", "do": "SetValue", "from": "P/S", "value": "value"}
+	check(Core.validate({"pressed": [made]}, "Button", types).is_empty() and Core.validate({"pressed": [{"do": "SetVariable", "variable": "a", "expression": "value", "from": "P/S"}]}, "Button", types).is_empty(), "Takes a value")
+	check(Core.validate({"pressed": [made.merged({"from": "P/T"}, true)]}, "Button", types).contains("no value"), "A text has none")
+	check(Core.missing({"pressed": [made.merged({"from": "Gone"}, true)]}, types) == ["Gone"], "One which is not there")
+	check(Core.events_of("ValueText") == ["value_changed"] and ["SetValue", "AddValue", "Reset"].all(func(name): return name in Core.functions_of("ValueText")), "A Value Text")
+	for item in [["P/S", "A", ^"P/S"], ["P/B", "P/S", ^"../S"], [Links.ABOVE, "P/S", ^"Root/P/S"]]:
+		var wanted: NodePath = item[2] if item[0] != "P/S" else ^"../../A"
+		var from: String = item[1]
+		var native: Dictionary = Links.native({"pressed": [{"target": "V", "do": "SetValue", "from": from, "value": "value"}]}, item[0], Callable())
+		check(native.pressed[0].from == wanted, "From %s: %s" % [item[0], native.pressed[0].from])
+		check(Links.plain(native, item[0], Callable()) == {"pressed": [{"target": "V", "do": "SetValue", "from": from, "value": "value"}]}, "And back: %s" % [Links.plain(native, item[0], Callable())])
+	check(Links.plain({"pressed": [{"target": ^"../V", "do": "Show", "from": NodePath()}]}, "A", Callable()) == {"pressed": [{"target": "V", "do": "Show"}]}, "An empty one is not written")
 
 # The UI itself tells when the story stops, when a variable changes and when the
 # player comes to another place.

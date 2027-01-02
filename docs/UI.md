@@ -99,7 +99,8 @@ Book直下の`UI`（`NovelicaUI`、CanvasLayer、layer 128）に、物語の上�
 | `NovelicaForm` | 複数の質問をページに分けて聞く |
 | `NovelicaFreeMap` | 絵の上の場所を選ぶ |
 | `NovelicaInputPanel` | 中のボタンで答える窓。[複数の入力をまとめる](#複数の入力を一つの窓にまとめる)こともできる |
-| `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う。**Shown Text** を **All** にすると、場面のすべての文章を見せる |
+| `NovelicaScenePicker` | 物語の場面を選び、順位を付ける。Input Panelの中で使う。**Shown Text** を **All** にすると、場面のすべての文章を見せる。**Buttons** を空にすると、スライダーだけになる |
+| `NovelicaValueText` | Eventsで渡された値を見せて、覚える文字。Input Panelの中では答えにもできる |
 | `NovelicaGauge` | 変数をバーや値で表示する。入力は受け取らない |
 
 どの部品も、それだけで完成しています。表示していれば操作でき、Wait Inputがなくても使えます。たとえば `NovelicaTextInput` を出したままにすれば、メモ帳になります。部品が生成するボタンなどは保存せず、UI Controlsの対象にもなりません。
@@ -274,7 +275,8 @@ UnityのButtonのOnClickと同じ考え方です。部品のInspectorの **Event
 | --- | --- |
 | 1段目 | 相手の部品。変数を変えるときは **Variable**、知らせを出すときは **Message** |
 | 2段目 | その部品にできること |
-| Value | 式。数、`"文字"`、変数の名前、`score + 1` など。`value` と書くと、そのイベントの値 |
+| Value From | `value` が指す値の出どころ。**This Event** はそのイベントの値。部品を選ぶと、その部品の今の値。値を使う機能のときだけ出る |
+| Value | 式。数、`"文字"`、変数の名前、`score + 1` など。`value` と書くと、**Value From** の値 |
 | When | 式が真のときだけ行う。空欄ならいつも行う |
 
 たとえば、押すと増えるカウンターは次のどちらでも作れます。
@@ -283,6 +285,8 @@ UnityのButtonのOnClickと同じ考え方です。部品のInspectorの **Event
 - **変数に数えさせる**　ボタンの **Pressed** から **Variable** の `count` へ、**Add** で `1`。文字には `{count}` と書きます。
 
 変数はブックマークに残り、台本の分岐にも使えます。スライダーの値は、その場限りです。
+
+**押したときの値を、文字に写して覚える**こともできます。ボタンの **Pressed** から **ValueText** の **Set Value** へつなぎ、**Value From** でスライダーを選び、**Value** に `value` と書きます。**Format** を `{value}位` のようにすると、見せ方が変わります。
 
 - 一時停止の間だけ出すときは、`UI` を選び、**Pause Changed** から部品の **Set Shown** へ `value`。変数に合わせて出すときは、**Variables Changed** から **Set Shown** へ `score > 3` のような式を書きます。始めの表示に合わせて、部品の **Is Shown** も決めてください。
 - **More Events** を押すと、マウスで指したときや表示が変わったときなど、ほかのイベントも出ます。
@@ -307,6 +311,14 @@ ui.element("Level").value_changed.connect(func(value): print(value))
 4. 未入力のときに見せる文字を置き、その名前を窓の **Missing Element** に入れます。
 
 いくつかのステップに分けるときは、窓の **Paged** をオンにし、直下に `NovelicaPanel` をステップの数だけ置きます。ボタンから窓の **Next Page** と **Previous Page** へつなぐと、めくれます。最後のステップだけに出すボタンは、窓の **Page Changed** からそのボタンの **Set Shown** へ、**Value** を `page == pages` にしてつなぎます。文字に `{page} / {pages}` と書くと番号が出ます。
+
+場面に順位を付ける画面を自分で配置するときは、窓の中に次の3つを置きます。
+
+1. **ScenePicker**。**Buttons** と **Answer Name** を空にし、**Is Shown** をオンにします。
+2. 順位ごとの **Button**。**Pressed** の相手をその順位の **ValueText**、機能を **Set Value**、**Value From** を場面選び、**Value** を `value` にします。
+3. 順位ごとの **ValueText**。**Answer Name** を `fun_1` のように付け、答えなくてもよければ **Required** をオフにします。
+
+同じボタンをもう一度押しても、取り消しにはなりません。「どれか1つは必須」という決め方もできません。
 
 ### 短い知らせを出す
 

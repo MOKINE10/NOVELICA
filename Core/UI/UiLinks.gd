@@ -14,6 +14,11 @@ const INPUTS := ["Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown",
 const PANELS := ["Panel", "StoryPanel", "InputPanel"]
 # These are nodes without any events.
 const SILENT := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Custom"]
+# They look like a text, and only tell which value they have.
+const VALUE_TEXTS := ["ValueText"]
+# Another element can take the value of these, with "from". A ScenePicker has one
+# while it has no buttons.
+const READABLE := ["Slider", "Toggle", "TextInput", "Dropdown", "Press", "ScenePicker", "ValueText"]
 # The UI of a Book and a screen tell something as well.
 const UI := "UI"
 const SCREEN := "Screen"
@@ -21,7 +26,7 @@ const SCREEN := "Screen"
 # {event: [the types which tell it]}. An empty list stands for every element.
 const EVENTS := {
 	"pressed": BUTTONS, "released": BUTTONS,
-	"value_changed": ["Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "ScenePicker"], "submitted": ["Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "InputPanel"],
+	"value_changed": ["Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "ScenePicker", "ValueText"], "submitted": ["Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "InputPanel"],
 	"reached": ["Slider"], "dropped": ["Slider"], "turned_on": ["Toggle"], "turned_off": ["Toggle"], "spot_pressed": ["FreeMap"],
 	"page_changed": ["InputPanel", "Form"], "deleting_changed": ["BookmarkList"], "can_delete_changed": ["BookmarkList"],
 	"started": [UI], "pause_changed": [UI], "variables_changed": [UI, SCREEN], "opened": [SCREEN], "closed": [SCREEN],
@@ -42,8 +47,8 @@ const OF := {
 	"SetEnabled": ["Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "SegmentButton", "LinkButton", "ResetSettingsButton", "ImageButton",
 		"Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "ScenePicker",
 		"PlaybackButtons", "SpeedSlider", "TextSpeedSlider", "VolumeSlider", "SettingToggle", "LanguageButtons", "HideButton", "SkipButton", "BookList", "BookmarkList", "UiScaleSlider", "Gallery", "Encyclopedia"],
-	"SetValue": ["Slider", "Toggle", "TextInput", "Dropdown"], "AddValue": ["Slider"], "ToggleValue": ["Toggle"],
-	"Reset": ["Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "ScenePicker", "InputPanel"], "SetText": ["Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "SegmentButton", "LinkButton", "ResetSettingsButton", "ImageButton", "Text", "Press"], "SetImage": ["Image"],
+	"SetValue": ["Slider", "Toggle", "TextInput", "Dropdown", "ScenePicker", "ValueText"], "AddValue": ["Slider", "ValueText"], "ToggleValue": ["Toggle"],
+	"Reset": ["Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "ScenePicker", "InputPanel", "ValueText"], "SetText": ["Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "SegmentButton", "LinkButton", "ResetSettingsButton", "ImageButton", "Text", "Press"], "SetImage": ["Image"],
 	"Submit": ["InputPanel"], "NextPage": ["InputPanel", "Form"], "PreviousPage": ["InputPanel", "Form"],
 	"ToggleDeleting": ["BookmarkList"], "ShowToast": ["Toast"],
 }
@@ -53,14 +58,19 @@ const FREE := ["SetVariable", "ShowToast"]
 const STORY := ["ShowToast", "Submit"]
 # Where a page in the browser can lead.
 const ADDRESSES := ["https://", "http://", "mailto:"]
-# "when" leaves the link out while it is not true.
-const COMMON := {"target": "text?", "when": "formula?"}
+# "when" leaves the link out while it is not true. "from" is the element whose value
+# now is meant by value, instead of what the event brings. While it has none, the
+# link is left out.
+const COMMON := {"target": "text?", "from": "text?", "when": "formula?"}
 
 static func events_of(type: String) -> Array:
-	return EVENTS.keys().filter(func(event): return type in EVENTS[event] or EVENTS[event].is_empty() and type not in SILENT and type not in [UI, SCREEN])
+	return EVENTS.keys().filter(func(event): return type in EVENTS[event] or EVENTS[event].is_empty() and type not in SILENT + VALUE_TEXTS + [UI, SCREEN])
 
 static func functions_of(type: String) -> Array:
 	return FUNCTIONS.keys().filter(func(name): return name != "SetVariable" and (not OF.has(name) or type in OF[name]))
+
+# Whether a value goes with it, which can come from another element.
+static func takes_value(name: String) -> bool: return FUNCTIONS.get(name, {}).keys().any(func(key): return key in ["value", "text", "expression"])
 
 # events: {event: [link]}. type: what tells them. types: {path: type} of all
 # elements to which a link can lead. Returns what is wrong, or an empty text.
@@ -79,7 +89,8 @@ static func missing(events: Dictionary, types: Dictionary) -> Array:
 	var result := []
 	for event in events:
 		for link in events[event]:
-			if not link.get("target", "").is_empty() and not types.has(link.target): result.append(link.target)
+			for key in ["target", "from"]:
+				if not link.get(key, "").is_empty() and not types.has(link[key]): result.append(link[key])
 	return result
 
 static func _link(link: Variant, event: String, types: Dictionary) -> String:
@@ -95,6 +106,8 @@ static func _link(link: Variant, event: String, types: Dictionary) -> String:
 			return "%s needs %s" % [link.do, key]
 		var problem := _problem(kind.trim_suffix("?"), link[key], kind.ends_with("?"))
 		if not problem.is_empty(): return "%s: %s %s" % [link.do, key, problem]
+	var giver: String = link.get("from", "")
+	if types.has(giver) and types[giver] not in READABLE: return "%s: %s is a %s, which has no value to take" % [link.do, giver, types[giver]]
 	var target: String = link.get("target", "")
 	if target.is_empty(): return "" if link.do in FREE else link.do + " needs a target"
 	if link.do == "SetVariable": return "SetVariable has no target"

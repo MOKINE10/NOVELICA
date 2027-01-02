@@ -96,7 +96,7 @@ func start(scope: Node) -> void:
 	live.preview_scope = scope
 	for part in parts:
 		if part is NovelicaPanel: part.sync_shown()
-		if part is NovelicaInputPanel or part is NovelicaForm: part.reset()
+		if part is NovelicaInputPanel or part is NovelicaForm or part is NovelicaValueText: part.reset()
 		if part.has_method("_notice_value"): part._notice_value()
 		if part is NovelicaToast: part.clear()
 	live._tell_events()

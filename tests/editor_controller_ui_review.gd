@@ -52,6 +52,9 @@ func _run() -> void:
 	picker.required = false
 	var done = part(second, NovelicaButton.new(), "Done")
 	done.text = ""
+	var count = part(root, NovelicaValueText.new(), "Count")
+	count.format = "{value}点"
+	count.empty_text = "なし"
 	open.events = {"pressed": [
 		{"do":"Show", "target":^"../Phone"},
 		{"do":"SetText", "target":^"../Phone/Title", "text":"Changed"},
@@ -62,6 +65,7 @@ func _run() -> void:
 		{"do":"SetValue", "target":^"../Phone/Level", "value":"10"},
 		{"do":"AddValue", "target":^"../Phone/Level", "value":"2"},
 		{"do":"ToggleValue", "target":^"../Phone/Switch"},
+		{"do":"SetValue", "target":^"../Count", "from":^"../Phone/Level", "value":"value + 1"},
 		{"do":"Call", "target":^"../Phone/Title", "method":"hide"}]}
 	close.events = {"pressed":[{"do":"Hide", "target":^".."}]}
 	toggle.events = {"turned_off":[{"do":"SetText", "target":^"../Title", "text":"Off"}]}
@@ -74,6 +78,7 @@ func _run() -> void:
 	var live: Node = book.get_ui_layer().ui_root
 	check(live != root and not button_for("Close").visible and button_for("External").disabled and button_for("Quit").disabled, "Only available controls work")
 	check(not pad.preview.warnings.is_empty(), "Call is named")
+	check(live.get_node("Count").text == "なし" and count.text == "{value}点", "A Value Text begins empty: %s, %s" % [live.get_node("Count").text, count.text])
 	button_for("Open").pressed.emit()
 	await settle()
 	check(book.paused and live.get_node("Phone").visible and button_for("Close").visible, "Open Story Panel")
@@ -81,6 +86,7 @@ func _run() -> void:
 	check(live.get_node("Phone/Picture").texture != null and button_for("Blocked").disabled, "Image and disabled button")
 	check(book.variables.get("trial") == 7 and live.get_node("Phone/Level").current_value() == 12, "SetVariable, SetValue, AddValue")
 	check(live.get_node("Phone/Switch").held_value() == [true], "ToggleValue")
+	check(live.get_node("Count").text == "13点" and count.value == null and count.text == "{value}点", "Value From: %s, %s" % [live.get_node("Count").text, count.text])
 	check(label.text == "Before" and picture.texture == null and level.current_value() == 50 and blocked.enabled, "Original untouched")
 	await compare_files("Open panel")
 	check(live.get_node("Phone/Title").text == "Changed" and book.paused, "Save retains live preview")

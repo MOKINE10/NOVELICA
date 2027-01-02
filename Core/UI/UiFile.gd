@@ -15,7 +15,7 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 	"SettingToggle": "SettingToggle", "LanguageButtons": "LanguageButtons", "HideButton": "HideButton", "SkipButton": "SkipButton",
 	"Button": "MenuButton", "StartButton": "MenuButton", "ContinueButton": "MenuButton", "OpenScreenButton": "MenuButton", "BackButton": "MenuButton", "TitleButton": "MenuButton", "QuitButton": "MenuButton",
 	"SegmentButton": "MenuButton", "LinkButton": "MenuButton", "ResetSettingsButton": "MenuButton", "ImageButton": "MenuButton", "ClickMark": "ClickMark", "BookList": "BookList", "BookmarkList": "BookmarkList",
-	"Panel": "Panel", "StoryPanel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker",
+	"Panel": "Panel", "StoryPanel": "Panel", "InputPanel": "Panel", "Dropdown": "Dropdown", "Form": "Form", "FreeMap": "FreeMap", "Toast": "Toast", "ScenePicker": "ScenePicker", "ValueText": "ValueText",
 	"UiScaleSlider": "UiScaleSlider", "Gallery": "Gallery", "Encyclopedia": "Encyclopedia", "PageText": "PageText", "Slides": "Slides", "Log": "Log"}
 # Frames which hold other elements.
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel"]
@@ -25,7 +25,7 @@ const FIELDS := ["name", "type", "place", "min_size", "visible", "opacity", "set
 # These need the player around the Books.
 const ONLY_ON_SCREENS := ["UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 # What a screen of Screens.json can have. The others belong to a story.
-const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "LinkButton", "ResetSettingsButton", "ImageButton",
+const ON_SCREENS := ["Group", "Row", "Column", "Grid", "List", "Effect", "Text", "ValueText", "Image", "Box", "Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "LinkButton", "ResetSettingsButton", "ImageButton",
 	"Panel", "SpeedSlider", "TextSpeedSlider", "VolumeSlider",
 	"SettingToggle", "LanguageButtons", "HideButton", "BookList", "BookmarkList", "Custom",
 	"Choice", "Press", "Slider", "Toggle", "TextInput", "Dropdown", "Form", "FreeMap", "UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]

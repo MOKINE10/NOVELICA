@@ -3,7 +3,7 @@ extends RefCounted
 # Runs the links of an element: when it tells an event, functions of other
 # elements, variables and methods of scripts are called from top to bottom.
 # A node keeps them in events as {event: [link]}. A link is one of UiLinks.gd,
-# with the target as a path from the node, so that Godot follows a new name and
+# with its elements as paths from the node, so that Godot follows a new name and
 # a copy leads to its own elements. The picture of SetImage is the picture itself.
 const Core = preload("res://Core/UI/UiLinks.gd")
 const Formula = preload("res://Core/Interaction/Formula.gd")
@@ -14,6 +14,8 @@ const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 # A method of a script. Only Godot knows it, so UI.json leaves it out.
 const CALL := "Call"
 const DEEPEST := 32
+# The entries of a link which lead to an element.
+const PATHS := ["target", "from"]
 
 static var _depth := 0
 static var _at_once := false
@@ -98,6 +100,14 @@ static func values(source: Node, value: Variant) -> Dictionary:
 static func _run(link: Dictionary, source: Node, value: Variant, at_once: bool) -> bool:
 	if Engine.is_editor_hint() and link.do in [CALL, "ToggleDeleting"]: return true
 	if link.do != CALL and Core.unfinished(link): return true
+	if link.has("from") and not str(link.from).is_empty():
+		var giver := source.get_node_or_null(link.from)
+		if Engine.is_editor_hint() and giver != null and not Actions.root_of(source).is_ancestor_of(giver): return true
+		if giver == null or not giver.has_method("current_value"):
+			push_warning("%s: %s takes the value of a node which has none: %s" % [source.name, link.do, link.from])
+			return true
+		value = giver.current_value()
+		if value == null: return true
 	var known := values(source, value)
 	if not link.get("when", "").strip_edges().is_empty() and not is_same(evaluate(link.when, known), true): return true
 	# A place in the story brings its variables with it.
@@ -240,13 +250,14 @@ static func plain(events: Dictionary, path: String, asset: Callable) -> Dictiona
 		for link in events[event]:
 			if link.do == CALL or Core.unfinished(link): continue
 			var copy := {}
-			for key in ["target", "do"] + Core.FUNCTIONS[link.do].keys() + ["at", "when"]:
-				if not link.has(key): continue
+			for key in ["target", "do", "from"] + Core.FUNCTIONS[link.do].keys() + ["at", "when"]:
+				if not link.has(key) or key in PATHS and str(link[key]).is_empty(): continue
 				copy[key] = link[key]
-				if key == "target": copy.target = str(link.target).trim_prefix("Root/") if path == ABOVE else Core.to_absolute(path, str(link.target))
+				if key in PATHS: copy[key] = str(link[key]).trim_prefix("Root/") if path == ABOVE else Core.to_absolute(path, str(link[key]))
 				elif key == "image": copy.image = asset.call(link.image)
 				elif link[key] is String and link[key].is_empty() and key != "text": copy.erase(key)
-			if copy.get("target") == "": copy.erase("target")
+			for key in PATHS:
+				if copy.get(key) == "": copy.erase(key)
 			if copy.get("operation") == "Set": copy.erase("operation")
 			list.append(copy)
 		if not list.is_empty(): result[event] = list
@@ -258,7 +269,8 @@ static func native(events: Dictionary, path: String, asset: Callable, before := 
 	for event in events:
 		result[event] = events[event].map(func(link):
 			var copy: Dictionary = link.duplicate()
-			if copy.has("target"): copy.target = NodePath("Root/" + copy.target if path == ABOVE else Core.to_relative(path, copy.target))
+			for key in PATHS:
+				if copy.has(key): copy[key] = NodePath("Root/" + copy[key] if path == ABOVE else Core.to_relative(path, copy[key]))
 			if copy.has("image"): copy.image = asset.call(copy.image)
 			return copy)
 	for event in before:

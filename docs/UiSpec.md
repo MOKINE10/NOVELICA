@@ -207,7 +207,7 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 
 決まった並びの `Form` では足りないときに、入力部品を好きな位置に置き、答えを一度に受け取ります。
 
-- `InputPanel` の中の `TextInput`、`Dropdown`、`Toggle`、`Slider`、`ScenePicker` に `answer_name` を書くと、部品ごとの決定ボタンは出ず、`InputPanel` が開いている間は常に使えます。
+- `InputPanel` の中の `TextInput`、`Dropdown`、`Toggle`、`Slider`、`ScenePicker`、`ValueText` に `answer_name` を書くと、部品ごとの決定ボタンは出ず、`InputPanel` が開いている間は常に使えます。
 - `Submit` の `value` を省くと、すべての答えをまとめて渡します。変数の名前と値の決まりは[フォーム](#form)と同じで、`変数名_answer_name` に入ります。
 - `required` の初期値は `true` です。必須の答えが足りない間は渡さず、同じイベントの後のつなぎも行いません。
 - `missing_element` に `InputPanel` の中の部品の道筋を書くと、答えが足りないまま進もうとしたときに、その部品を表示します。足りない答えがなくなると消えます。
@@ -215,6 +215,40 @@ UIを、構造と動きを決める**フレーム**と、見た目を決める**
 - ステップのある `InputPanel` の中では、文字の `{page}`、`{pages}` と、式の `page`、`pages` に、今のステップと数が入ります。窓の `page_changed` からボタンの `SetShown` へ `"value": "page == pages"` とつなぐと、最後のステップだけのボタンになります。
 
 `ScenePicker` は、スライダーで選んだ場面を、`buttons` に書いた順位のボタンに入れる部品です。`Form` の質問の `Scene` と同じ規則で、`sections` で範囲を絞れます。`shown_text` を `All` にすると、場面の最初の文章だけでなく、すべての文章を空白でつないで見せます。このとき、文を画面に残すために出し直しただけのBlockは飛ばします。同じウィンドウ、同じ話者で、直前のBlockまでに出ていた文（書き足した分を含む）と同じ文がそれに当たります。空白と改行の違いは問いません。間に別の文や、文のないBlockが入れば、同じ台詞でも見せます。`lines` は文章に空ける行数で、入りきらない文章は `…` で終わります。初期値は3です。
+
+`buttons` を空にすると、順位のボタンのないスライダーになります。
+
+- 値は今の場面の番号（1から）です。見た場面がまだなければ、値はありません。
+- `answer_name` を書くと番号そのものが答えになります。書かなければ、ほかの入力部品と同じく `start_open` を `true` にして表示し、[`from`](#イベントとつなぎ)で番号を読みます。
+- `SetValue` で番号の場面へ動きます。範囲の外は端の場面になります。
+- ステップをめくっても番号は残り、`InputPanel` を空に戻すと1に戻ります。
+- ボタンの段がなくなるので、`Fit Node` ではスライダーの位置が下がります。部品の高さで合わせます。
+
+ボタンのある `ScenePicker` は、値を持たず、`value_changed` も出しません。答えは順位ごとの番号です。
+
+#### ValueText
+
+[つなぎ](#イベントとつなぎ)で渡された値を見せて、覚える文字です。`InputPanel` の中では、答えの一つにできます。
+
+| 設定 | 内容 | 初期値 |
+| --- | --- | --- |
+| `answer_name` | 答えの名前。空なら見せるだけ | 空 |
+| `required` | 答えが要るか | `true` |
+| `format` | 見せ方。`{value}` が値になる | `{value}` |
+| `empty_text` | 値がない間の文字 | 空 |
+
+- 値は数、文字、真偽です。数は数のまま変数に入ります。空の文字も値で、値がないこととは区別します。
+- `AddValue` は数だけを足します。値がなければ0から数えます。
+- `Reset` で値がなくなります。`InputPanel` を空に戻すときも、`answer_name` の有無によらずなくなります。ブックマークには残りません。
+- 文字の見た目は `Text` と同じ `settings`（`align`、`wrap`、`font`、`font_size`、`color`、`outline`、`outline_color`）で決めます。スタイルの番号はありません。
+- `format` と `empty_text` は翻訳の対象です。
+
+```json
+{"name": "Button1", "type": "Button", "settings": {"text": "1位"}, "events": {"pressed": [
+  {"target": "Survey/Rank1", "do": "SetValue", "from": "Survey/Scenes", "value": "value"}
+]}},
+{"name": "Rank1", "type": "ValueText", "settings": {"answer_name": "fun_1", "required": false}}
+```
 
 #### Form
 
@@ -576,7 +610,8 @@ Godotでは、画面に[Godotだけの部品](Game.md#完全カスタマイズ)�
 | `Toggle` | オン／オフ | `NovelicaToggle` |
 | `TextInput` | 文字か数値 | `NovelicaTextInput` |
 | `InputPanel` | つないだ `Submit` が渡した値か、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)。スマホの返信などに使う | `NovelicaInputPanel` |
-| `ScenePicker` | 選んだ場面の番号。`InputPanel` の中だけで使う | `NovelicaScenePicker` |
+| `ScenePicker` | 選んだ場面の番号。`InputPanel` の中で使う。`buttons` が空ならスライダーだけ | `NovelicaScenePicker` |
+| `ValueText` | つなぎで渡された値。`InputPanel` の中で `answer_name` を書いたとき。[詳細](#valuetext) | `NovelicaValueText` |
 | `Dropdown` | 一覧から選んだ値 | `NovelicaDropdown` |
 | `FreeMap` | 選んだ場所の値 | `NovelicaFreeMap` |
 | `Form` | すべての質問の答え | `NovelicaForm` |
@@ -728,11 +763,13 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | --- | --- |
 | `target` | 相手の部品。UIの一番上からの道筋で書く。同じ `UI.json` か、同じ画面の中だけ |
 | `do` | [基本機能](#基本機能) |
+| `from` | 値を読む部品。`target` と同じ書き方。省くとイベントの値を使う |
 | `value` `expression` | [式](Variables.md#条件と計算式)。文字列は `"\"はい\""` のように書く |
 | `when` | 式が真のときだけ行う。省くといつも行う |
 | `at` | `reached` と `dropped` だけ。境目の数 |
 
 - 上から順に行います。
+- `from` を書くと、`value`、`text` の `{value}`、`when`、`expression` の `value` が、イベントの値ではなく、その部品の今の値になります。読めるのは `Slider`、`Toggle`、`TextInput`、`Dropdown`、`Press`、ボタンのない `ScenePicker`、`ValueText` です。まだ値がなければ、警告を出さずにそのつなぎを飛ばします。
 - 式の `value` はイベントの値、`story_paused` は一時停止の間だけ真、ほかの名前は変数です。画面では、プレイヤーの変数です。
 - つなぎで値が変わったときも `value_changed` を出します。同じ値なら出しません。つなぎが輪になって止まらないときは、フレームをまたぐ値・変数・一時停止の通知も含め、同じ連鎖を32段で打ち切って警告を出します。新しい操作は別に数えます。
 - 計算できない式と、ない部品への道筋は警告になり、そのつなぎだけを飛ばします。
@@ -742,15 +779,15 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | イベント | 出す部品 | 起きたとき | `value` |
 | --- | --- | --- | --- |
 | `pressed` `released` | `Button` と機能付きのボタン | 押した、離した | |
-| `value_changed` | `Press`、`Slider`、`Toggle`、`TextInput`、`Dropdown`、`Form`、`ScenePicker` | 値が変わった | 今の値 |
+| `value_changed` | `Press`、`Slider`、`Toggle`、`TextInput`、`Dropdown`、`Form`、ボタンのない `ScenePicker`、`ValueText` | 値が変わった | 今の値 |
 | `submitted` | 入力の部品と `InputPanel` | 決定した | 答え |
 | `reached` `dropped` | `Slider` | 値が `at` 以上になった、以下になった | 今の値 |
 | `turned_on` `turned_off` | `Toggle` | オンにした、オフにした | 項目の値 |
 | `spot_pressed` | `FreeMap` | 場所を押した | 場所の値 |
 | `page_changed` | `InputPanel`、`Form` | ページが変わった | 番号 |
 | `deleting_changed` `can_delete_changed` | `BookmarkList` | 削除モード、消せるものの有無が変わった | 真か偽 |
-| `shown_changed` | すべて | 表示が変わった | 真か偽 |
-| `hovered` `unhovered` | すべて | 指した、外れた | |
+| `shown_changed` | すべて（`ValueText` を除く） | 表示が変わった | 真か偽 |
+| `hovered` `unhovered` | すべて（`ValueText` を除く） | 指した、外れた | |
 | `started` | UI | Bookが始まった | |
 | `pause_changed` | UI | 一時停止が変わった | 真か偽 |
 | `variables_changed` | UI、画面 | 変数が変わった | |
@@ -764,10 +801,10 @@ CSSそのものは採用しません。すべてのランタイムで同じ結�
 | --- | --- | --- |
 | `Show` `Hide` `ToggleShown` `SetShown` | すべて | 表示する、隠す、切り替える、`value` が真なら表示する |
 | `SetEnabled` | 操作できる部品 | `value` が真なら操作できる |
-| `SetValue` | `Slider`、`Toggle`、`TextInput`、`Dropdown` | 値を `value` にする |
-| `AddValue` | `Slider` | `value` を足す |
+| `SetValue` | `Slider`、`Toggle`、`TextInput`、`Dropdown`、`ScenePicker`、`ValueText` | 値を `value` にする |
+| `AddValue` | `Slider`、`ValueText` | `value` を足す |
 | `ToggleValue` | `Toggle` | オンとオフを反転する |
-| `Reset` | 入力の部品、`InputPanel` | 初期値に戻す |
+| `Reset` | 入力の部品、`InputPanel`、`ValueText` | 初期値に戻す。`ValueText` は値をなくす |
 | `SetText` | `Text`、`Press`、ボタン | 文字を `text` にする。`{value}` と `{変数}` を使える |
 | `SetImage` | `Image` | 画像を `image` にする |
 | `Submit` | `InputPanel` | `value` を答えにする。省くと、[中の入力部品の答え](#inputpanelで複数の入力をまとめる)をまとめて渡す |

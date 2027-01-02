@@ -8,7 +8,7 @@ const UiFile = preload("res://Core/UI/UiFile.gd")
 const Actions = preload("res://Runtime/Godot/UI/Actions.gd")
 # What can be added, by what it is for.
 const GROUPS := {
-	"Show": ["Text", "Image", "Box", "Gauge", "ClickMark", "Toast", "Log"],
+	"Show": ["Text", "ValueText", "Image", "Box", "Gauge", "ClickMark", "Toast", "Log"],
 	"Buttons": ["Button", "StartButton", "ContinueButton", "OpenScreenButton", "BackButton", "TitleButton", "QuitButton", "SegmentButton", "LinkButton", "ImageButton", "ResetSettingsButton", "HideButton", "SkipButton"],
 	"Inputs": ["Choice", "PressButton", "Slider", "Toggle", "TextInput", "Dropdown", "FreeMap", "Form", "ScenePicker"],
 	"Windows": ["Panel", "StoryPanel", "InputPanel"],
@@ -19,7 +19,7 @@ const GROUPS := {
 # The names of the files, where they differ.
 const TYPES := {"PressButton": "Press"}
 const LARGE := Vector2(1200, 700)
-const SIZES := {"Panel": Vector2(960, 540), "StoryPanel": Vector2(960, 540), "InputPanel": Vector2(960, 540), "Text": Vector2(480, 60), "Image": Vector2(320, 320), "Box": Vector2(320, 320), "List": Vector2(480, 540),
+const SIZES := {"Panel": Vector2(960, 540), "StoryPanel": Vector2(960, 540), "InputPanel": Vector2(960, 540), "Text": Vector2(480, 60), "ValueText": Vector2(480, 60), "Image": Vector2(320, 320), "Box": Vector2(320, 320), "List": Vector2(480, 540),
 	"Group": Vector2(480, 270), "Effect": Vector2(480, 270), "ClickMark": Vector2(34, 24), "Toast": Vector2(480, 160), "Form": Vector2(1640, 960), "FreeMap": Vector2(1920, 1080), "ScenePicker": Vector2(1470, 878),
 	"BookList": LARGE, "BookmarkList": LARGE, "Gallery": LARGE, "Encyclopedia": LARGE, "PageText": LARGE, "Slides": LARGE, "Log": LARGE}
 
