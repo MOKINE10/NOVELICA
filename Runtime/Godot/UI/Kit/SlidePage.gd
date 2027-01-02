@@ -5,7 +5,7 @@ var text := ""
 var picture: Texture2D
 var picture_fit := "Contain"
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _element() -> String: return "Slides"
 func _scrolls() -> bool: return true
 func _body_part() -> String: return ""

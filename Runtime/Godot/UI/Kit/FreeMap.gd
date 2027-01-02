@@ -40,7 +40,7 @@ var _buttons := {}
 var _seen := 0
 var _area: Control
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _element() -> String: return "FreeMap"
 func _scrolls() -> bool: return true
 func starts_by() -> StringName: return &"always_shown"

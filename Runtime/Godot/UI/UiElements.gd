@@ -119,7 +119,7 @@ static func _changes_of(node: Control, type: String, ui: Node) -> Dictionary:
 	return node.changes if SCRIPTS.has(type) and "changes" in node else {}
 
 static func _fields(node: Object) -> Array:
-	return node.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE)
+	return node.get_property_list().filter(func(p): return p.usage & PROPERTY_USAGE_STORAGE and p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name != "fits_node")
 
 func _export_kit(node: Control, type: String, result: Dictionary, path: String) -> void:
 	var settings := {}
@@ -183,7 +183,7 @@ func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, pa
 # Anything set on the node which UI.json has no word for.
 func _extras(node: Control, known: Array, path: String) -> void:
 	for p in node.get_property_list():
-		if not p.usage & PROPERTY_USAGE_STORAGE or p.name in COMMON or p.name in known or p.name == "modulate" and Opacity.is_all(node): continue
+		if not p.usage & PROPERTY_USAGE_STORAGE or p.name in COMMON or p.name in known or p.name == "fits_node" or p.name == "modulate" and Opacity.is_all(node): continue
 		var value: Variant = node.get(p.name)
 		if value == null or value == ClassDB.class_get_property_default_value(node.get_class(), p.name): continue
 		only_godot.append("%s (%s)" % [path, p.name])

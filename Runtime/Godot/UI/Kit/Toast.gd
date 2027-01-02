@@ -12,7 +12,7 @@ extends "res://Runtime/Godot/UI/Kit/KitControl.gd"
 var _shown := []
 
 func _init() -> void:
-	sizing = DESIGN
+	begin_designed()
 	mouse_filter = MOUSE_FILTER_IGNORE
 func _element() -> String: return "Toast"
 func _scrolls() -> bool: return true

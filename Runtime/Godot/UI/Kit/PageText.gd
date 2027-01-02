@@ -18,7 +18,7 @@ const KeyScroll = preload("res://Runtime/Godot/UI/Kit/KeyScroll.gd")
 var _text: PartBox
 var _seen := 0
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _element() -> String: return "Page"
 func _scrolls() -> bool: return true
 func _body_part() -> String: return ""

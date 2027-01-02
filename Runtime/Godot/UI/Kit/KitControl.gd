@@ -27,6 +27,11 @@ const DESIGN := "Design"
 		sizing = value
 		notify_property_list_changed()
 		_changed()
+# Godot leaves out of a scene what is as in the script, and there it is Fit Node. So
+# an element which begins with Design says by this that it has been changed.
+@export_storage var fits_node: bool:
+	get: return _begins_designed and sizing == FIT
+	set(value): if value: sizing = FIT
 # Which of the styles it has. 0 is none, for those which can be without. Look in
 # the Inspector shows it by its name.
 @export_storage var design := 1:
@@ -62,6 +67,10 @@ var _was_shown := true
 # Hidden while its design was edited, so it is built again once it is seen.
 var _stale := false
 var _sizing_known := false
+var _begins_designed := false
+func begin_designed() -> void:
+	_begins_designed = true
+	sizing = DESIGN
 var _outer: PartBox
 var _measuring := false
 var _body: PartBox

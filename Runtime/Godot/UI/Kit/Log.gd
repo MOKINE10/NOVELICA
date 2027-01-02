@@ -37,7 +37,7 @@ var _by_wheel := false
 # {what is not drawn now: its layer before}
 var _hidden := {}
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _element() -> String: return "Log"
 func _scrolls() -> bool: return true
 func _body_part() -> String: return ""

@@ -31,7 +31,7 @@ var _view := {}
 var _picked := []
 var _ranks := []
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _element() -> String: return "ScenePicker"
 func _can_be_held() -> bool: return true
 

@@ -25,7 +25,7 @@ var _seen := 0
 
 func _list() -> Array: return []
 
-func _init() -> void: sizing = DESIGN
+func _init() -> void: begin_designed()
 func _scrolls() -> bool: return true
 
 # The editor shows every entry as it is once it can be chosen.

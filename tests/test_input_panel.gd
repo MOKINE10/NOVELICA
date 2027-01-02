@@ -5,6 +5,7 @@ func run() -> void:
 	await check_collecting()
 	await check_pages()
 	await check_picker()
+	check_sizing()
 	await check_mark()
 	print("Input panel ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
@@ -140,6 +141,24 @@ func check_picker() -> void:
 	picker._take(1)
 	check(picker.held_value() == [null, null, null], "Taken back")
 	book.free()
+
+# Both sizes of an element come back from a saved scene, whichever it begins with.
+func check_sizing() -> void:
+	for type in [NovelicaScenePicker, NovelicaForm, NovelicaFreeMap, NovelicaToast, NovelicaChoice]:
+		for sizing in ["Fit Node", "Design"]:
+			var element: Node = type.new()
+			element.sizing = sizing
+			var scene := PackedScene.new()
+			scene.pack(element)
+			var opened: Node = scene.instantiate()
+			var copy: Node = element.duplicate()
+			check(opened.sizing == sizing and copy.sizing == sizing, "%s keeps %s: %s, %s" % [element.get_script().get_global_name(), sizing, opened.sizing, copy.sizing])
+			# Saved once more, as it was opened.
+			scene.pack(opened)
+			var again: Node = scene.instantiate()
+			check(again.sizing == sizing, "Saved again")
+			for node in [element, opened, copy, again]: node.free()
+	check(NovelicaScenePicker.new().sizing == "Design" and NovelicaChoice.new().sizing == "Fit Node", "What they begin with")
 
 # {"book", "segment", "mark"} with a mark behind the text.
 func check_mark() -> void:
