@@ -55,7 +55,7 @@ func snapshot(body: String) -> Dictionary:
 				properties.erase("video")
 				properties.erase("video_mute")
 			# The same holds for the text settings which came later.
-			for key in Scenario.CoreParser.TEXT_STYLE:
+			for key in Scenario.CoreParser.LATER:
 				if properties[key] == initial[key]: properties.erase(key)
 			for key in ["video_fit", "video_bars", "video_bars_color"]:
 				if properties[key] == usual[key]: properties.erase(key)

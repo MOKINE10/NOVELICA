@@ -14,6 +14,7 @@ const UiState = preload("res://Core/UI/UiState.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 const Toast = preload("res://Runtime/Godot/UI/Kit/Toast.gd")
+const Opacity = preload("res://Runtime/Godot/UI/Opacity.gd")
 const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 const Command = preload("res://Core/UI/UiCommand.gd")
 const Links = preload("res://Runtime/Godot/UI/Links.gd")
@@ -268,7 +269,7 @@ func change_shown(target: Control, value: bool, fade := 0.0) -> void:
 	_state.observe(id, _read(target))
 	_state.begin(data)
 	_take_over(target)
-	if value and not Shown.now(target): target.modulate.a = 1.0
+	if value and not Shown.now(target): target.modulate.a = Opacity.drawn(target, 1.0)
 	Shown.apply(target, value)
 
 # A function of the story uses an element, and gives it back as it was.
@@ -327,6 +328,7 @@ func _end_preview() -> void:
 
 func _read(target: Control) -> Dictionary:
 	var result: Dictionary = target.story_state() if target.has_method("story_state") else _look_of(target)
+	result.modulate[3] = Opacity.read(target, result.modulate[3])
 	# What a function has taken for a moment is not a state of the story.
 	if _lent.has(target): result.visible = _lent[target]
 	# Neither is what links have done.
@@ -342,7 +344,7 @@ func _apply(target: Control, value: Dictionary) -> void:
 	var color: Array = value.modulate
 	target.visible = value.visible
 	if target.has_method("sync_shown"): target.sync_shown()
-	target.modulate = Color(color[0], color[1], color[2], color[3])
+	target.modulate = Color(color[0], color[1], color[2], Opacity.drawn(target, color[3]))
 
 func begin_data(data: Dictionary) -> int:
 	var target := _target(data)
@@ -368,7 +370,7 @@ func step_data(data: Dictionary, token: int, elapsed: float) -> void:
 	var id := str(ui_root.get_path_to(target))
 	if not _state.step(id, token, elapsed): return
 	var value := _state.value(id)
-	target.modulate.a = value.modulate[3]
+	target.modulate.a = Opacity.drawn(target, value.modulate[3])
 	if not value.visible:
 		target.hide()
 		if target.has_method("sync_shown"): target.sync_shown()

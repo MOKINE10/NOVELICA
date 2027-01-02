@@ -21,7 +21,7 @@ static func export_detail(data: Dictionary, windows: Dictionary, initial := {}) 
 	if data.kind != "main_text":
 		if not initial.is_empty():
 			data = data.duplicate()
-			for key in Parser.TEXT_STYLE:
+			for key in Parser.LATER:
 				if data[key] == initial[key]: data.erase(key)
 		return data
 	var label: String = data.display_name

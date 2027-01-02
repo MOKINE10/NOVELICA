@@ -46,7 +46,7 @@ func run_catalog(kind: int) -> void:
 	check(Catalog.material_index(actor.rows.ex, "[clear]") == -1 and Catalog.material_index(actor.rows.ex, "missing") == -1, "Clear and unknown selections")
 	var parsed: Dictionary = model.sections[0].segments[0].blocks[0]
 	var context := {"characters": model.catalog.characters, "windows": {}, "defaults": {"offset": 0.0, "layer": 0,
-		"flip_h": false, "flip_v": false, "q_decay_enabled": true}}
+		"flip_h": false, "flip_v": false, "obj_opacity": 100.0, "q_decay_enabled": true}}
 	var detail := {"objects": {}, "background": {"bg_mask": {"asset_id": "transition.soft", "origin": "detail"}}}
 	var composed := Composer.compose_block(parsed, detail, context)
 	check(not composed.has("error"), "Merge catalog defaults into parsed entries")

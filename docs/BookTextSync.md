@@ -183,7 +183,7 @@ Block内の間は各objの `[T]` で開始時刻を指定する。オレンジ�
 | 構造 | `Segment`、`Block` で区切り、`Wait` で末尾の保持秒数、続く `Click` でクリック待ちを指定 |
 | 本文 | `W` と `/W` で囲む。`Speaker` で個別に話者を指定 |
 | オブジェクト | `O` に名前、`Type` に Ch / Img / Video / Text / General を指定 |
-| 配置 | `T` 開始秒、`L` レイヤー、`X`・`Y` 位置、`S` 拡大率、`R` 回転、`FH`・`FV` 反転 |
+| 配置 | `T` 開始秒、`L` レイヤー、`X`・`Y` 位置、`S` 拡大率、`R` 回転、`FH`・`FV` 反転、`OP` 不透明度（0～100、省略時は100） |
 | Fade | `FI` 表示または `FO` 非表示の所要秒数、`FT` 補間 |
 | Slide | `SL` 秒数、`ST` 補間、`SX`・`SY` 開始位置、`SS` 開始倍率、`SR` 開始角度 |
 | Quake | `QX`・`QY` 秒数、`QGX`・`QGY` 振幅、`QFX`・`QFY` 周波数、`QD` 減衰、`QJ` Jitter、`QJA` Jitterの倍率 |

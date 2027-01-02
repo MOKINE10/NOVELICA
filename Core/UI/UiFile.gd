@@ -21,7 +21,7 @@ const FRAMES := {"Choice": "Choice", "Press": "Press", "Slider": "Slider", "Togg
 const HOLDERS := ["Panel", "StoryPanel", "InputPanel"]
 # Custom stands for something which only one runtime has.
 const BASIC := ["SeekBar", "Group", "Row", "Column", "Grid", "List", "Effect", "Text", "Image", "Box", "Custom"]
-const FIELDS := ["name", "type", "place", "min_size", "visible", "settings", "changes", "events", "children"]
+const FIELDS := ["name", "type", "place", "min_size", "visible", "opacity", "settings", "changes", "events", "children"]
 # These need the player around the Books.
 const ONLY_ON_SCREENS := ["UiScaleSlider", "Gallery", "Encyclopedia", "PageText", "Slides"]
 # What a screen of Screens.json can have. The others belong to a story.
@@ -170,6 +170,7 @@ func _check(elements: Array, parent: String) -> void:
 		_check_place(item.get("place", {}), where)
 		if item.has("min_size") and not _numbers(item.min_size, 2): _fail(where + ": min_size needs 2 numbers")
 		if not item.get("visible", true) is bool: _fail(where + ": visible must be true or false")
+		if item.has("opacity") and not (_numbers([item.opacity], 1) and item.opacity >= 0 and item.opacity <= 100): _fail(where + ": opacity must be a number from 0 to 100")
 		if not item.get("settings", {}) is Dictionary: _fail(where + ": settings must be an object")
 		if item.has("changes"): _check_changes(item.changes, type, where)
 		if item.has("events"): _check_events(item.events, type, where)

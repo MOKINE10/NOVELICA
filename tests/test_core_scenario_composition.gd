@@ -12,7 +12,7 @@ func check(ok: bool, message: String) -> void:
 
 func _initialize() -> void:
 	var defaults := {"character_id": "", "layer": 0, "offset": 0.0, "obj_pos_x": 0.0, "obj_pos_y": 0.0,
-		"obj_scale": 1.0, "obj_rotation": 0.0, "flip_h": false, "flip_v": false, "q_decay_enabled": true,
+		"obj_scale": 1.0, "obj_rotation": 0.0, "flip_h": false, "flip_v": false, "obj_opacity": 100.0, "q_decay_enabled": true,
 		"base_name": "[clear]", "expression_name": "[clear]", "accessory_name": "[clear]",
 		"capture_size": [500.0, 500.0], "scene": null}
 	var context := {"defaults": defaults, "windows": {"Main": {"layer": 20, "font_size": 38, "obj_pos_x": 12.0}},

@@ -47,6 +47,7 @@ const Block = preload("res://Runtime/Godot/Block/Block.gd")
 const Actions = preload("res://addons/novelica_block/BlockActions.gd")
 const Objects = preload("res://addons/novelica_block/InspectorObjects.gd")
 const Entry = preload("res://Runtime/Godot/Block/BlockEntry.gd")
+const OpacityEditor = preload("res://addons/novelica_block/OpacityEditor.gd")
 const ShownEditor = preload("res://addons/novelica_block/ShownEditor.gd")
 const AssetPicker = preload("res://addons/novelica_block/AssetPicker.gd")
 const CharacterPicker = preload("res://addons/novelica_block/CharacterPicker.gd")
@@ -183,6 +184,10 @@ func _parse_begin(object: Object) -> void:
 		shown.node = object
 		shown.history = history
 		_put(shown)
+		var opacity := OpacityEditor.new()
+		opacity.node = object
+		opacity.history = history
+		_put(opacity)
 		if object.name == &"SeekBar" and _seek_bar_ui(object) != null:
 			_put(ElementLook.rows(_seek_bar_ui(object), SEEK_BAR, history))
 	if _is_text(object): _put(ElementLook.rows(object, [["text", "Text"]], history))

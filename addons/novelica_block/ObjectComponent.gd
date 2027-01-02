@@ -19,7 +19,7 @@ const PROPERTY_LABELS := {
 	"display_name": "Name", "kind": "Type", "layer": "Layer", "offset": "Start Offset",
 	"editor_visible": "Editor Visible",
 	"scene": "Scene", "capture_size": "Capture Size", "image": "Image",
-	"video_fit": "Video Fit", "video_bars": "Bars", "video_bars_color": "Bars Color",
+	"obj_opacity": "Opacity", "video_fit": "Video Fit", "video_bars": "Bars", "video_bars_color": "Bars Color",
 	"video": "Video", "video_duration": "Duration", "video_mute": "Mute", "skip": "Skip", "skip_condition": "Condition",
 	"text": "Text", "speaker": "Speaker", "font": "Font", "font_size": "Font Size", "font_color": "Font Color",
 	"bold": "Bold", "italic": "Italic", "edge": "Edge", "shadow": "Shadow", "line_spacing": "Line Spacing", "letter_spacing": "Letter Spacing", "ruby_size": "Ruby Size",

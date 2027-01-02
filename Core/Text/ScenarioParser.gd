@@ -7,16 +7,18 @@ const Formula = preload("res://Core/Interaction/Formula.gd")
 const Inline = preload("res://Core/Text/InlineText.gd")
 
 # Syntax and typed values only. Assets stay symbolic; empty IDs are assigned by the host.
-const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Video":"video","Mute":"video_mute","Skip":"skip","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker","Append":"append"}
+const TAGS := {"T":"offset","L":"layer","X":"obj_pos_x","Y":"obj_pos_y","S":"obj_scale","R":"obj_rotation","FH":"flip_h","FV":"flip_v","OP":"obj_opacity","CID":"character_id","Base":"base_name","Ex":"expression_name","Ac":"accessory_name","Img":"image","Video":"video","Mute":"video_mute","Skip":"skip","Text":"text","Font":"font","FS":"font_size","FC":"font_color","Scene":"scene","FT":"fade_type","ST":"slide_type","SX":"slide_from_x","SY":"slide_from_y","SS":"slide_from_scale","SR":"slide_from_rotation","QX":"q_duration_x","QY":"q_duration_y","QGX":"q_gain_x","QGY":"q_gain_y","QFX":"q_frequency_x","QFY":"q_frequency_y","QD":"q_decay_enabled","QJ":"q_jitter","QJA":"q_jitter_amount","WT":"window_fade_type","Speaker":"speaker","Append":"append"}
 const TYPES := {"Ch":"character","Img":"image","Text":"sub_text","General":"general","Video":"video"}
 const APPEND := {"SameLine": "Same Line", "NewLine": "New Line"}
 const EASE := ["Linear","EaseIn","EaseOut","EaseInOut"]
-const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV"]
-const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color",
+const STATIC_TAGS := ["T","L","X","Y","S","R","FH","FV","OP"]
+const WINDOW_STATIC := ["layer","obj_pos_x","obj_pos_y","obj_scale","obj_rotation","flip_h","flip_v","obj_opacity","font","font_size","font_color","horizontal_alignment","speaker_align_to_text","speaker_offset_x","speaker_text_visible","speaker_image","window_rect_visible","window_position","window_size","window_image","window_color",
 	"bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","show_in_log","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
 # Settings added after schema 1. They are saved only where they differ from
 # the initial value, so that existing works keep their files.
 const TEXT_STYLE := ["bold","italic","edge","edge_color","edge_size","shadow","shadow_color","shadow_offset","line_spacing","letter_spacing","ruby_size","typewriter","text_speed","show_in_log","window_padding_left","window_padding_top","window_padding_right","window_padding_bottom","window_reference","speaker_font_size","speaker_gap"]
+const OBJECT_STYLE := ["obj_opacity"]
+const LATER := TEXT_STYLE + OBJECT_STYLE
 var error := ""
 var source := ""
 var line_number := 0
@@ -153,7 +155,7 @@ func tags(tokens: Array, kind: String, seen: Dictionary) -> Array:
 				result.append(operation(key, string_value(raw)))
 			else:
 				var parsed := number(raw, tag in ["L", "FS"])
-				if (tag in ["L", "S", "SS", "QX", "QY", "QGX", "QGY", "QFX", "QFY", "QJA"] and parsed < 0) or (tag == "FS" and parsed < 1): fail("Out of range: " + tag)
+				if (tag in ["L", "S", "SS", "QX", "QY", "QGX", "QGY", "QFX", "QFY", "QJA"] and parsed < 0) or (tag == "FS" and parsed < 1) or (tag == "OP" and (parsed < 0 or parsed > 100)): fail("Out of range: " + tag)
 				result.append(operation(key, int(parsed) if tag in ["L", "FS"] else parsed))
 			if tag in ["QX", "QY"]: result.append(operation("quake_enabled", true))
 		else: fail("Unknown tag: " + tag); return []

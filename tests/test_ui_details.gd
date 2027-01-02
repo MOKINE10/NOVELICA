@@ -55,7 +55,7 @@ func check_speaker() -> void:
 	check(own.speaker_font_size == 27 and own.body_position == [28.0, 50.0] and own.body_size[1] == 230.0, "Own size and gap: %s" % [own])
 	var entry := Entry.new()
 	check(entry.speaker_font_size == 0 and entry.speaker_gap == Layout.SPEAKER_ROOM, "Initial values")
-	for key in ["speaker_font_size", "speaker_gap"]: check(key in ScenarioScript.CoreParser.TEXT_STYLE and key in ScenarioScript.CoreParser.WINDOW_STATIC, "Only saved when changed: " + key)
+	for key in ["speaker_font_size", "speaker_gap"]: check(key in ScenarioScript.CoreParser.LATER and key in ScenarioScript.CoreParser.WINDOW_STATIC, "Only saved when changed: " + key)
 
 func check_language() -> void:
 	for item in [["ja, en", "ja_JP", ""], ["ja, en", "en_US", "en"], ["ja, en", "fr", "en"], ["ja, zh_TW, zh_CN, en", "zh-CN", "zh_CN"], ["ja, zh, en", "zh_TW", "zh"], ["en, ja", "ja_JP.UTF-8", "ja"], ["", "ja", ""]]:

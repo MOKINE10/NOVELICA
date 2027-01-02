@@ -5,6 +5,9 @@ extends RefCounted
 static func center(size: Array) -> Array:
 	return [size[0] * 0.5, size[1] * 0.5]
 
+# What every fade of an object is multiplied with, 0 to 1.
+static func opacity(percent: float) -> float: return clampf(percent / 100.0, 0.0, 1.0)
+
 static func block_capture(frame: Array) -> Array:
 	return [maxf(1.0, frame[0]), maxf(1.0, frame[1])]
 

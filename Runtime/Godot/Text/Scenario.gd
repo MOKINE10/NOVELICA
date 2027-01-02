@@ -49,7 +49,7 @@ static func text_style() -> Dictionary:
 	var entry := Entry.new()
 	var values := Values.new()
 	var result := {}
-	for key in CoreParser.TEXT_STYLE: result[key] = values.encode(entry.get(key))
+	for key in CoreParser.LATER: result[key] = values.encode(entry.get(key))
 	return result
 
 func _context() -> Dictionary:

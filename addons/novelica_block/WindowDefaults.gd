@@ -117,7 +117,7 @@ func _select(index: int) -> void:
 		if updated: changes.append([block, "ui_controls", commands])
 		changes.append([entry, "display_name", label])
 	for key in Scenario.WINDOW_STATIC:
-		if (data.has(key) or key in Scenario.CoreParser.TEXT_STYLE) and entry.get(key) != defaults.get(key):
+		if (data.has(key) or key in Scenario.CoreParser.LATER) and entry.get(key) != defaults.get(key):
 			changes.append([entry, key, defaults.get(key)])
 	_commit("Apply Window Defaults", changes)
 

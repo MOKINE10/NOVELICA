@@ -4,6 +4,7 @@ extends "res://tests/editor_block_review.gd"
 # only as a temporary plugin in an isolated project copy.
 const TOOLS := "res://addons/novelica_block/"
 const NewUi = preload("res://addons/novelica_block/NewUi.gd")
+const OpacityEditor = preload("res://addons/novelica_block/OpacityEditor.gd")
 const ElementLook = preload("res://addons/novelica_block/ElementLook.gd")
 const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const Names = preload("res://addons/novelica_block/ElementNames.gd")
@@ -64,9 +65,14 @@ func check_list(ui: Node, root: Node) -> void:
 	undo(bar).undo()
 	list.refresh()
 	check(list.Shown.authored(bar) == was, "Undone")
+	OpacityEditor.put(bar, 40.0, manager)
+	check(is_equal_approx(bar.modulate.a, 0.4) and bar.get_meta("novelica_opacity") == 40.0, "Opacity of the element")
+	undo(bar).undo()
+	check(bar.modulate.a == 1.0 and not bar.has_meta("novelica_opacity"), "Opacity undone")
 	list.open(list._items(list.tree.get_root()).filter(func(one): return one.get_text(0) == "SeekBar")[0])
 	await settle(20)
 	check(inspector().get_edited_object() == bar, "Leads to the element")
+	check(tool("OpacityEditor") != null and tool("OpacityEditor").spin.value == 100.0, "Opacity of every element")
 
 func check_seek_bar(ui: Node, root: Node) -> void:
 	await select(root.get_node("SeekBar"))

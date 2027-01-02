@@ -199,7 +199,7 @@ func check_components(block: Control, panel: Control) -> void:
 	check(block.get_object(4).get_node("VP/DrawRoot").get_child(0).text_root.visible, "Undo must restore body visibility")
 	var main_card = list.cards[4]
 	for key in block.objects[4].EFFECT_PROPERTIES:
-		var expected_label := "Direction" if key == "fade_in" else String(key).capitalize()
+		var expected_label: String = {"fade_in": "Direction", "obj_opacity": "Opacity"}.get(key, String(key).capitalize())
 		check(main_card.editors[key].label == expected_label, "Unexpected effect label: " + key)
 	for key in ["character_id", "base_name", "expression_name", "accessory_name"]:
 		check(list.cards[1].editors[key].label == String(key).capitalize(), "Shared NodeObjFg label must be preserved: " + key)

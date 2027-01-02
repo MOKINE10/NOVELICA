@@ -6,6 +6,7 @@ const UiFile = preload("res://Core/UI/UiFile.gd")
 const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 const Styles = preload("res://Runtime/Godot/UI/UiStyles.gd")
 const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
+const Opacity = preload("res://Runtime/Godot/UI/Opacity.gd")
 const Shown = preload("res://Runtime/Godot/UI/Shown.gd")
 static var Legacy: Script = load("res://Runtime/Godot/UI/Legacy.gd")
 const KIT := "res://Runtime/Godot/UI/Kit/"
@@ -49,7 +50,7 @@ const FITS := {"stretch": TextureRect.STRETCH_SCALE, "tile": TextureRect.STRETCH
 	"contain_start": TextureRect.STRETCH_KEEP_ASPECT, "contain": TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "cover": TextureRect.STRETCH_KEEP_ASPECT_COVERED}
 # Part of the place, or only of interest while editing.
 const COMMON := ["script", "layout_mode", "anchors_preset", "anchor_left", "anchor_top", "anchor_right", "anchor_bottom", "offset_left", "offset_top", "offset_right", "offset_bottom",
-	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_", "metadata/novelica_from", "metadata/_is_shown",
+	"grow_horizontal", "grow_vertical", "custom_minimum_size", "visible", "mouse_filter", "unique_name_in_owner", "editor_description", "metadata/_edit_lock_", "metadata/_edit_group_", "metadata/_edit_use_anchors_", "metadata/novelica_from", "metadata/_is_shown", "metadata/novelica_opacity",
 	"rotation", "scale", "pivot_offset", "pivot_offset_ratio"]
 const LABEL_OVERRIDES := {"theme_override_fonts/font": "font", "theme_override_font_sizes/font_size": "font_size", "theme_override_colors/font_color": "color",
 	"theme_override_constants/outline_size": "outline", "theme_override_colors/font_outline_color": "outline_color"}
@@ -100,6 +101,7 @@ func _element(node: Control, ui: Node, path: String) -> Dictionary:
 		result.place = Places.write(node)
 	if node.custom_minimum_size != Vector2.ZERO: result.min_size = [node.custom_minimum_size.x, node.custom_minimum_size.y]
 	if Shown.key_of(node).is_empty() and not Shown.authored(node): result.visible = false
+	if Opacity.of(node) != Opacity.FULL: result.opacity = Opacity.of(node)
 	if type == "Custom": only_godot.append(path)
 	elif SCRIPTS.has(type): _export_kit(node, type, result, path)
 	else: _export_basic(node, ui, type, result, path)
@@ -181,7 +183,7 @@ func _export_basic(node: Control, ui: Node, type: String, result: Dictionary, pa
 # Anything set on the node which UI.json has no word for.
 func _extras(node: Control, known: Array, path: String) -> void:
 	for p in node.get_property_list():
-		if not p.usage & PROPERTY_USAGE_STORAGE or p.name in COMMON or p.name in known: continue
+		if not p.usage & PROPERTY_USAGE_STORAGE or p.name in COMMON or p.name in known or p.name == "modulate" and Opacity.is_all(node): continue
 		var value: Variant = node.get(p.name)
 		if value == null or value == ClassDB.class_get_property_default_value(node.get_class(), p.name): continue
 		only_godot.append("%s (%s)" % [path, p.name])
@@ -286,6 +288,7 @@ func _apply(node: Control, item: Dictionary, ui: Node, path: String) -> void:
 		var least: Array = item.get("min_size", [0, 0])
 		node.custom_minimum_size = Vector2(least[0], least[1])
 	if item.get("visible", true) != now.get("visible", true): Shown.author(node, item.get("visible", true))
+	if item.get("opacity", Opacity.FULL) != now.get("opacity", Opacity.FULL): Opacity.put(node, item.get("opacity", Opacity.FULL))
 	if item.type == "Custom": return
 	var settings: Dictionary = item.get("settings", {})
 	var before: Dictionary = now.get("settings", {})

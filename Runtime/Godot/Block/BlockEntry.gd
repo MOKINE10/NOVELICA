@@ -298,6 +298,12 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 		flip_v = value
 		emit_changed()
 
+# With the fades, which end at this strength.
+@export_range(0, 100, 0.1, "suffix:%") var obj_opacity: float = 100.0:
+	set(value):
+		obj_opacity = clampf(value, 0.0, 100.0) if is_finite(value) else 100.0
+		emit_changed()
+
 @export_group("Fade")
 @export var fade_enabled: bool = false:
 	set(value):
@@ -486,7 +492,7 @@ const GodotAssets = preload("res://Runtime/Godot/Text/GodotAssets.gd")
 func window_padding() -> Array:
 	return [window_padding_left, window_padding_top, window_padding_right, window_padding_bottom]
 
-const TRANSFORM_PROPERTIES := ["obj_pos_x", "obj_pos_y", "obj_scale", "obj_rotation", "flip_h", "flip_v"]
+const TRANSFORM_PROPERTIES := ["obj_pos_x", "obj_pos_y", "obj_scale", "obj_rotation", "flip_h", "flip_v", "obj_opacity"]
 const ANIMATION_PROPERTIES := [
 	"fade_type", "fade_in", "fade_duration",
 	"slide_type", "slide_from_x", "slide_from_y", "slide_from_scale", "slide_from_rotation", "slide_duration",

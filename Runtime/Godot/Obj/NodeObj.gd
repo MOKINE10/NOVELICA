@@ -35,6 +35,12 @@ var _applying_effect_state := false
 		flip_v = value
 		update_transform()
 
+# Apart from modulate, which belongs to the fades and the transitions.
+@export_range(0, 100, 0.1, "suffix:%") var obj_opacity: float = 100.0:
+	set(value):
+		obj_opacity = value
+		_show_opacity()
+
 @export_enum("texture", "label", "character")
 var obj_type: String = "texture":
 	set(value):
@@ -120,6 +126,7 @@ func _ensure_render_nodes() -> void:
 	var output_material := ShaderMaterial.new()
 	output_material.shader = OUTPUT_SHADER
 	_output.material = output_material
+	_show_opacity()
 	_sync_render_size()
 
 func _set_editor_owner(node: Node) -> void:
@@ -158,6 +165,9 @@ func _sync_render_size() -> void:
 		_obj_child.scale = Vector2.ONE
 		_obj_child.rotation = 0.0
 		_obj_child.size = obj_texture_size
+
+func _show_opacity() -> void:
+	if is_instance_valid(_output): _output.self_modulate.a = Layout.opacity(obj_opacity)
 
 func update_transform() -> void:
 	if _applying_effect_state or not is_instance_valid(_output):
