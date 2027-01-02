@@ -80,6 +80,7 @@ func value(part: String, section: String, field: String) -> Variant:
 			"line_spacing": return control.get_theme_constant("line_spacing")
 			"font_size": return control.get_theme_font_size("font_size")
 			"align": return mini(2, control.horizontal_alignment if control is Label else control.alignment)
+			"vertical_align": return Styles.ALIGNS.find(design.verticals.get(part, "auto")) + 1
 			"outline": return control.get_theme_constant("outline_size") / float(Styles.OUTLINE_UNIT)
 			"outline_color": return control.get_theme_color("font_outline_color")
 			"caret_width": return control.get_theme_constant("caret_width")
@@ -223,6 +224,11 @@ func _change_all(part: String, field: String, to: Variant) -> void:
 		"align":
 			if control is Label: control.horizontal_alignment = to
 			else: control.alignment = to
+		"vertical_align":
+			var next: Dictionary = design.verticals.duplicate()
+			next.erase(part)
+			if to > 0: next[part] = Styles.ALIGNS[to - 1]
+			design.verticals = next
 		"outline": control.add_theme_constant_override("outline_size", roundi(to * Styles.OUTLINE_UNIT))
 		"outline_color": control.add_theme_color_override("font_outline_color", to)
 		"caret_width": control.add_theme_constant_override("caret_width", int(to))
@@ -256,6 +262,7 @@ func snapshot(part: String) -> Dictionary:
 	if control is Label: result.values.horizontal_alignment = control.horizontal_alignment
 	elif control is Button or control is LineEdit: result.values.alignment = control.alignment
 	result.size = control.size
+	result.vertical = design.verticals.get(part)
 	if design.kind(part) == "Slider": result.merge({"knobs": design.knobs.duplicate(true), "knob_image_size": design.knob_image_size})
 	return result
 
@@ -267,6 +274,10 @@ func restore(part: String, from: Dictionary) -> void:
 	if control == null: return
 	for item in from.values: control.set(item, from.values[item].duplicate() if from.values[item] is StyleBox else from.values[item])
 	control.size = from.size
+	var stand: Dictionary = design.verticals.duplicate()
+	stand.erase(part)
+	if from.vertical != null: stand[part] = from.vertical
+	design.verticals = stand
 	if from.has("knobs"):
 		design.knobs = from.knobs.duplicate(true)
 		design.knob_image_size = from.knob_image_size

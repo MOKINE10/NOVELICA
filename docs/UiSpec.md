@@ -853,7 +853,7 @@ Godotでは、自作スクリプトのメソッドにもつなげます。`UI.js
 | スライダー、シークバー | `track`、`fill`、`fill_hover`、`knob`、`knob_hover`、`knob_disabled`。つまみの直径は `size`。つまみが画像のときは `size` を使わず、`knob_image_size` に長い辺のpxを書く。縦横の比は保ち、0か省略なら画像の大きさのまま描く。シークバーの線の位置は変わらない。`knob_offset` は、つまみを線から下げるpx（負なら上げる） |
 
 - 状態に書いていない項目は `normal` を使います。`on_hover` は `on`、`fill_hover` は `fill`、つまみは `knob`、`handle_hover` は `handle`、`handle_pressed` は `handle_hover` を使います。
-- `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`radius` は一つの数か、左上から時計回りの4つの数です。
+- `text_align` は文字の寄せ方で、`start`、`center`、`end` です。`vertical_align` は、文より高い場所での縦の位置で、`start`（上）、`center`、`end`（下）、`auto` です。文字だけに書けます。省くか `auto` にすると、その部品の普段の位置（長い文章は上、短い文字は中央）になります。`Log` とシークバーには効きません。`radius` は一つの数か、左上から時計回りの4つの数です。
 - ボタン、トグル、文字、入力欄には `outline`（縁取りのpx）と `outline_color` を書けます。
 - 同じ4つには `letter_spacing`（字間に足すpx。負なら詰める）も書けます。`line_spacing`（行間に足すpx。負なら詰める）は文字だけです。省くと、字間は0、行間は3です。
 - `SeekBar` の `frame` は、プレビューの画像を囲む枠です。`padding` の分だけ画像の外側に広がります。

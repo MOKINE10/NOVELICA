@@ -379,6 +379,8 @@ func check_choices() -> void:
 		check(UiStyle.new().problem_of(ok, "Log").is_empty(), "Style.json takes %s" % [ok])
 	for bad in [{"text": {"look": {"letter_spacing": "3"}}}, {"entry": {"look": {"letter_spacing": 3}}}, {"scroll_bar": {"look": {"knob": {}}}}]:
 		check(not UiStyle.new().problem_of(bad, "Log").is_empty(), "Style.json refuses %s" % [bad])
+	for at in ["auto", "start", "center", "end"]: check(UiStyle.new().problem_of({"text": {"look": {"vertical_align": at}}}, "Page").is_empty(), "A text stands at " + at)
+	check(not UiStyle.new().problem_of({"text": {"look": {"vertical_align": "top"}}}, "Page").is_empty() and not UiStyle.new().problem_of({"button": {"look": {"vertical_align": "end"}}}, "Button").is_empty(), "Only a text, and only these")
 	check(not UiStyle.new().problem_of({"button": {"look": {"line_spacing": 3}}}, "Button").is_empty(), "Only a text has lines")
 	var book := await make()
 	var root: Control = book.get_ui_layer().ui_root

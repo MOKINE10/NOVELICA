@@ -140,6 +140,14 @@ func check_picker() -> void:
 	check(picker.held_value() == [null, 1, null] and picker._ranks[1].text.ends_with("1"), "Taken: %s" % [picker.held_value()])
 	picker._take(1)
 	check(picker.held_value() == [null, null, null], "Taken back")
+	check(picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_TOP and picker._view.number.vertical_alignment == VERTICAL_ALIGNMENT_CENTER, "As usual")
+	picker.changes = {"text": {"look": {"vertical_align": "center"}}, "value": {"look": {"vertical_align": "end"}}}
+	await process_frame
+	check(picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_CENTER and picker._view.number.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM, "Where the text stands")
+	check(picker._view.text.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT, "The other direction stays")
+	picker.changes = {}
+	await process_frame
+	check(picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_TOP, "As usual again")
 	book.free()
 
 # Both sizes of an element come back from a saved scene, whichever it begins with.

@@ -133,6 +133,8 @@ func _add_part(box: Container, part: String) -> void:
 		_row(box, part, "all", "font", "Font", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "FontFile")
 		_row(box, part, "all", "font_size", "Font Size", TYPE_INT, PROPERTY_HINT_RANGE, "1,200,1,or_greater,suffix:px")
 		_row(box, part, "all", "align", "Align", TYPE_INT, PROPERTY_HINT_ENUM, "Left,Center,Right")
+		if kind == "Label" and design.frame() not in ["Log", "SeekBar"]:
+			_row(box, part, "all", "vertical_align", "Vertical Align", TYPE_INT, PROPERTY_HINT_ENUM, "Auto,Top,Center,Bottom").tooltip_text = "Where the text stands when there is more room than it needs. Auto leaves it as usual for this element."
 		_row(box, part, "all", "letter_spacing", "Letter Spacing", TYPE_INT, PROPERTY_HINT_RANGE, "-20,50,1,or_greater,or_less,suffix:px")
 		if kind == "Label": _row(box, part, "all", "line_spacing", "Line Spacing", TYPE_INT, PROPERTY_HINT_RANGE, "-50,100,1,or_greater,or_less,suffix:px")
 		_row(box, part, "all", "outline", "Outline", TYPE_FLOAT, PROPERTY_HINT_RANGE, "0,20,0.25,or_greater,suffix:px")

@@ -197,6 +197,7 @@ static func _drop_unused(look_now: Dictionary, before: Dictionary) -> void:
 		if not before.has("outline_color"): look_now.erase("outline_color")
 	if look_now.get("letter_spacing") == 0 and not before.has("letter_spacing"): look_now.erase("letter_spacing")
 	if look_now.get("line_spacing") == Styles.LINE_SPACING and not before.has("line_spacing"): look_now.erase("line_spacing")
+	if look_now.get("vertical_align") == "auto" and not before.has("vertical_align"): look_now.erase("vertical_align")
 	if look_now.get("knob_offset") == 0 and not before.has("knob_offset"): look_now.erase("knob_offset")
 	if look_now.get("knob_image_size") == 0 and not before.has("knob_image_size"): look_now.erase("knob_image_size")
 

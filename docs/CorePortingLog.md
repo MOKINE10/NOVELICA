@@ -19,7 +19,7 @@
 | [Androidの戻る操作](#androidの戻る操作) | Escと同じ働き。戻る先がないときだけ終了 |
 | [ゲームデータの取得](#ゲームデータの取得) | 任意のRuntimeノード。既存作品では無効 |
 | [不透明度](#不透明度) | オブジェクトとUIの部品に追加。100%は書かず、既存作品の表示は変わらない |
-| [Sizingの保存](#sizingの保存) | 場面選びの `Fit Node` がシーンに残る |
+| [文字の縦の位置とSizingの保存](#文字の縦の位置とsizingの保存) | 縦の位置をスタイルに追加。既定は従来のまま。場面選びの `Fit Node` がシーンに残る |
 | [縦に長い画面の絵](#縦に長い画面の絵) | Responsiveで、絵を拡大せず上下を広く見せる設定を追加。既定は従来の拡大 |
 | [画面比率のプレビュー](#画面比率のプレビュー) | 画面の外を塗らず、枠線と赤字で示す。UIの部品も選んだ比率で並べる。エディタの表示のみ |
 | [Inspectorの区切り線](#inspectorの区切り線) | エディタの表示のみ。保存・再生への影響なし |
@@ -662,15 +662,15 @@ alpha.15まで、分岐で飛ばしたSegmentがあると、`seek` の `details.
 - **移植**　`ScreenFit.pictures` に設定と、背景・動画かどうかを渡し、返った枠に置く。
 - **確認**　[作業記録](worklog/2027-01-02-show-more.md)
 
-## Sizingの保存
+## 文字の縦の位置とSizingの保存
 
-- **対象**　`Runtime/Godot/UI/` の `KitControl`、`UiElements` と部品。
-- **変更**　場面選びの **Sizing** を `Fit Node` にして保存すると、開き直したとき `Design` に戻る不具合を直した。起動スライドの部品も同じ。
-- **再生**　影響なし。
-- **保存**　初めから `Design` の部品が `Fit Node` のときだけ、シーンに `fits_node = true` が入る。スクリプトの初期値と同じ値をGodotがシーンに書かないため。`UI.json` は今までどおり `sizing` だけを使い、`fits_node` は入らない。前の版で保存したときに消えた `Fit Node` は戻らないので、選び直す。
-- **移植**　`fits_node` はGodotのシーンだけの値で、対応は要らない。
-- **確認**　`test_input_panel`。A01のコピーで、`Books/A01.tscn` を保存して開き直しても4つの場面選びが `Fit Node` のままなことを見た。
-- **未確認**　実機。
+- **対象**　`Core/UI/UiStyle.gd`、`Runtime/Godot/UI/`（`UiStyles`、`KitControl` と部品）、スタイルの編集。
+- **変更**　`Style.json` の文字の `look` に `vertical_align` を加えた。場面選びの **Sizing** を `Fit Node` にして保存すると、開き直したとき `Design` に戻る不具合を直した。起動スライドの部品も同じ。
+- **再生**　`vertical_align` を省くか `auto` にすると、表示は変わらない。
+- **保存**　`vertical_align` は決めたときだけ `Style.json` と部品の `changes` に入る。前の版は、これのある `Style.json` を読めない。初めから `Design` の部品が `Fit Node` のときだけ、シーンに `fits_node = true` が入る。スクリプトの初期値と同じ値をGodotがシーンに書かないため。`UI.json` は今までどおり `sizing` だけを使い、`fits_node` は入らない。前の版で保存したときに消えた `Fit Node` は戻らないので、選び直す。
+- **移植**　文字を、`padding` を除いた場所の中で上、中央、下に置く。`auto` は部品ごとの普段の位置。`fits_node` はGodotのシーンだけの値で、対応は要らない。
+- **確認**　`test_input_panel`、`test_log`、`editor_look_review`。A01のコピーで、場面の文が1〜4行のどれでも絵に対して同じ高さに揃うこと、`Books/A01.tscn` を保存して開き直しても4つの場面選びが `Fit Node` のままなことを見た。
+- **未確認**　エディタの画面で、Inspectorの見た目と操作感。実機。
 
 ## 画面比率のプレビュー
 

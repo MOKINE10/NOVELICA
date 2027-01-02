@@ -255,12 +255,23 @@ func dress(control: Control, drawn: Array, around: Control) -> void:
 	control.theme_type_variation = former_type(drawn) if themed or not draws(drawn) else type_of(drawn)
 	var next: Theme = null if themed else only(control.theme_type_variation)
 	if control.theme != next: control.theme = next
-	var align: Variant = look(drawn[0], drawn[1]).get("text_align")
-	if themed or align == null: return
+	if themed: return
+	var written := look(drawn[0], drawn[1])
+	if control is Label:
+		if not control.has_meta(USUAL): control.set_meta(USUAL, control.vertical_alignment)
+		control.vertical_alignment = vertical(written, control.get_meta(USUAL))
+	var align: Variant = written.get("text_align")
+	if align == null: return
 	if control is Label: control.horizontal_alignment = ALIGNS.find(align)
 	elif control is Button or control is LineEdit: control.alignment = ALIGNS.find(align)
 
 const ALIGNS := ["start", "center", "end"]
+# How a text stands before any style.
+const USUAL := &"usual_vertical"
+# Where a text stands in a room which is higher. usual: when the style leaves it open.
+static func vertical(written: Dictionary, usual: VerticalAlignment) -> VerticalAlignment:
+	var at := ALIGNS.find(written.get("vertical_align", "auto"))
+	return usual if at < 0 else at as VerticalAlignment
 
 # The Theme with the look of one part. A control does not get the Theme of all designs:
 # while it is in the Inspector, Godot searches all of its Theme for every node of a scene

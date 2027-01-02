@@ -58,6 +58,7 @@ func _run() -> void:
 	await check_states()
 	await check_log()
 	await check_element()
+	await check_vertical()
 	print("LOOK REVIEW ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)
 
@@ -83,6 +84,31 @@ func check_log() -> void:
 	undo_of(root).undo()
 	await settle(2)
 	check(root.look.value("text", "all", "letter_spacing") == 3, "Undo")
+
+# Where a text stands, in the style and for one element alone.
+func check_vertical() -> void:
+	var root: Control = await opened("Page1", WORK)
+	await select(root)
+	check(root.look.value("text", "all", "vertical_align") == 0 and row("look/text/all/vertical_align") != null, "As usual")
+	await put("look/text/all/vertical_align", 3)
+	check(root.part_node("text").vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM and root.is_edited(), "Seen at once")
+	undo_of(root).undo()
+	await settle(2)
+	check(root.look.value("text", "all", "vertical_align") == 0 and not root.is_edited(), "Undo")
+	undo_of(root).redo()
+	await settle(2)
+	await save()
+	check(JSON.parse_string(text(WORK + "/Style.json")).designs.Page1.text.look == {"vertical_align": "end"}, "Only what is chosen: %s" % [JSON.parse_string(text(WORK + "/Style.json")).designs.Page1])
+	EditorInterface.open_scene_from_path("res://Examples/InputKitDemo.tscn")
+	await settle(8)
+	var ui := EditorInterface.get_edited_scene_root().get_node("UI")
+	var picker: Control = add(ui.get_node("Root"), NovelicaScenePicker.new())
+	await settle(3)
+	await select(picker)
+	await put("look/text/all/vertical_align", 2)
+	check(picker.changes == {"text": {"look": {"vertical_align": "center"}}} and picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_CENTER, "For one element: %s" % [picker.changes])
+	await put("look/text/all/vertical_align", 0)
+	check(picker._view.text.vertical_alignment == VERTICAL_ALIGNMENT_TOP, "As usual for one element: %s" % [picker.changes])
 
 # Every design has its rows, and showing them changes nothing.
 func check_all() -> void:

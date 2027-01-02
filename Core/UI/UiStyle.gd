@@ -139,11 +139,11 @@ const STATES := {"Button": ["normal", "hover", "pressed", "focus", "disabled"], 
 	"Label": ["normal"], "Panel": ["normal"], "Field": ["normal", "focus"], "Bar": ["track", "fill"], "ScrollBar": ["track", "handle", "handle_hover", "handle_pressed"],
 	"Slider": ["track", "fill", "fill_hover", "knob", "knob_hover", "knob_disabled"]}
 const BOX := ["color", "border", "border_color", "radius", "image", "slice", "tint", "text_color"]
-const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "letter_spacing", "line_spacing", "knob_offset", "knob_image_size"]
+const LOOK_FIELDS := ["font", "font_size", "padding", "text_align", "vertical_align", "text_color", "placeholder_color", "caret_color", "caret_width", "selection_color", "outline", "outline_color", "letter_spacing", "line_spacing", "knob_offset", "knob_image_size"]
 # Only for a slider, for a part with a text, and for one whose text can have lines.
 const OF_SLIDER := ["knob_offset", "knob_image_size"]
 const OF_TEXT := ["outline", "outline_color", "letter_spacing"]
-const OF_LINES := ["line_spacing"]
+const OF_LINES := ["line_spacing", "vertical_align"]
 const RULES := ["direction", "columns", "gap", "align", "align_self", "padding", "min_size", "size", "grow", "hidden", "marks", "design", "sound", "look", "order", "mark_images", "mark_size", "corner", "paused_design", "arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
 # Rules of a part which also count where another frame borrows it.
 const LENT := ["arrow", "arrow_size", "knob_zoom", "placeholder_italic"]
@@ -341,6 +341,8 @@ func _field(field: String, value: Variant, place: String) -> void:
 		if not value is String or value.is_empty(): _fail(place + " must be a text")
 	elif field == "text_align":
 		if value not in ["start", "center", "end"]: _fail(place + " must be start, center or end")
+	elif field == "vertical_align":
+		if value not in ["auto", "start", "center", "end"]: _fail(place + " must be auto, start, center or end")
 	elif field in ["padding", "slice", "border", "radius"]: _numbers(value, 4, place)
 	elif field in ["knob_offset", "letter_spacing", "line_spacing"]:
 		if not (value is float or value is int): _fail(place + " must be a number")

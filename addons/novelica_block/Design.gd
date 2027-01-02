@@ -69,6 +69,12 @@ var rules := {}
 var knobs := {}
 # The longer side of a knob which is a picture. 0 keeps the size of the file.
 var knob_image_size := 0.0
+# {part: where its text stands in a higher room}, only of those which say it.
+var verticals := {}:
+	set(value):
+		verticals = value
+		for part in _nodes:
+			if _nodes[part] is Label: _nodes[part].vertical_alignment = Styles.vertical({"vertical_align": verticals.get(part, "auto")}, VERTICAL_ALIGNMENT_CENTER)
 var preview_count := 3
 
 var look := preload("res://addons/novelica_block/Look.gd").new(self)
@@ -231,6 +237,10 @@ func restore_look(part: String, from: Dictionary) -> void: look.restore(part, fr
 # Shows a design with values which belong to this scene alone.
 func show_design(styles: Styles) -> void:
 	var source: Dictionary = styles.data.designs[design]
+	var stand := {}
+	for part in _nodes:
+		if source[part].get("look", {}).get("vertical_align", "auto") != "auto": stand[part] = source[part].look.vertical_align
+	verticals = stand
 	for part in _nodes:
 		var node: Control = _nodes[part]
 		var type := Styles.type_of([design, part])
@@ -305,6 +315,7 @@ static func _shown(item: String, theme_of: Theme, type: StringName) -> Variant:
 # Look shows them, so the Inspector does not list them again.
 func _get_property_list() -> Array:
 	var result := rule_list() + _knob_list()
+	_add_to(result, "verticals", TYPE_DICTIONARY)
 	if JSON.stringify(TREES[frame()]).contains("*"): result.append({"name": "preview/count", "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "1,12", "usage": PROPERTY_USAGE_EDITOR})
 	return result
 
@@ -681,6 +692,7 @@ func _describe(data: Data) -> Dictionary:
 		elif kind(part) == "Bar": entry.min_size = [0, measure[1]]
 		elif kind(part) == "ScrollBar": entry.min_size = [measure[0], 0]
 		entry.look = data.look(node, kind(part), part, knobs.merged({"knob_image_size": Data.number(knob_image_size)}) if kind(part) == "Slider" else {})
+		if node is Label: entry.look.vertical_align = verticals.get(part, "auto")
 		_leave_out(part, entry.look)
 	var source: Dictionary = Styles.at(folder()).data.designs[design]
 	for part in rules:

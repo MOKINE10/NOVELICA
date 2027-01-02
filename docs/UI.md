@@ -176,6 +176,7 @@ print(ui.is_shown("SeekBar"))
 | **Color**、**Border**、**Border Color**、**Corners** | 色、枠の太さ、枠の色、角の丸み。**Each** で、辺や角ごとに変えられる |
 | **Image**、**Tint**、**Slice** | 画像、画像に重ねる色、伸ばさずに残す端の幅 |
 | **Font**、**Font Size**、**Align**、**Text Color** | 文字 |
+| **Vertical Align** | 文より高い場所での、文字の縦の位置。`Auto` は部品の普段の位置。ボタン、入力欄、Log、シークバーにはない |
 | **Outline**、**Outline Color** | 文字の縁取り。画面のpxで決める |
 | **Letter Spacing**、**Line Spacing** | 字間と行間に足すpx。負の値で詰める。行間はボタンと入力欄にはない |
 | **Padding** | 中身と端の間 |
