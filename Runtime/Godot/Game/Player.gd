@@ -42,6 +42,10 @@ const Places = preload("res://Runtime/Godot/UI/UiPlaces.gd")
 	set(value):
 		fit = value
 		notify_property_list_changed()
+## With Responsive, on a screen which is taller than the Screen Size. Zoom enlarges
+## the pictures and cuts their sides. Show More keeps their size and shows more
+## above and below, for which backgrounds have to be tall enough.
+@export_enum("Zoom", "Show More") var pictures := "Zoom"
 ## Texts and buttons over the story.
 @export_range(50, 200, 1, "suffix:%") var ui_scale := 100.0
 ## With Responsive, the limits of the shape.
@@ -331,7 +335,7 @@ func save_file() -> String:
 	return ""
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name in ["narrowest", "widest"] and fit != "Responsive" or property.name in ["bars", "bars_image", "bars_image_mode", "bars_image_tint"] and fit not in ["Contain", "Responsive"]: property.usage &= ~PROPERTY_USAGE_EDITOR
+	if property.name in ["pictures", "narrowest", "widest"] and fit != "Responsive" or property.name in ["bars", "bars_image", "bars_image_mode", "bars_image_tint"] and fit not in ["Contain", "Responsive"]: property.usage &= ~PROPERTY_USAGE_EDITOR
 	elif property.name == "ending_screen":
 		property.hint = PROPERTY_HINT_ENUM_SUGGESTION
 		property.hint_string = ",".join(_screens().filter(func(screen): return screen.role == "Screen").map(func(screen): return str(screen.name)))

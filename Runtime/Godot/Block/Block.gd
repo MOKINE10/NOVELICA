@@ -579,7 +579,7 @@ func _resize_objects() -> void:
 		_place(obj, _snapshots[i])
 	for i in _transitions:
 		if is_instance_valid(_transitions[i]): _place(_transitions[i], _snapshots[i])
-	if is_instance_valid(_bg): ScreenView.shared().place_pictures(_bg, size)
+	if is_instance_valid(_bg): ScreenView.shared().place_pictures(_bg, size, true)
 	_show_edge()
 
 # Pictures lie in the frame of the pictures and texts in that of the texts, which
@@ -587,7 +587,7 @@ func _resize_objects() -> void:
 func _place(obj: Control, entry: Entry) -> void:
 	var view := ScreenView.shared()
 	if entry.kind == "main_text": view.place_text(obj, size, Rect2(entry.window_position, entry.window_size))
-	else: view.place_pictures(obj, size)
+	else: view.place_pictures(obj, size, entry.kind == "video")
 	if entry.kind in ["main_text", "video"]:
 		var capture := LayoutData.block_capture(obj.size)
 		if entry.kind == "video": obj.obj_texture_size = capture

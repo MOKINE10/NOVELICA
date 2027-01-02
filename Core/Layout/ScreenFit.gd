@@ -15,8 +15,11 @@ const COVER := "Cover"
 const STRETCH := "Stretch"
 const RESPONSIVE := "Responsive"
 const FITS := [CONTAIN, COVER, STRETCH, RESPONSIVE]
+# What Responsive does with the pictures on a screen which is taller than the base.
+const ZOOM := "Zoom"
+const SHOW_MORE := "Show More"
 # ui_scale is in percent. The ratios limit Responsive, with bars outside.
-const DISPLAY := {"size": [1920, 1080], "fit": CONTAIN, "ui_scale": 100, "narrowest": [4, 3], "widest": [12, 5], "bars": "#000000", "bars_image": "", "bars_image_mode": COVER, "bars_image_tint": "#ffffffff", "min_window": [640, 360]}
+const DISPLAY := {"size": [1920, 1080], "fit": CONTAIN, "pictures": ZOOM, "ui_scale": 100, "narrowest": [4, 3], "widest": [12, 5], "bars": "#000000", "bars_image": "", "bars_image_mode": COVER, "bars_image_tint": "#ffffffff", "min_window": [640, 360]}
 # The usual limits, compared with the shape of the base. They give the numbers of
 # DISPLAY for 1920 x 1080.
 const NARROWEST := [3, 4]
@@ -83,8 +86,13 @@ static func layout(window: Array, display := DISPLAY) -> Dictionary:
 # Where the pictures of the story lie in the area. size is the frame in which
 # they are placed, before scale. Cover keeps the frame of the author and lets it
 # go over the edge. Responsive always has its full height, so that a character
-# stands on the lower edge of every screen.
-static func pictures(area: Array, fit: String, base := BASE) -> Dictionary:
+# stands on the lower edge of every screen. With Show More a taller screen does
+# not enlarge them: it shows what the pictures have above and below the base.
+# whole: of a background or a video, which fills the area.
+static func pictures(area: Array, fit: String, base := BASE, shown := ZOOM, whole := false) -> Dictionary:
+	if fit == RESPONSIVE and shown == SHOW_MORE:
+		if whole: return {"size": [area[0], area[1]], "scale": 1.0, "position": [0.0, 0.0]}
+		return {"size": [area[0], base[1]], "scale": 1.0, "position": [0.0, (area[1] - base[1]) * 0.5]}
 	if fit == RESPONSIVE:
 		var high: float = maxf(0.0001, area[1] / base[1])
 		return {"size": [area[0] / high, base[1]], "scale": high, "position": [0.0, 0.0]}
@@ -182,6 +190,7 @@ static func _placed(rect: Array, share: Array, frame: Array, base: Array) -> Arr
 static func problem(display: Dictionary) -> String:
 	if not size_problem(display.size).is_empty(): return size_problem(display.size)
 	if display.fit not in FITS: return "fit must be one of " + ", ".join(FITS)
+	if display.pictures not in [ZOOM, SHOW_MORE]: return "pictures must be Zoom or Show More"
 	if not _number(display.ui_scale) or display.ui_scale < AUTHOR[0] or display.ui_scale > AUTHOR[1]: return "ui_scale must be a number from %d to %d" % AUTHOR
 	for key in ["narrowest", "widest", "min_window"]:
 		if not display[key] is Array or display[key].size() != 2 or not display[key].all(func(value): return _number(value) and value > 0): return key + " needs 2 numbers above 0"

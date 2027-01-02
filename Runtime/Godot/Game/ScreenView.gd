@@ -55,7 +55,7 @@ func start_alone(book: Node) -> void:
 	var settings := standard_display()
 	# It has nothing around it which could have another size.
 	if [book.screen_size.x, book.screen_size.y] != [int(settings.size[0]), int(settings.size[1])]:
-		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image, "bars_image_mode": settings.bars_image_mode, "bars_image_tint": settings.bars_image_tint}, true)
+		settings = Fit.usual([book.screen_size.x, book.screen_size.y]).merged({"fit": settings.fit, "pictures": settings.pictures, "ui_scale": settings.ui_scale, "bars": settings.bars, "bars_image": settings.bars_image, "bars_image_mode": settings.bars_image_mode, "bars_image_tint": settings.bars_image_tint}, true)
 	start(book.get_tree().root, settings)
 
 # What Screens.json says, also where no game has read it.
@@ -220,11 +220,12 @@ func _draw_bars() -> void:
 static func _pair(value: Vector2) -> Array: return [value.x, value.y]
 static func _vector(value: Array) -> Vector2: return Vector2(value[0], value[1])
 
-# Puts what a Block shows into its frame. size: that of the Block.
-func place_pictures(node: Control, size: Vector2) -> void:
+# Puts what a Block shows into its frame. size: that of the Block. whole: as for
+# ScreenFit.pictures.
+func place_pictures(node: Control, size: Vector2, whole := false) -> void:
 	var outer := _outer(size)
 	var frame := {"size": _pair(size), "scale": 1.0, "position": [0.0, 0.0]}
-	if _follows(): frame = Fit.pictures(_pair(outer.area), display.fit, _pair(story_base()))
+	if _follows(): frame = Fit.pictures(_pair(outer.area), display.fit, _pair(story_base()), display.pictures, whole)
 	_place(node, _vector(frame.size), frame.scale * outer.scale, outer.position + _vector(frame.position) * outer.scale)
 
 # The same for a text window with this place in the base.

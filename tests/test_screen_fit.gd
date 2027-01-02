@@ -50,6 +50,15 @@ func check_core() -> void:
 	var follow := Fit.pictures([1920, 1440], "Responsive")
 	check(near([follow.scale] + follow.position + follow.size, [4.0 / 3.0, 0, 0, 1440, 1080]), "Responsive has the full height: %s" % follow)
 	check(near(Fit.pictures([2560, 1080], "Responsive").size, [2560, 1080]), "And the full width")
+	var more := Fit.pictures([1920, 1440], "Responsive", Fit.BASE, "Show More")
+	check(near([more.scale] + more.position + more.size, [1, 0, 180, 1920, 1080]), "Show More keeps the size, in the middle: %s" % more)
+	more = Fit.pictures([1920, 1440], "Responsive", Fit.BASE, "Show More", true)
+	check(near([more.scale] + more.position + more.size, [1, 0, 0, 1920, 1440]), "A background fills the taller screen: %s" % more)
+	for area in [[1920, 1080], [2560, 1080]]:
+		for whole in [false, true]:
+			more = Fit.pictures(area, "Responsive", Fit.BASE, "Show More", whole)
+			check(near([more.scale] + more.position + more.size, [1, 0, 0] + area), "No other shape changes: %s" % more)
+	check(Fit.pictures([1920, 1440], "Cover", Fit.BASE, "Show More") == cover, "Only with Responsive")
 	var window := [240, 780, 1440, 260]
 	check(near(Fit.moved(window, [2560, 1080]), [560, 780, 1440, 260]) and near(Fit.moved(window, [1920, 1440]), [240, 1140, 1440, 260]), "The text window stays below in the middle")
 	check(near(Fit.moved([40, 30, 200, 80], [2560, 1440]), [40, 30, 200, 80]) and near(Fit.moved([1700, 980, 200, 80], [2560, 1440]), [2340, 1340, 200, 80]), "The nearest corner")
@@ -75,14 +84,16 @@ func check_words() -> void:
 	check(read.call({"fit": "Responsive", "ui_scale": 120}).display.ui_scale == 120, reader.error)
 	var player := NovelicaPlayer.new()
 	var file := NovelicaPlayer.ScreenFile.new()
-	check(file.apply(player, '{"ui_version":1,"display":{"bars_image_mode":"Tile","bars_image_tint":"#ffaabb80"}}'), file.error)
+	check(file.apply(player, '{"ui_version":1,"display":{"pictures":"Show More","bars_image_mode":"Tile","bars_image_tint":"#ffaabb80"}}'), file.error)
+	check(player.pictures == "Show More" and NovelicaPlayer.ScreenFile._display(player).get("pictures") == "Show More", "Show More round trip")
 	check(NovelicaPlayer.ScreenFile._display(player).get("bars_image_tint") == "#ffaabb80", "RGBA tint round trip")
 	check(player.bars_image_mode == "Tile" and NovelicaPlayer.ScreenFile._display(player).get("bars_image_mode") == "Tile", "Tile round trip")
 	check(file.apply(player, '{"ui_version":1}'), file.error)
 	check(player.bars_image_tint == Color.WHITE and not NovelicaPlayer.ScreenFile._display(player).has("bars_image_tint"), "White stays implicit")
+	check(player.pictures == "Zoom" and not NovelicaPlayer.ScreenFile._display(player).has("pictures"), "Zoom stays implicit")
 	check(player.bars_image_mode == "Cover" and not NovelicaPlayer.ScreenFile._display(player).has("bars_image_mode"), "Legacy Cover stays implicit")
 	player.free()
-	for bad in [{"bars_image_tint": "wrong"}, {"bars_image_mode": "Stretch"}, {"fit": "Zoom"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}, {"size": [0, 1080]}, {"size": [1920]}]:
+	for bad in [{"bars_image_tint": "wrong"}, {"bars_image_mode": "Stretch"}, {"fit": "Zoom"}, {"pictures": "All"}, {"ui_scale": 10}, {"narrowest": [2, 1], "widest": [1, 1]}, {"widest": [21]}, {"bars": "dark"}, {"size": 1}, {"size": [0, 1080]}, {"size": [1920]}]:
 		read.call(bad)
 		check(reader.error.begins_with("display/"), "Reject %s: %s" % [bad, reader.error])
 	var style := UiStyle.new()
@@ -182,6 +193,17 @@ func check_game() -> void:
 		var picture: Control = block.get_object(0)
 		var place: Array = on_screen(picture._output)
 		check(absf(place[1] + place[3] - (frame.position[1] + 1080 * frame.scale)) < 0.01, "%s: a picture stands on the lower edge: %s" % [shape, place])
+	# A taller screen which shows more of the pictures.
+	root.size = Vector2i(1440, 1080)
+	view.start(root, display("Responsive", {"pictures": "Show More"}))
+	await wait_frames()
+	var tall_bg: Control = block.get_node("Bg")
+	check(near(flat(tall_bg.get_rect()) + [tall_bg.scale.x], [0, 0, 1920, 1440, 1]), "Show More: background %s" % tall_bg.get_rect())
+	var still: Control = block.get_object(0)
+	check(near([still.position.x, still.position.y, still.size.x, still.size.y, still.scale.x], [0, 180, 1920, 1080, 1]), "Show More: pictures %s" % still.get_rect())
+	view.start(root, display("Contain"))
+	root.size = Vector2i(1920, 1080)
+	await wait_frames()
 	check(own.anchor_left == 0.5 and own.anchor_top == 0.0, "Own Anchors stay")
 	# Larger letters.
 	var settings := Settings.shared()
