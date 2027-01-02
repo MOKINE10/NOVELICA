@@ -125,6 +125,9 @@ func _ready() -> void:
 	if Engine.is_editor_hint() and preview_scope == null:
 		Shown.watch(ui_root)
 		get_tree().node_added.connect(_added)
+	if Engine.is_editor_hint() and preview_scope != null:
+		ScreenView.shared().changed.connect(follow_preview)
+		follow_preview()
 	if not Engine.is_editor_hint():
 		if ScreenView.shared().active: _follow_screen()
 		else: ScreenView.shared().changed.connect(_follow_screen, CONNECT_ONE_SHOT)
@@ -143,9 +146,39 @@ func _follow_screen() -> void:
 	await get_tree().process_frame
 	if _bound != null or not is_inside_tree(): return
 	var window := _text_window()
+	_bind(window)
+	view.hold(self, ui_root, func(): return view.scale_for(_bound, view.story.area), true)
+
+func _bind(window: Array) -> void:
+	var view := ScreenView.shared()
 	_bound = ScreenView.bind(ui_root, window, view.story_base())
 	if not window.is_empty(): _bound.append({"rect": window[0], "share": ScreenView.Fit.anchor(window[0], window[1], [], ScreenView._pair(view.story_base()))})
-	view.hold(self, ui_root, func(): return view.scale_for(_bound, view.story.area), true)
+
+# The same in the editor, for a screen of another shape inside of the Book. Only a
+# copy which is thrown away later moves, never the elements of the scene.
+func follow_preview() -> void:
+	var view := ScreenView.shared()
+	if preview_scope == null or not is_inside_tree(): return
+	if view.preview == Vector2.ZERO:
+		if _bound == null: return
+		_bound = null
+		view.set_elements(0.0)
+		transform = Transform2D.IDENTITY
+		ui_root.clip_contents = false
+		ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	if _bound == null:
+		await get_tree().process_frame
+		if _bound != null or not is_inside_tree() or not is_instance_valid(book) or view.preview == Vector2.ZERO: return
+		_bind(_text_window())
+	var scale_of: float = view.scale_for(_bound, view.preview)
+	var place: Rect2 = view.preview_rect(book.size)
+	var whole: float = place.size.x / view.preview.x * scale_of
+	transform = Transform2D(0.0, Vector2(whole, whole), 0.0, place.position)
+	ui_root.clip_contents = true
+	ui_root.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	ui_root.position = Vector2.ZERO
+	ui_root.size = view.preview / scale_of
 
 func _added(node: Node) -> void:
 	if node is Control and is_instance_valid(ui_root) and ui_root.is_ancestor_of(node): Shown.watch_new.call_deferred(ui_root.get_instance_id(), node.get_instance_id())
@@ -580,11 +613,17 @@ func _follow(block: Control) -> bool:
 	for entry in block.objects:
 		if entry == null or entry.kind != "main_text": continue
 		if not text_window_label.is_empty() and entry.display_name != text_window_label: continue
-		var window: Rect2 = ScreenView.shared().text_window_in(book.size, Rect2(entry.window_position, entry.window_size), entry.window_reference.to_snake_case())
+		var view := ScreenView.shared()
+		var window := Rect2(entry.window_position, entry.window_size)
+		var previewed: bool = Engine.is_editor_hint() and preview_scope != null and view.preview != Vector2.ZERO
+		# In the editor the scene keeps its own places, whatever is previewed.
+		if previewed: window = view.text_window_in(view.preview, window, entry.window_reference.to_snake_case())
+		elif not Engine.is_editor_hint(): window = view.text_window_in(book.size, window, entry.window_reference.to_snake_case())
 		# A background editor tab is detached during Save All. In the scene
 		# the UI is local to its CanvasLayer, outside the editor canvas.
 		var rect: Rect2 = window
-		if ui_root.is_inside_tree() and book.is_inside_tree():
+		if previewed: rect = Rect2(window.position / view.story_scale(), window.size / view.story_scale())
+		elif ui_root.is_inside_tree() and book.is_inside_tree():
 			rect = ui_root.get_canvas_transform().affine_inverse() * book.get_global_transform_with_canvas() * window
 		else:
 			rect = ui_root.get_transform().affine_inverse() * transform.affine_inverse() * book.get_global_transform() * window

@@ -96,8 +96,98 @@ func check_block() -> void:
 	packed.pack(root)
 	check(packed.can_instantiate(), "The scene can still be saved")
 
+# Where an element is drawn, in the units of the Book.
+func drawn(layer: CanvasLayer, path: String) -> Rect2:
+	return layer.transform * layer.ui_root.get_node(path).get_global_rect()
+
+func copies(layer: Node) -> Array: return layer.get_children(true).filter(func(node): return node is NovelicaUI)
+
+# The elements of a Book on the previewed screen, which is a copy of them.
+func check_ui() -> void:
+	var root: Control = EditorInterface.get_edited_scene_root()
+	var layer: NovelicaUI = root.get_ui_layer()
+	var button := NovelicaButton.new()
+	button.name = "Corner"
+	layer.ui_root.add_child(button)
+	button.owner = root
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.offset_left = -380.0
+	button.offset_top = -120.0
+	button.offset_right = -20.0
+	button.offset_bottom = -20.0
+	await settle(10)
+	var before := var_to_str(_places(layer.ui_root))
+	var usual := drawn(layer, "Corner")
+	var bar := drawn(layer, "SeekBar")
+	check(usual.end.is_equal_approx(Vector2(1900, 1060)), "The usual place: %s" % usual)
+	View.shared().show_preview(Vector2(1920, 1440), {"fit": "Responsive"}, "4:3")
+	await settle(15)
+	var found := copies(layer)
+	check(found.size() == 1 and root.get_ui_layer() == layer, "One copy, and the Book keeps its own: %s" % [found])
+	if found.is_empty(): return
+	var copy: NovelicaUI = found[0]
+	var outer := 0.75
+	var scale: float = copy.transform.get_scale().x
+	check(scale <= outer + 0.001 and scale > 0.3, "As large as there is room: %s" % scale)
+	check(drawn(copy, "Corner").end.distance_to(Vector2(1680, 1080) - Vector2(20, 20) * scale) < 1.0, "In the corner of 4:3: %s" % drawn(copy, "Corner"))
+	check(Rect2(239, 0, 1442, 1080).encloses(drawn(copy, "SeekBar")), "The seek bar goes with the text: %s" % drawn(copy, "SeekBar"))
+	check(var_to_str(_places(layer.ui_root)) == before, "The elements of the scene stay")
+	button.hide()
+	await settle(4)
+	check(not copy.ui_root.get_node("Corner").visible, "The eye counts")
+	button.show()
+	var history := EditorInterface.get_editor_undo_redo()
+	history.create_action("Move", UndoRedo.MERGE_DISABLE, root)
+	history.add_do_property(button, "offset_top", -170.0)
+	history.add_do_property(button, "offset_bottom", -70.0)
+	history.add_undo_property(button, "offset_top", -120.0)
+	history.add_undo_property(button, "offset_bottom", -20.0)
+	history.commit_action()
+	await get_tree().create_timer(0.8).timeout
+	found = copies(layer)
+	check(found.size() == 1 and absf(drawn(found[0], "Corner").end.y - (1080.0 - 70.0 * scale)) < 1.0, "A change is seen at once: %s" % drawn(found[0], "Corner"))
+	history.get_history_undo_redo(history.get_object_history_id(root)).undo()
+	# As the editor says after Undo.
+	history.version_changed.emit()
+	await get_tree().create_timer(0.8).timeout
+	var packed := PackedScene.new()
+	packed.pack(root)
+	var state := packed.get_state()
+	check(range(state.get_node_count()).all(func(i): return state.get_node_name(i) != &"ControllerUI"), "The copy is not saved")
+	View.shared().show_preview(Vector2(2560, 1080), {"fit": "Responsive"}, "21:9")
+	await settle(10)
+	scale = copies(layer)[0].transform.get_scale().x
+	check(drawn(copies(layer)[0], "Corner").end.distance_to(Vector2(1920, 945) - Vector2(20, 20) * scale) < 1.0, "In the corner of 21:9: %s" % drawn(copies(layer)[0], "Corner"))
+	View.shared().show_preview(Vector2.ZERO)
+	await settle(6)
+	check(copies(layer).is_empty() and View.shared().elements == 0.0, "No copy without a preview")
+	check(var_to_str(_places(layer.ui_root)) == before and drawn(layer, "SeekBar").is_equal_approx(bar), "As before")
+	button.free()
+	await settle()
+
+func _find_plugin() -> Node:
+	for node in get_tree().root.find_children("*", "EditorPlugin", true, false):
+		if node.has_method("preview_text"): return node
+	return null
+
+# The text over the 2D view.
+func check_name() -> void:
+	var plugin := _find_plugin()
+	check(plugin != null, "The plugin is there")
+	if plugin == null: return
+	for index in range(1, plugin._shape.item_count):
+		plugin._show_shape(index)
+		var shape: String = plugin.desk.shape
+		check(plugin.preview_text().begins_with(shape + " in preview"), "The name: " + plugin.preview_text())
+	plugin._show_shape(0)
+
+func _places(root: Node) -> Array:
+	return root.get_children().filter(func(node): return node is Control).map(func(node): return [node.name, node.offset_left, node.offset_top, node.offset_right, node.offset_bottom, node.anchor_left, node.anchor_bottom])
+
 func _run() -> void:
 	await check_design()
 	await check_block()
+	await check_ui()
+	check_name()
 	print("Editor display review: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(0 if failures == 0 else 1)

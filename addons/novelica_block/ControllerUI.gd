@@ -11,12 +11,20 @@ const Text = preload("res://Runtime/Godot/UI/UiText.gd")
 var original: NovelicaUI
 var live: NovelicaUI
 var parts := []
+# What each of the parts is a copy of.
+var sources := []
 var warnings := PackedStringArray()
 var _texts := Text.new()
 var _language: String
 
 func prepare(book: Node, scope: Node) -> void:
 	if book == null or not book.get_ui_layer() is NovelicaUI: return
+	make(book, scope)
+	book._ui_layer = live
+	_texts.remember(live.ui_root)
+
+# The copy lies over the UI, which is no longer drawn.
+func make(book: Node, scope: Node) -> void:
 	original = book.get_ui_layer()
 	# Do not instantiate author scripts, even briefly. Their @tool setters
 	# and _init could change the work before the copy enters the tree.
@@ -32,8 +40,10 @@ func prepare(book: Node, scope: Node) -> void:
 	original.add_child(live, false, Node.INTERNAL_MODE_BACK)
 	# RenderingServer only: the scene eye, metadata and saved layer never change.
 	RenderingServer.canvas_item_set_visibility_layer(original.ui_root.get_canvas_item(), 0)
-	book._ui_layer = live
-	_texts.remember(live.ui_root)
+
+func show_original() -> void:
+	var root := original.ui_root
+	RenderingServer.canvas_item_set_visibility_layer(root.get_canvas_item(), root.visibility_layer)
 
 func _attach(copy: Node, source: Node, script: Script) -> void:
 	copy.set_script(script)
@@ -60,6 +70,7 @@ func _copy_parts(source: Node, copy: Node) -> void:
 				if missing == null or not part.is_ancestor_of(missing): part.missing_element = ""
 			if "events" in part: _check_events(part)
 			parts.append(part)
+			sources.append(child)
 		_copy_parts(child, part)
 
 func _check_events(part: Node) -> void:
@@ -106,8 +117,7 @@ func finish() -> void:
 		if is_instance_valid(live.book) and live.book.get_ui_layer() == live:
 			live.book.show_interface()
 			live.book._ui_layer = original
-		var root := original.ui_root
-		RenderingServer.canvas_item_set_visibility_layer(root.get_canvas_item(), root.visibility_layer)
+		show_original()
 	live.preview_scope = null
 	if live.get_parent() != null: live.get_parent().remove_child(live)
 	live.queue_free()

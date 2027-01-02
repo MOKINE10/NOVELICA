@@ -17,6 +17,7 @@ const SHAPES := {"16:9": [16, 9], "16:10": [16, 10], "4:3": [4, 3], "21:9": [64,
 const PAUSE := 0.25
 
 signal changed
+signal drawn
 
 var player: Player
 var screen: Screen
@@ -30,6 +31,8 @@ var shape := "":
 		shape = value
 		refresh()
 var _picture: Control
+# Where the window of this shape lies in the screen.
+var frame := Rect2()
 var _seen := ""
 var _wait := 0.0
 
@@ -124,18 +127,20 @@ func _show() -> void:
 		back.position = item[0].position
 		back.size = item[0].size
 		_picture.add_child(back)
-	var frame := Control.new()
-	frame.clip_contents = true
-	frame.scale = Vector2(layout.scale[0], layout.scale[1]) * zoom * (display.ui_scale / 100.0 if story else 1.0)
-	frame.position = game.position
-	frame.size = game.size / frame.scale
-	frame.add_child(contents)
-	_picture.add_child(frame)
+	frame = whole
+	var inside := Control.new()
+	inside.clip_contents = true
+	inside.scale = Vector2(layout.scale[0], layout.scale[1]) * zoom * (display.ui_scale / 100.0 if story else 1.0)
+	inside.position = game.position
+	inside.size = game.size / inside.scale
+	inside.add_child(contents)
+	_picture.add_child(inside)
 	_picture.size = size
 	# This picture takes the place of the elements.
 	screen.add_child(_picture, false, Node.INTERNAL_MODE_BACK)
 	contents.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_draw_elements(false)
+	drawn.emit()
 
 func _draw_elements(value: bool) -> void:
 	if not is_instance_valid(screen): return

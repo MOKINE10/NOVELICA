@@ -593,8 +593,8 @@ func _place(obj: Control, entry: Entry) -> void:
 		if entry.kind == "video": obj.obj_texture_size = capture
 		obj.notify_texture_size(capture)
 
-# In the editor, a line around a previewed screen, with its name above it. What
-# lies outside of the screen is cut off.
+# In the editor, a line around a previewed screen. What lies outside of it is cut
+# off. The plugin writes its name over the 2D view.
 func _show_edge() -> void:
 	var view := ScreenView.shared()
 	if is_instance_valid(_edge):
@@ -609,14 +609,12 @@ func _show_edge() -> void:
 	var shown: Rect2 = view.preview_rect(size)
 	_edge = Control.new()
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The nodes around the Block cut what lies outside of it, and so the name.
+	# The nodes around the Block cut what lies outside of it, and so the line.
 	_edge.top_level = true
 	add_child(_edge, false, INTERNAL_MODE_BACK)
 	_edge.scale = get_global_transform().get_scale()
 	_edge.global_position = global_position
-	_edge.draw.connect(func():
-		_edge.draw_rect(shown.grow(2.0), EDGE, false, 4.0)
-		_edge.draw_string(ThemeDB.fallback_font, shown.position - Vector2(0.0, 16.0), view.preview_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, EDGE))
+	_edge.draw.connect(func(): _edge.draw_rect(shown.grow(2.0), EDGE, false, 4.0))
 
 # A Control sets its own clipping each time it is drawn, so this follows after that.
 func _cut_preview(node: Control) -> void:

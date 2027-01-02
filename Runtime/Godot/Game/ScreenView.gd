@@ -84,7 +84,7 @@ func ui_scale() -> float:
 	return display.ui_scale / 100.0 * Settings.shared().ui_scale / 100.0
 
 # The same as far as the elements of the running Book leave room for it.
-func story_scale() -> float: return elements if elements > 0.0 and active else ui_scale()
+func story_scale() -> float: return elements if elements > 0.0 and _follows() else ui_scale()
 
 var _resume_pending := false
 var _resume_until := 0

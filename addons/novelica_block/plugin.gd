@@ -34,9 +34,11 @@ const Elements = preload("res://Runtime/Godot/UI/UiElements.gd")
 const GrabSlider = preload("res://Runtime/Godot/UI/GrabSlider.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
 const ScreenDesk = preload("res://addons/novelica_block/ScreenDesk.gd")
+const UiPreview = preload("res://addons/novelica_block/UiPreview.gd")
 const NewPlayer = preload("res://addons/novelica_block/NewPlayer.gd")
 const NEW_PLAYER := "New NOVELICA Player..."
 var desk: ScreenDesk
+var ui_preview: UiPreview
 var inspector: EditorInspectorPlugin
 # The shape of the screen in which the Blocks are shown.
 var _shape: OptionButton
@@ -49,6 +51,9 @@ func _enter_tree() -> void:
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(UiStyles.refresh)
 	desk = ScreenDesk.new()
 	add_child(desk)
+	desk.drawn.connect(update_overlays)
+	ui_preview = UiPreview.new()
+	add_child(ui_preview)
 	add_tool_menu_item(NEW_PLAYER, func(): EditorInterface.popup_dialog_centered(NewPlayer.new()))
 	inspector = Inspector.new()
 	inspector.desk = desk
@@ -88,7 +93,12 @@ func _enter_tree() -> void:
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _shape)
 	scene_changed.connect(_scene_changed)
 	set_force_draw_over_forwarding_enabled()
-	get_undo_redo().version_changed.connect(func(): update_overlays())
+	# The first tells of new actions, the second of Undo and Redo.
+	for item in [get_undo_redo().history_changed, get_undo_redo().version_changed]:
+		item.connect(func():
+			if is_instance_valid(ui_preview): ui_preview.renew()
+			update_overlays())
+	ScreenView.shared().changed.connect(update_overlays)
 
 # Nothing in the scene changes.
 func _show_shape(index: int) -> void:
@@ -108,6 +118,7 @@ func _handles(object: Object) -> bool:
 
 # Shows where a selected slider takes presses, when that is more than one sees.
 func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
+	_name_preview(overlay)
 	for node in EditorInterface.get_selection().get_selected_nodes():
 		if not node is Control or not node.is_visible_in_tree(): continue
 		var slider: Control = null
@@ -125,6 +136,28 @@ func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
 		var place := GrabSlider.place(slider, height)
 		var corners := PackedVector2Array([place.position, Vector2(place.end.x, place.position.y), place.end, Vector2(place.position.x, place.end.y), place.position])
 		overlay.draw_polyline(view * corners, Color(1.0, 0.75, 0.2, 0.9), 1.0)
+
+# Says over everything else that this is not the screen which is edited: the frame
+# of a selected element lies where the element is without the preview.
+func _name_preview(overlay: Control) -> void:
+	var root := EditorInterface.get_edited_scene_root() as Control
+	if desk.shape.is_empty() or root == null: return
+	var view := ScreenView.shared()
+	var place: Rect2 = desk.frame if root == desk.player else view.preview_rect(root.size)
+	if root != desk.player and not (root is BlockScript or root is Segment or root is Section or root is Book): return
+	var corner: Vector2 = EditorInterface.get_editor_viewport_2d().get_global_canvas_transform() * (root.get_global_transform() * place.position)
+	var unit := EditorInterface.get_editor_scale()
+	var font := overlay.get_theme_font("bold", "EditorFonts")
+	var size := roundi(22.0 * unit)
+	# It stays in sight beside the rulers, also when the corner does not.
+	var spot := corner.max(Vector2(20.0, 20.0) * unit) + Vector2(12.0 * unit, 6.0 * unit + font.get_ascent(size))
+	var text := preview_text()
+	overlay.draw_string_outline(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, roundi(6.0 * unit), Color.WHITE)
+	overlay.draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("#e02020"))
+
+func preview_text() -> String:
+	var name_of: String = desk.shape if EditorInterface.get_edited_scene_root() == desk.player else ScreenView.shared().preview_name
+	return name_of.insert(desk.shape.length(), " in preview")
 
 # The places of a free map are moved in the 2D view.
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
@@ -243,6 +276,8 @@ func _exit_tree() -> void:
 		ScreenView.shared().show_preview(Vector2.ZERO)
 	remove_tool_menu_item(NEW_PLAYER)
 	if is_instance_valid(desk): desk.free()
+	if is_instance_valid(ui_preview): ui_preview.free()
+	if ScreenView.shared().changed.is_connected(update_overlays): ScreenView.shared().changed.disconnect(update_overlays)
 	if inspector != null:
 		remove_inspector_plugin(inspector)
 		inspector = null
