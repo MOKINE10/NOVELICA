@@ -459,6 +459,17 @@ func check_lists() -> void:
 	list.scroll_by(-1000)
 	await frames()
 	check(list.get_child(0).position.y == 0.0, "Scrolls")
+	# Who reads further up is not taken to the end by what is new.
+	var late := ColorRect.new()
+	late.custom_minimum_size = Vector2(0, 60)
+	list.add_child(late)
+	await frames(3)
+	check(list.get_child(0).position.y == 0.0, "New items do not move it: %s" % list.get_child(0).position)
+	list.hide()
+	list.show()
+	late.custom_minimum_size.y = 70
+	await frames(3)
+	check(late.position.y == 130.0, "Opened again it begins with the last one: %s" % late.position)
 	list.begins_at = "Start"
 	list.direction = "Row"
 	await frames(3)

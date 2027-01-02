@@ -94,7 +94,15 @@ func check_preview() -> void:
 		check(image.get_size() == Vector2i(320, 180), "Size %s" % image.get_size())
 		var source: Image = load("res://Assets/Bg/genkan.png").get_image()
 		source.decompress()
-		check(image.get_pixel(20, 20).is_equal_approx(source.get_pixel(20, 20)) or image.get_pixel(20, 20).get_luminance() > 0.05, "The background is drawn")
+		source.convert(Image.FORMAT_RGB8)
+		source.resize(320, 180, Image.INTERPOLATE_LANCZOS)
+		var apart := 0.0
+		for at in [Vector2i(20, 20), Vector2i(160, 60), Vector2i(300, 90)]:
+			var one := image.get_pixelv(at)
+			var other := source.get_pixelv(at)
+			apart = maxf(apart, maxf(absf(one.r - other.r), maxf(absf(one.g - other.g), absf(one.b - other.b))))
+		check(apart < 0.15, "The background is drawn: %.3f apart" % apart)
+		check(image.get_region(Rect2i(40, 130, 240, 43)).get_data() != source.get_region(Rect2i(40, 130, 240, 43)).get_data(), "With the text window")
 		await frames(40)
 		check(preview.pictures._pictures.size() >= 3 and preview.pictures._block == null and preview.pictures._view.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Neighbours are ready and nothing keeps drawing")
 		root.get_texture().get_image().save_png("res://seek.png")

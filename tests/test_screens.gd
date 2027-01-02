@@ -295,6 +295,10 @@ func check_languages() -> void:
 	var one := '"books": [{"book": "A", "title": "題"}], "screens": {"Title": {"elements": [{"name": "B", "type": "Button", "settings": {"text": "押す", "active_text": "やめる"}, "actions": [{"do": "Title", "question": "戻る？"}]}]}}'
 	check(sources(one).has("題") and sources(one).has("押す") and sources(one).has("戻る？") and not sources(one).has("やめる"), "Only what this game shows: %s" % [sources(one)])
 	var all := []
+	# The title and its buttons stand below each other, in the middle together.
+	var column: Array = Templates.new().make("Title", "題").elements.slice(1)
+	var spans := column.map(func(item): return [item.place.distance[1] - item.place.size[1] * 0.5, item.place.distance[1] + item.place.size[1] * 0.5])
+	check(range(1, spans.size()).all(func(i): return spans[i][0] >= spans[i - 1][1]) and is_equal_approx(spans[0][0], -spans.back()[1]), "Title screen: %s" % [spans])
 	var data := {"ui_version": 2, "screens": Templates.new().several(["Config", "Load", "Save"])}
 	var file_text := func(value: Dictionary) -> Dictionary: return Screens.new().resolve(JSON.parse_string(JSON.stringify(value)))
 	data.screens.Extra = {"elements": [{"name": "P", "type": "PageText", "settings": {"text": "文", "parts": [{"text": "部"}]}}, {"name": "S", "type": "Slides", "settings": {"slides": [{"text": "絵札"}]}},

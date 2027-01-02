@@ -249,6 +249,17 @@ func check_pause() -> void:
 	book.settings.speed_level = 1
 	await process_frame
 	check(Inside.slider(speeds).value == 1 and Inside.readout(speeds).text == "はやめ", "Follow the Book")
+	# The name is beside the picture, and a picture alone needs no number.
+	var faces: Array[Texture2D] = []
+	for i in 7: faces.append(load("res://Assets/UI/Face1.svg"))
+	speeds.icons = faces
+	await process_frame
+	check(Inside.readout(speeds).visible and Inside.readout(speeds).text == "はやめ" and speeds._icon.texture == faces[0], "A name and its picture")
+	var words: Array[String] = []
+	for i in 7: words.append("")
+	speeds.names = words
+	await process_frame
+	check(not Inside.readout(speeds).visible and speeds._icon.visible, "Only the picture")
 	check(Inside.pause(buttons).focus_mode == Control.FOCUS_NONE and Inside.slider(speeds).focus_mode == Control.FOCUS_NONE, "Leave the confirm key to the story")
 	book.pause()
 	book.stop()
@@ -257,11 +268,34 @@ func check_pause() -> void:
 	book.free()
 	finished += 1
 
+# A video of the story stands still together with it.
+func check_video() -> void:
+	var book := fixture()
+	var movie := Entry.new()
+	movie.kind = "video"
+	movie.display_name = "Movie"
+	movie.video = load("res://Assets/Video/Motion.ogv")
+	movie.video_mute = true
+	var block: Block = book.get_sections()[0].get_child(0).get_child(0)
+	block.objects = [movie] as Array[Entry]
+	await add(book)
+	check(book.play(), "Start " + book.last_error)
+	book.advance(0.2)
+	var display: VideoStreamPlayer = Inside.content(block.get_object(0))
+	check(display.is_playing() and not display.paused, "The video plays")
+	book.pause()
+	check(display.paused, "A pause holds the video")
+	book.resume()
+	check(not display.paused, "And it goes on")
+	book.free()
+	finished += 1
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	await check_speed()
 	await check_pause()
-	check(finished == 2, "Every part ran to its end")
+	await check_video()
+	check(finished == 3, "Every part ran to its end")
 	# Let the audio mixer retire stopped stream playbacks before exiting.
 	await create_timer(1.0).timeout
 	print("Playback controls ", "PASS" if failures == 0 else "FAIL")

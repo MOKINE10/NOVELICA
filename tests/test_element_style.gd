@@ -175,6 +175,25 @@ func check_elements() -> void:
 	keeper.free()
 	check(oldest is NovelicaButton and oldest.design == 0, "An area of ui_version 1")
 	holder.free()
+	# A panel which a condition opened stays until the condition changes. Others
+	# only learn that the story waits.
+	holder = Control.new()
+	var tied := NovelicaPanel.new()
+	tied.condition = "Result == 1"
+	var free := NovelicaPanel.new()
+	free.pauses_story = false
+	for item in [[tied, "Tied"], [free, "Free"]]:
+		item[0].name = item[1]
+		item[0].closable = true
+		item[0].close_after = 2.0
+		item[0].start_open = true
+		holder.add_child(item[0])
+	keeper = NovelicaUI.new()
+	load("res://Runtime/Godot/UI/Legacy.gd").upgrade(holder, keeper, false)
+	keeper.free()
+	check(not tied.closable and tied.close_after == 0.0 and not tied.start_open and tied.condition.is_empty(), "A panel with a condition")
+	check(free.closable and free.close_after == 2.0 and free.start_open and free.pauses_story, "A panel without one")
+	holder.free()
 	var panel := NovelicaPanel.new()
 	panel.design = 0
 	check(panel.design == 1, "A Panel has a style")

@@ -106,5 +106,17 @@ func _initialize() -> void:
 			"label": invalid.segments[0].blocks[0].objects[0].label = ""
 		check(not core.start(invalid) and not core.last_error.is_empty(), "Validation includes child and cross-Segment identity: " + kind)
 	check(not core.start(model(1), 2), "Out-of-range Core start is rejected")
+	# A choice which was skipped is asked before the Segment behind it, not elsewhere.
+	core.start(model(3))
+	core.update_path(model(3).segments, false, {2: 7})
+	var opened := {}
+	for i in 20:
+		step = core.next_command()
+		if step.kind == "start_segment": core.acknowledge_start(step.token)
+		elif step.kind == "advance_segment": core.acknowledge_advance(step.token, 0.0, false, true)
+		else:
+			opened = step
+			break
+	check(opened == {"kind": "open_group", "at": 7} and core.current_index == 1, "Ask before the third Segment: %s at %d" % [opened, core.current_index])
 	print("Core Section checks: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

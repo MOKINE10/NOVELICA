@@ -144,6 +144,22 @@ func check_routes() -> void:
 		{"kind": "/group", "parent": 0}, {"kind": "segment", "index": 3}])
 	check(routes.error.is_empty() and routes.following(0) == [1, 2], "Every Route may follow a choice")
 	check(routes.following(1) == [3] and routes.following(2) == [3] and routes.following(3) == [], "Routes join again")
+	# Two choices in a row which were passed by a jump, and one after the next Segment.
+	var events: Array = [{"kind": "segment", "index": 0}]
+	for i in 3:
+		if i == 2: events.append({"kind": "segment", "index": 1})
+		var at := events.size()
+		events.append_array([{"kind": "group", "mode": "Average", "name": "G%d" % i, "length": 1},
+			{"kind": "route", "condition": "", "name": "A"}, {"kind": "segment", "index": 2 + i}, {"kind": "/route", "parent": at}, {"kind": "/group", "parent": 0}])
+	routes = Routes.new()
+	routes.build(events)
+	check(routes.error.is_empty() and routes.frontier == 1 and routes.gaps.is_empty(), "Wait at the first choice " + routes.error)
+	routes.skipped = {1: true, 6: true}
+	routes._project()
+	check(routes.prefix == [0, 1] and routes.gaps == {1: 1} and routes.resets.has(1) and routes.frontier == 12, "The first of the skipped choices comes back first: %s %s" % [routes.gaps, routes.frontier])
+	routes.skipped = {6: true}
+	routes._project()
+	check(routes.prefix == [0] and routes.gaps.is_empty() and routes.frontier == 1, "Nothing behind an open choice: %s" % routes.gaps)
 	finished += 1
 
 func _initialize() -> void:

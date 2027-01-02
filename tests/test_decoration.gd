@@ -33,6 +33,18 @@ func check_layout() -> void:
 	var spaced := label("ああああ", {"letter_spacing": 5})
 	check(spaced.first_line_width() == 175.0, "Letter Spacing %s" % spaced.first_line_width())
 	spaced.free()
+	# A text on its own has room for what reaches over its letters.
+	var alone := func(changes: Dictionary) -> Vector2:
+		var entry := Entry.new()
+		entry.kind = "text"
+		for key in changes: entry.set(key, changes[key])
+		var result := Dialogue.new()
+		result.configure("あい", entry, 40, false, {}, {}, true)
+		var size: Vector2 = result.custom_minimum_size
+		result.free()
+		return size
+	var bare: Vector2 = alone.call({})
+	check(bare.x == 80.0 and alone.call({"edge": true, "edge_size": 6}) == bare + Vector2(12, 12), "Room for an edge: %s %s" % [bare, alone.call({"edge": true, "edge_size": 6})])
 	# Four characters fit. A pair with a reading is not divided.
 	var pair := label("ああ[ruby=かんじ]漢字[/ruby]", {}, 130)
 	check(Inside.paragraphs(pair)[0].get_line_range(0) == Vector2i(0, 2) and pair.text == "ああ漢字", "Keep a word together")

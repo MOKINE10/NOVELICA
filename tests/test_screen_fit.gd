@@ -232,9 +232,29 @@ func check_game() -> void:
 	root.size_changed.connect(view._update)
 	await wait_frames(6)
 	check(root.content_scale_size == expected, "Repair a late change during resume")
+	check([corner, named].map(UiPlaces.stretch_of) == ["", ""], "Neither is stretched")
+	for item in [[[0.0, 1.0, 1.0, 1.0], "x"], [[0.0, 0.0, 0.0, 1.0], "y"], [[0.0, 0.0, 1.0, 1.0], "both"]]:
+		UiPlaces.take(own, item[0], [0.0, 0.0, 0.0, 0.0])
+		check(UiPlaces.stretch_of(own) == item[1], "Stretched %s: %s" % [item[1], UiPlaces.stretch_of(own)])
+	if DisplayServer.get_name() != "headless": await check_bars(view, block)
 	styles.data.designs.PlaybackButtons1 = parts_was
 	book.free()
 	finished += 1
+
+# What the player sees: bars beside the game, and the game between them.
+func check_bars(view: RefCounted, block: Block) -> void:
+	root.size = Vector2i(1200, 400)
+	view.start(root, display("Contain", {"bars": "#ff0000"}))
+	await wait_frames(6)
+	await RenderingServer.frame_post_draw
+	# In Compatibility one viewport has both, and its picture of the game counts too.
+	check(view._bars.size() == (4 if view._around else 6), "Bars only where nothing of the game is: %d" % view._bars.size())
+	# Each bar ends with its viewport.
+	var views: Array = [view._bars.back()] if view._around else [view._bars[2], view._bars[5]]
+	var sides := views.map(func(item): return RenderingServer.texture_2d_get(RenderingServer.viewport_get_texture(item)).get_size())
+	check(sides.all(func(size): return size.y == 400 and (size.x == 1200 if view._around else absi(size.x - 244) <= 1)), "Their sizes: %s" % [sides])
+	view.start(root, display("Contain"))
+	await wait_frames(2)
 
 func run() -> void:
 	check_core()

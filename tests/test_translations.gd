@@ -160,6 +160,7 @@ func check_files() -> void:
 	book.get_sections()[0].get_child(2).get_child(0).objects.clear()
 	report = tools.update(book, "en", save)
 	check(report.review == 1 and report.removed == 1 and read(path).contains("削除済み") and read(path).contains("前の原文："), "Follow the scenario %s" % report)
+	check(report.missing.is_empty(), "Every file is there: %s" % [report.missing])
 	var before: Dictionary = book.translations
 	saved = read(path)
 	write(path, "Text\n")
@@ -177,6 +178,16 @@ func check_files() -> void:
 	check(io.save_book(book, folder) and not FileAccess.file_exists(folder + "/Translations/en.json") and FileAccess.file_exists(path), "Removing a language keeps its table " + io.error)
 	report = tools.update(book, "en", save)
 	check(report.translated + report.review == 2 and report.removed == 1, "The table brings it back %s" % report)
+	# Another picture for a language has to be there.
+	book.get_sections()[0].get_child(0).get_child(0).bg_image = load("res://Assets/Bg/genkan.png")
+	tools.update(book, "en", save)
+	for item in [["Assets/Img/aka.png", 0], ["none.png", 1]]:
+		rows = Csv.new().parse(read(path))
+		for row in rows:
+			if row[0].begins_with("asset:"): row[4] = "res://" + item[0]
+		write(path, Csv.write(rows))
+		report = tools.update(book, "en", save)
+		check(tools.error.is_empty() and report.missing.size() == item[1], "Look for the picture %s: %s %s" % [item[0], report.missing, tools.error])
 	book.free()
 	finished += 1
 

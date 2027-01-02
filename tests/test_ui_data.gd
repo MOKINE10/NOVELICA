@@ -28,6 +28,7 @@ func check_layout() -> void:
 	check(Layout.arrange({"direction": "row", "gap": 10}, two, [810.0, 100.0]) == [[0.0, 0.0, 200.0, 100.0], [210.0, 0.0, 600.0, 100.0]], "Shares of a row")
 	check(Layout.arrange({"direction": "row", "gap": 10}, two, [250.0, 100.0])[0][2] == 100.0, "A share is never below the minimum")
 	check(Layout.arrange({"direction": "row", "align": ["center", "end"]}, two, [250.0, 100.0]) == [[50.0, 60.0, 100.0, 40.0], [150.0, 40.0, 50.0, 60.0]], "Aligned row")
+	check(Layout.arrange({"direction": "row", "gap": 10, "padding": [20, 5, 30, 15], "align": ["end", "center"]}, two, [300.0, 120.0]) == [[110.0, 35.0, 100.0, 40.0], [220.0, 25.0, 50.0, 60.0]], "Items stay inside the padding: %s" % [Layout.arrange({"direction": "row", "gap": 10, "padding": [20, 5, 30, 15], "align": ["end", "center"]}, two, [300.0, 120.0])])
 	var five := range(5).map(func(_i): return {"min": [10.0, 20.0]})
 	var grid := Layout.arrange({"direction": "grid", "columns": 3, "gap": [6, 4], "align": ["center", "start"]}, five, [312.0, 100.0])
 	check(grid[0] == [0.0, 0.0, 100.0, 20.0] and grid[3] == [53.0, 24.0, 100.0, 20.0], "Centered last row of a grid")

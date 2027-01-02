@@ -6,14 +6,21 @@ NOVELICAは現在アルファ版です。このリポジトリではソースコ
 
 ## 変更を確認する
 
-Godot 4.6.1でプロジェクトを開いて素材をインポートします。リポジトリのルートで、変更箇所に対応するテストを実行してください。次はGodotの実行ファイルが `godot` という名前でPATHにある場合の例です。
+`tools/run_tests.sh` がテストをまとめて走らせます。今の作業ツリーのコピーで動かし、保存先も普段のNOVELICAと分けるので、作品やセーブデータは変わりません。Godot 4.6.1が `/Applications/Godot.app` にないときは、`GODOT` に実行ファイルを指定してください。
 
 ```sh
-godot --headless --path . --script tests/test_core_block.gd
-godot --headless --path . --script tests/test_core_scenario.gd
-godot --headless --path . --script tests/test_core_ui.gd
-godot --headless --path . --script tests/test_project_layout.gd
+tools/run_tests.sh --quick game test_wait   # 作業中。名前に当てはまるものだけ。窓は開かない
+tools/run_tests.sh --quick                  # コミット前
+tools/run_tests.sh                          # 統合や配布の前。画面あり、Androidの描画方式、書き出しも含む
 ```
+
+`--quick` では、画面が要る確認を省きます。描画、比率、動画、書き出しに触れたら、`--quick` を外してください。全部で10分ほどかかります。時間切れのテストと、Godotそのものが落ちたテストは、名前を表示して最後に1本ずつ走らせ直します。
+
+テストを足すときは、次に沿ってください。
+
+- 不具合を直したら、直す前は失敗し、直した後に通るテストを足します。
+- 指の操作は `tests/helpers/Finger.gd` で、実際のタッチとして送ります。`pressed.emit()` は、上に何かが重なって押せない不具合を見逃します。
+- 部品の内部の名前は `tests/helpers/Inside.gd` を通して使います。同じ内部の名前を2つ目のテストでも使うときは、ここへ加えます。
 
 エディタや保存処理のテストには作品のコピーを使います。シーン保存でTXTも更新されることがあります。Bookの自動テストには、3つのSectionを持つ「プリン争奪戦」（Codex作）の `Examples/BookDemo.tscn` を想定するものがあります。手元の作品を上書きしないよう、テスト前にシーンの内容を確認してください。
 
