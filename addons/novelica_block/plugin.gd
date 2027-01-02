@@ -97,8 +97,11 @@ func _show_shape(index: int) -> void:
 		ScreenView.shared().show_preview(Vector2.ZERO)
 		return
 	var display := ScreenView.standard_display()
-	var area: Array = ScreenView.Fit.layout(ScreenDesk.window_of(desk.shape, Vector2(display.size[0], display.size[1])), display).area
-	ScreenView.shared().show_preview(Vector2(area[0], area[1]), display)
+	var window := ScreenDesk.window_of(desk.shape, Vector2(display.size[0], display.size[1]))
+	var layout: Dictionary = ScreenView.Fit.layout(window, display)
+	# A Block shows only the game, which may not fill the window.
+	var bars: bool = layout.rect[2] < roundf(window[0]) - 1.0 or layout.rect[3] < roundf(window[1]) - 1.0
+	ScreenView.shared().show_preview(Vector2(layout.area[0], layout.area[1]), display, desk.shape + (" (without its bars)" if bars else ""))
 
 func _handles(object: Object) -> bool:
 	return object is FreeMap or object is BlockScript or object is Entry or object is Segment or object is Section or object is Book

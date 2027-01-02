@@ -16,6 +16,7 @@ const DialogueText = preload("res://Runtime/Godot/Display/DialogueText.gd")
 const CharacterScene = preload("res://Runtime/Godot/Obj/NodeObjFg.tscn")
 const MainText = preload("res://Runtime/Godot/Display/MainTextDisplay.gd")
 const ScreenView = preload("res://Runtime/Godot/Game/ScreenView.gd")
+const EDGE := Color("#5fb3ff")
 const LayoutData = preload("res://Runtime/Godot/Display/LayoutData.gd")
 const MainTextObj = preload("res://Runtime/Godot/Block/MainTextObj.gd")
 const Localization = preload("res://Core/Text/Localization.gd")
@@ -269,6 +270,9 @@ func _release_display() -> void:
 	_ui_tokens.clear()
 	_ui_layer = null
 	# Generated previews have no owner: only the Block resources are serialized.
+	if is_instance_valid(_edge):
+		_edge.free()
+		_edge = null
 	if is_instance_valid(_object_root):
 		_object_root.free()
 		_object_root = null
@@ -589,21 +593,38 @@ func _place(obj: Control, entry: Entry) -> void:
 		if entry.kind == "video": obj.obj_texture_size = capture
 		obj.notify_texture_size(capture)
 
-# In the editor, covers what lies outside of a previewed screen.
+# In the editor, a line around a previewed screen, with its name above it. What
+# lies outside of the screen is cut off.
 func _show_edge() -> void:
 	var view := ScreenView.shared()
 	if is_instance_valid(_edge):
 		_edge.free()
 		_edge = null
+	if not Engine.is_editor_hint(): return
+	for node in [_bg, _object_root]:
+		if not is_instance_valid(node): continue
+		if not node.draw.is_connected(_cut_preview): node.draw.connect(_cut_preview.bind(node))
+		node.queue_redraw()
 	if view.preview == Vector2.ZERO or not is_instance_valid(_object_root): return
 	var shown: Rect2 = view.preview_rect(size)
 	_edge = Control.new()
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_object_root.add_child(_edge, false, INTERNAL_MODE_BACK)
+	# The nodes around the Block cut what lies outside of it, and so the name.
+	_edge.top_level = true
+	add_child(_edge, false, INTERNAL_MODE_BACK)
+	_edge.scale = get_global_transform().get_scale()
+	_edge.global_position = global_position
 	_edge.draw.connect(func():
-		var out := 4000.0
-		for bar in [Rect2(-out, -out, size.x + 2.0 * out, out + shown.position.y), Rect2(-out, shown.end.y, size.x + 2.0 * out, out), Rect2(-out, shown.position.y, out + shown.position.x, shown.size.y), Rect2(shown.end.x, shown.position.y, out, shown.size.y)]:
-			_edge.draw_rect(bar, Color("#202428")))
+		_edge.draw_rect(shown.grow(2.0), EDGE, false, 4.0)
+		_edge.draw_string(ThemeDB.fallback_font, shown.position - Vector2(0.0, 16.0), view.preview_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, EDGE))
+
+# A Control sets its own clipping each time it is drawn, so this follows after that.
+func _cut_preview(node: Control) -> void:
+	var view := ScreenView.shared()
+	if view.preview == Vector2.ZERO: return
+	var shown: Rect2 = node.get_transform().affine_inverse() * view.preview_rect(size)
+	RenderingServer.canvas_item_set_custom_rect(node.get_canvas_item(), true, shown)
+	RenderingServer.canvas_item_set_clip(node.get_canvas_item(), true)
 
 func playback_entries() -> Array:
 	return _snapshots.duplicate()

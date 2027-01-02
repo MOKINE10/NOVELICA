@@ -23,6 +23,7 @@ var display := Fit.DISPLAY.duplicate(true)
 var shown := {}
 # In the editor, the area whose shape the Blocks show, or nothing.
 var preview := Vector2.ZERO
+var preview_name := ""
 # The scale of the elements of the running Book, or 0.
 var elements := 0.0
 # The size for which the running Book is drawn, or ZERO for that of the game.
@@ -262,9 +263,10 @@ func preview_rect(size: Vector2) -> Rect2:
 	var outer := _outer(size)
 	return Rect2(outer.position, outer.area * outer.scale)
 
-func show_preview(area: Vector2, settings := {}) -> void:
+func show_preview(area: Vector2, settings := {}, name_of := "") -> void:
 	if not Engine.is_editor_hint(): return
 	preview = area
+	preview_name = name_of
 	display = Fit.full(settings)
 	changed.emit()
 

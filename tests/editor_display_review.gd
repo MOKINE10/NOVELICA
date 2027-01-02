@@ -40,6 +40,12 @@ func check_design() -> void:
 	file.close()
 	Styles.renew()
 
+# What the 2D view shows at a place of the Block.
+func at(block: Control, place: Vector2) -> Color:
+	var view := EditorInterface.get_editor_viewport_2d()
+	var spot := view.get_global_canvas_transform() * (block.get_global_transform() * place)
+	return view.get_texture().get_image().get_pixelv(Vector2i(spot))
+
 func check_block() -> void:
 	EditorInterface.open_scene_from_path("res://Books/SuKawaii.tscn")
 	await settle(20)
@@ -59,11 +65,29 @@ func check_block() -> void:
 	check(obj != null, "A Block with a text is shown")
 	if obj == null: return
 	var usual: Vector2 = Inside.content(obj).window.position
-	View.shared().show_preview(Vector2(1920, 1440), {"fit": "Responsive"})
+	View.shared().show_preview(Vector2(1920, 1440), {"fit": "Responsive"}, "4:3")
 	await settle()
 	obj = block.get_object(index)
 	check(Inside.content(obj).window.position.is_equal_approx(usual + Vector2(0, 360)) and is_equal_approx(obj.scale.x, 0.75), "The text window on 4:3: %s %s" % [Inside.content(obj).window.position, obj.scale])
-	check(is_instance_valid(block._edge) and is_equal_approx(block.get_node("Bg").position.x, 240.0), "The rest is covered: %s" % block.get_node("Bg").position)
+	check(is_instance_valid(block._edge) and is_equal_approx(block.get_node("Bg").position.x, 240.0), "The screen has a line around it: %s" % block.get_node("Bg").position)
+	check(not block.get_children().has(block._edge) and block._edge.owner == null, "The line is not a part of the scene")
+	if DisplayServer.get_name() != "headless":
+		# A picture which is wider than the screen ends at the line.
+		var wide := ColorRect.new()
+		wide.color = Color.MAGENTA
+		wide.position = Vector2(-200, 300)
+		wide.size = Vector2(2400, 200)
+		block.get_node("Objects").add_child(wide)
+		await settle(6)
+		var inside_of := at(block, Vector2(960, 400))
+		var outside := at(block, Vector2(120, 400))
+		check(inside_of.is_equal_approx(Color.MAGENTA), "Drawn inside: %s" % inside_of)
+		check(not outside.is_equal_approx(Color.MAGENTA) and not outside.is_equal_approx(Color("#202428")), "Neither drawn nor painted outside: %s" % outside)
+		check(at(block, Vector2(238, 250)).is_equal_approx(block.EDGE) and at(block, Vector2(960, -2)).is_equal_approx(block.EDGE), "The line, also above the Block: %s %s" % [at(block, Vector2(238, 250)), at(block, Vector2(960, -2))])
+		View.shared().show_preview(Vector2.ZERO)
+		await settle(6)
+		check(at(block, Vector2(120, 400)).is_equal_approx(Color.MAGENTA), "Whole again")
+		wide.free()
 	View.shared().show_preview(Vector2.ZERO)
 	await settle()
 	obj = block.get_object(index)
